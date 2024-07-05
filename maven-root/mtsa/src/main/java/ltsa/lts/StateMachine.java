@@ -88,6 +88,8 @@ class StateMachine {
                 stateToSubmachine.put(value, key);
             }
         }
+        // add ERROR state (-1)
+        stateToSubmachine.put(Declaration.ERROR, "ERROR");
         // make a copy of transitions
         Vector<Transition> transitionsCopy = new Vector<>(transitions);
         while(!transitionsCopy.isEmpty()){
@@ -144,7 +146,7 @@ class StateMachine {
         }
 
         // state to submachine map for rol feature definitions
-        c.stateToSubmachine = stateToSubmachine;
+        c.setStateToSubmachine(stateToSubmachine);
 
         if (!isProperty) {
             c.alphabet = getAlphabetWithMaybes(c.getTransitionsLabels());

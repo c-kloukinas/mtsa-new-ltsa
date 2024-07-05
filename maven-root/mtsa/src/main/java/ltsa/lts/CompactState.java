@@ -15,11 +15,11 @@ public class CompactState implements Automata {
     public EventState[] states; // each state is to a vector of <event, nextstate>
 
     // information for ROLES feature for ML //TODO refactor ------------------
-    public HashMap<Integer, String> stateToSubmachine;
+    private HashMap<Integer, String> stateToSubmachine;
     // for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
-    public Map<Integer, String[]> statesToComponentsSubmachines;
+    public HashMap<Integer, String[]> statesToComponentsSubmachines;
     public CompactState[] components;
-    public Map<Integer, int[]> statesToComponentStates;
+    public HashMap<Integer, int[]> statesToComponentStates;
     //-------------------------------------------------------------------------
 
     private String mtsControlProblemAnswer;
@@ -66,12 +66,20 @@ public class CompactState implements Automata {
     }
 
     public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence, StateCodec coder,
-                        Map<Integer, int[]> statesToComponentStates, Map<Integer, String[]> statesToComponentsSubmachines,
+                        HashMap<Integer, int[]> statesToComponentStates, HashMap<Integer, String[]> statesToComponentsSubmachines,
                         CompactState[] components) {
         this(size, name, statemap, transitions, alphabet, endSequence, coder);
         this.statesToComponentStates = statesToComponentStates;
         this.statesToComponentsSubmachines = statesToComponentsSubmachines;
         this.components = components;
+    }
+
+    public HashMap<Integer, String> getStateToSubmachine() {
+        return stateToSubmachine;
+    }
+
+    public void setStateToSubmachine(HashMap<Integer, String> stateToSubmachine) {
+        this.stateToSubmachine = stateToSubmachine;
     }
 
     public void removeAtActions(){

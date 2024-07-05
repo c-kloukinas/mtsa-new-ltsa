@@ -1,6 +1,7 @@
 package ltsa.lts;
 
 import java.util.BitSet;
+import java.util.HashMap;
 import java.util.Map;
 
 public class ModelExplorerContext {
@@ -23,9 +24,9 @@ public class ModelExplorerContext {
 	// here component refers to the Plant's submachines and
 	// submachines refers to the Process' names on the specification for each machine
 	// ex. Philosopher = IDLE, ... (IDLE would be a "submachine" and the Philosopher one of the Plant's components)
-	public Map<Integer, String[]> statesToComponentsSubmachines = new java.util.HashMap<>();
+	public HashMap<Integer, String[]> statesToComponentsSubmachines = new HashMap<>();
 	// plant state numbers to component state numbers
-	public Map<Integer, int[]> statesToComponentStates = new java.util.HashMap<>();
+	public HashMap<Integer, int[]> statesToComponentStates = new HashMap<>();
 	public void addStateToComponentSubmachines(int state, int[] componentStates, CompactState[] components) {
 		// the last index of componentStates is the action number so we don't want to include it
 		componentStates = java.util.Arrays.copyOf(componentStates, componentStates.length - 1);
@@ -46,10 +47,10 @@ public class ModelExplorerContext {
 			String[] submachineNames = new String[components.length];
 			for (int i = 0; i < componentStates.length; i++) {
 				CompactState component = components[i];
-				if(component.stateToSubmachine == null) {
+				if(component.getStateToSubmachine() == null) {
 					System.err.println("WARNING: stateToSubmachine for component " + component.name + " is null.");
 				} else {
-					submachineNames[i] = component.stateToSubmachine.get(componentStates[i]);
+					submachineNames[i] = component.getStateToSubmachine().get(componentStates[i]);
 				}
 			}
 			statesToComponentsSubmachines.put(state, submachineNames);

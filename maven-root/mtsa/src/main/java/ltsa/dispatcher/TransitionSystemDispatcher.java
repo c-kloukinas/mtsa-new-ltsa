@@ -705,7 +705,7 @@ public class TransitionSystemDispatcher {
 		for (CompactState automata : compositeState.getMachines()) {
 			LTS<Long, String> lts = new LTSAdapter<>(
 				AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
-            ((LTSAdapter<Long, String>) lts).stateToSubmachine = automata.stateToSubmachine;
+            ((LTSAdapter<Long, String>) lts).stateToSubmachine = automata.getStateToSubmachine();
 			actions.addAll(lts.getActions());
 			ltss.add(lts);
 		}
@@ -1886,7 +1886,7 @@ public class TransitionSystemDispatcher {
 
             // for ROLES feature for ML //TODO refactor
             LTSAdapter<Long, String> lts_adapter = ((LTSAdapter<Long, String>) lts);
-            lts_adapter.stateToSubmachine = automata.stateToSubmachine;
+            lts_adapter.stateToSubmachine = automata.getStateToSubmachine();
             //------------------------------------------------------------------------
 
             ltss.add(lts);
