@@ -2,6 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.impl;
 
 import java.util.*;
 
+import ltsa.lts.CompactState;
 import org.apache.commons.lang.Validate;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
@@ -10,7 +11,21 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 
 public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Action> implements MTS<State, Action> {
 
+	// for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
+	public HashMap<Integer, String[]> statesToComponentsSubmachines;
+	public CompactState[] components;
+	public HashMap<Integer, int[]> statesToComponentStates;
+	//---------------------------------------------------------------------------------------
+
 	private EnumMap<TransitionType, Map<State, BinaryRelation<Action, State>>> transitionsByType;
+
+	public MTSImpl(State initialState, HashMap<Integer, String[]> statesToComponentsSubmachines,
+				   CompactState[] components, HashMap<Integer, int[]> statesToComponentStates) {
+		super(initialState);
+		this.statesToComponentsSubmachines = statesToComponentsSubmachines;
+		this.components = components;
+		this.statesToComponentStates = statesToComponentStates;
+	}
 
 	public MTSImpl(State initialState) {
 		super(initialState);
