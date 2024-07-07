@@ -63,30 +63,15 @@ public class ControllerGoal<Action> implements Cloneable {
 		clone.faults = this.faults;
 		clone.assumptions = this.assumptions;
 
-		// we have to copy each fluentPropVar
-		List<Formula> newFluents = new ArrayList<>();
-		Set<Fluent> newFluentss = new HashSet<>();
-
-		/*
-			DEBUG FOR CLONE
-		*/
-
-		// we need to
+		List<Formula> guaranteesCopy = new ArrayList<>();
+		Set<Fluent> fluentsCopy = new HashSet<>();
 
 		for(Formula guarantee : this.guarantees){
-			Formula newFormula = FormulaUtils.copyFormula(guarantee);
-
-			Formula newFluent = new FluentPropositionalVariable(
-					new FluentImpl(((FluentPropositionalVariable) guarantee).getName(),
-							new HashSet<>( ((FluentPropositionalVariable) guarantee).getFluent().getInitiatingActions()),
-							new HashSet<>( ((FluentPropositionalVariable) guarantee).getFluent().getTerminatingActions()),
-							false)
-			);
-			newFluents.add(newFluent);
-			newFluentss.add(((FluentPropositionalVariable)newFluent).getFluent());
+			Formula newFormula = FormulaUtils.copyFormula(guarantee, fluentsCopy);
+			guaranteesCopy.add(newFormula);
 		}
-		clone.guarantees = newFluents;
-		clone.fluents = newFluentss;
+		clone.guarantees = guaranteesCopy;
+		clone.fluents = fluentsCopy;
 
 		clone.buchi = this.buchi;
 

@@ -102,7 +102,7 @@ public class CompositionalApproach<State, Action> {
              // alphabetOfMachines is the total alphabet of the LTS list
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
-            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 3);
+            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2);
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "maxL");
 
             /* Statistics */
@@ -133,11 +133,11 @@ public class CompositionalApproach<State, Action> {
             translateControllableLabels(controllableLabels, translatedControllableLabels);
             translatedControllableLabels.addAll(translatorControllable.keySet());
 
-            PrintTransitions transitions = new PrintTransitions(composedSubSys.composition);
-            String fsp = transitions.getFSP(9000);
+            ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator);
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
             if(localController==null){
                 output.outln("There is no solution for local Controller");
+                writer.write("There is no solution for local Controller");
                 statistics.end();
                 statistics.toString(writer);
                 writer.close();
@@ -171,9 +171,13 @@ public class CompositionalApproach<State, Action> {
 
             output.outln("Starting uncontrollable paths method with " + localControllerMTS.getStates().size() + " states.");
             started = System.currentTimeMillis();
+
             // i want to check uncontrollable and local paths between states
             Set<String> allowedLabels = new HashSet<>(subsys.getSecond().getSecond());
             allowedLabels.removeAll(translatedControllableLabels);
+            // now i have to remove all initiating labels from fluents in formula
+            Set<String> relevantLabelsFromFormula = FormulaUtils.getRelevantLabelsFrom(adaptedGoal);
+            allowedLabels.removeAll(relevantLabelsFromFormula);
             existUncontrollableLocalPathMatrix = searchPathsWithMatrix(localControllerMTS, allowedLabels, output);
             end = System.currentTimeMillis();
             output.outln("findPaths method finishes in " + (end-started) + "ms");
@@ -220,7 +224,7 @@ public class CompositionalApproach<State, Action> {
 
         /** **/
 
-        if(!checkRealizability){
+        if(checkRealizability){
             statistics.end();
             statistics.toString(writer);
             writer.close();

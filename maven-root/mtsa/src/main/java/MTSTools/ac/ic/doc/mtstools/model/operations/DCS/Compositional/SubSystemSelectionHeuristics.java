@@ -101,10 +101,10 @@ public class SubSystemSelectionHeuristics {
         Set<String> localAlphabet = new HashSet<>();
 
         for(CompactState machine : minCandidate){
-            sharedAlphabet.addAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine)));
-            localAlphabet.addAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine)));
-            //sharedAlphabet.addAll(machine.getAlphabetV());
-            //localAlphabet.addAll(machine.getAlphabetV());
+            //sharedAlphabet.addAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine)));
+            //localAlphabet.addAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine)));
+            sharedAlphabet.addAll(machine.getAlphabetV());
+            localAlphabet.addAll(machine.getAlphabetV());
         }
 
         for(CompactState machine : machines){

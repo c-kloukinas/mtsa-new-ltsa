@@ -21,7 +21,7 @@ public class TransitiveClosureUtils {
         // First, i have to prepare graph of transitions
         Set<Long> states = env.getStates();
 
-        DMatrixRMaj graph = new DMatrixRMaj(states.size(), states.size());
+        DMatrixRMaj graph = new DMatrixRMaj(states.size()+1, states.size()+1);
         double valueone= 1;
         for (Long source : states) {
             // i have to consider if -1 is a state

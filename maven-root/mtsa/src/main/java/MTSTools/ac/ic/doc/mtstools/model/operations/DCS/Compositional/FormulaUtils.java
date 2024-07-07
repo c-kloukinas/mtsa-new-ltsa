@@ -1,37 +1,39 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
 import MTSSynthesis.ar.dc.uba.model.condition.*;
+import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import MTSSynthesis.controller.model.ControllerGoal;
+import ltsa.lts.CompactState;
 
-import java.util.HashSet;
+import java.util.*;
 
 public class FormulaUtils {
 
 
-    public static Formula copyFormula(Formula formulaToCopy) {
+    public static Formula copyFormula(Formula formulaToCopy, Set<Fluent> fluentsCopy) {
+        Formula result = null;
 
         if(isAndFormula(formulaToCopy)){
             Formula leftFormula = ((AndFormula) formulaToCopy).getLeftFormula();
             Formula rightFormula = ((AndFormula) formulaToCopy).getRightFormula();
-            Formula result = new AndFormula(copyFormula(leftFormula), copyFormula(rightFormula));
-            return result;
+            result = new AndFormula(copyFormula(leftFormula, fluentsCopy), copyFormula(rightFormula, fluentsCopy));
         } else if (isOrFormula(formulaToCopy)) {
             Formula leftFormula = ((OrFormula) formulaToCopy).getLeftFormula();
             Formula rightFormula = ((OrFormula) formulaToCopy).getRightFormula();
-            Formula result = new OrFormula(copyFormula(leftFormula), copyFormula(rightFormula));
-            return result;
+            result = new OrFormula(copyFormula(leftFormula, fluentsCopy), copyFormula(rightFormula, fluentsCopy));
 
         } else if (isNotFormula(formulaToCopy)) {
-            Formula result = new NotFormula(copyFormula(formulaToCopy));
-            return result;
+            result = new NotFormula(copyFormula(formulaToCopy, fluentsCopy));
         } else if(isFluentPropositionalVariable(formulaToCopy)){
-            Formula result = new FluentPropositionalVariable(
+            result = new FluentPropositionalVariable(
                     new FluentImpl(((FluentPropositionalVariable) formulaToCopy).getName(),
                             new HashSet<>( ((FluentPropositionalVariable) formulaToCopy).getFluent().getInitiatingActions()),
                             new HashSet<>( ((FluentPropositionalVariable) formulaToCopy).getFluent().getTerminatingActions()),
                             false)
             );
+            fluentsCopy.add(((FluentPropositionalVariable) result).getFluent());
         }
-        return formulaToCopy;
+        return result;
     }
 
     private static boolean isFluentPropositionalVariable(Formula formulaToCopy) {
@@ -48,5 +50,95 @@ public class FormulaUtils {
 
     private static boolean isAndFormula(Formula formulaToCopy) {
         return formulaToCopy.getClass().getSimpleName().equals("AndFormula");
+    }
+
+    /**
+     *
+     * @param goal
+     * @return set of strings according relevant labels into formula's fluentImpl
+     */
+    public static Set<String> getRelevantLabelsFrom(ControllerGoal<String> goal) {
+
+        Set<String> relevantLabels = new HashSet<>();
+        for(Fluent fluent : goal.getFluents()){
+            Set<Symbol> initiatingActions = fluent.getInitiatingActions();
+            relevantLabels.addAll(Utils.symbolToString(initiatingActions));
+        }
+        return relevantLabels;
+    }
+
+    /**
+     * @param machine
+     * @param goal
+     * @param translator
+     * @return
+     */
+    public static ControllerGoal<String> adaptGoal(CompactState machine, ControllerGoal<String> goal, Vector<HashMap<String, String>> translator) throws CloneNotSupportedException {
+
+        ControllerGoal<String> resultGoal = (ControllerGoal<String>) goal.clone();
+
+        List<Formula> adaptedGuarantees = new ArrayList<>();
+        Set<Fluent> adaptedFluents = new HashSet<>();
+
+        for(Formula originalGuarantee : goal.getGuarantees()){
+            Formula projectedGuarantee = projectFormulaAndFluents(originalGuarantee, machine, adaptedFluents, translator);
+            assert projectedGuarantee != null;
+            adaptedGuarantees.add(projectedGuarantee);
+        }
+        resultGoal.setGuarantees(adaptedGuarantees);
+        resultGoal.setFluents(adaptedFluents);
+
+        for(Fluent fluent : adaptedFluents){
+            Set<Symbol> actionsToErase = new HashSet<>();
+            Set<Symbol> terminatingActions = fluent.getTerminatingActions();
+            for(Symbol terminatingAction : terminatingActions){
+                if(!machine.getAlphabetV().contains(terminatingAction.toString()))
+                    actionsToErase.add(terminatingAction);
+            }
+            terminatingActions.removeAll(actionsToErase);
+        }
+        return resultGoal;
+    }
+
+    private static Formula projectFormulaAndFluents(Formula formula,
+                                                    CompactState machine,
+                                                    Set<Fluent> adaptedFluents,
+                                                    Vector<HashMap<String, String>> translator){
+
+
+        if(isAndFormula(formula)) {
+            Formula leftFormula = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), machine, adaptedFluents, translator);
+            Formula rightFormula = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), machine, adaptedFluents, translator);
+            return new AndFormula(leftFormula, rightFormula);
+        }else{
+
+            if(isFluentPropositionalVariable(formula)) {
+                Fluent atomicFluent = ((FluentPropositionalVariable) formula).getFluent();
+                boolean fluentHasAction = true;
+
+                Set<Symbol> fluentInitiatingActions = atomicFluent.getInitiatingActions();
+
+                Set<String> fluentInitiatingActionsStr = Utils.symbolToString(fluentInitiatingActions);
+                Set<String> translatedInitiatingActions = Utils.translateFromOriginalSet(fluentInitiatingActionsStr, translator);
+
+                Set<String> machineAlphabet = new HashSet<>(machine.getAlphabetV());
+                fluentHasAction = machineAlphabet.containsAll(translatedInitiatingActions);
+
+                if(!fluentHasAction)
+                    return Formula.TRUE_FORMULA;
+
+                Set<String> fluentTerminatingActionsStr = Utils.symbolToString(atomicFluent.getTerminatingActions());
+                Set<String> translatedTerminatingActions = Utils.translateFromOriginalSet(fluentTerminatingActionsStr, translator);
+
+                FluentPropositionalVariable fluentToAdd = new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(),
+                        Utils.stringToSymbol(translatedInitiatingActions),
+                        Utils.stringToSymbol(translatedTerminatingActions), false));
+                adaptedFluents.add(fluentToAdd.getFluent());
+                return fluentToAdd;
+
+            }else{
+                return Formula.TRUE_FORMULA;
+            }
+        }
     }
 }
