@@ -7,6 +7,7 @@ import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
 
 import java.util.*;
+import static org.junit.Assert.*;
 
 public class SubSystemSelectionHeuristics {
 
@@ -28,8 +29,8 @@ public class SubSystemSelectionHeuristics {
         }else{
             int countMachines = 0;
             for(CompactState machine : machines){
-                Set<String> machineAlphabetActive = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
-                //Vector<String> machineAlphabetActive = machine.getAlphabetV();
+                //Set<String> machineAlphabetActive = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
+                Vector<String> machineAlphabetActive = machine.getAlphabetV();
 
                 if(countMachines < i){
                     machinesToCompose.add(machine);
@@ -93,15 +94,17 @@ public class SubSystemSelectionHeuristics {
                 }
             }
         }
+        assertTrue("Candidates should be a machines selection", machines.containsAll(minCandidate));
 
         // now i have to extract localLabels from minStatesOfCandidate
-        Set<String> totalAlphabet = new HashSet<>();
         Set<String> sharedAlphabet = new HashSet<>();
         Set<String> localAlphabet = new HashSet<>();
 
         for(CompactState machine : minCandidate){
-            sharedAlphabet.addAll(List.of(machine.getAlphabet()));
-            localAlphabet.addAll(List.of(machine.getAlphabet()));
+            sharedAlphabet.addAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine)));
+            localAlphabet.addAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine)));
+            //sharedAlphabet.addAll(machine.getAlphabetV());
+            //localAlphabet.addAll(machine.getAlphabetV());
         }
 
         for(CompactState machine : machines){
@@ -109,18 +112,16 @@ public class SubSystemSelectionHeuristics {
                 localAlphabet.removeAll(machine.getAlphabetV());
             }
         }
-        sharedAlphabet.removeAll(localAlphabet);
-        totalAlphabet.addAll(sharedAlphabet);
-        totalAlphabet.addAll(localAlphabet);
 
-        Vector<String> totalAlphabetV = new Vector<>(totalAlphabet);
+        Vector<String> sharedAlphabetV = new Vector<>(sharedAlphabet);
         Vector<String> localAlphabetV = new Vector<>(localAlphabet);
 
-        return new Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>>(new Vector<>(minCandidate), new Pair(totalAlphabetV, localAlphabetV));
+        return new Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>>(new Vector<>(minCandidate), new Pair(sharedAlphabetV, localAlphabetV));
 
     }
 
-    private static long getLocalEventsNumberOfCompositionCandidate(Set<CompactState> candidates, Vector<CompactState> machines) {
+    private static long getLocalEventsNumberOfCompositionCandidate(Set<CompactState> candidates,
+                                                                   Vector<CompactState> machines) {
         // now i have to extract localLabels from minStatesOfCandidate
         Set<String> totalAlphabet = new HashSet<>();
         Set<String> sharedAlphabet = new HashSet<>();
@@ -128,20 +129,19 @@ public class SubSystemSelectionHeuristics {
 
 
         for(CompactState machine : candidates){
-            Set<String> machineAlphabet = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
+            Vector<String> machineAlphabet = machine.getAlphabetV();
+            //Set<String> machineAlphabet = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
             sharedAlphabet.addAll(machineAlphabet);
             localAlphabet.addAll(machineAlphabet);
         }
 
         for(CompactState machine : machines){
             if(!candidates.contains(machine)){
-                Set<String> machineAlphabet = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
+                Vector<String> machineAlphabet = machine.getAlphabetV();
+                //Set<String> machineAlphabet = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
                 localAlphabet.removeAll(machineAlphabet);
             }
         }
-        sharedAlphabet.removeAll(localAlphabet);
-        totalAlphabet.addAll(sharedAlphabet);
-        totalAlphabet.addAll(localAlphabet);
         return localAlphabet.size();
     }
 

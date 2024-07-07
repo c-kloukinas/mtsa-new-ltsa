@@ -510,6 +510,8 @@ public class SyntEquivalence {
                     if(!classIndex.equals(dstClass) || !localAlphabet.contains(label) || translatedControllableLabels.contains(label)){
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
+                        if(classIndex.equals(dstClass))
+                            System.currentTimeMillis();
                     }else{
                         String translatedLabel = "c_" + label;
                         translatorControllable.put(translatedLabel, label);
