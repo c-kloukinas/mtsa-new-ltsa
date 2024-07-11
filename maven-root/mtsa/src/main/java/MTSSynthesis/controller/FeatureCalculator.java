@@ -52,7 +52,11 @@ public class FeatureCalculator<S, A> {
                 row.add(child.toString());
 
                 GRRank rank = plantStatesToRanking.get(state);
-                row.add("\""+rank.toString()+"\"");
+                if(rank == null) {
+                    row.add("null");
+                }else{
+                    row.add("\""+ rank +"\"");
+                }
 
                 String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
                 row.add("\""+Arrays.toString(stateRoles)+"\"");

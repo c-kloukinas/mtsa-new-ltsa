@@ -26,6 +26,7 @@ public class ModelExplorerContext {
 	// plant state numbers to component state numbers
 	public HashMap<Integer, int[]> statesToComponentStates = new HashMap<>();
 	public void addStateToComponentSubmachines(int state, int[] componentStates, CompactState[] components) {
+		// TODO refactor
 		// the last index of componentStates is the action number so we don't want to include it
 		componentStates = java.util.Arrays.copyOf(componentStates, componentStates.length - 1);
 
