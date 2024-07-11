@@ -61,14 +61,8 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			
 			result.removeUnreachableStates();
 
-			// Feature calculator for NN learning
-			// save rank information of each state for NN training
-			HashMap<StrategyState<S, Integer>, GRRank> rankMap = new HashMap<>();
-			for (StrategyState<S, Integer> state : strategy.getStates()) {
-				GRRank stateRank = (GRRank) grSolver.getRank(state);
-				rankMap.put(state, stateRank);
-			}
-			FeatureCalculator<S, A> featureCalculator = new FeatureCalculator<>(plant, goal, rankMap, controller);
+			// Feature calculator for ML // TODO refactor maybe
+			FeatureCalculator<S, A> featureCalculator = new FeatureCalculator<>(plant, goal, grSolver, controller);
 			featureCalculator.outputCsvWithFeatures();
 
 			return result;

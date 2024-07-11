@@ -1,5 +1,6 @@
 package MTSSynthesis.controller.gr;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -242,6 +243,14 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
     @Override
     public Rank getRank(StrategyState<S, Integer> strategyState) {
         return this.getRankSystem().getRank(strategyState);
+    }
+
+    public ArrayList<Rank> getAllRanks(S plantState) {
+        ArrayList<Rank> ranks = new ArrayList<Rank>();
+        for (int i = 1; i <= getGRGoal().getGuaranteesQuantity(); i++) {
+            ranks.add(this.getRankSystem().getRank(new StrategyState<S, Integer>(plantState, i)));
+        }
+        return ranks;
     }
 
     @Override

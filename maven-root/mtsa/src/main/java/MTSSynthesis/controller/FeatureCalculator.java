@@ -1,8 +1,10 @@
 package MTSSynthesis.controller;
 
+import MTSSynthesis.controller.gr.GRGameSolver;
 import MTSSynthesis.controller.gr.GRRank;
 import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.ControllerGoal;
+import MTSSynthesis.controller.model.Rank;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
@@ -19,19 +21,15 @@ public class FeatureCalculator<S, A> {
     private final Map<Integer, String[]> plantStatesToComponentsSubmachines;
     private final CompactState[] plantComponents;
     private final Map<Integer, int[]> plantStatesToComponentStates;
-    private final HashMap<S, GRRank> plantStatesToRanking;
     private final List<List<String>> outputInfo;
+    private final GRGameSolver<S> grSolver;
 
     private List<String> features = new ArrayList<>();
 
-    public FeatureCalculator(MTS<S, A> plant_mts, ControllerGoal<A> goal, HashMap<StrategyState<S, Integer>, GRRank> rankMap, CompactState controller) {
+    public FeatureCalculator(MTS<S, A> plant_mts, ControllerGoal<A> goal, GRGameSolver<S> grSolver, CompactState controller) {
         this.plant = (MTSImpl<S, A>) plant_mts;
         this.goal = goal;
-
-        this.plantStatesToRanking = new HashMap<>();
-        for (StrategyState<S, Integer> strategyState : rankMap.keySet()) {
-            this.plantStatesToRanking.put(strategyState.getState(), rankMap.get(strategyState));
-        }
+        this.grSolver = grSolver;
 
         this.plantStatesToComponentsSubmachines = plant.statesToComponentsSubmachines;
         this.plantComponents = plant.components;
@@ -42,6 +40,28 @@ public class FeatureCalculator<S, A> {
         List<List<String>> rows = new ArrayList<>();
 
         for (S state : plant.getStates()){
+
+            if (plant.getTransitions(state, MTS.TransitionType.REQUIRED).isEmpty()) { // deadlock states
+                // TODO make a method to create a row
+                List<String> row = new ArrayList<>();
+                row.add(state.toString());
+                row.add("null"); // action
+                row.add("null"); // child
+                ArrayList<Rank> ranks = grSolver.getAllRanks(state);
+                if(ranks == null) {
+                    row.add("[]");
+                }else{
+                    row.add("\""+ ranks +"\"");
+                }
+                String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
+                row.add("\""+Arrays.toString(stateRoles)+"\"");
+                row.add("null"); // abstract_action
+                row.add("null"); // abstract_child
+                row.add("\""+Arrays.toString(plantStatesToComponentStates.get(state.hashCode()))+"\"");
+                row.add("null"); // child_comp_states
+                rows.add(row);
+            }
+
             for (Pair<A, S> transition : plant.getTransitions(state, MTS.TransitionType.REQUIRED)) {
                 List<String> row = new ArrayList<>();
                 row.add(state.toString());
@@ -51,11 +71,11 @@ public class FeatureCalculator<S, A> {
                 row.add(action.toString());
                 row.add(child.toString());
 
-                GRRank rank = plantStatesToRanking.get(state);
-                if(rank == null) {
-                    row.add("null");
+                ArrayList<Rank> ranks = grSolver.getAllRanks(child);;
+                if(ranks == null) {
+                    row.add("[]");
                 }else{
-                    row.add("\""+ rank +"\"");
+                    row.add("\""+ ranks +"\"");
                 }
 
                 String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
