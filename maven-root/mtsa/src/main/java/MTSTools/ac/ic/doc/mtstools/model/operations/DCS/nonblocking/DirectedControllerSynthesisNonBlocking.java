@@ -174,7 +174,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         if(mode == HeuristicMode.TrainedAgent){
             heuristic = new FeatureBasedExplorationHeuristic<>(this);
         } else {
-            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+            // heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+            // 'CompleteFrontierExplorationHeuristic' no usa la Open Queue, le deja a la heuristica manejar la cola
+            heuristic = new CompleteFrontierExplorationHeuristic<>(this, mode);
         }
     }
 
