@@ -8,7 +8,8 @@ const TRUE = 1
 const FALSE = 0
 
 //check that g11 states that decide start and hgrant_0 should be 1 at the start
-//TODO: hay que agregar liveness (guarantee) de []<>(s==0 || s==1)
+//TODO: hay que agregar liveness (guarantee) de []
+(s==0 || s==1)
 //TODO: hay que agregar liveness (assumption) de []<>(s==0 || s==2)
 //TODO: la realidad es que amba no tiene mucho sentido con un único master
 

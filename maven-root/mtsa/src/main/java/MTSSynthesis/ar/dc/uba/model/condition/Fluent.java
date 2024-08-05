@@ -36,4 +36,7 @@ public interface Fluent {
 	public Set<Symbol> getTerminatingActions();
 
 
+	void setInitiatingActions(Set<Symbol> translatedInitiatingActions);
+
+	void setTerminatingActions(Set<Symbol> stringToSymbol);
 }

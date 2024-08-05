@@ -129,6 +129,10 @@ public class Statistics {
         return "";
     }
 
+    public String toString() {
+        return "Elapsed in Comp. Synthesis: " + (ended - started) + " ms\n" +
+                        "Elapsed in Transitive Closure: " + accumTransitiveClosure + " ms\n";
+    }
 
 
     /** Returns tab separated values with statistic data (expanded, evaluated, revisited, used, elapsed).*/

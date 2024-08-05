@@ -13,6 +13,10 @@ public class FormulaUtils {
     public static Formula copyFormula(Formula formulaToCopy, Set<Fluent> fluentsCopy) {
         Formula result = null;
 
+        if(formulaToCopy.equals(Formula.TRUE_FORMULA))
+            return Formula.TRUE_FORMULA;
+        if(formulaToCopy.equals(Formula.FALSE_FORMULA))
+            return Formula.FALSE_FORMULA;
         if(isAndFormula(formulaToCopy)){
             Formula leftFormula = ((AndFormula) formulaToCopy).getLeftFormula();
             Formula rightFormula = ((AndFormula) formulaToCopy).getRightFormula();
@@ -21,7 +25,6 @@ public class FormulaUtils {
             Formula leftFormula = ((OrFormula) formulaToCopy).getLeftFormula();
             Formula rightFormula = ((OrFormula) formulaToCopy).getRightFormula();
             result = new OrFormula(copyFormula(leftFormula, fluentsCopy), copyFormula(rightFormula, fluentsCopy));
-
         } else if (isNotFormula(formulaToCopy)) {
             result = new NotFormula(copyFormula(formulaToCopy, fluentsCopy));
         } else if(isFluentPropositionalVariable(formulaToCopy)){
@@ -105,7 +108,18 @@ public class FormulaUtils {
                                                     Set<Fluent> adaptedFluents,
                                                     Vector<HashMap<String, String>> translator){
 
+        if(isAndFormula(formula)){
+            Formula leftFormula = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), machine, adaptedFluents, translator);
+            Formula rightFormula = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), machine, adaptedFluents, translator);
+            return new AndFormula(leftFormula, rightFormula);
+        } else if (isOrFormula(formula)) {
+            Formula leftFormula = projectFormulaAndFluents(((OrFormula) formula).getLeftFormula(), machine, adaptedFluents, translator);
+            Formula rightFormula = projectFormulaAndFluents(((OrFormula) formula).getRightFormula(), machine, adaptedFluents, translator);
+            return new OrFormula(leftFormula, rightFormula);
 
+        } else if (isNotFormula(formula)) {
+            return new NotFormula(copyFormula(formula, adaptedFluents));
+        }
         if(isAndFormula(formula)) {
             Formula leftFormula = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), machine, adaptedFluents, translator);
             Formula rightFormula = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), machine, adaptedFluents, translator);

@@ -10,6 +10,7 @@ import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
 
+import java.io.PrintWriter;
 import java.util.*;
 
 public class Utils {
@@ -130,4 +131,27 @@ public class Utils {
         return compState;
     }
 
+    public static Map<Integer, Map<Integer, Integer>> sensePlantArchitecture(CompositeState compositeState, PrintWriter writer) {
+
+        Vector<CompactState> machines = compositeState.getMachines();
+        Map<Integer, Map<Integer, Integer>> commonCounts = new HashMap<>();
+        Map<Integer, Map<Integer, Set<String>>> commonCountsAlphabet = new HashMap<>();
+
+        // Compare each machine with every other machine
+        for (int i = 0; i < machines.size(); i++) {
+            commonCounts.putIfAbsent(i, new HashMap<>());
+            commonCountsAlphabet.putIfAbsent(i, new HashMap<>());
+            for (int j = 0; j < machines.size(); j++) {
+                Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
+                commonAlphabets.retainAll(machines.get(j).getAlphabetV());
+                commonCounts.get(i).put(j, commonAlphabets.size());
+                commonCountsAlphabet.get(i).put(j, commonAlphabets);
+//                commonCounts.put((i+1) + " and " + (j+1), commonAlphabets.size());
+            }
+        }
+
+        return commonCounts;
+
+
+    }
 }

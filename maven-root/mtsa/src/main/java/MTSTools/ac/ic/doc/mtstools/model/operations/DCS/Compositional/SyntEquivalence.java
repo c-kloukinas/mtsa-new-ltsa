@@ -86,8 +86,10 @@ public class SyntEquivalence {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 15;
+        int i = 10;
+        boolean partitionHappens = false;
         while(i>0){
+            partitionHappens = false;
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
                     stablePartitionReached
@@ -99,9 +101,11 @@ public class SyntEquivalence {
                                     controllableActions,
                                     localLabels,
                                     allInitiatingActions);
-
+                    partitionHappens = (stablePartitionReached || partitionHappens);
                 }
             }
+            if(!partitionHappens)
+                break;
             i--;
         }
 

@@ -30,6 +30,7 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 	/* (non-Javadoc)
 	 * @see controller.LTSControllerSynthesiser#synthesise(ac.ic.doc.mtstools.model.MTS, controller.model.ControllerGoal)
 	 */
+
 	@Override
 	public MTS<StrategyState<S, Integer>, A> synthesiseGR(MTS<S, A> plant, ControllerGoal<A> goal) {
 
@@ -49,15 +50,16 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			gSolver = new PerfectInfoGRGameSolver<S>(game, system);
 			solver = gSolver;
 		}
-		
+
 		solver.solveGame();
+
 		if (solver.isWinning(plant.getInitialState())) {
 			Strategy<S, Integer> strategy = solver.buildStrategy();
 			//TODO refactor permissive
 			GRGameSolver<S> grSolver = (GRGameSolver<S>) gSolver;
 			Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = grSolver.getWorseRank();
 			MTS<StrategyState<S, Integer>, A> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
-			
+
 			result.removeUnreachableStates();
 			return result;
 		} else {

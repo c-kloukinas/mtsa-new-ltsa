@@ -81,7 +81,7 @@ public class LocalSynt {
                                     LTSOutput output) {
 
 
-        List<Formula> projectedGuarantees = new ArrayList<>();
+        /* List<Formula> projectedGuarantees = new ArrayList<>();
         for(Formula guarantee : goal.getGuarantees()){
             Formula projectedFormula = projectFormula(guarantee, machineToControl, localAlphabet, totalAlphabet, totalTranslator, goal, output);
             projectedGuarantees.add(projectedFormula);
@@ -99,7 +99,9 @@ public class LocalSynt {
             }
         }
 
-        for(Fluent fluent : projectedFluents){
+         */
+
+        for(Fluent fluent : goal.getFluents()){
             Set<Symbol> actionsToErase = new HashSet<>();
             Set<Symbol> terminatingActions = fluent.getTerminatingActions();
             for(Symbol terminatingAction : terminatingActions){
@@ -108,7 +110,6 @@ public class LocalSynt {
             }
             terminatingActions.removeAll(actionsToErase);
         }
-        goal.setFluents(projectedFluents);
 
         Set<String> newControllableActions = new HashSet<String>(translatedControllableLabels);
         /**  I want to set new controllable actions **/
@@ -226,6 +227,7 @@ public class LocalSynt {
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
         goal.setPermissive(true);
         MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
+
 
         if(synthesised==null){
             return null;

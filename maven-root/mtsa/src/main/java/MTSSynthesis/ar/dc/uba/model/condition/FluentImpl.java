@@ -15,8 +15,8 @@ import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 public class FluentImpl implements Fluent {
 
 	private String name;
-	private Set<Symbol> initiatingActions;
-	private Set<Symbol> terminatingActions;
+	public Set<Symbol> initiatingActions;
+	public Set<Symbol> terminatingActions;
 	private boolean initialValue;
 
 	public FluentImpl(String name, Set<Symbol> initiatingActions,
@@ -50,6 +50,10 @@ public class FluentImpl implements Fluent {
 	public Set<Symbol> getTerminatingActions() {
 		return this.terminatingActions;
 	}
+
+	@Override
+	public void setInitiatingActions(Set<Symbol> actions) { this.initiatingActions = actions; }
+	public void setTerminatingActions(Set<Symbol> actions) { this.terminatingActions = actions; }
 
 	@Override
 	public boolean isInitialValue() {

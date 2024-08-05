@@ -380,13 +380,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             Set<Compostate<State, Action>> c;
 
             if(!canBeWinningLoop(loop)){
-                c = findNewErrors();
-                if(c.size()>0) propagateError(c, null);
+                /* c = findNewErrors();
+                if(c.size()>0) propagateError(c, null); */
             }else{
                 c = findNewGoals();
                 if(c.size()==0){
-                    c = findNewErrors();
-                    if(c.size()>0 && !isError(initial)) propagateError(c, null);
+                    /* c = findNewErrors();
+                    if(c.size()>0 && !isError(initial)) propagateError(c, null); */
                 }else{
                     propagateGoal(c, null);
                 }
