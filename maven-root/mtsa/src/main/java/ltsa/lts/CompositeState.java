@@ -168,7 +168,7 @@ public class CompositeState{
 		// }
 	}
 
-	public void applyOperations(LTSOutput output, Statistics...stats) {
+	public void applyOperations(LTSOutput output, Statistics...stats) throws Exception {
 		if (this.makeComponent) {
 			applyHiding();
 			TransitionSystemDispatcher.makeComponentModel(this, output);
@@ -215,10 +215,11 @@ public class CompositeState{
         }
         if (isHeuristic) {
 			try {
-				TransitionSystemDispatcher.CompositionalApproach(this, output);
+				TransitionSystemDispatcher.CompositionalApproach(this, output, stats);
 			} catch (Exception e) {
 				throw new RuntimeException(e);
 			}
+
 			// TransitionSystemDispatcher.hcs(this, output, stats);
         	applyHiding();
         }

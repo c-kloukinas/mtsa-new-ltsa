@@ -8,6 +8,8 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.Transition;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.LogFormatter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -20,6 +22,9 @@ import org.javatuples.Triplet;
 
 import java.io.PrintWriter;
 import java.util.*;
+import java.util.logging.ConsoleHandler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPathsWithMatrix;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.removeUnusedActions;
@@ -55,8 +60,24 @@ public class CompositionalApproach<State, Action> {
     private Map<String, String> translatorControllable = new HashMap<>();
     private boolean checkRealizability = false;
 
-    public void synthesize(CompositeState compositeState, LTSOutput output) throws Exception {
+    /** Logger */
+    private final Logger logger = Logger.getLogger(CompositionalApproach.class.getName());
 
+    public void synthesize(CompositeState compositeState, LTSOutput output) throws Exception {
+        //LOGGER
+        //set logger formatter for more control over logs
+        logger.setUseParentHandlers(false);
+        ConsoleHandler handler = new ConsoleHandler();
+        LogFormatter formatter = new LogFormatter();
+        handler.setFormatter(formatter);
+        logger.addHandler(handler);
+        //Sets the minimum level required for messages to be logged
+        // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
+        // we use fine/finer/finest to log exploration info
+        logger.setLevel(Level.FINEST);
+        handler.setLevel(Level.FINEST);
+
+        //
 
         PrintWriter writer = new PrintWriter("/home/hernan/Escritorio/output.txt");
         Statistics statistics = new Statistics();
@@ -71,7 +92,7 @@ public class CompositionalApproach<State, Action> {
         HashSet<String> translatedControllableLabels = new HashSet<String>(controllableLabels);
 
         if (Utils.checkCorrectGoal(goal)) {
-            output.outln("Not correct goal.");
+            System.out.print("Not correct goal." + "\n");
             return;
         };
 
@@ -79,8 +100,8 @@ public class CompositionalApproach<State, Action> {
         // Map<Integer, Map<Integer, Integer>> commonAlphabet = Utils.sensePlantArchitecture(compositeState, writer);
         //compositeState.compose(output);
 
-        output.outln("\n\n");
-        output.outln("--------");
+        System.out.print("\n\n");
+        System.out.print("--------" + "\n");
 
         /* Statistics */
         Vector<CompactState> machines = new Vector<>(compositeState.getMachines());
@@ -104,15 +125,15 @@ public class CompositionalApproach<State, Action> {
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2);
-            // Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "maxL");
+            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "maxL");
 
             /* Statistics */
 
-            output.outln("\n\n");
-            output.outln("--------");
-            output.outln(k + " composition:\n");
+            System.out.print("\n\n");
+            System.out.print("--------" + "\n");
+            System.out.print(k + " composition:\n");
             for(CompactState machine : subsys.getFirst()){
-                output.outln(machine.getName() + " - " + machine.maxStates + "\n");
+                System.out.print(machine.getName() + " - " + machine.maxStates + "\n");
             }
             /* Statistics */
 
@@ -125,7 +146,7 @@ public class CompositionalApproach<State, Action> {
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
 
             /* Statistics */
-            output.outln("Composition: " + composedSubSys.composition.maxStates + " states" + "\n");
+            System.out.print("Composition: " + composedSubSys.composition.maxStates + " states" + "\n");
             /* Statistics */
 
             /** Applying Local Synthesis **/
@@ -135,39 +156,75 @@ public class CompositionalApproach<State, Action> {
 
             ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator);
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
+
+            PrintTransitions pt = new PrintTransitions(localController);
+            String fsppt = pt.getFSP(999999);
+
             if(localController==null){
-                output.outln("There is no solution for local Controller");
+                System.out.print("There is no solution for local Controller" + "\n");
                 statistics.end();
                 writer.close();
                 return;
             }
 
             /* Statistics */
-            output.outln("Local Controller: " + localController.maxStates + " states" + "\n");
+            System.out.print("Local Controller: " + localController.maxStates + " states" + "\n");
             /* Statistics */
 
             goal = (ControllerGoal<String>) originalGoal.clone();
-            controlled.add(localController);
 
-            if(lastIteration)
-                break;
+
+
+            if(lastIteration) {
+                composedSubSys.compose(output);
+                HashSet<String> newControllables = new HashSet<>(adaptedGoal.getControllableActions());
+                newControllables.addAll(translatorControllable.keySet());
+                adaptedGoal.setControllableActions(newControllables);
+                CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
+                PrintTransitions pt2 = new PrintTransitions(synthesised);
+                String fsppt2 = pt.getFSP(999999);
+
+
+
+
+
+                Vector<CompactState> newMachines = new Vector<>();
+                newMachines.add(synthesised);
+
+
+                Vector<CompactState> newControlled = new Vector<CompactState>();
+                removeFakeControllableLoops(controlled, newControlled);
+                newMachines.addAll(controlled);
+
+                for(CompactState cs : controlled){
+                    pt2 = new PrintTransitions(cs);
+                    fsppt2 = pt2.getFSP(999999);
+                    System.currentTimeMillis();
+                }
+
+                compositeState.setMachines(newMachines);
+                compositeState.compose(output);
+                return;
+            }else{
+                controlled.add(localController);
+            }
 
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
             int countTransitions = Utils.countTransitions(localControllerMTS);
             localControllerMTS.removeAction("tau");
 
             statistics.startTransitiveClosure();
-            output.outln("controllable path paths method with " + localControllerMTS.getStates().size() + " states and "+ countTransitions + " transitions.");
+            System.out.print("controllable path paths method with " + localControllerMTS.getStates().size() + " states and "+ countTransitions + " transitions."+ "\n");
             long started = System.currentTimeMillis();
 
             // sourceWithLabel has one key for each lts state
             // if one state has not predecessor, it will have an empty hashmap as value
             sourceWithLabel = TransitiveClosureUtils.getPredecessors(localControllerMTS);
             long end = System.currentTimeMillis();
-            output.outln("controllable path method finishes in " + (end-started) + "ms");
+            System.out.print("controllable path method finishes in " + (end-started) + "ms"+ "\n");
 
 
-            output.outln("Starting uncontrollable paths method with " + localControllerMTS.getStates().size() + " states.");
+            System.out.print("Starting uncontrollable paths method with " + localControllerMTS.getStates().size() + " states."+ "\n");
             started = System.currentTimeMillis();
 
             // i want to check uncontrollable and local paths between states
@@ -178,7 +235,7 @@ public class CompositionalApproach<State, Action> {
             allowedLabels.removeAll(relevantLabelsFromFormula);
             existUncontrollableLocalPathMatrix = searchPathsWithMatrix(localControllerMTS, allowedLabels, output);
             end = System.currentTimeMillis();
-            output.outln("findPaths method finishes in " + (end-started) + "ms");
+            System.out.print("findPaths method finishes in " + (end-started) + "ms" + "\n");
             statistics.endTransitiveClosure();
 
             long init = System.currentTimeMillis();
@@ -195,7 +252,7 @@ public class CompositionalApproach<State, Action> {
             minimisedEnv.removeUnreachableStates();
             statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimisedEnv, translatorControllable);
 
-            output.outln("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
+            System.out.print("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
             long endT = System.currentTimeMillis();
             long total = (endT-init);
 
@@ -223,9 +280,9 @@ public class CompositionalApproach<State, Action> {
 
         /** synthesise final composed plant **/
         assertFalse("Machines vector should have only one element.", machines.size()>1);
-        output.outln("Realizability checking ended");
+        System.out.print("Realizability checking ended \n");
         statistics.end();
-        output.outln(statistics.toString());
+        System.out.print(statistics.toString() + "\n");
         /** **/
 
 
@@ -264,7 +321,7 @@ public class CompositionalApproach<State, Action> {
 
             CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, goal, output);
             assertNotNull(synthesised);
-            output.outln("Controller [" + synthesised.states.length + "] generated successfully.");
+            System.out.print("Controller [" + synthesised.states.length + "] generated successfully. \n");
 
             // compositeState is prepared for testing against Check machine
             newControlled.clear();
@@ -272,7 +329,7 @@ public class CompositionalApproach<State, Action> {
             compositeState.setMachines(newControlled);
             compositeState.compose(output);
             statistics.end();
-            output.outln(statistics.toString());
+            System.out.print(statistics.toString() + "\n");
 
         }
         /** **/

@@ -202,7 +202,11 @@ public class TransitionSystemDispatcher {
      */
     public static void applyComposition(CompositeState toCompose, LTSOutput ltsOutput, Statistics ...stats) {
         compose(toCompose, ltsOutput);
-        toCompose.applyOperations(ltsOutput, stats);
+        try {
+            toCompose.applyOperations(ltsOutput, stats);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
 
         // switch old actions to actions without old after having the winning
         // game
@@ -2510,10 +2514,9 @@ public class TransitionSystemDispatcher {
         return ControlStackSynthesiser.synthesiseControlStack(cStackDef, output);
     }
 
-    public static void CompositionalApproach(CompositeState compositeState, LTSOutput output) throws Exception {
+    public static void CompositionalApproach(CompositeState compositeState, final LTSOutput output, Statistics[] stats) throws Exception {
         CompositionalApproach compositionalApproachSynthesizer = new CompositionalApproach();
         compositionalApproachSynthesizer.synthesize(compositeState, output);
-
     }
 
 
