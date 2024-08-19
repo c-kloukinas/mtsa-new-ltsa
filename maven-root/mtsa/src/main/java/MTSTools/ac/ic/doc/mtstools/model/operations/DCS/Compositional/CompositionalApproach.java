@@ -10,6 +10,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.Transition;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.LogFormatter;
+import com.sun.org.apache.regexp.internal.RE;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -176,6 +177,21 @@ public class CompositionalApproach<State, Action> {
                 adaptedGoal.setSelfLoopsUncontrollable(translatorControllable.keySet());
                 CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
 
+                // synthesised will have all possible translations controllables
+                // TODO: FIX THIS for general translator
+                MTS<Long,String> syntMTS = AutomataToMTSConverter.getInstance().convert(synthesised);
+                for(Map.Entry<Long, BinaryRelation<String, Long>> transition : syntMTS.getTransitions(MTS.TransitionType.REQUIRED).entrySet()){
+                    for(Pair<String, Long> transitionRelation : transition.getValue()){
+                        if(transitionRelation.getFirst().equals("r_1assign.0")){
+                            syntMTS.addTransition(transition.getKey(), "r_0assign.0", transitionRelation.getSecond(), MTS.TransitionType.REQUIRED);
+                        }
+                        if(transitionRelation.getFirst().equals("r_0assign.0")){
+                            syntMTS.addTransition(transition.getKey(), "r_1assign.0", transitionRelation.getSecond(), MTS.TransitionType.REQUIRED);
+                        }
+                    }
+
+                }
+                synthesised = MTSToAutomataConverter.getInstance().convert(syntMTS, "Synt");
 
                 PrintTransitions pt2 = new PrintTransitions(composedSubSys.composition);
                 PrintTransitions ptSynt = new PrintTransitions(synthesised);
