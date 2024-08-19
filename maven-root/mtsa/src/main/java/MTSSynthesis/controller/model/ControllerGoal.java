@@ -36,6 +36,8 @@ public class ControllerGoal<Action> implements Cloneable {
 	private boolean reachability;
 	private Set<Action> marking;
 	private Set<Action> disturbances;
+
+	private Set<String> selfLoopsUncontrollable = new HashSet<>();
 	
 	
 	public ControllerGoal() {
@@ -55,6 +57,8 @@ public class ControllerGoal<Action> implements Cloneable {
 		this.reachability = false;
 		this.marking = new HashSet<>();
 		this.disturbances = new HashSet<>();
+
+		this.selfLoopsUncontrollable = new HashSet<>();
 	}
 	
 	@Override
@@ -86,6 +90,7 @@ public class ControllerGoal<Action> implements Cloneable {
 		clone.reachability = this.reachability;
 		clone.marking = this.marking;
 		clone.disturbances = this.disturbances;
+		clone.selfLoopsUncontrollable = this.selfLoopsUncontrollable;
 		return clone;
 	}
 
@@ -275,6 +280,9 @@ public class ControllerGoal<Action> implements Cloneable {
 	public Set<Action> getDisturbances() {
 		return disturbances;
 	}
+
+	public Set<String> getSelfLoopsUncontrollable(){ return selfLoopsUncontrollable; }
+	public void setSelfLoopsUncontrollable(Set<String> setLoops){ this.selfLoopsUncontrollable = setLoops; }
 
 	public ControllerGoal<Action> copy()
 	{

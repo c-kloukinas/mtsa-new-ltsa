@@ -74,9 +74,10 @@ public class FormulaUtils {
      * @param machine
      * @param goal
      * @param translator
+     * @param translatorControllable
      * @return
      */
-    public static ControllerGoal<String> adaptGoal(CompactState machine, ControllerGoal<String> goal, Vector<HashMap<String, String>> translator) throws CloneNotSupportedException {
+    public static ControllerGoal<String> adaptGoal(CompactState machine, ControllerGoal<String> goal, Vector<HashMap<String, String>> translator, Map<String, String> translatorControllable) throws CloneNotSupportedException {
 
         ControllerGoal<String> resultGoal = (ControllerGoal<String>) goal.clone();
 
@@ -84,7 +85,7 @@ public class FormulaUtils {
         Set<Fluent> adaptedFluents = new HashSet<>();
 
         for(Formula originalGuarantee : goal.getGuarantees()){
-            Formula projectedGuarantee = projectFormulaAndFluents(originalGuarantee, machine, adaptedFluents, translator);
+            Formula projectedGuarantee = projectFormulaAndFluents(originalGuarantee, machine, adaptedFluents, translator, translatorControllable);
             assert projectedGuarantee != null;
             adaptedGuarantees.add(projectedGuarantee);
         }
@@ -106,23 +107,23 @@ public class FormulaUtils {
     private static Formula projectFormulaAndFluents(Formula formula,
                                                     CompactState machine,
                                                     Set<Fluent> adaptedFluents,
-                                                    Vector<HashMap<String, String>> translator){
+                                                    Vector<HashMap<String, String>> translator, Map<String, String> translatorControllable){
 
         if(isAndFormula(formula)){
-            Formula leftFormula = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), machine, adaptedFluents, translator);
-            Formula rightFormula = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), machine, adaptedFluents, translator);
+            Formula leftFormula = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), machine, adaptedFluents, translator, translatorControllable);
+            Formula rightFormula = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), machine, adaptedFluents, translator, translatorControllable);
             return new AndFormula(leftFormula, rightFormula);
         } else if (isOrFormula(formula)) {
-            Formula leftFormula = projectFormulaAndFluents(((OrFormula) formula).getLeftFormula(), machine, adaptedFluents, translator);
-            Formula rightFormula = projectFormulaAndFluents(((OrFormula) formula).getRightFormula(), machine, adaptedFluents, translator);
+            Formula leftFormula = projectFormulaAndFluents(((OrFormula) formula).getLeftFormula(), machine, adaptedFluents, translator, translatorControllable);
+            Formula rightFormula = projectFormulaAndFluents(((OrFormula) formula).getRightFormula(), machine, adaptedFluents, translator, translatorControllable);
             return new OrFormula(leftFormula, rightFormula);
 
         } else if (isNotFormula(formula)) {
             return new NotFormula(copyFormula(formula, adaptedFluents));
         }
         if(isAndFormula(formula)) {
-            Formula leftFormula = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), machine, adaptedFluents, translator);
-            Formula rightFormula = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), machine, adaptedFluents, translator);
+            Formula leftFormula = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), machine, adaptedFluents, translator, translatorControllable);
+            Formula rightFormula = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), machine, adaptedFluents, translator, translatorControllable);
             return new AndFormula(leftFormula, rightFormula);
         }else{
 
@@ -143,6 +144,15 @@ public class FormulaUtils {
 
                 Set<String> fluentTerminatingActionsStr = Utils.symbolToString(atomicFluent.getTerminatingActions());
                 Set<String> translatedTerminatingActions = Utils.translateFromOriginalSet(fluentTerminatingActionsStr, translator);
+
+                /*
+                for(Map.Entry<String, String> translateCont : translatorControllable.entrySet()){
+                    if(fluentTerminatingActionsStr.contains(translateCont.getValue())){
+                        translatedTerminatingActions.add(translateCont.getKey());
+                    }
+                }
+                */
+                translatedTerminatingActions.retainAll(machineAlphabet);
 
                 FluentPropositionalVariable fluentToAdd = new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(),
                         Utils.stringToSymbol(translatedInitiatingActions),

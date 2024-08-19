@@ -470,8 +470,7 @@ public class SyntEquivalence {
                     if(!classIndex.equals(dstClass) || !localAlphabet.contains(label) || translatedControllableLabels.contains(label)){
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
-                        if(classIndex.equals(dstClass))
-                            System.currentTimeMillis();
+
                     }else{
                         String translatedLabel = "c_" + label;
                         translatorControllable.put(translatedLabel, label);
@@ -482,9 +481,6 @@ public class SyntEquivalence {
             }
             classIndex++;
         }
-
-        // if there is a class with no-determinism problem, i must delete self-loop transition
-        
 
         if(initialState!=-1) result.setInitialState(Long.valueOf(initialState));
 

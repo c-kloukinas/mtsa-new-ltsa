@@ -149,12 +149,59 @@ public class CompositionalApproach<State, Action> {
             System.out.print("Composition: " + composedSubSys.composition.maxStates + " states" + "\n");
             /* Statistics */
 
+
             /** Applying Local Synthesis **/
             // translate controllable goal events
             translateControllableLabels(controllableLabels, translatedControllableLabels);
+
+            // translatorControllable is the uncontrollable self-loop renaming
             translatedControllableLabels.addAll(translatorControllable.keySet());
 
-            ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator);
+            ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator, translatorControllable);
+
+            if(lastIteration) {
+                composedSubSys.compose(output);
+                HashSet<String> newControllables = new HashSet<>(adaptedGoal.getControllableActions());
+                newControllables.addAll(translatorControllable.keySet());
+                newControllables.addAll(translatedControllableLabels);
+                adaptedGoal.setControllableActions(newControllables);
+
+                adaptedGoal.setSelfLoopsUncontrollable(translatorControllable.keySet());
+                CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
+
+
+                PrintTransitions pt2 = new PrintTransitions(composedSubSys.composition);
+                PrintTransitions ptSynt = new PrintTransitions(synthesised);
+                String fsppt2 = pt2.getFSP(999999);
+                String fspptSynt = ptSynt.getFSP(999999);
+
+
+
+
+
+                Vector<CompactState> newMachines = new Vector<>();
+                //newMachines.add(synthesised);
+
+                Vector<CompactState> newSynth = new Vector<CompactState>();
+                removeFakeControllableLoops(new Vector<>(Collections.singleton(synthesised)), newSynth);
+                newMachines.addAll(newSynth);
+
+                Vector<CompactState> newControlled = new Vector<CompactState>();
+                removeFakeControllableLoops(controlled, newControlled);
+                newMachines.addAll(controlled);
+
+                for(CompactState cs : controlled){
+                    pt2 = new PrintTransitions(cs);
+                    fsppt2 = pt2.getFSP(999999);
+                    System.currentTimeMillis();
+                }
+
+                compositeState.setMachines(newMachines);
+                compositeState.compose(output);
+                return;
+            }
+
+
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
 
             PrintTransitions pt = new PrintTransitions(localController);
@@ -173,16 +220,18 @@ public class CompositionalApproach<State, Action> {
 
             goal = (ControllerGoal<String>) originalGoal.clone();
 
-
-
             if(lastIteration) {
                 composedSubSys.compose(output);
                 HashSet<String> newControllables = new HashSet<>(adaptedGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
                 adaptedGoal.setControllableActions(newControllables);
                 CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
-                PrintTransitions pt2 = new PrintTransitions(synthesised);
-                String fsppt2 = pt.getFSP(999999);
+
+
+                PrintTransitions pt2 = new PrintTransitions(composedSubSys.composition);
+                PrintTransitions ptSynt = new PrintTransitions(synthesised);
+                String fsppt2 = pt2.getFSP(999999);
+                String fspptSynt = ptSynt.getFSP(999999);
 
 
 
@@ -205,7 +254,8 @@ public class CompositionalApproach<State, Action> {
                 compositeState.setMachines(newMachines);
                 compositeState.compose(output);
                 return;
-            }else{
+            }
+            else{
                 controlled.add(localController);
             }
 

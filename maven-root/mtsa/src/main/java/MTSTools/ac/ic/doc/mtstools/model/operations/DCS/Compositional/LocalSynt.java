@@ -81,48 +81,29 @@ public class LocalSynt {
                                     LTSOutput output) {
 
 
-        /* List<Formula> projectedGuarantees = new ArrayList<>();
-        for(Formula guarantee : goal.getGuarantees()){
-            Formula projectedFormula = projectFormula(guarantee, machineToControl, localAlphabet, totalAlphabet, totalTranslator, goal, output);
-            projectedGuarantees.add(projectedFormula);
-        }
-        goal.setGuarantees(projectedGuarantees);
+        Set<String> newControllableActions = new HashSet<String>();
 
-        Set<Fluent> projectedFluents = new HashSet<>();
-        for(Fluent fluent : goal.getFluents()){
-            for(Formula guarantee : projectedGuarantees){
-                if(guarantee.getClass().getSimpleName().equals("FluentPropositionalVariable")){
-                    if(((FluentPropositionalVariable) guarantee).getFluent().equals(fluent)){
-                        projectedFluents.add(((FluentPropositionalVariable) guarantee).getFluent());
-                    }
-                }
-            }
-        }
-
-         */
-
-        for(Fluent fluent : goal.getFluents()){
-            Set<Symbol> actionsToErase = new HashSet<>();
-            Set<Symbol> terminatingActions = fluent.getTerminatingActions();
-            for(Symbol terminatingAction : terminatingActions){
-                if(!totalAlphabet.contains(terminatingAction.toString()))
-                    actionsToErase.add(terminatingAction);
-            }
-            terminatingActions.removeAll(actionsToErase);
-        }
-
-        Set<String> newControllableActions = new HashSet<String>(translatedControllableLabels);
         /**  I want to set new controllable actions **/
-        totalAlphabet.retainAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl)));
+        // the new controllable actions will be also shared uncontrollable actions
+        newControllableActions.addAll(translatedControllableLabels);
+
+        Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
+        sharedAlphabet.removeAll(localAlphabet);
+        newControllableActions.addAll(sharedAlphabet);
+        goal.setControllableActions(newControllableActions);
+
+        /*
+        totalAlphabet.retainAll(machineToControl.getAlphabetV());
+
+
         Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
         Set<String> uncontrollableLocalAlphabet = new HashSet<>(localAlphabet);
         uncontrollableLocalAlphabet.removeAll(translatedControllableLabels);
         sharedAlphabet.removeAll(uncontrollableLocalAlphabet);
-        newControllableActions.addAll(sharedAlphabet);
+        newControllableActions.addAll(sharedAlphabet); */
 
         // translating controllable actions
-        newControllableActions.retainAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl)));
-        goal.setControllableActions(newControllableActions);
+        //newControllableActions.retainAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl)));
 
     }
 
