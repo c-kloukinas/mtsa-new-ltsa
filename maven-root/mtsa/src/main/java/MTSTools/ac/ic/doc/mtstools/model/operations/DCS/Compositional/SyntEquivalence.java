@@ -86,9 +86,8 @@ public class SyntEquivalence {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 10;
         boolean partitionHappens = false;
-        while(i>0){
+        while(true){
             partitionHappens = false;
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
@@ -106,7 +105,6 @@ public class SyntEquivalence {
             }
             if(!partitionHappens)
                 break;
-            i--;
         }
 
 
@@ -467,7 +465,7 @@ public class SyntEquivalence {
                     Long dstState = transition.getSecond();
                     Long dstClass = referenceStateToClass.get(dstState);
 
-                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label) || translatedControllableLabels.contains(label)){
+                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label) ){
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
 

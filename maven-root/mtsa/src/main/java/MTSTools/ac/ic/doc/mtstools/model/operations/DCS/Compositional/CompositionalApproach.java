@@ -152,6 +152,7 @@ public class CompositionalApproach<State, Action> {
 
             /** Applying Local Synthesis **/
             // translate controllable goal events
+            translatedControllableLabels = new HashSet<>();
             translateControllableLabels(controllableLabels, translatedControllableLabels);
 
             // translatorControllable is the uncontrollable self-loop renaming
@@ -159,7 +160,13 @@ public class CompositionalApproach<State, Action> {
 
             ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator, translatorControllable);
 
+
+
+
+            CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
+
             if(lastIteration) {
+                controlled.add(localController);
                 composedSubSys.compose(output);
                 HashSet<String> newControllables = new HashSet<>(adaptedGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
@@ -188,9 +195,9 @@ public class CompositionalApproach<State, Action> {
 
                 Vector<CompactState> newControlled = new Vector<CompactState>();
                 removeFakeControllableLoops(controlled, newControlled);
-                newMachines.addAll(controlled);
+                newMachines.addAll(newControlled);
 
-                for(CompactState cs : controlled){
+                for(CompactState cs : newMachines){
                     pt2 = new PrintTransitions(cs);
                     fsppt2 = pt2.getFSP(999999);
                     System.currentTimeMillis();
@@ -198,12 +205,12 @@ public class CompositionalApproach<State, Action> {
 
                 compositeState.setMachines(newMachines);
                 compositeState.compose(output);
+
+
+                pt2 = new PrintTransitions(compositeState.composition);
+                fsppt2 = pt2.getFSP(999999);
                 return;
             }
-
-
-            CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
-
             PrintTransitions pt = new PrintTransitions(localController);
             String fsppt = pt.getFSP(999999);
 
@@ -266,6 +273,7 @@ public class CompositionalApproach<State, Action> {
             statistics.startTransitiveClosure();
             System.out.print("controllable path paths method with " + localControllerMTS.getStates().size() + " states and "+ countTransitions + " transitions."+ "\n");
             long started = System.currentTimeMillis();
+            Set<String> relevantLabelsFromFormula = FormulaUtils.getRelevantLabelsFrom(adaptedGoal);
 
             // sourceWithLabel has one key for each lts state
             // if one state has not predecessor, it will have an empty hashmap as value
@@ -281,7 +289,6 @@ public class CompositionalApproach<State, Action> {
             Set<String> allowedLabels = new HashSet<>(subsys.getSecond().getSecond());
             allowedLabels.removeAll(translatedControllableLabels);
             // now i have to remove all initiating labels from fluents in formula
-            Set<String> relevantLabelsFromFormula = FormulaUtils.getRelevantLabelsFrom(adaptedGoal);
             allowedLabels.removeAll(relevantLabelsFromFormula);
             existUncontrollableLocalPathMatrix = searchPathsWithMatrix(localControllerMTS, allowedLabels, output);
             end = System.currentTimeMillis();
@@ -311,7 +318,6 @@ public class CompositionalApproach<State, Action> {
                 //non-deterministic reduction
                 Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> distinguisher
                         = NonDeterministicUtils.makeDistinguisher(minimisedEnv, localControllerMTS, partition, statesToBeFixed, totalTranslator, referenceStateToClass, output);
-
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
@@ -407,7 +413,11 @@ public class CompositionalApproach<State, Action> {
             for(String actionToRename : translatorControllable.keySet()){
                 if(toRemoveTransitions.getActions().contains(actionToRename)){ // if lts has a renamed self-loop
                     String renamedAction = translatorControllable.get(actionToRename);
-                    toRemoveTransitions.addAction(renamedAction);
+                    Set<String> renamedActions = translateFromOriginal(renamedAction, totalTranslator);
+                    if(renamedActions.size()>1){
+                        renamedActions.remove(renamedAction);
+                    }
+                    toRemoveTransitions.addActions(renamedActions);
                     Map<Long, BinaryRelation<String, Long>> transitions = toRemoveTransitions.getTransitions(MTS.TransitionType.REQUIRED);
                     for(Map.Entry<Long, BinaryRelation<String, Long>> transition : transitions.entrySet()){
                         Long stateFrom = transition.getKey();
@@ -416,9 +426,14 @@ public class CompositionalApproach<State, Action> {
                             Pair<String, Long> transitionFromState = transitionsFromState.next();
                             Long stateDst = transitionFromState.getSecond();
                             if(transitionFromState.getFirst().equals(actionToRename)){ // we have to rename to original label
-                                if(!ltsHasOutgoingTransition(stateFrom, renamedAction, toRemoveTransitions)){
-                                    toRemoveTransitions.addTransition(stateFrom, renamedAction, stateDst, MTS.TransitionType.REQUIRED);
+                                for(String actionToAdd : renamedActions){
+                                    if(!ltsHasOutgoingTransition(stateFrom, actionToAdd, toRemoveTransitions)){
+                                        toRemoveTransitions.addTransition(stateFrom, actionToAdd, stateDst, MTS.TransitionType.REQUIRED);
+                                    }
                                 }
+
+                                    //toRemoveTransitions.addTransition(stateFrom, renamedAction, stateDst, MTS.TransitionType.REQUIRED);
+
                                 transitionsFromState.remove();
                             }
                         }
