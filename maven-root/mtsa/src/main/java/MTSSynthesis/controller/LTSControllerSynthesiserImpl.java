@@ -79,7 +79,6 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 				}
 			}
 
-
 			result.removeUnreachableStates();
 			return result;
 		} else {

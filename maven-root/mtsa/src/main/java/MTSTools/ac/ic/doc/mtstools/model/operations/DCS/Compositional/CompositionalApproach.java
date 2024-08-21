@@ -145,6 +145,8 @@ public class CompositionalApproach<State, Action> {
 
             /** Composing the selected machines **/
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
+            PrintTransitions pt2a = new PrintTransitions(composedSubSys.composition);
+            String fspptF = pt2a.getFSP(999999);
 
             /* Statistics */
             System.out.print("Composition: " + composedSubSys.composition.maxStates + " states" + "\n");
@@ -167,19 +169,28 @@ public class CompositionalApproach<State, Action> {
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
 
             if(lastIteration) {
-                controlled.add(localController);
+                //controlled.add(localController);
                 composedSubSys.compose(output);
-                HashSet<String> newControllables = new HashSet<>(adaptedGoal.getControllableActions());
+                HashSet<String> newControllables = new HashSet<>(originalGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
                 newControllables.addAll(translatedControllableLabels);
                 adaptedGoal.setControllableActions(newControllables);
 
-                adaptedGoal.setSelfLoopsUncontrollable(translatorControllable.keySet());
-                CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
 
+                Set<String> selfLoopUnc = new HashSet<>();
+                for(String tcLabel : translatorControllable.keySet()){
+                    selfLoopUnc.add(tcLabel);
+                }
+                adaptedGoal.setSelfLoopsUncontrollable(selfLoopUnc);
+
+                // DEBUG
+                PrintTransitions ptF = new PrintTransitions(composedSubSys.composition);
+                String fspptFa = ptF.getFSP(999999);
+                CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
                 // synthesised will have all possible translations controllables
                 // TODO: FIX THIS for general translator
                 MTS<Long,String> syntMTS = AutomataToMTSConverter.getInstance().convert(synthesised);
+
                 for(Map.Entry<Long, BinaryRelation<String, Long>> transition : syntMTS.getTransitions(MTS.TransitionType.REQUIRED).entrySet()){
                     for(Pair<String, Long> transitionRelation : transition.getValue()){
                         if(transitionRelation.getFirst().equals("r_1assign.0")){
@@ -197,9 +208,6 @@ public class CompositionalApproach<State, Action> {
                 PrintTransitions ptSynt = new PrintTransitions(synthesised);
                 String fsppt2 = pt2.getFSP(999999);
                 String fspptSynt = ptSynt.getFSP(999999);
-
-
-
 
 
                 Vector<CompactState> newMachines = new Vector<>();
@@ -224,7 +232,7 @@ public class CompositionalApproach<State, Action> {
 
 
                 pt2 = new PrintTransitions(compositeState.composition);
-                fsppt2 = pt2.getFSP(999999);
+                fsppt2 = pt2.getFSP(9999999);
                 return;
             }
             PrintTransitions pt = new PrintTransitions(localController);
@@ -243,44 +251,7 @@ public class CompositionalApproach<State, Action> {
 
             goal = (ControllerGoal<String>) originalGoal.clone();
 
-            if(lastIteration) {
-                composedSubSys.compose(output);
-                HashSet<String> newControllables = new HashSet<>(adaptedGoal.getControllableActions());
-                newControllables.addAll(translatorControllable.keySet());
-                adaptedGoal.setControllableActions(newControllables);
-                CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
-
-
-                PrintTransitions pt2 = new PrintTransitions(composedSubSys.composition);
-                PrintTransitions ptSynt = new PrintTransitions(synthesised);
-                String fsppt2 = pt2.getFSP(999999);
-                String fspptSynt = ptSynt.getFSP(999999);
-
-
-
-
-
-                Vector<CompactState> newMachines = new Vector<>();
-                newMachines.add(synthesised);
-
-
-                Vector<CompactState> newControlled = new Vector<CompactState>();
-                removeFakeControllableLoops(controlled, newControlled);
-                newMachines.addAll(controlled);
-
-                for(CompactState cs : controlled){
-                    pt2 = new PrintTransitions(cs);
-                    fsppt2 = pt2.getFSP(999999);
-                    System.currentTimeMillis();
-                }
-
-                compositeState.setMachines(newMachines);
-                compositeState.compose(output);
-                return;
-            }
-            else{
-                controlled.add(localController);
-            }
+            controlled.add(localController);
 
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
             int countTransitions = Utils.countTransitions(localControllerMTS);
@@ -343,6 +314,7 @@ public class CompositionalApproach<State, Action> {
 
             }else{
                 //deterministic reduction
+                //machines.add(localController);
                 machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
             }
             endT = System.currentTimeMillis();

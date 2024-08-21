@@ -452,6 +452,7 @@ public class SyntEquivalence {
 
         Long classIndex= 0L;
         Long initialState = (long) -1;
+        result.addActions(env.getActions());
 
         for(Pair<Set<Long>, Set<Long>> equivalenceClass : partition){
 
@@ -464,14 +465,21 @@ public class SyntEquivalence {
                     String label = transition.getFirst();
                     Long dstState = transition.getSecond();
                     Long dstClass = referenceStateToClass.get(dstState);
-
-                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label) ){
+                    if(classIndex.equals(dstClass) && !state.equals(dstState) && !localAlphabet.contains(label) ){
+                        System.currentTimeMillis();
+                    }
+                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label)  ){
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
-
-                    }else{
+                        if(classIndex.equals(dstClass))
+                            System.currentTimeMillis();
+                    }else {
                         String translatedLabel = "c_" + label;
-                        translatorControllable.put(translatedLabel, label);
+                        if(translatorControllable.keySet().contains(label)){
+                            translatedLabel = label;
+                        }else{
+                            translatorControllable.put(translatedLabel, label);
+                        }
                         result.addAction(translatedLabel);
                         result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
                     }
