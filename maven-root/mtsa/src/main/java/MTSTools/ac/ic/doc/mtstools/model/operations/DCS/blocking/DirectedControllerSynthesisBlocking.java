@@ -179,10 +179,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         mode = AbstractionMode.Ready;
-        abstraction = mode == AbstractionMode.Monotonic ?
-                new MonotonicAbstraction<>(this.ltss, this.defaultTargets, this.base, this.alphabet)
-                : new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
-        abstraction = new DebuggingAbstraction<>();
+//        abstraction = mode == AbstractionMode.Monotonic ?
+//                new MonotonicAbstraction<>(this.ltss, this.defaultTargets, this.base, this.alphabet)
+//                : new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
+//        abstraction = new DebuggingAbstraction<>();
+        abstraction = new RankingBasedAbstraction<>();
 
         initial = buildInitialState();
         if(initial.isStatus(Status.NONE)) initial.open();

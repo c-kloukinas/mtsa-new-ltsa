@@ -65,7 +65,7 @@ public class FeatureCalculator<S, A> {
         row.add(action.toString());
         row.add(child.toString());
 
-        row.add(getRanksInfo(state)); // rank
+        row.add(getRanksInfo(child)); // rank
 
         // Abstractions:
         String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
