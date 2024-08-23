@@ -169,7 +169,7 @@ public class CompositionalApproach<State, Action> {
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
 
             if(lastIteration) {
-                //controlled.add(localController);
+                controlled.add(localController);
                 composedSubSys.compose(output);
                 HashSet<String> newControllables = new HashSet<>(originalGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
@@ -186,6 +186,12 @@ public class CompositionalApproach<State, Action> {
                 // DEBUG
                 PrintTransitions ptF = new PrintTransitions(composedSubSys.composition);
                 String fspptFa = ptF.getFSP(999999);
+                for(CompactState cs : composedSubSys.getMachines()){
+                    ptF = new PrintTransitions(cs);
+                    fspptFa = ptF.getFSP(999999);
+                    System.currentTimeMillis();
+                }
+
                 CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
                 // synthesised will have all possible translations controllables
                 // TODO: FIX THIS for general translator

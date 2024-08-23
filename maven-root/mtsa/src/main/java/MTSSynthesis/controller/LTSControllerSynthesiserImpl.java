@@ -68,7 +68,7 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 						if(transition.getFirst().equals(unContLoop)){
 							boolean check = true;
 							for(Pair<A, StrategyState<S, Integer>> transitionsCheck : result.getTransitions(resultState, MTS.TransitionType.REQUIRED)){
-								if(transitionsCheck.getFirst().equals((A) unContLoop))
+								if(transitionsCheck.getFirst().equals((A) unContLoop) )
 									check = false;
 							}
 							if(check)
