@@ -223,9 +223,8 @@ public class SyntEquivalence {
                             // line 11
                             for(Long sourceState : sourceStates){
                                 addedTriple = new Triplet<Long, Boolean, Long>(sourceState, false, startClass);
-                                queue.add(addedTriple);
                                 if(!repeatedTriplets.contains(addedTriple)){
-                                    // queue.add(addedTriple);
+                                    queue.add(addedTriple);
                                 }
                                 repeatedTriplets.add(addedTriple);
                             }
@@ -234,9 +233,8 @@ public class SyntEquivalence {
                             // line 13
                             for(Long sourceState : sourceStates) {
                                 addedTriple = new Triplet<Long, Boolean, Long>(sourceState, false, referenceStateToClass.get(sourceState));
-                                queue.add(addedTriple);
                                 if(!repeatedTriplets.contains(addedTriple)){
-                                    //queue.add(addedTriple);
+                                    queue.add(addedTriple);
                                 }
                                 repeatedTriplets.add(addedTriple);
                             }
@@ -307,9 +305,8 @@ public class SyntEquivalence {
 
                 if(localLabels.contains(action)){ // line 34
                     Triplet addedTriple = new Triplet(currentState, false, noneStartClass);
-                    queue.add(addedTriple);
                     if(!repeatedTriplets.contains(addedTriple)){
-                        //queue.add(addedTriple);
+                        queue.add(addedTriple);
                     }
                     repeatedTriplets.add(addedTriple);
                 }else{
@@ -322,9 +319,8 @@ public class SyntEquivalence {
                         if(source.getKey().equals(action)){
                             for(Long sourceState : source.getValue()){
                                 Triplet addedTriple = new Triplet(sourceState, false, noneStartClass);
-                                queue.add(addedTriple);
                                 if(!repeatedTriplets.contains(addedTriple)){
-                                    //queue.add(addedTriple);
+                                    queue.add(addedTriple);
                                 }
                                 repeatedTriplets.add(addedTriple);
                             }

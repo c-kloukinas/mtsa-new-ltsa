@@ -199,11 +199,14 @@ public class CompositionalApproach<State, Action> {
 
                 for(Map.Entry<Long, BinaryRelation<String, Long>> transition : syntMTS.getTransitions(MTS.TransitionType.REQUIRED).entrySet()){
                     for(Pair<String, Long> transitionRelation : transition.getValue()){
-                        if(transitionRelation.getFirst().equals("r_1assign.0")){
-                            syntMTS.addTransition(transition.getKey(), "r_0assign.0", transitionRelation.getSecond(), MTS.TransitionType.REQUIRED);
-                        }
-                        if(transitionRelation.getFirst().equals("r_0assign.0")){
-                            syntMTS.addTransition(transition.getKey(), "r_1assign.0", transitionRelation.getSecond(), MTS.TransitionType.REQUIRED);
+                        if(!totalTranslator.lastElement().isEmpty() && totalTranslator.lastElement().containsKey(transitionRelation.getFirst())){
+                            String sameValue = totalTranslator.lastElement().get(transitionRelation.getFirst());
+                            for(Map.Entry<String, String> otherTranslates : totalTranslator.lastElement().entrySet()){
+                                if(!otherTranslates.getKey().equals(transitionRelation.getFirst())
+                                    && otherTranslates.getValue().equals(sameValue)){
+                                    syntMTS.addTransition(transition.getKey(), otherTranslates.getKey(), transitionRelation.getSecond(), MTS.TransitionType.REQUIRED);
+                                }
+                            }
                         }
                     }
 
