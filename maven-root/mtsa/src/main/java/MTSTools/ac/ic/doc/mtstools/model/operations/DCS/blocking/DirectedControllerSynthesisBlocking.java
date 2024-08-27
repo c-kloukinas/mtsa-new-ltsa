@@ -183,7 +183,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 //                new MonotonicAbstraction<>(this.ltss, this.defaultTargets, this.base, this.alphabet)
 //                : new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
 //        abstraction = new DebuggingAbstraction<>();
-        abstraction = new RankingBasedAbstraction<>();
+        abstraction = new RankingBasedAbstraction<>(this);
 
         initial = buildInitialState();
         if(initial.isStatus(Status.NONE)) initial.open();
@@ -269,6 +269,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return result;
     }
 
+    public Compostate<State, Action> buildCompostate(Compostate<State, Action> compostate, HAction<Action> action) {
+        return buildCompostate(getChildStates(compostate, action));
+    }
 
     /** Creates the controller's initial state. */
     private Compostate<State, Action> buildInitialState() {

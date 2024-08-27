@@ -34,12 +34,18 @@ public class FeatureCalculator<S, A> {
         this.plantComponents = plant.components;
         this.plantStatesToComponentStates = plant.statesToComponentStates;
 
+        // add plantStatesToComponentStates for state "-1" (deadlock) to avoid null pointer exceptions
+        int cant = plantStatesToComponentStates.get(plant.getInitialState().hashCode()).length;
+        int[] deadlock = new int[cant];
+        Arrays.fill(deadlock, -1);
+        this.plantStatesToComponentStates.put(-1, deadlock);
+
         // queremos armar una tabla
         // | state | action | child | rank | abstract_state (roles) | abstract_action (no index) | abstract_child (roles) | feature1 | feature2 | ... | featureN |
         List<List<String>> rows = new ArrayList<>();
 
         header = new String[]{"state", "action", "child",
-                "rank",
+                "state_rank", "child_rank",
                 "abstract_state", "abstract_action", "abstract_child",
                 "state_comp_states", "child_comp_states", // this might be counter-productive because it changes when scaling
                 "is_controllable_action", "action_has_index",
@@ -65,7 +71,8 @@ public class FeatureCalculator<S, A> {
         row.add(action.toString());
         row.add(child.toString());
 
-        row.add(getRanksInfo(child)); // rank
+        row.add(getRanksInfo(state)); // state rank para el RankingBasedAbstraction
+        row.add(getRanksInfo(child)); // child rank para ML
 
         // Abstractions:
         String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
@@ -78,8 +85,8 @@ public class FeatureCalculator<S, A> {
         row.add("\""+Arrays.toString(childRoles)+"\""); // abstract_child (ROLES)
 
         // "extra" features:
-        row.add("\""+Arrays.toString(plantStatesToComponentStates.get(state.hashCode()))+"\""); // state_comp_states
-        row.add("\""+Arrays.toString(plantStatesToComponentStates.get(child.hashCode()))+"\""); // child_comp_states
+        row.add("\""+Arrays.toString(plantStatesToComponentStates.get(((Long) state).intValue()))+"\""); // state_comp_states
+        row.add("\""+Arrays.toString(plantStatesToComponentStates.get(((Long) child).intValue()))+"\""); // child_comp_states
 
         row.add(goal.getControllableActions().contains(action) ? "true" : "false"); // is controllable action
         row.add(action.toString().matches(".*\\d.*") ? "true" : "false"); // action has index
@@ -96,7 +103,8 @@ public class FeatureCalculator<S, A> {
         row.add(state.toString());
         row.add("null"); // action //TODO create a row class/dict or a way to resolve this nulls automatically when adding new columns
         row.add("null"); // child
-        row.add(getRanksInfo(state));
+        row.add(getRanksInfo(state)); // state_rank
+        row.add("null"); // child_rank
         String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
         row.add("\""+Arrays.toString(stateRoles)+"\"");
         row.add("null"); // abstract_action

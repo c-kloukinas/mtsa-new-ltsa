@@ -1,6 +1,8 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Compostate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.HAction;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,23 +14,49 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class RankingBasedAbstraction<State, Action> implements Abstraction<State, Action> {
-    private HashMap<String, RankingInfoValue> rankingMap;
+    private final DirectedControllerSynthesisBlocking<State, Action> dcs;
+    private final HashMap<String, RankingInfoValue> componentStatesToRanking;
 
-    public RankingBasedAbstraction() {
-        // load the ranking csv
-        rankingMap = loadCSVToMap("src/main/java/MTSTools/ac/ic/doc/mtstools/model/operations/DCS/blocking/abstraction/BW-3-2-BW-3-2-features.csv");
+
+    public RankingBasedAbstraction(DirectedControllerSynthesisBlocking<State, Action> dcs) {
+        this.dcs = dcs;
+
+        // TODO hacer llegar el nombre del archivo aca para poder levantar el csv indicado
+        componentStatesToRanking = loadCSVToMap("src/main/java/MTSTools/ac/ic/doc/mtstools/model/operations/DCS/blocking/abstraction/BW/BW-3-2-features.csv");
     }
 
     @Override
     public void eval(Compostate<State, Action> compostate) {
         if (!compostate.isEvaluated()) {
-            String state = compostate.getStates().toString();
+            compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
 
+            String component_states = compostate.getStates().toString();
+            RankingInfoValue rankingInfoValue = componentStatesToRanking.get(component_states);
+
+            // explore HAction and children
+            for(HAction<Action> action :compostate.getTransitions()){
+                Compostate<State, Action> child = dcs.buildCompostate(compostate, action);
+                String child_component_states = child.getStates().toString();
+                RankingInfoValue child_rankingInfoValue = componentStatesToRanking.get(child_component_states);
+                // TODO me da null pointer con child "[-1, -1, -1, -1, 1]", el monolitico nunca lo ve?
+                //  o es por una diferencia en el orden de los ltss?
+
+                // get rank
+                int rank = rankingInfoValue.rankings.get(0);
+                // get child rank
+                int child_rank = child_rankingInfoValue.rankings.get(0);
+
+                // esto es bastante horrible
+                HEstimate estimate = new HEstimate(1, new HDist(child_rank, 1));
+                compostate.addRecommendation(action, estimate);
+            }
+            compostate.rankRecommendations(); // TODO esto ordena no controlable primero, cambiarlo?
+            compostate.initRecommendations();
         }
     }
 
     private HashMap<String, RankingInfoValue> loadCSVToMap(String filePath){
-        HashMap<String, RankingInfoValue> map = new HashMap<>();
+        HashMap<String, RankingInfoValue> componentstatesToRankingInfo = new HashMap<>();
         List<String> lines = null;
         try {
             lines = Files.readAllLines(Paths.get(filePath));
@@ -59,27 +87,27 @@ public class RankingBasedAbstraction<State, Action> implements Abstraction<State
                 child = Integer.parseInt(parts.get(2).trim());
             }
 
-            List<Integer> rankings = new ArrayList<>();
+            List<Integer> state_rankings = new ArrayList<>();
             Pattern pattern = Pattern.compile("value:(\\d+)");
             Matcher matcher = pattern.matcher(parts.get(3).trim());
 
             while (matcher.find()) {
-                rankings.add(Integer.parseInt(matcher.group(1)));
+                state_rankings.add(Integer.parseInt(matcher.group(1)));
             }
 
-            String state_components_states = parts.get(7).substring(1, parts.get(7).length() - 1);
+            String state_components_states = parts.get(8).substring(1, parts.get(8).length() - 1);
 
             String child_components_states;
             if (parts.get(8).equals("null")) {
                 child_components_states = "null";
             } else {
-                child_components_states = parts.get(8).substring(1, parts.get(8).length() - 1);
+                child_components_states = parts.get(9).substring(1, parts.get(9).length() - 1);
             }
 
-            RankingInfoValue value = new RankingInfoValue(state, action, child, rankings, state_components_states, child_components_states);
-            map.put(state_components_states, value);
+            RankingInfoValue value = new RankingInfoValue(state, action, child, state_rankings, state_components_states, child_components_states);
+            componentstatesToRankingInfo.put(state_components_states, value);
         }
-        return map;
+        return componentstatesToRankingInfo;
     }
 
     private class RankingInfoValue {
