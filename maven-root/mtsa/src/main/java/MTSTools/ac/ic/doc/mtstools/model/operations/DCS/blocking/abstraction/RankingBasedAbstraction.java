@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 public class RankingBasedAbstraction<State, Action> implements Abstraction<State, Action> {
     private final DirectedControllerSynthesisBlocking<State, Action> dcs;
     private final HashMap<String, RankingInfoValue> componentStatesToRanking;
+    int inf_rank = 1000;// exagerado, se puede sacar desde el max del csv //TODO
 
 
     public RankingBasedAbstraction(DirectedControllerSynthesisBlocking<State, Action> dcs) {
@@ -38,13 +39,17 @@ public class RankingBasedAbstraction<State, Action> implements Abstraction<State
                 Compostate<State, Action> child = dcs.buildCompostate(compostate, action);
                 String child_component_states = child.getStates().toString();
                 RankingInfoValue child_rankingInfoValue = componentStatesToRanking.get(child_component_states);
-                // TODO me da null pointer con child "[-1, -1, -1, -1, 1]", el monolitico nunca lo ve?
-                //  o es por una diferencia en el orden de los ltss?
 
                 // get rank
                 int rank = rankingInfoValue.rankings.get(0);
                 // get child rank
-                int child_rank = child_rankingInfoValue.rankings.get(0);
+                int child_rank;
+                if (child_rankingInfoValue == null){
+                    assert child_component_states.contains("-1"); // cc. nos falta un estado en el csv
+                    child_rank = inf_rank;
+                }else{
+                    child_rank = child_rankingInfoValue.rankings.get(0);
+                }
 
                 // esto es bastante horrible
                 HEstimate estimate = new HEstimate(1, new HDist(child_rank, 1));
