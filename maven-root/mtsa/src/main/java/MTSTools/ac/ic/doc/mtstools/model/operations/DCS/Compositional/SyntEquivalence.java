@@ -106,7 +106,6 @@ public class SyntEquivalence {
                 break;
         }
 
-
         return partition;
     }
 
@@ -133,8 +132,8 @@ public class SyntEquivalence {
             }
         }else{
             // lines 8 to 11
+            repeatedTriplets.clear();
             for(Long end : splitter){
-
                 BS(action, end, partition, localLabels, env, controllableActions, allInitiatingActions);
             }
         }
@@ -178,8 +177,6 @@ public class SyntEquivalence {
     }
 
     private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Vector<String> localLabels, MTS<Long, String> env, Set<String> controllableActions, HashSet<String> allInitiatingActions) {
-        if(end==8 )
-            System.currentTimeMillis();
         ArrayDeque<Triplet> queue = new ArrayDeque<>();
         Long noneStartClass = Long.valueOf(-1);
 
@@ -188,7 +185,6 @@ public class SyntEquivalence {
         Triplet<Long, Boolean, Long> queueTriple = new Triplet<Long, Boolean, Long>(end, true, noneStartClass);
         queue.add(queueTriple);
 
-        repeatedTriplets.clear();
 
         while(!queue.isEmpty()){ // main loop 3rd line of algorithm
 

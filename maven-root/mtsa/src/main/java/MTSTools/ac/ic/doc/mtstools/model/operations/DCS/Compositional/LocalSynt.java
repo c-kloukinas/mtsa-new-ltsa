@@ -271,6 +271,7 @@ public class LocalSynt {
                         String transitionLabelToAdd = transitionFromOriginalState.getFirst();
                         Long destinationState = transitionFromOriginalState.getSecond();
                         if(enabledTransitionsOfState.contains(transitionLabelToAdd)){
+
                             result.addState(destinationState);
                             result.addAction(transitionLabelToAdd);
                             result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
