@@ -319,9 +319,10 @@ public class CompositionalApproach<State, Action> {
                 machines = inverseRenaming(machines, distinguisher.getValue0(), output);
                 controlled = inverseRenaming(controlled, distinguisher.getValue0(), output);
 
-
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
+
+
 
                 for(Set<String> renamedLabels : statesToBeFixed.values()){
                     for(String labelToCheck : renamedLabels){
@@ -588,16 +589,12 @@ public class CompositionalApproach<State, Action> {
             Set<String> renamedActions = NonDeterministicUtils.translateActions(machineMTS.getActions(), translator);
             renamed.addActions(renamedActions);
 
-
-            Set<String> actionsWithoutTransitions = new HashSet<>(renamedActions);
-
             renamed.addStates(machineMTS.getStates());
             for(Long originalState : machineMTS.getStates()){
                 BinaryRelation<String, Long> transitionsOfMachineMTS = machineMTS.getTransitions(originalState, MTS.TransitionType.REQUIRED);
                 for(Pair<String,Long> transition : transitionsOfMachineMTS){
                     String label = transition.getFirst();
                     Long dstState = transition.getSecond();
-                    actionsWithoutTransitions.remove(label);
                     if(translator.containsValue(label)){
                         for(Map.Entry<String, String> elemTranslator : translator.entrySet()){
                             if(elemTranslator.getValue().equals(label)){
@@ -610,7 +607,6 @@ public class CompositionalApproach<State, Action> {
                 }
             }
 
-            //removeUnusedActions(renamed, actionsWithoutTransitions);
             renamedMachines.add(MTSToAutomataConverter.getInstance().convert(renamed, "r_"+machine.getName(), false));
         }
 

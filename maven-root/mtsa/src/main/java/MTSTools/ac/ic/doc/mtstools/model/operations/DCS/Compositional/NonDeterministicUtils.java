@@ -75,22 +75,27 @@ public class NonDeterministicUtils {
             fixNonDeterministic(stateOfMinimised, minimised, renamedMinimised, translator, statesToBeFixed);
         }
 
+        Set<Triplet<Long,String,Long>> bothTranslations = new HashSet<Triplet<Long,String,Long>>();
         for(Long stateOfMinimised : minimisedStatesNonDeterministic){
             assertTrue(statesToBeFixed.containsKey(stateOfMinimised));
-            if(!statesToBeFixed.containsKey(stateOfMinimised)){
+            if(statesToBeFixed.containsKey(stateOfMinimised)){
                 BinaryRelation<String, Long> transitionsFromState = minimised.getTransitions(stateOfMinimised, MTS.TransitionType.REQUIRED);
 
                 for(Pair<String, Long> transition : transitionsFromState){
                     String label = transition.getFirst();
 
-                    // if label has no translation
-                    if(translator.containsValue(label)){
+                    // if label has translation
+                    if(translator.containsValue(label) && !statesToBeFixed.get(stateOfMinimised).contains(label)){
                         for(Map.Entry<String, String> translation : translator.entrySet()){
-                            if(translation.getValue().equals(label)){
+                            if(translation.getValue().equals(label) ){
                                 renamedMinimised.addAction(translation.getKey());
                                 renamedMinimised.addRequired(stateOfMinimised, translation.getKey(), transition.getSecond());
+                                bothTranslations.add(new Triplet<>(stateOfMinimised, translation.getKey(), transition.getSecond()));
                             }
                         }
+                    }else if(!translator.containsValue(label)){
+                        renamedMinimised.addAction(label);
+                        renamedMinimised.addRequired(stateOfMinimised, label, transition.getSecond());
                     }
                 }
             }
@@ -110,17 +115,18 @@ public class NonDeterministicUtils {
                         renamedMinimised.addAction(label);
                         renamedMinimised.addRequired(stateOfMinimised, label, transition.getSecond());
                     }else{
-                        // label has a translation
                         for(Map.Entry<String, String> translation : translator.entrySet()){
                             if(translation.getValue().equals(label)){
                                 renamedMinimised.addAction(translation.getKey());
                                 renamedMinimised.addRequired(stateOfMinimised, translation.getKey(), transition.getSecond());
+                                bothTranslations.add(new Triplet<>(stateOfMinimised, translation.getKey(), transition.getSecond()));
                             }
                         }
                     }
                 }
             }
         }
+        MTS<Long,String> translatedOriginal = translate(original, translator, renamedMinimised, referenceStateToClass, bothTranslations);
 
         if(!totalTranslator.contains(translator))
             totalTranslator.add(translator);
@@ -129,7 +135,7 @@ public class NonDeterministicUtils {
         // Utils.removeUnusedActions(renamedMinimised, new HashSet<>());
 
         // we will use translator to build translated original LTS
-        MTS<Long,String> translatedOriginal = translate(original, translator, renamedMinimised, referenceStateToClass);
+        //MTS<Long,String> translatedOriginal = translate(original, translator, renamedMinimised, referenceStateToClass);
         // Utils.removeUnusedActions(translatedOriginal, new HashSet<>());
 
         return new Triplet<HashMap<String, String>, MTS<Long,String>, MTS<Long,String>>(translator,
@@ -204,7 +210,7 @@ public class NonDeterministicUtils {
 
     // this method translates original LTS alphabet Sigma_1 to renamed alphabet Sigma_2
     private static MTS<Long, String> translate(MTS<Long, String> original, HashMap<String, String> translator,
-                                               MTSImpl<Long, String> renamedMinimised, HashMap<Long, Long> referenceStateToClass) {
+                                               MTSImpl<Long, String> renamedMinimised, HashMap<Long, Long> referenceStateToClass, Set<Triplet<Long, String, Long>> bothTranslations) {
 
         MTSImpl<Long, String> translated = new MTSImpl<>(original.getInitialState());
         Set<Long> originalStates = original.getStates();
@@ -221,13 +227,9 @@ public class NonDeterministicUtils {
                 String label = originalTransition.getFirst();
                 Long dstState = originalTransition.getSecond();
 
-
-
                 if(translatedValues.contains(label)){
-                    if(originalState.equals(dstState))
-                        System.currentTimeMillis();
                     Set<String> setOfTranslationLabel = inverseTranslateLabel(label, translator);
-                    String translatedDistinguisherLabel = getTranslatedDistinguisherLabel(originalState, dstState, setOfTranslationLabel, renamedMinimised, referenceStateToClass);
+                    String translatedDistinguisherLabel = getTranslatedDistinguisherLabel(originalState, dstState, setOfTranslationLabel, renamedMinimised, referenceStateToClass, bothTranslations);
                     if(translatedDistinguisherLabel==null) {
                         if(referenceStateToClass.get(originalState).equals(referenceStateToClass.get(dstState))){
                             BinaryRelation<String, Long> translatesFromOriginalClass
@@ -250,8 +252,6 @@ public class NonDeterministicUtils {
                         translated.addRequired(originalState, translatedDistinguisherLabel, dstState);
                     }
                 }else{
-                    if(originalState.equals(dstState))
-                        System.currentTimeMillis();
                     translated.addRequired(originalState, label, dstState);
                 }
             }
@@ -263,10 +263,18 @@ public class NonDeterministicUtils {
                                                           Long dstState,
                                                           Set<String> setOfTranslationLabel,
                                                           MTSImpl<Long, String> renamedMinimised,
-                                                          HashMap<Long, Long> referenceStateToClass) {
+                                                          HashMap<Long, Long> referenceStateToClass, Set<Triplet<Long, String, Long>> bothTranslations) {
+
+        // check if belongs to both translations set
+        for(Triplet<Long,String,Long> bT : bothTranslations){
+            if(originalState.equals(bT.getValue0())
+                    && dstState.equals())
+        }
+
 
         Long originalPartitionSrcState = referenceStateToClass.get(originalState);
         Long originalPartitionDstState = referenceStateToClass.get(dstState);
+
 
         BinaryRelation<String, Long> originalStateTransitions = renamedMinimised.getTransitions(originalPartitionSrcState, MTS.TransitionType.REQUIRED);
 
@@ -280,6 +288,8 @@ public class NonDeterministicUtils {
             }
 
         }
+        if(!originalPartitionDstState.equals(originalPartitionSrcState))
+            System.currentTimeMillis();
         return null;
     }
 
