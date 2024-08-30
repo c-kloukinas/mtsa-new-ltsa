@@ -117,9 +117,9 @@ public class NonDeterministicUtils {
                     }else{
                         for(Map.Entry<String, String> translation : translator.entrySet()){
                             if(translation.getValue().equals(label)){
+                                bothTranslations.add(new Triplet<>(stateOfMinimised, translation.getKey(), transition.getSecond()));
                                 renamedMinimised.addAction(translation.getKey());
                                 renamedMinimised.addRequired(stateOfMinimised, translation.getKey(), transition.getSecond());
-                                bothTranslations.add(new Triplet<>(stateOfMinimised, translation.getKey(), transition.getSecond()));
                             }
                         }
                     }
@@ -233,22 +233,17 @@ public class NonDeterministicUtils {
                     if(translatedDistinguisherLabel==null) {
                         if(referenceStateToClass.get(originalState).equals(referenceStateToClass.get(dstState))){
                             BinaryRelation<String, Long> translatesFromOriginalClass
-                                    = renamedMinimised.getTransitions(referenceStateToClass.get(originalState), MTS.TransitionType.REQUIRED);
+                                    = original.getTransitions(originalState, MTS.TransitionType.REQUIRED);
                             for(Pair<String,Long> translateFromOrgClass : translatesFromOriginalClass){
                                 if(translateFromOrgClass.getFirst().equals("c_"+label)){
                                     translated.addAction("c_"+label);
-                                    translated.addRequired(originalState, "c_"+label, dstState);
+                                    translated.addRequired(originalState, "c_"+label, translateFromOrgClass.getSecond());
                                 }
-                            }
-                        }else{
-                            for(String labelAll : setOfTranslationLabel){
-                                translated.addAction(labelAll);
-                                translatedDistinguisherLabel=labelAll;
-                                translated.addRequired(originalState, translatedDistinguisherLabel, dstState);
                             }
                         }
 
                     }else{
+
                         translated.addRequired(originalState, translatedDistinguisherLabel, dstState);
                     }
                 }else{
@@ -264,13 +259,6 @@ public class NonDeterministicUtils {
                                                           Set<String> setOfTranslationLabel,
                                                           MTSImpl<Long, String> renamedMinimised,
                                                           HashMap<Long, Long> referenceStateToClass, Set<Triplet<Long, String, Long>> bothTranslations) {
-
-        // check if belongs to both translations set
-        for(Triplet<Long,String,Long> bT : bothTranslations){
-            if(originalState.equals(bT.getValue0())
-                    && dstState.equals())
-        }
-
 
         Long originalPartitionSrcState = referenceStateToClass.get(originalState);
         Long originalPartitionDstState = referenceStateToClass.get(dstState);

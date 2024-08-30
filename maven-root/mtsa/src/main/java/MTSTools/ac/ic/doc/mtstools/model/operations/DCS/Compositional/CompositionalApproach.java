@@ -185,32 +185,29 @@ public class CompositionalApproach<State, Action> {
                 // DEBUG
                 PrintTransitions ptF = new PrintTransitions(composedSubSys.composition);
                 String fspptFa = ptF.getFSP(999999);
-                for(CompactState cs : composedSubSys.getMachines()){
-                    ptF = new PrintTransitions(cs);
-                    fspptFa = ptF.getFSP(999999);
-                    System.currentTimeMillis();
-                }
+
 
                 CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
                 // synthesised will have all possible translations controllables
                 // TODO: FIX THIS for general translator
                 MTS<Long,String> syntMTS = AutomataToMTSConverter.getInstance().convert(synthesised);
-                /* if(!totalTranslator.isEmpty()){
+                if(!totalTranslator.isEmpty()){
                     for(Map.Entry<Long, BinaryRelation<String, Long>> transition : syntMTS.getTransitions(MTS.TransitionType.REQUIRED).entrySet()){
                         for(Pair<String, Long> transitionRelation : transition.getValue()){
-                            if(!totalTranslator.lastElement().isEmpty() && totalTranslator.lastElement().containsKey(transitionRelation.getFirst())){
+                            if(!totalTranslator.lastElement().isEmpty()
+                                    && totalTranslator.lastElement().containsKey(transitionRelation.getFirst())){
                                 String sameValue = totalTranslator.lastElement().get(transitionRelation.getFirst());
                                 for(Map.Entry<String, String> otherTranslates : totalTranslator.lastElement().entrySet()){
                                     if(!otherTranslates.getKey().equals(transitionRelation.getFirst())
                                         && otherTranslates.getValue().equals(sameValue)){
-                                        // syntMTS.addTransition(transition.getKey(), otherTranslates.getKey(), transitionRelation.getSecond(), MTS.TransitionType.REQUIRED);
+                                        syntMTS.addTransition(transition.getKey(), otherTranslates.getKey(), transitionRelation.getSecond(), MTS.TransitionType.REQUIRED);
                                     }
                                 }
                             }
                         }
 
                     }
-                } */
+                }
 
                 synthesised = MTSToAutomataConverter.getInstance().convert(syntMTS, "Synt");
 
