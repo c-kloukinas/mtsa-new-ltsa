@@ -117,6 +117,7 @@ public class NonDeterministicUtils {
                     }else{
                         for(Map.Entry<String, String> translation : translator.entrySet()){
                             if(translation.getValue().equals(label)){
+                                bothTranslations.add(new Triplet<>(stateOfMinimised, translation.getKey(), transition.getSecond()));
                                 renamedMinimised.addAction(translation.getKey());
                                 renamedMinimised.addRequired(stateOfMinimised, translation.getKey(), transition.getSecond());
                                 bothTranslations.add(new Triplet<>(stateOfMinimised, translation.getKey(), transition.getSecond()));
@@ -264,6 +265,8 @@ public class NonDeterministicUtils {
                                                           Set<String> setOfTranslationLabel,
                                                           MTSImpl<Long, String> renamedMinimised,
                                                           HashMap<Long, Long> referenceStateToClass, Set<Triplet<Long, String, Long>> bothTranslations) {
+
+
 
 
         Long originalPartitionSrcState = referenceStateToClass.get(originalState);
