@@ -168,7 +168,6 @@ public class CompositionalApproach<State, Action> {
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
 
             if(lastIteration) {
-                controlled.add(localController);
                 composedSubSys.compose(output);
                 HashSet<String> newControllables = new HashSet<>(originalGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
@@ -239,7 +238,6 @@ public class CompositionalApproach<State, Action> {
                 compositeState.setMachines(newMachines);
                 compositeState.compose(output);
 
-
                 pt2 = new PrintTransitions(compositeState.composition);
                 fsppt2 = pt2.getFSP(9999999);
                 return;
@@ -260,7 +258,6 @@ public class CompositionalApproach<State, Action> {
 
             goal = (ControllerGoal<String>) originalGoal.clone();
 
-            controlled.add(localController);
 
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
             int countTransitions = Utils.countTransitions(localControllerMTS);
@@ -335,6 +332,7 @@ public class CompositionalApproach<State, Action> {
                 //deterministic reduction
                 // machines.add(localController);
                 machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
+                controlled.add(localController);
             }
             endT = System.currentTimeMillis();
             total = (endT-init);

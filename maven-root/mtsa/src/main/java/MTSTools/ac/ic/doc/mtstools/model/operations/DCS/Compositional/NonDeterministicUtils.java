@@ -265,12 +265,6 @@ public class NonDeterministicUtils {
                                                           MTSImpl<Long, String> renamedMinimised,
                                                           HashMap<Long, Long> referenceStateToClass, Set<Triplet<Long, String, Long>> bothTranslations) {
 
-        // check if belongs to both translations set
-        for(Triplet<Long,String,Long> bT : bothTranslations){
-            if(originalState.equals(bT.getValue0())
-                    && dstState.equals())
-        }
-
 
         Long originalPartitionSrcState = referenceStateToClass.get(originalState);
         Long originalPartitionDstState = referenceStateToClass.get(dstState);
