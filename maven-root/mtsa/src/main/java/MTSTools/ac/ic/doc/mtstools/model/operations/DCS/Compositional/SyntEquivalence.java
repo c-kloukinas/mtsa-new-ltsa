@@ -7,7 +7,6 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.LTSOutput;
-import org.codehaus.plexus.personality.plexus.lifecycle.phase.Suspendable;
 import org.ejml.data.DMatrixRMaj;
 import org.javatuples.Triplet;
 
@@ -440,8 +439,8 @@ public class SyntEquivalence {
     }
 
 
-    public Pair<MTS<Long, String>, MTS<Long, String>> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition,
-                                                                            MTS<Long, String> env, Vector<String> localAlphabet, HashSet<String> translatedControllableLabels, Map<String, String> translatorControllable) {
+    public MTS<Long, String> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition,
+                                                   MTS<Long, String> env, Vector<String> localAlphabet, HashSet<String> translatedControllableLabels, Map<String, String> translatorControllable) {
 
 
         MTS<Long, String> result = new MTSImpl<Long, String>(0L);
@@ -454,7 +453,7 @@ public class SyntEquivalence {
         for(Pair<Set<Long>, Set<Long>> equivalenceClass : partition){
 
             Set<Long> statesInClass = equivalenceClass.getSecond();
-            if(statesInClass.contains(Long.valueOf(0))) initialState = classIndex;
+            if(statesInClass.contains(0L)) initialState = classIndex;
 
             for(Long state : statesInClass){
                 BinaryRelation<String, Long> stateEnvTransitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
@@ -462,15 +461,29 @@ public class SyntEquivalence {
                     String label = transition.getFirst();
                     Long dstState = transition.getSecond();
                     Long dstClass = referenceStateToClass.get(dstState);
-                    if(classIndex.equals(dstClass) && !state.equals(dstState) && !localAlphabet.contains(label) ){
-                        System.currentTimeMillis();
-                    }
+
                     if(!classIndex.equals(dstClass) || !localAlphabet.contains(label)){
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
-                        if(classIndex.equals(dstClass))
-                            System.currentTimeMillis();
+
+                        // i want to check if there is a c_{label} in this state, in that case return NULL
+                        for(Pair<String, Long> transitionToCheck : result.getTransitions(classIndex, MTS.TransitionType.REQUIRED)){
+                            if(translatorControllable.containsKey(transitionToCheck.getFirst())){
+                                if(translatorControllable.get(transitionToCheck.getFirst()).equals(label)){
+                                    return null;
+                                }
+                            }
+                        }
+
                     }else {
+
+                        // i want to check if there is a {label} transition in this state, in that case return NULL
+                        for(Pair<String, Long> transitionToCheck : result.getTransitions(classIndex, MTS.TransitionType.REQUIRED)){
+                            if(transitionToCheck.getFirst().equals(label)){
+                                return null;
+                            }
+                        }
+
                         String translatedLabel = "c_" + label;
                         if(translatorControllable.keySet().contains(label)){
                             translatedLabel = label;
@@ -485,9 +498,8 @@ public class SyntEquivalence {
             classIndex++;
         }
 
-        if(initialState!=-1) result.setInitialState(Long.valueOf(initialState));
-
-        return new Pair<>(result, null);
+        if(initialState!=-1) result.setInitialState(initialState);
+        return result;
     }
 
     private boolean classHasOutgoingTransition(Set<Long> statesInClass, Long srcClass, String label, MTS<Long, String> env) {
