@@ -47,7 +47,7 @@ public class MTSDeterminiserTest extends MTSTestBase {
 			TransitionSystemDispatcher.parallelComposition(composite, ltsOutput);
 			MTS<Long, String> toDet = AutomataToMTSConverter.getInstance().convert(composite.getComposition());
 			MTS<Long, String> deterministic = new MTSDeterminiser(toDet, false).determinize();
-			CompactState detAutomata = MTSToAutomataConverter.getInstance().convert(deterministic, composite.getName());
+			CompactState detAutomata = MTSToAutomataConverter.getInstance().convert(deterministic, composite.getName(), true);
 			result = AutomataToMTSConverter.getInstance().convert(detAutomata);
 			
 		} else {

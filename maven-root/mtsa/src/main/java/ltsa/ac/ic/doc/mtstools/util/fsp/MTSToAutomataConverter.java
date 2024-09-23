@@ -32,7 +32,7 @@ public class MTSToAutomataConverter {
 		return instance;
 	}
 
-	public CompactState convert(MTS<Long, String> mts, String name) {
+	public CompactState convert(MTS<Long, String> mts, String name, boolean transferRolesInfo) {
 		/*Set<Long> states = mts.getStates();
 		int size = (states.contains(-1L))? states.size()-1 : states.size();
 		int endState = -9999;
@@ -50,10 +50,10 @@ public class MTSToAutomataConverter {
 		this.addTransitions(mts, indexToAction, TransitionType.MAYBE, automataTransitionsList, indexToState);
 		this.addTransitions(mts, indexToAction, TransitionType.REQUIRED, automataTransitionsList, indexToState);
 		return new CompactState(size, name, statemap, automataTransitionsList, alphabet, endState);*/
-	  return convert(mts, name, true);
+	  return convert(mts, name, true, transferRolesInfo);
 	}
 	
-	public CompactState convert(MTS<Long, String> mts, String name, boolean includeMaybes) {
+	public CompactState convert(MTS<Long, String> mts, String name, boolean includeMaybes, boolean transferRolesInfo) {
 		Set<Long> states = mts.getStates();
 		int size = (states.contains(-1L))? states.size()-1 : states.size();
 		int endState = -9999;
@@ -77,11 +77,17 @@ public class MTSToAutomataConverter {
 		CompactState result = new CompactState(size, name, statemap, automataTransitionsList, alphabet, endState);
 
 		// information for ROLES feature for ML //TODO refactor
-		MTSImpl<?, ?> mtsImpl = (MTSImpl<?, ?>) mts;
-		if (mtsImpl.statesToComponentsSubmachines != null && mtsImpl.statesToComponentsSubmachines.size() > 0) {
-			result.setStatesToComponentsSubmachines(mtsImpl.statesToComponentsSubmachines);
-			result.components = mtsImpl.components;
-			result.statesToComponentStates = mtsImpl.statesToComponentStates;
+		if (transferRolesInfo) {
+			try {
+				MTSImpl<?, ?> mtsImpl = (MTSImpl<?, ?>) mts;
+				if (mtsImpl.statesToComponentsSubmachines != null && !mtsImpl.statesToComponentsSubmachines.isEmpty()) {
+					result.setStatesToComponentsSubmachines(mtsImpl.statesToComponentsSubmachines);
+					result.components = mtsImpl.components;
+					result.statesToComponentStates = mtsImpl.statesToComponentStates;
+				}
+			} catch (Exception e) {
+				System.err.println("Error while trying to transfer roles information to the automata with type: " + mts.getClass().getName());
+			}
 		}
 
 		return result;

@@ -2099,6 +2099,8 @@ public class HPWindow extends JFrame implements Runnable {
     // ------------------------------------------------------------------------
 
     private void doComposition() {
+        EnvConfiguration.getInstance().openFileName = openFile;
+
         ltsOutput.clearOutput();
         compileIfChange();
         if (current != null) {

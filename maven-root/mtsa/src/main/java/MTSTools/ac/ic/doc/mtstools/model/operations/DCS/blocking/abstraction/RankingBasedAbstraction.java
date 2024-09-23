@@ -3,6 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.HAction;
+import ltsa.ui.EnvConfiguration;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,9 +22,13 @@ public class RankingBasedAbstraction<State, Action> implements Abstraction<State
 
     public RankingBasedAbstraction(DirectedControllerSynthesisBlocking<State, Action> dcs) {
         this.dcs = dcs;
+        String dir = "src/main/java/MTSTools/ac/ic/doc/mtstools/model/operations/DCS/blocking/abstraction/";
 
-        // TODO hacer llegar el nombre del archivo aca para poder levantar el csv indicado
-        componentStatesToRanking = loadCSVToMap("src/main/java/MTSTools/ac/ic/doc/mtstools/model/operations/DCS/blocking/abstraction/BW/BW-3-2-features.csv");
+        String openFileName = EnvConfiguration.getInstance().openFileName;
+        String problemName = openFileName.split("-")[0];
+        String instanceName = openFileName.split("\\.")[0];
+        // example "src/main/java/MTSTools/ac/ic/doc/mtstools/model/operations/DCS/blocking/abstraction/BW/BW-3-2-features.csv"
+        componentStatesToRanking = loadCSVToMap(dir + problemName + "/" + instanceName + "-features.csv");
     }
 
     @Override

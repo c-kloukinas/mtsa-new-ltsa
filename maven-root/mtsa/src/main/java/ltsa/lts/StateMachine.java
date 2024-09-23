@@ -93,7 +93,7 @@ class StateMachine {
             stateToSubmachine.put(value, submachineName);
         }
         // add ERROR state (-1)
-        stateToSubmachine.put(Declaration.ERROR, "ERROR");
+        stateToSubmachine.put(Declaration.ERROR, spec.name.toString() + "_" + "ERROR");
         // make a copy of transitions
         Vector<Transition> transitionsCopy = new Vector<>(transitions);
         while(!transitionsCopy.isEmpty()){

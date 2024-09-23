@@ -182,7 +182,7 @@ public class UpdatingControllerSafetySynthesizer {
     public static MTS<Long, String> getDontDoTwiceGoals(MTS<Long, String> SafetyEnv) {
 
         Vector<CompactState> machinesToCompose = new Vector<CompactState>();
-        machinesToCompose.add(MTSToAutomataConverter.getInstance().convert(SafetyEnv, "safetyEnv"));
+        machinesToCompose.add(MTSToAutomataConverter.getInstance().convert(SafetyEnv, "safetyEnv", true));
 
         // add machines from models that specify that special events cant be done twice
         machinesToCompose.add(dontDoTwiceModel("stopOldSpec", SafetyEnv.getActions()));
@@ -219,7 +219,7 @@ public class UpdatingControllerSafetySynthesizer {
                 model.addRequired(secondState,action,secondState);
             }
         }
-        return MTSToAutomataConverter.getInstance().convert(model,"dontDo"+dontDoTwiceAction.toUpperCase());
+        return MTSToAutomataConverter.getInstance().convert(model,"dontDo"+dontDoTwiceAction.toUpperCase(), true);
     }
 
 }

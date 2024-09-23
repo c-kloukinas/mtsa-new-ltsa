@@ -7,11 +7,8 @@ import MTSTools.ac.ic.doc.commons.collections.PowerSet;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationUtils;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.UpdatingEnvironment;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import com.google.common.collect.Sets;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
@@ -22,9 +19,7 @@ import ltsa.lts.LTSOutput;
 import ltsa.ui.StandardOutput;
 
 import java.util.*;
-import java.util.function.Predicate;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
 
 import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.*;
 
@@ -35,7 +30,7 @@ public class ControllerUtils {
 
 		MTSToAutomataConverter instance = MTSToAutomataConverter.getInstance();
 		Vector<CompactState> machinesToCompose = new Vector<CompactState>();
-		machinesToCompose.add(instance.convert(mts, " "));
+		machinesToCompose.add(instance.convert(mts, " ", true));
 		Set<String> mtsActions = mts.getActions();
 
 		List<MTS<Long, String>> toCompose = new ArrayList<MTS<Long, String>>();
@@ -55,7 +50,7 @@ public class ControllerUtils {
 					}
 				}
 			}
-			machinesToCompose.add(instance.convert(modelFrom, fluent.getName()));
+			machinesToCompose.add(instance.convert(modelFrom, fluent.getName(), true));
 		}
 
 		CompositeState c = new CompositeState(machinesToCompose);

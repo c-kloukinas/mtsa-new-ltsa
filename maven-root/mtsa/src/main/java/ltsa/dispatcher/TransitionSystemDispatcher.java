@@ -85,7 +85,7 @@ public class TransitionSystemDispatcher {
         output.outln("MTS Representation: Optimistic operator applied to " + compactState.getName() + " generated in: "
                 + (System.currentTimeMillis() - initialTime) + "ms.");
 
-        return MTSToAutomataConverter.getInstance().convert(mts, compactState.name);
+        return MTSToAutomataConverter.getInstance().convert(mts, compactState.name, true);
     }
 
     /**
@@ -97,7 +97,7 @@ public class TransitionSystemDispatcher {
     public static CompactState getPessimistModel(CompactState composition) {
         MTS<Long, String> mts = AutomataToMTSConverter.getInstance().convert(composition);
         mts = MTSAFacade.getPesimisticModel(mts);
-        return MTSToAutomataConverter.getInstance().convert(mts, composition.name);
+        return MTSToAutomataConverter.getInstance().convert(mts, composition.name, true);
     }
 
     /**
@@ -316,7 +316,7 @@ public class TransitionSystemDispatcher {
 
             MTS<Long, String> mts = new GenericMTSToLongStringMTSConverter().transform(merge);
 
-            composition.setComposition(MTSToAutomataConverter.getInstance().convert(mts, composition.name));
+            composition.setComposition(MTSToAutomataConverter.getInstance().convert(mts, composition.name, true));
 
         }
     }
@@ -345,7 +345,7 @@ public class TransitionSystemDispatcher {
 
             ltsOutput.outln("MTSs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
 
-            CompactState convert = MTSToAutomataConverter.getInstance().convert(mts, compositeState.name);
+            CompactState convert = MTSToAutomataConverter.getInstance().convert(mts, compositeState.name, true);
             compositeState.setComposition(convert);
 
         } else if (compositeState.makeMDP) {
@@ -472,7 +472,7 @@ public class TransitionSystemDispatcher {
             }
 
             ltsOutput.outln("+CR operator applied in " + (System.currentTimeMillis() - initialTime) + "ms.");
-            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(merge, compositeState.name));
+            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(merge, compositeState.name, true));
             ltsOutput.outln(""); // leave an empty line
             // ((CompositeState) composition).applyOperations(ltsOutput);
         }
@@ -509,7 +509,7 @@ public class TransitionSystemDispatcher {
 
             ltsOutput.outln(plusSymbol + " operator applied in " + (System.currentTimeMillis() - initialTime) + "ms.");
 
-            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(merge, compositeState.name));
+            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(merge, compositeState.name, true));
             ltsOutput.outln(""); // leave an empty line
             // ((CompositeState) composition).applyOperations(ltsOutput);
         }
@@ -557,7 +557,7 @@ public class TransitionSystemDispatcher {
             ltsOutput.outln(
                     "Model " + lts.name + " determinised in " + (System.currentTimeMillis() - initialTime) + "ms.");
             return MTSToAutomataConverter.getInstance().convert(mts, compactState.name,
-                    MTSUtils.isMTSRepresentation(compactState));
+                    MTSUtils.isMTSRepresentation(compactState), true);
         } else {
             Vector<CompactState> toDet = new Vector<CompactState>();
             toDet.add(compactState);
@@ -666,7 +666,7 @@ public class TransitionSystemDispatcher {
         }
         if (controller != null) {
             CompactState compState = MTSToAutomataConverter.getInstance().convert(
-                    new MTSAdapter<Long, String>(controller), compositeState.getName());
+                    new MTSAdapter<Long, String>(controller), compositeState.getName(), true);
 
             Vector<CompactState> result = new Vector<>(); //replace environment with controller.
             result.add(compState);
@@ -760,7 +760,7 @@ public class TransitionSystemDispatcher {
         }
         if (controller != null) {
             CompactState compState = MTSToAutomataConverter.getInstance().convert(
-                    new MTSAdapter<Long, String>(controller), compositeState.getName());
+                    new MTSAdapter<Long, String>(controller), compositeState.getName(), true);
 
             Vector<CompactState> result = new Vector<>(); //replace environment with controller.
             result.add(compState);
@@ -921,7 +921,7 @@ public class TransitionSystemDispatcher {
 
 		if (controller != null) {
 			CompactState compState = MTSToAutomataConverter.getInstance().convert(
-				new MTSAdapter<Long, String>(controller), compositeState.getName());
+				new MTSAdapter<Long, String>(controller), compositeState.getName(), false);
 
             Vector<CompactState> result = new Vector<>(); //replace environment with controller.
             result.add(compState);
@@ -1211,7 +1211,7 @@ public class TransitionSystemDispatcher {
             if (compactState != null) {
                 MTS<Long, String> mts = mtsMinimise(compactState, ltsOutput);
                 compositeState.setComposition(
-                        MTSToAutomataConverter.getInstance().convert(mts, compositeState.getComposition().name));
+                        MTSToAutomataConverter.getInstance().convert(mts, compositeState.getComposition().name, true));
             }
 
         } else {
@@ -1256,7 +1256,7 @@ public class TransitionSystemDispatcher {
     public static CompactState minimise(CompactState compactState, LTSOutput ltsOutput) {
         if (MTSUtils.isMTSRepresentation(compactState)) {
             MTS<Long, String> mts = mtsMinimise(compactState, ltsOutput);
-            return MTSToAutomataConverter.getInstance().convert(mts, compactState.name);
+            return MTSToAutomataConverter.getInstance().convert(mts, compactState.name, true);
 
         } else {
             Minimiser me = new Minimiser(compactState, ltsOutput);
@@ -1435,7 +1435,7 @@ public class TransitionSystemDispatcher {
         Long trapState = Collections.max(property.getStates()) + 1;
 
         MTSPropertyToBuchiConverter.convert(property, trapState, "@" + compactState.name);
-        return MTSToAutomataConverter.getInstance().convert(property, compactState.name);
+        return MTSToAutomataConverter.getInstance().convert(property, compactState.name, true);
     }
 
     private static CompactState getProperty(CompositeState compositeState) {
@@ -1701,7 +1701,7 @@ public class TransitionSystemDispatcher {
         output.outln("Abstract model generated for " + compactState.name + " in: "
                 + (System.currentTimeMillis() - initialTime) + "ms.");
 
-        return MTSToAutomataConverter.getInstance().convert(abstractModel, compactState.name);
+        return MTSToAutomataConverter.getInstance().convert(abstractModel, compactState.name, true);
     }
 
     /**
@@ -1730,7 +1730,7 @@ public class TransitionSystemDispatcher {
         MTS<Long, String> mts = AutomataToMTSConverter.getInstance().convert(compactState);
         output.outln("Applying tau clousure [bisimulation-based]");
         MTSAFacade.applyClosure(mts, Collections.singleton(MTSConstants.TAU));
-        return MTSToAutomataConverter.getInstance().convert(mts, compactState.name);
+        return MTSToAutomataConverter.getInstance().convert(mts, compactState.name, true);
     }
 
     /**
@@ -1774,7 +1774,7 @@ public class TransitionSystemDispatcher {
 
         output.outln("Constrained model generated for " + compactState.name + " in: "
                 + (System.currentTimeMillis() - initialTime) + "ms.");
-        return MTSToAutomataConverter.getInstance().convert(constrained, compactState.name);
+        return MTSToAutomataConverter.getInstance().convert(constrained, compactState.name, true);
     }
 
     public static void checkProgress(CompositeState compositeState, LTSOutput output) {
@@ -1823,7 +1823,7 @@ public class TransitionSystemDispatcher {
                 MTS<Long, String> plant = ControllerUtils.embedFluents(env, compositeState.goal, output);
 
                 compositeState
-                        .setComposition(MTSToAutomataConverter.getInstance().convert(plant, compositeState.getName()));
+                        .setComposition(MTSToAutomataConverter.getInstance().convert(plant, compositeState.getName(), true));
             } else {
                 Diagnostics.fatal("The plant must have a goal.");
             }
@@ -1849,7 +1849,7 @@ public class TransitionSystemDispatcher {
                     MTS<Long, String> det = new GenericMTSToLongStringMTSConverter<Pair<Set<Long>, String>, String>()
                             .transform(controlledDet);
                     compositeState
-                            .setComposition(MTSToAutomataConverter.getInstance().convert(det, composition.getName()));
+                            .setComposition(MTSToAutomataConverter.getInstance().convert(det, composition.getName(), true));
                 } else {
                     Diagnostics.fatal("Controllable actions not defined.");
                 }
@@ -1914,7 +1914,7 @@ public class TransitionSystemDispatcher {
             output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
 
             return MTSToAutomataConverter.getInstance().convert(plainController,
-                    compositeState.getName());
+                    compositeState.getName(), true);
         }
     }
 
@@ -1961,7 +1961,7 @@ public class TransitionSystemDispatcher {
                     output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
 
                     synthesiseController = MTSToAutomataConverter.getInstance().convert(plainController,
-                            compositeState.getName());
+                            compositeState.getName(), true);
                 }
                 if (synthesiseController != null) {
                     compositeState.setComposition(synthesiseController);
@@ -2045,7 +2045,7 @@ public class TransitionSystemDispatcher {
                 plainController = synthesiser.applyReachabilityPruning(temp, goal);
             }
             synthesiseController = MTSToAutomataConverter.getInstance().convert(plainController,
-                    compositeState.getName());
+                    compositeState.getName(), true);
         }
         return synthesiseController;
     }
@@ -2073,7 +2073,7 @@ public class TransitionSystemDispatcher {
                 TauRemoval.muAddition(env, "-2", MTSConstants.TAU);
                 TauRemoval.apply(env, MTSConstants.TAU);
                 c = compositeState.composition = MTSToAutomataConverter.getInstance().convert(env, compositeState.name,
-                        isMTS);
+                        isMTS, true);
             } else {
                 output.outln("Solving the nondeterministic control problem.");
             }
@@ -2107,7 +2107,7 @@ public class TransitionSystemDispatcher {
                         TauRemoval.muRemoval(temp, "-2");
                     // compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(temp,
                     // compositeState.name));
-                    return MTSToAutomataConverter.getInstance().convert(temp, compositeState.name, isMTS);
+                    return MTSToAutomataConverter.getInstance().convert(temp, compositeState.name, isMTS, true);
                 } else {
                     return null;
                 }
@@ -2123,7 +2123,7 @@ public class TransitionSystemDispatcher {
                 output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
                 output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
                 CompactState compactState = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName(), isMTS);
+                        compositeState.getName(), isMTS, true);
                 compactState = minimise(compactState, output);
                 return compactState;
             }
@@ -2161,7 +2161,7 @@ public class TransitionSystemDispatcher {
                     output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
                     output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
                     CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                            compositeState.getName(), isMTS);
+                            compositeState.getName(), isMTS, true);
                     controller.setMtsControlProblemAnswer("ALL");
                     return controller;
                 }
@@ -2186,7 +2186,7 @@ public class TransitionSystemDispatcher {
                     output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
                     output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
                     CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                            compositeState.getName(), isMTS);
+                            compositeState.getName(), isMTS, true);
                     controller.setMtsControlProblemAnswer("ALL");
                     return controller;
                 }
@@ -2226,7 +2226,7 @@ public class TransitionSystemDispatcher {
                 // disjunction);
                 output.outln("All implementations of " + compositeState.getName() + " can be controlled");
                 CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName());
+                        compositeState.getName(), true);
                 controller.setMtsControlProblemAnswer("ALL");
                 return controller;
             }
@@ -2252,7 +2252,7 @@ public class TransitionSystemDispatcher {
                 MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
                         .transform(synthesised);
                 CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName());
+                        compositeState.getName(), true);
                 controller.setMtsControlProblemAnswer("SOME");
                 return controller;
             }
@@ -2281,7 +2281,7 @@ public class TransitionSystemDispatcher {
                 TauRemoval.muAddition(env, "-2", MTSConstants.TAU);
                 TauRemoval.apply(env, MTSConstants.TAU);
                 c = compositeState.composition = MTSToAutomataConverter.getInstance().convert(env, compositeState.name,
-                        isMTS);
+                        isMTS, true);
             }
 
             MTS<StrategyState<Set<Long>, Integer>, String> synthesised = null;
@@ -2309,7 +2309,7 @@ public class TransitionSystemDispatcher {
                         TauRemoval.muRemoval(temp, "-2");
                     // compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(temp,
                     // compositeState.name));
-                    return MTSToAutomataConverter.getInstance().convert(temp, compositeState.name, isMTS);
+                    return MTSToAutomataConverter.getInstance().convert(temp, compositeState.name, isMTS, true);
                 } else {
                     return null;
                 }
@@ -2321,7 +2321,7 @@ public class TransitionSystemDispatcher {
                 MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Set<Long>, Integer>, String>()
                         .transform(synthesised);
                 CompactState compactState = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName(), isMTS);
+                        compositeState.getName(), isMTS, true);
                 compactState = minimise(compactState, output);
                 return compactState;
             }
@@ -2348,7 +2348,7 @@ public class TransitionSystemDispatcher {
                 // translation
 
                 CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName(), isMTS);
+                        compositeState.getName(), isMTS, true);
                 controller.setMtsControlProblemAnswer("ALL");
                 return controller;
             }
@@ -2382,7 +2382,7 @@ public class TransitionSystemDispatcher {
                 // disjunction);
 
                 CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName());
+                        compositeState.getName(), true);
                 controller.setMtsControlProblemAnswer("ALL");
                 return controller;
             }
@@ -2404,7 +2404,7 @@ public class TransitionSystemDispatcher {
                 MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
                         .transform(synthesised);
                 CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName());
+                        compositeState.getName(), true);
                 controller.setMtsControlProblemAnswer("SOME");
                 return controller;
             }
@@ -2503,7 +2503,7 @@ public class TransitionSystemDispatcher {
                 .transform(envStar);
         output.outln("Starred model for " + c.getName() + " generated in " + (System.currentTimeMillis() - initialTime)
                 + "ms.");
-        return MTSToAutomataConverter.getInstance().convert(plainController, c.getName());
+        return MTSToAutomataConverter.getInstance().convert(plainController, c.getName(), true);
     }
 
     /**
@@ -2624,7 +2624,7 @@ public class TransitionSystemDispatcher {
                     MTS<Set<Long>, String> mTSComponent = distributionResult.getComponent(componentAlphabet);
                     MTS<Long, String> mTSComponentLongString = toLongStringMTSConverter.transform(mTSComponent);
 
-                    CompactState compactStateComponent = converter.convert(mTSComponentLongString, componentName);
+                    CompactState compactStateComponent = converter.convert(mTSComponentLongString, componentName, true);
 
                     // add the component to the result
                     calculatedDistributedComponents.add(compactStateComponent);
@@ -2682,7 +2682,7 @@ public class TransitionSystemDispatcher {
         MTS<Long, String> componentMTS = MTSAFacade.getComponent(compositionMTS,
                 new HashSet<String>(componentAlphabet));
 
-        return MTSToAutomataConverter.getInstance().convert(componentMTS, composition.getName());
+        return MTSToAutomataConverter.getInstance().convert(componentMTS, composition.getName(), true);
     }
 
     public static void makeProperty(CompositeState compositeState, LTSOutput output) {
@@ -2715,7 +2715,7 @@ public class TransitionSystemDispatcher {
                 }
 
                 MTSToAutomataConverter converter = new MTSToAutomataConverter();
-                CompactState compactState = (CompactState) converter.convert(mts, compositeState.name);
+                CompactState compactState = (CompactState) converter.convert(mts, compositeState.name, true);
                 compositeState.setComposition(compactState);
                 output.outln("property model for: " + compositeState.name);
             } else {

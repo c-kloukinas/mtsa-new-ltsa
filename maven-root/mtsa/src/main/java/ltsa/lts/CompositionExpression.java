@@ -385,7 +385,7 @@ public class CompositionExpression {
                         .getInstance().convert(cs);
                 convert.removeAction("@" + safetyDef.getName());
                 cs = MTSToAutomataConverter.getInstance().convert(convert,
-                        safetyDef.getName());
+                        safetyDef.getName(), true);
                 safetyReqs.add(cs);
             } else {
                 CompositionExpression ce = LTSCompiler.getComposite(safetyDef.getName());
@@ -405,7 +405,7 @@ public class CompositionExpression {
 
                 CompactState convert2 = MTSToAutomataConverter
                         .getInstance().convert(convert,
-                                safetyDef.getName(), false);
+                                safetyDef.getName(), false, true);
 
                 safetyReqs.add(convert2);
                 // for (Iterator it = compile.getMachines().iterator();
