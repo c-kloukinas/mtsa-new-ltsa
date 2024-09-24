@@ -1,7 +1,7 @@
 package ltsa.ui;
 
 public class EnvConfiguration {
-    public String openFileName = null;
+    private String openFileName = null;
 
     private static EnvConfiguration instance = null;
 
@@ -13,5 +13,13 @@ public class EnvConfiguration {
             instance = new EnvConfiguration();
         }
         return instance;
+    }
+
+    public String getOpenFileName() {
+        return openFileName;
+    }
+
+    public void setOpenFileName(String openFileName) {
+        this.openFileName = openFileName;
     }
 }

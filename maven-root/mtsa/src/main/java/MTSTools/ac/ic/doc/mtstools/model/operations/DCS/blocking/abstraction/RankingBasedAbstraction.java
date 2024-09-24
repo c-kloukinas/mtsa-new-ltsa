@@ -24,7 +24,7 @@ public class RankingBasedAbstraction<State, Action> implements Abstraction<State
         this.dcs = dcs;
         String dir = "src/main/java/MTSTools/ac/ic/doc/mtstools/model/operations/DCS/blocking/abstraction/";
 
-        String openFileName = EnvConfiguration.getInstance().openFileName;
+        String openFileName = EnvConfiguration.getInstance().getOpenFileName();
         String problemName = openFileName.split("-")[0];
         String instanceName = openFileName.split("\\.")[0];
         // example "src/main/java/MTSTools/ac/ic/doc/mtstools/model/operations/DCS/blocking/abstraction/BW/BW-3-2-features.csv"

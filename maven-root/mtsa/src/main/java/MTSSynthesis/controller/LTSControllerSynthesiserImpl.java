@@ -52,23 +52,24 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 		}
 		
 		solver.solveGame();
+
+		GRGameSolver<S> grSolver = gSolver;
+		MTS<StrategyState<S, Integer>, A> result = null;
+
 		if (solver.isWinning(plant.getInitialState())) {
 			Strategy<S, Integer> strategy = solver.buildStrategy();
 			//TODO refactor permissive
-			GRGameSolver<S> grSolver = (GRGameSolver<S>) gSolver;
 			Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = grSolver.getWorseRank();
-			MTS<StrategyState<S, Integer>, A> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
+			result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
 			
 			result.removeUnreachableStates();
-
-			// Feature calculator for ML // TODO refactor maybe
-			FeatureCalculator<S, A> featureCalculator = new FeatureCalculator<>(plant, goal, grSolver, controller);
-			featureCalculator.outputCsvWithFeatures();
-
-			return result;
-		} else {
-			return null;
 		}
+
+		// Feature calculator for ML // TODO refactor maybe
+		FeatureCalculator<S, A> featureCalculator = new FeatureCalculator<>(plant, goal, grSolver);
+		featureCalculator.outputCsvWithFeatures();
+
+		return result;
 	}
 
 

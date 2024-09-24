@@ -270,6 +270,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
 
+		EnvConfiguration.getInstance().setOpenFileName(filenameValue);
+
 		if (helpValue != null && helpValue) {
 			showUsage();
 			System.exit(0);

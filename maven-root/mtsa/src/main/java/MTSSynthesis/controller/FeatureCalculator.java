@@ -7,6 +7,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.CompactState;
+import ltsa.ui.EnvConfiguration;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -25,7 +26,7 @@ public class FeatureCalculator<S, A> {
 
     private List<String> features = new ArrayList<>();
 
-    public FeatureCalculator(MTS<S, A> plant_mts, ControllerGoal<A> goal, GRGameSolver<S> grSolver, CompactState controller) {
+    public FeatureCalculator(MTS<S, A> plant_mts, ControllerGoal<A> goal, GRGameSolver<S> grSolver) {
         this.plant = (MTSImpl<S, A>) plant_mts;
         this.goal = goal;
         this.grSolver = grSolver;
@@ -143,7 +144,8 @@ public class FeatureCalculator<S, A> {
 
     public void outputCsvWithFeatures() {
         // output to a csv file for now
-        try (FileWriter writer = new FileWriter("features.csv")) {
+        String openFileName = EnvConfiguration.getInstance().getOpenFileName().split("\\.")[0];
+        try (FileWriter writer = new FileWriter(openFileName + "_features.csv")) {
             writer.append(String.join(",", Arrays.asList(header)));
             writer.write("\n");
             for (List<String> row : outputInfo) {
