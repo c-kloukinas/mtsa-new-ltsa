@@ -52,10 +52,22 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			solver = gSolver;
 		}
 
+		long startReal = System.currentTimeMillis();
 		solver.solveGame();
+		long endReal = System.currentTimeMillis();
+		long timeReal  = (endReal-startReal);
+		System.currentTimeMillis();
+
+
 
 		if (solver.isWinning(plant.getInitialState())) {
+
+			long startStrat = System.currentTimeMillis();
 			Strategy<S, Integer> strategy = solver.buildStrategy();
+			long endStrat = System.currentTimeMillis();
+			long timeStrat  = (endStrat-startStrat);
+			System.currentTimeMillis();
+
 			//TODO refactor permissive
 			GRGameSolver<S> grSolver = (GRGameSolver<S>) gSolver;
 			Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = grSolver.getWorseRank();

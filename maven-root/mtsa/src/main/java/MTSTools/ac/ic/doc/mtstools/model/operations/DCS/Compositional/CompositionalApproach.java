@@ -125,8 +125,8 @@ public class CompositionalApproach<State, Action> {
              // alphabetOfMachines is the total alphabet of the LTS list
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2);
-            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "maxL");
+            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2, k);
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "minS");
 
             /* Statistics */
 
@@ -159,7 +159,11 @@ public class CompositionalApproach<State, Action> {
 
             // translatorControllable is the uncontrollable self-loop renaming
             translatedControllableLabels.addAll(translatorControllable.keySet());
-
+            for(CompactState cs : composedSubSys.machines){
+                PrintTransitions pt22 = new PrintTransitions(cs);
+                String fsppt2 = pt22.getFSP(999999);
+                System.currentTimeMillis();
+            }
             ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator, translatorControllable);
             if(lastIteration) {
                 for(CompactState cs : composedSubSys.machines){
@@ -168,6 +172,7 @@ public class CompositionalApproach<State, Action> {
                     System.currentTimeMillis();
                 }
                 composedSubSys.compose(output);
+
                 HashSet<String> newControllables = new HashSet<>(originalGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
                 newControllables.addAll(translatedControllableLabels);
@@ -179,7 +184,11 @@ public class CompositionalApproach<State, Action> {
                 adaptedGoal.setSelfLoopsUncontrollable(selfLoopUnc);
 
                 CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
+                statistics.end();
+                System.out.print(statistics.toString() + "\n");
+                return;
 
+                /*
                 PrintTransitions pt2 = new PrintTransitions(composedSubSys.composition);
                 PrintTransitions ptSynt = new PrintTransitions(synthesised);
                 String fsppt2 = pt2.getFSP(999999);
@@ -207,7 +216,7 @@ public class CompositionalApproach<State, Action> {
 
                 pt2 = new PrintTransitions(compositeState.composition);
                 fsppt2 = pt2.getFSP(9999999);
-                return;
+                return; */
             }
 
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
@@ -288,7 +297,7 @@ public class CompositionalApproach<State, Action> {
                 machines = inverseRenaming(machines, distinguisher.getValue0(), output);
                 controlled = inverseRenaming(controlled, distinguisher.getValue0(), output);
 
-                machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
+                machines.add(0, MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
                 for(Set<String> renamedLabels : statesToBeFixed.values()){
@@ -301,7 +310,7 @@ public class CompositionalApproach<State, Action> {
             }else{
                 //deterministic reduction
                 // machines.add(localController);
-                machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
+                machines.add(0, MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
                 controlled.add(localController);
             }
             endT = System.currentTimeMillis();

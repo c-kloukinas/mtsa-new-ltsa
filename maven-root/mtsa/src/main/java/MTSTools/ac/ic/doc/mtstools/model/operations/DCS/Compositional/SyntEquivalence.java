@@ -466,26 +466,28 @@ public class SyntEquivalence {
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
 
+
                         // i want to check if there is a c_{label} in this state, in that case return NULL
-                        for(Pair<String, Long> transitionToCheck : result.getTransitions(classIndex, MTS.TransitionType.REQUIRED)){
+                        /* for(Pair<String, Long> transitionToCheck : result.getTransitions(classIndex, MTS.TransitionType.REQUIRED)){
                             if(translatorControllable.containsKey(transitionToCheck.getFirst())){
                                 if(translatorControllable.get(transitionToCheck.getFirst()).equals(label)){
                                     return null;
                                 }
                             }
-                        }
+                        } */
 
                     }else {
 
+
                         // i want to check if there is a {label} transition in this state, in that case return NULL
-                        for(Pair<String, Long> transitionToCheck : result.getTransitions(classIndex, MTS.TransitionType.REQUIRED)){
+                        /* for(Pair<String, Long> transitionToCheck : result.getTransitions(classIndex, MTS.TransitionType.REQUIRED)){
                             if(transitionToCheck.getFirst().equals(label)){
                                 return null;
                             }
-                        }
+                        } */
 
                         String translatedLabel = "c_" + label;
-                        if(translatorControllable.keySet().contains(label)){
+                        if(translatorControllable.containsKey(label)){
                             translatedLabel = label;
                         }else{
                             translatorControllable.put(translatedLabel, label);

@@ -3,7 +3,6 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
 
 import java.util.*;
@@ -13,11 +12,24 @@ public class SubSystemSelectionHeuristics {
 
     /** returns < machinesToCompose, <alphabetOfMachines, localAlphabetOfMachines> > */
     public static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>>
-        selectSubSystemSimple(Vector<CompactState> machines, int i) {
+        selectSubSystemSimple(Vector<CompactState> machines, int i, int k) {
 
         Vector<CompactState> machinesToCompose = new Vector<>();
         Set<String> sharedAlphabet = new HashSet<>();
         Set<String> localAlphabet = new HashSet<>();
+
+        /* if(k>5){
+            machinesToCompose.addAll(machines);
+            for(CompactState machine : machines){
+                sharedAlphabet.addAll(machine.getAlphabetV());
+                localAlphabet.addAll(machine.getAlphabetV());
+            }
+            Vector<String> sharedAlphabetV = new Vector<>(sharedAlphabet);
+            Vector<String> localAlphabetV = new Vector<>(localAlphabet);
+
+            return new Pair<>(machinesToCompose, new Pair<>(sharedAlphabetV, localAlphabetV));
+        } */
+
 
         /** last machines to compose **/
         if(machines.size()<=i){
@@ -53,7 +65,7 @@ public class SubSystemSelectionHeuristics {
     static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> selectSubSystemWithHeuristic(Vector<CompactState> machines,
                                                                                             String heuristic){
 
-        Set<Set<CompactState>> candidates = selectCandidates(machines, "mustL");
+        Set<Set<CompactState>> candidates = selectCandidates(machines, "minT");
         /** minS. Choose the candidate for which the product of the number of states in the automata is smallest **/
         Set<CompactState> minCandidate=null;
         if(heuristic=="minS"){
@@ -208,12 +220,38 @@ public class SubSystemSelectionHeuristics {
 
         }
         else if(heuristic=="minT"){
+            // * minT. Candidates are all automata pairs containing the automaton with the fewest transitions.
+            for(CompactState fstCandidate : getAutomatasWithLessStates(machines)){
+                for(CompactState sndCandidate : machines){
+                    if(!fstCandidate.equals(sndCandidate)) {
+                        Set<CompactState> actualPair = new HashSet<>();
+                        actualPair.add(fstCandidate);
+                        actualPair.add(sndCandidate);
+                        candidates.add(actualPair);
+                    }
+                }
+            }
 
         }
 
         return candidates;
 
 
+    }
+
+    private static Set<CompactState> getAutomatasWithLessStates(Vector<CompactState> machines) {
+        Set<CompactState> result = new HashSet<CompactState>();
+        int maxStates = -1;
+        for(CompactState machine : machines){
+            if(machine.maxStates<maxStates || maxStates==-1){
+                result.clear();
+                result.add(machine);
+                maxStates = machine.maxStates;
+            }else if(machine.maxStates==maxStates){
+                result.add(machine);
+            }
+        }
+        return result;
     }
 
     private static Set<String> getLabelsOfActiveTransitions(MTS<Long, String> env) {
