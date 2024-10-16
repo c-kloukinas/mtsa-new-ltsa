@@ -104,7 +104,7 @@ public class MyConstraint {
 	}
 	
 	private void buildJustice(Spec toParse, String clockKind, Integer propertyNumber) {
-		String name = isTock(clockKind) ? "A_l" : "G_l";
+		String name = clockKind == "tock" ? "A_l" : "G_l";
 		name = name + propertyNumber.toString();
 		String LTLProp = "(" + clockKind + " && " + subParse(toParse, clockKind) + ")";
 		this.SubConstraints.add(new Pair<String, String>(name, LTLProp));
@@ -120,7 +120,7 @@ public class MyConstraint {
 		
 		while ((toParse instanceof SpecExp) &&
 				(((SpecExp) toParse).getOperator().equals(Operator.AND))) {
-			String name = isTock(clockKind) ? "A" : "G";
+			String name = clockKind == "tock" ? "A" : "G";
 			name = name + propertyNumber.toString();
 			propertyNumber += 1;
 			SpecExp exp = (SpecExp) toParse;
@@ -130,14 +130,10 @@ public class MyConstraint {
 			this.SubConstraints.add(new Pair<String, String>(name, "[](" + clockKind + " -> " +LTLProp+")"));
 		}
 		
-		String name = isTock(clockKind) ? "A" : "G";
+		String name = clockKind == "tock" ? "A" : "G";
 		name = name + propertyNumber.toString();
 		String LTLProp = subParse(toParse, clockKind);
 		this.SubConstraints.add(new Pair<String, String>(name, "[](" + clockKind + " -> " +LTLProp+")"));
-	}
-	
-	private boolean isTock(String clockKind) {
-		return clockKind.equals("tock") || clockKind.equals("Tock");
 	}
 	
 	private void buildInitial(Spec toParse, String clockKind, Integer propertyNumber) {

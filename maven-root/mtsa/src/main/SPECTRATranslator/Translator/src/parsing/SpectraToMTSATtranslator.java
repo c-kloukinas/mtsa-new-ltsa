@@ -8,7 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.*;
 import org.eclipse.xtext.xbase.lib.Pair;
+
 
 import tau.smlab.syntech.gameinput.model.Constraint;
 import tau.smlab.syntech.gameinput.model.GameInput;
@@ -44,20 +44,17 @@ public class SpectraToMTSATtranslator {
 	    String currentPath = new File("").getAbsolutePath();
 		File benchmark = new File(currentPath.concat("/"+folder));
 		List<String> namesList = new ArrayList<String>(Arrays.asList(benchmark.list()));
-		Collections.sort(namesList);	
 		for (String auxName : namesList) {
-			if (auxName.equals("unrealizable")) {
+			if (auxName.equals("unrealizable")
+					|| auxName.equals(".DS_Store")) {
 				File benchmarkUnrealizable = new File(currentPath.concat("/"+folder+"/unrealizable"));
 				namesList.remove(auxName);
-				List<String> unrealizable = Arrays.asList(benchmarkUnrealizable.list());
-				Collections.sort(unrealizable);
-				namesList.addAll(unrealizable.stream().map(s -> "unrealizable/"+s).collect(Collectors.toList()));
+				namesList.addAll(Arrays.asList(benchmarkUnrealizable.list()).stream().map(s -> "unrealizable/"+s).collect(Collectors.toList()));
 				break;
 			}
 		}
 		for (String name : namesList) {
-			if(name.equals("unrealizable") 
-					|| name.substring(3,14).equals("SelfParking")) {continue;}
+			if(name.equals("unrealizable")) {continue;}
 			name = name.substring(0, name.length() - 8);//remove .spectra
 			
 			//for debugging
@@ -74,27 +71,18 @@ public class SpectraToMTSATtranslator {
 			// important step to reduce language features to the Spectra Kernel
 			TranslationProvider.translate(gi);
 			
-			translateToFSP(name, gi, "modular");
-			translateToFSP(name, gi, "monolithic");
+			translateToFSP(name, gi);
 		}
 	}
 
-	private static void translateToFSP(String name, GameInput gi, String compositionApproach) {
+	private static void translateToFSP(String name, GameInput gi) {
 		safetyAssumptions = 0;
 		justiceAssumptions = 0;
 		safetyGuarantees = 0;
 		justiceGuarantees = 0;
 		initialConstraints = 0;
 		
-		String approach = "";
-		if (compositionApproach.equals("modular")){
-			approach = ""; 
-		}else if (compositionApproach.equals("monolithic")){
-			approach = "_mono";
-		}else {
-			throw(new Error("wrong type of compositionApproach"));
-		}
-		String filename = "./translated/" + folder + approach + "/" + name + ".fsp";
+		String filename = "./translated/" + folder + "/" + name + ".fsp";
 		PrintWriter out;
 		File f = new File(filename);
 		if(!f.isFile()) { 
@@ -125,12 +113,12 @@ public class SpectraToMTSATtranslator {
 			
 			printVars(out, playersMyVars);
 			
-			printClock(out, compositionApproach);
+			printClock(out);
 			
-			printInitialValues(out, gi, compositionApproach);
+			printInitialValues(out, gi);
 			
-			printGuarantees(out, gi, compositionApproach);
-			printAssumptions(out, gi, compositionApproach);
+			printGuarantees(out, gi);
+			printAssumptions(out, gi);
 			
 			printCompositionsAndGoal(out, gi);
 			
@@ -169,7 +157,6 @@ public class SpectraToMTSATtranslator {
 				+ "       controllable = {ControlledActions}\n"
 				+ "}\n\n"
 				+ "heuristic ||Control = (Env)~{Goal}.\n"
-				+ "controller ||ControlMono = (Env)~{Goal}.\n"
 				+ "checkCompatibility ||CheckControl = (Env)~{Goal}.\n"
 				+ "\n"
 				+ "||System = (Control || Env).\n"
@@ -222,13 +209,7 @@ public class SpectraToMTSATtranslator {
 		return "minimal ||"+ prop + "_min = "+ prop + ".";
 	}
 	
-	private static void printGuarantees(PrintWriter out, GameInput gi, String compositionApproach) {
-		String tick = "";
-		if (compositionApproach.equals("modular")){
-			tick = "tick";
-		}else if (compositionApproach.equals("monolithic")){
-			tick = "Tick";
-		}
+	private static void printGuarantees(PrintWriter out, GameInput gi) { 
 		List<Player> guaranteePlayers = Arrays.asList(gi.getSys(), gi.getAux());
 		for (Player p : guaranteePlayers) {
 			for (Constraint cons : p.getConstraints()) {
@@ -241,7 +222,7 @@ public class SpectraToMTSATtranslator {
 						out.println(minimal(subCons.getKey()));
 					}
 				} else if(cons.isJustice()) {
-					MyConstraint myCons = new MyConstraint(cons,tick,justiceGuarantees);
+					MyConstraint myCons = new MyConstraint(cons,"tick",justiceGuarantees);
 					justiceGuarantees += myCons.getSubConstraints().size();
 					out.println("//property divided into " + myCons.getSubConstraints().size() + " subproperties.");
 					for (Pair<String, String> subCons : myCons.getSubConstraints()) {
@@ -258,13 +239,7 @@ public class SpectraToMTSATtranslator {
 		}
 	}
 	
-	private static void printAssumptions(PrintWriter out, GameInput gi, String compositionApproach) { 
-		String tock = "";
-		if (compositionApproach.equals("modular")){
-			tock = "tock";
-		}else if (compositionApproach.equals("monolithic")){
-			tock = "Tock";
-		}
+	private static void printAssumptions(PrintWriter out, GameInput gi) { 
 		for (Constraint cons : gi.getEnv().getConstraints()) {
 			if (cons.isSafety()) {
 				MyConstraint myCons = new MyConstraint(cons,"tock",safetyAssumptions);
@@ -275,7 +250,7 @@ public class SpectraToMTSATtranslator {
 					out.println(minimal(subCons.getKey()));
 				}
 			} else if(cons.isJustice()) {
-				MyConstraint myCons = new MyConstraint(cons,tock,justiceAssumptions);
+				MyConstraint myCons = new MyConstraint(cons,"tock",justiceAssumptions);
 				justiceAssumptions += myCons.getSubConstraints().size();
 				out.println("//property divided into " + myCons.getSubConstraints().size() + " subproperties.");
 				for (Pair<String, String> subCons : myCons.getSubConstraints()) {
@@ -286,7 +261,7 @@ public class SpectraToMTSATtranslator {
 		}
 	}
 	
-	private static void printInitialValues(PrintWriter out, GameInput gi, String compositionApproach) {
+	private static void printInitialValues(PrintWriter out, GameInput gi) {
 		List<String> initialNames = new ArrayList<String>(); 
 		for (String pName : playerNames) {
 			Player p = gi.getPlayer(pName);
@@ -316,11 +291,7 @@ public class SpectraToMTSATtranslator {
 		}
 	}
 	
-	private static void printClock(PrintWriter out, String compositionApproach) {
-		String comment = "";
-		if (compositionApproach.equals("modular")){
-			comment = "//";
-		}
+	private static void printClock(PrintWriter out) {
 		out.println("\n\n// move from synchronous play to asynchronous representation\n"
 				+ "Clock = Env_turn,\n"
 				+ "Env_turn = (tock -> Sys_turn | {UncontrolledActions}\\{tock} -> Env_turn),\n"
@@ -332,7 +303,7 @@ public class SpectraToMTSATtranslator {
 				+ "\n"
 				+ "||Full_Clock = (Clock || Turns(#ControlledActions)).//|| UTurns(#UncontrolledActions+2)).\n"
 				+ "\n"
-				+ comment + "fluent Tick = <tick, AllActions\\{tick}>\n"
+				+ "//fluent Tick = <tick, AllActions\\{tick}>\n"
 				+ "\n"
 				+ "//assumption, env eventually gives control to sys\n"
 				+ "fluent Tock = <tock, tick>\n"
@@ -342,13 +313,12 @@ public class SpectraToMTSATtranslator {
 	}
 	
 	private static void printVars(PrintWriter out, Map<String, List<MyVar>> playersMyVars) {
-		for (String pName : playerNames) {
-			List<MyVar> player = playersMyVars.get(pName);
+		for(List<MyVar> player : playersMyVars.values()) {
 			for(MyVar v : player) {
 				String varActions = v.getName().replaceAll("\\.", "_")+"_Actions";
 				out.println("\n"+"set "+varActions+" = {"+v.printActions()+"}");
 				for(String fluent : v.getFluents()) {
-					out.println("fluent "+fluent.replaceAll("\\.", "_")+
+					out.println("fluent "+fluent.replaceAll("\\.", "_")+ 
 							" = <"+fluent.toLowerCase()+", "+varActions+"\\{"+fluent.toLowerCase()+"}>");
 				}
 			}
@@ -358,12 +328,26 @@ public class SpectraToMTSATtranslator {
 	//Also build Set of MyVar for the respective player
 	private static List<String> getActions(List<Variable> vars, List<MyVar> playersMyVars){
 		List<String> answer = new ArrayList<String>();
+		List<String> answer2 = new ArrayList<String>();
 		for (Variable var : vars) {
 			List<String> current = var.getActions();
-			answer.addAll(current);
-			playersMyVars.add(new MyVar(var.getName(), current, var.getType()));
+
+			MyVar variable = new MyVar(var.getName(), current, var.getType());
+			
+			if (variable.getDimensions() != null) {
+			    for (String action : current) {
+			    	if(variable.getDimensions().isEmpty()) break;
+			        for (int i = 1; i <= variable.getDimensions().get(0); i++ ) {
+			            answer2.add(action + i);
+			        }
+			    }
+			}
+		
+			answer2.addAll(current);
+			MyVar variable2 = new MyVar(var.getName(), answer2, var.getType());
+			playersMyVars.add(variable2);
 		}
-		return answer;
+		return answer2;
 	}
 	
 	private static void printActions(PrintWriter out, List<String> actions, String name) {
