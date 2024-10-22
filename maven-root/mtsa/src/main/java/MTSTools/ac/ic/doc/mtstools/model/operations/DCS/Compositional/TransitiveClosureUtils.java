@@ -10,12 +10,16 @@ import org.ejml.dense.row.MatrixFeatures_DDRM;
 import static org.junit.Assert.*;
 
 import java.util.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 
 public class TransitiveClosureUtils {
 
 
-    public static DMatrixRMaj searchPathsWithMatrix(MTS<Long, String> env, Set<String> allowedLabels, LTSOutput output){
+    public static DMatrixRMaj searchPathsWithMatrix(MTS<Long, String> env, Set<String> allowedLabels, LTSOutput output) throws InterruptedException {
 
 
         // First, i have to prepare graph of transitions
@@ -49,8 +53,10 @@ public class TransitiveClosureUtils {
 
         // Apply the fixpoint multiplication
         boolean changed;
+        ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+
         do {
-            changed = false;
+            /* changed = false;
             previous.setTo(reach);
             CommonOps_DDRM.mult(reach, reach, temp);
 
@@ -67,10 +73,52 @@ public class TransitiveClosureUtils {
                 }
             }
             if (!MatrixFeatures_DDRM.isIdentical(previous, reach, 1e-8))
-                changed = true;
-        } while (changed);
+                changed = true; */
+            changed = false;
+            previous.setTo(reach);
 
+            // Perform matrix multiplication: temp = reach * reach
+            CommonOps_DDRM.mult(reach, reach, temp);
+
+            // Create a shared AtomicBoolean to track if changes occurred
+            AtomicBoolean localChanged = new AtomicBoolean(false);
+
+            // Submit parallel tasks to process rows
+            CountDownLatch latch = new CountDownLatch(n);  // Sync mechanism to wait for all rows
+            for (int i = 0; i < n; i++) {
+                final int row = i;
+                executor.submit(() -> {
+                    try {
+                        processRow(reach, temp, row, localChanged);
+                    } finally {
+                        latch.countDown();  // Signal that this row is done
+                    }
+                });
+            }
+
+            // Wait for all row tasks to complete
+            latch.await();
+
+            // Update 'changed' flag based on whether any row changed
+            changed = localChanged.get() || !MatrixFeatures_DDRM.isIdentical(previous, reach, 1e-8);
+
+        } while (changed);
+        executor.shutdown();
         return reach;
+    }
+    // Process a single row of the matrix (binarization logic)
+    private static void processRow(DMatrixRMaj reach, DMatrixRMaj temp, int row, AtomicBoolean localChanged) {
+        int n = reach.getNumCols();
+
+        for (int j = 0; j < n; j++) {
+            double oldValue = reach.get(row, j);
+            double newValue = temp.get(row, j) > 0 ? 1 : oldValue;
+
+            if (oldValue != newValue) {
+                reach.set(row, j, newValue);
+                localChanged.set(true);  // Mark that a change occurred
+            }
+        }
     }
 
     /** searchPaths will return a Map indicating if a pair of states has a "allowedLabels" path **/
