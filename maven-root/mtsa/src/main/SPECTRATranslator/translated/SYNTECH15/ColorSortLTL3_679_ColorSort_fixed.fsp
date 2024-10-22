@@ -5,62 +5,7 @@ set UncontrolledActions = {color.red, color.green, color.blue, color.black, colo
 set AllActions = {ControlledActions, UncontrolledActions}
 
 
-set VerMot_Actions = {vermot.move, vermot.sleep}
-fluent VERMOT_MOVE = <vermot.move, VerMot_Actions\{vermot.move}>
-fluent VERMOT_SLEEP = <vermot.sleep, VerMot_Actions\{vermot.sleep}>
-
-set HorMot_Actions = {hormot.move, hormot.sleep}
-fluent HORMOT_MOVE = <hormot.move, HorMot_Actions\{hormot.move}>
-fluent HORMOT_SLEEP = <hormot.sleep, HorMot_Actions\{hormot.sleep}>
-
-set BotMot_Actions = {botmot.seek, botmot.stop, botmot.return}
-fluent BOTMOT_SEEK = <botmot.seek, BotMot_Actions\{botmot.seek}>
-fluent BOTMOT_STOP = <botmot.stop, BotMot_Actions\{botmot.stop}>
-fluent BOTMOT_RETURN = <botmot.return, BotMot_Actions\{botmot.return}>
-
-set MotSpeed_Actions = {motspeed.level1, motspeed.level2, motspeed.level3}
-fluent MOTSPEED_LEVEL1 = <motspeed.level1, MotSpeed_Actions\{motspeed.level1}>
-fluent MOTSPEED_LEVEL2 = <motspeed.level2, MotSpeed_Actions\{motspeed.level2}>
-fluent MOTSPEED_LEVEL3 = <motspeed.level3, MotSpeed_Actions\{motspeed.level3}>
-
-set Spec_state_seek_Actions = {spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3}
-fluent SPEC_STATE_SEEK_S0 = <spec_state_seek.s0, Spec_state_seek_Actions\{spec_state_seek.s0}>
-fluent SPEC_STATE_SEEK_S1 = <spec_state_seek.s1, Spec_state_seek_Actions\{spec_state_seek.s1}>
-fluent SPEC_STATE_SEEK_S2 = <spec_state_seek.s2, Spec_state_seek_Actions\{spec_state_seek.s2}>
-fluent SPEC_STATE_SEEK_S3 = <spec_state_seek.s3, Spec_state_seek_Actions\{spec_state_seek.s3}>
-
-set Spec_state_return_Actions = {spec_state_return.s0, spec_state_return.s1, spec_state_return.s2}
-fluent SPEC_STATE_RETURN_S0 = <spec_state_return.s0, Spec_state_return_Actions\{spec_state_return.s0}>
-fluent SPEC_STATE_RETURN_S1 = <spec_state_return.s1, Spec_state_return_Actions\{spec_state_return.s1}>
-fluent SPEC_STATE_RETURN_S2 = <spec_state_return.s2, Spec_state_return_Actions\{spec_state_return.s2}>
-
-set Spec_currentColor_Actions = {spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white}
-fluent SPEC_CURRENTCOLOR_RED = <spec_currentcolor.red, Spec_currentColor_Actions\{spec_currentcolor.red}>
-fluent SPEC_CURRENTCOLOR_GREEN = <spec_currentcolor.green, Spec_currentColor_Actions\{spec_currentcolor.green}>
-fluent SPEC_CURRENTCOLOR_BLUE = <spec_currentcolor.blue, Spec_currentColor_Actions\{spec_currentcolor.blue}>
-fluent SPEC_CURRENTCOLOR_BLACK = <spec_currentcolor.black, Spec_currentColor_Actions\{spec_currentcolor.black}>
-fluent SPEC_CURRENTCOLOR_YELLOW = <spec_currentcolor.yellow, Spec_currentColor_Actions\{spec_currentcolor.yellow}>
-fluent SPEC_CURRENTCOLOR_WHITE = <spec_currentcolor.white, Spec_currentColor_Actions\{spec_currentcolor.white}>
-
-set Spec_dropping_Actions = {spec_dropping, not_spec_dropping}
-fluent SPEC_DROPPING = <spec_dropping, Spec_dropping_Actions\{spec_dropping}>
-
-set Spec_speedButtonValidPressed_Actions = {spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed}
-fluent SPEC_SPEEDBUTTONVALIDPRESSED = <spec_speedbuttonvalidpressed, Spec_speedButtonValidPressed_Actions\{spec_speedbuttonvalidpressed}>
-
-set Spec_prevBotMotReturn_Actions = {spec_prevbotmotreturn, not_spec_prevbotmotreturn}
-fluent SPEC_PREVBOTMOTRETURN = <spec_prevbotmotreturn, Spec_prevBotMotReturn_Actions\{spec_prevbotmotreturn}>
-
-set Spec_prevBotMotSeek_Actions = {spec_prevbotmotseek, not_spec_prevbotmotseek}
-fluent SPEC_PREVBOTMOTSEEK = <spec_prevbotmotseek, Spec_prevBotMotSeek_Actions\{spec_prevbotmotseek}>
-
-set Spec_waiting_ack_ver_mot_Actions = {spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot}
-fluent SPEC_WAITING_ACK_VER_MOT = <spec_waiting_ack_ver_mot, Spec_waiting_ack_ver_mot_Actions\{spec_waiting_ack_ver_mot}>
-
-set Spec_waiting_ack_hor_mot_Actions = {spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot}
-fluent SPEC_WAITING_ACK_HOR_MOT = <spec_waiting_ack_hor_mot, Spec_waiting_ack_hor_mot_Actions\{spec_waiting_ack_hor_mot}>
-
-set Color_Actions = {color.red, color.green, color.blue, color.black, color.yellow, color.white}
+set Color_Actions = {color.red, color.green, color.blue, color.black, color.yellow, color.white, detect.red, detect.green, detect.blue, detect.black, detect.yellow, detect.white, ack_ver.move, ack_ver.sleep, ack_hor.move, ack_hor.sleep, ack_bot.move, ack_bot.sleep, speedbutton.press, speedbutton.release, tock}
 fluent COLOR_RED = <color.red, Color_Actions\{color.red}>
 fluent COLOR_GREEN = <color.green, Color_Actions\{color.green}>
 fluent COLOR_BLUE = <color.blue, Color_Actions\{color.blue}>
@@ -68,7 +13,13 @@ fluent COLOR_BLACK = <color.black, Color_Actions\{color.black}>
 fluent COLOR_YELLOW = <color.yellow, Color_Actions\{color.yellow}>
 fluent COLOR_WHITE = <color.white, Color_Actions\{color.white}>
 
-set Detect_Actions = {detect.red, detect.green, detect.blue, detect.black, detect.yellow, detect.white}
+set Detect_Actions = {color.red, color.green, color.blue, color.black, color.yellow, color.white, detect.red, detect.green, detect.blue, detect.black, detect.yellow, detect.white, ack_ver.move, ack_ver.sleep, ack_hor.move, ack_hor.sleep, ack_bot.move, ack_bot.sleep, speedbutton.press, speedbutton.release, tock}
+fluent COLOR_RED = <color.red, Detect_Actions\{color.red}>
+fluent COLOR_GREEN = <color.green, Detect_Actions\{color.green}>
+fluent COLOR_BLUE = <color.blue, Detect_Actions\{color.blue}>
+fluent COLOR_BLACK = <color.black, Detect_Actions\{color.black}>
+fluent COLOR_YELLOW = <color.yellow, Detect_Actions\{color.yellow}>
+fluent COLOR_WHITE = <color.white, Detect_Actions\{color.white}>
 fluent DETECT_RED = <detect.red, Detect_Actions\{detect.red}>
 fluent DETECT_GREEN = <detect.green, Detect_Actions\{detect.green}>
 fluent DETECT_BLUE = <detect.blue, Detect_Actions\{detect.blue}>
@@ -76,50 +27,219 @@ fluent DETECT_BLACK = <detect.black, Detect_Actions\{detect.black}>
 fluent DETECT_YELLOW = <detect.yellow, Detect_Actions\{detect.yellow}>
 fluent DETECT_WHITE = <detect.white, Detect_Actions\{detect.white}>
 
-set Ack_ver_Actions = {ack_ver.move, ack_ver.sleep}
+set Ack_ver_Actions = {color.red, color.green, color.blue, color.black, color.yellow, color.white, detect.red, detect.green, detect.blue, detect.black, detect.yellow, detect.white, ack_ver.move, ack_ver.sleep, ack_hor.move, ack_hor.sleep, ack_bot.move, ack_bot.sleep, speedbutton.press, speedbutton.release, tock}
+fluent COLOR_RED = <color.red, Ack_ver_Actions\{color.red}>
+fluent COLOR_GREEN = <color.green, Ack_ver_Actions\{color.green}>
+fluent COLOR_BLUE = <color.blue, Ack_ver_Actions\{color.blue}>
+fluent COLOR_BLACK = <color.black, Ack_ver_Actions\{color.black}>
+fluent COLOR_YELLOW = <color.yellow, Ack_ver_Actions\{color.yellow}>
+fluent COLOR_WHITE = <color.white, Ack_ver_Actions\{color.white}>
+fluent DETECT_RED = <detect.red, Ack_ver_Actions\{detect.red}>
+fluent DETECT_GREEN = <detect.green, Ack_ver_Actions\{detect.green}>
+fluent DETECT_BLUE = <detect.blue, Ack_ver_Actions\{detect.blue}>
+fluent DETECT_BLACK = <detect.black, Ack_ver_Actions\{detect.black}>
+fluent DETECT_YELLOW = <detect.yellow, Ack_ver_Actions\{detect.yellow}>
+fluent DETECT_WHITE = <detect.white, Ack_ver_Actions\{detect.white}>
 fluent ACK_VER_MOVE = <ack_ver.move, Ack_ver_Actions\{ack_ver.move}>
 fluent ACK_VER_SLEEP = <ack_ver.sleep, Ack_ver_Actions\{ack_ver.sleep}>
 
-set Ack_hor_Actions = {ack_hor.move, ack_hor.sleep}
+set Ack_hor_Actions = {color.red, color.green, color.blue, color.black, color.yellow, color.white, detect.red, detect.green, detect.blue, detect.black, detect.yellow, detect.white, ack_ver.move, ack_ver.sleep, ack_hor.move, ack_hor.sleep, ack_bot.move, ack_bot.sleep, speedbutton.press, speedbutton.release, tock}
+fluent COLOR_RED = <color.red, Ack_hor_Actions\{color.red}>
+fluent COLOR_GREEN = <color.green, Ack_hor_Actions\{color.green}>
+fluent COLOR_BLUE = <color.blue, Ack_hor_Actions\{color.blue}>
+fluent COLOR_BLACK = <color.black, Ack_hor_Actions\{color.black}>
+fluent COLOR_YELLOW = <color.yellow, Ack_hor_Actions\{color.yellow}>
+fluent COLOR_WHITE = <color.white, Ack_hor_Actions\{color.white}>
+fluent DETECT_RED = <detect.red, Ack_hor_Actions\{detect.red}>
+fluent DETECT_GREEN = <detect.green, Ack_hor_Actions\{detect.green}>
+fluent DETECT_BLUE = <detect.blue, Ack_hor_Actions\{detect.blue}>
+fluent DETECT_BLACK = <detect.black, Ack_hor_Actions\{detect.black}>
+fluent DETECT_YELLOW = <detect.yellow, Ack_hor_Actions\{detect.yellow}>
+fluent DETECT_WHITE = <detect.white, Ack_hor_Actions\{detect.white}>
+fluent ACK_VER_MOVE = <ack_ver.move, Ack_hor_Actions\{ack_ver.move}>
+fluent ACK_VER_SLEEP = <ack_ver.sleep, Ack_hor_Actions\{ack_ver.sleep}>
 fluent ACK_HOR_MOVE = <ack_hor.move, Ack_hor_Actions\{ack_hor.move}>
 fluent ACK_HOR_SLEEP = <ack_hor.sleep, Ack_hor_Actions\{ack_hor.sleep}>
 
-set Ack_bot_Actions = {ack_bot.move, ack_bot.sleep}
+set Ack_bot_Actions = {color.red, color.green, color.blue, color.black, color.yellow, color.white, detect.red, detect.green, detect.blue, detect.black, detect.yellow, detect.white, ack_ver.move, ack_ver.sleep, ack_hor.move, ack_hor.sleep, ack_bot.move, ack_bot.sleep, speedbutton.press, speedbutton.release, tock}
+fluent COLOR_RED = <color.red, Ack_bot_Actions\{color.red}>
+fluent COLOR_GREEN = <color.green, Ack_bot_Actions\{color.green}>
+fluent COLOR_BLUE = <color.blue, Ack_bot_Actions\{color.blue}>
+fluent COLOR_BLACK = <color.black, Ack_bot_Actions\{color.black}>
+fluent COLOR_YELLOW = <color.yellow, Ack_bot_Actions\{color.yellow}>
+fluent COLOR_WHITE = <color.white, Ack_bot_Actions\{color.white}>
+fluent DETECT_RED = <detect.red, Ack_bot_Actions\{detect.red}>
+fluent DETECT_GREEN = <detect.green, Ack_bot_Actions\{detect.green}>
+fluent DETECT_BLUE = <detect.blue, Ack_bot_Actions\{detect.blue}>
+fluent DETECT_BLACK = <detect.black, Ack_bot_Actions\{detect.black}>
+fluent DETECT_YELLOW = <detect.yellow, Ack_bot_Actions\{detect.yellow}>
+fluent DETECT_WHITE = <detect.white, Ack_bot_Actions\{detect.white}>
+fluent ACK_VER_MOVE = <ack_ver.move, Ack_bot_Actions\{ack_ver.move}>
+fluent ACK_VER_SLEEP = <ack_ver.sleep, Ack_bot_Actions\{ack_ver.sleep}>
+fluent ACK_HOR_MOVE = <ack_hor.move, Ack_bot_Actions\{ack_hor.move}>
+fluent ACK_HOR_SLEEP = <ack_hor.sleep, Ack_bot_Actions\{ack_hor.sleep}>
 fluent ACK_BOT_MOVE = <ack_bot.move, Ack_bot_Actions\{ack_bot.move}>
 fluent ACK_BOT_SLEEP = <ack_bot.sleep, Ack_bot_Actions\{ack_bot.sleep}>
 
-set SpeedButton_Actions = {speedbutton.press, speedbutton.release}
+set SpeedButton_Actions = {color.red, color.green, color.blue, color.black, color.yellow, color.white, detect.red, detect.green, detect.blue, detect.black, detect.yellow, detect.white, ack_ver.move, ack_ver.sleep, ack_hor.move, ack_hor.sleep, ack_bot.move, ack_bot.sleep, speedbutton.press, speedbutton.release, tock}
+fluent COLOR_RED = <color.red, SpeedButton_Actions\{color.red}>
+fluent COLOR_GREEN = <color.green, SpeedButton_Actions\{color.green}>
+fluent COLOR_BLUE = <color.blue, SpeedButton_Actions\{color.blue}>
+fluent COLOR_BLACK = <color.black, SpeedButton_Actions\{color.black}>
+fluent COLOR_YELLOW = <color.yellow, SpeedButton_Actions\{color.yellow}>
+fluent COLOR_WHITE = <color.white, SpeedButton_Actions\{color.white}>
+fluent DETECT_RED = <detect.red, SpeedButton_Actions\{detect.red}>
+fluent DETECT_GREEN = <detect.green, SpeedButton_Actions\{detect.green}>
+fluent DETECT_BLUE = <detect.blue, SpeedButton_Actions\{detect.blue}>
+fluent DETECT_BLACK = <detect.black, SpeedButton_Actions\{detect.black}>
+fluent DETECT_YELLOW = <detect.yellow, SpeedButton_Actions\{detect.yellow}>
+fluent DETECT_WHITE = <detect.white, SpeedButton_Actions\{detect.white}>
+fluent ACK_VER_MOVE = <ack_ver.move, SpeedButton_Actions\{ack_ver.move}>
+fluent ACK_VER_SLEEP = <ack_ver.sleep, SpeedButton_Actions\{ack_ver.sleep}>
+fluent ACK_HOR_MOVE = <ack_hor.move, SpeedButton_Actions\{ack_hor.move}>
+fluent ACK_HOR_SLEEP = <ack_hor.sleep, SpeedButton_Actions\{ack_hor.sleep}>
+fluent ACK_BOT_MOVE = <ack_bot.move, SpeedButton_Actions\{ack_bot.move}>
+fluent ACK_BOT_SLEEP = <ack_bot.sleep, SpeedButton_Actions\{ack_bot.sleep}>
 fluent SPEEDBUTTON_PRESS = <speedbutton.press, SpeedButton_Actions\{speedbutton.press}>
 fluent SPEEDBUTTON_RELEASE = <speedbutton.release, SpeedButton_Actions\{speedbutton.release}>
 
-set ENV_CONSTRAINT_59_respondsTo_responded_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded}
+set VerMot_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent VERMOT_MOVE = <vermot.move, VerMot_Actions\{vermot.move}>
+fluent VERMOT_SLEEP = <vermot.sleep, VerMot_Actions\{vermot.sleep}>
+
+set HorMot_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent VERMOT_MOVE = <vermot.move, HorMot_Actions\{vermot.move}>
+fluent VERMOT_SLEEP = <vermot.sleep, HorMot_Actions\{vermot.sleep}>
+fluent HORMOT_MOVE = <hormot.move, HorMot_Actions\{hormot.move}>
+fluent HORMOT_SLEEP = <hormot.sleep, HorMot_Actions\{hormot.sleep}>
+
+set BotMot_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent VERMOT_MOVE = <vermot.move, BotMot_Actions\{vermot.move}>
+fluent VERMOT_SLEEP = <vermot.sleep, BotMot_Actions\{vermot.sleep}>
+fluent HORMOT_MOVE = <hormot.move, BotMot_Actions\{hormot.move}>
+fluent HORMOT_SLEEP = <hormot.sleep, BotMot_Actions\{hormot.sleep}>
+fluent BOTMOT_SEEK = <botmot.seek, BotMot_Actions\{botmot.seek}>
+fluent BOTMOT_STOP = <botmot.stop, BotMot_Actions\{botmot.stop}>
+fluent BOTMOT_RETURN = <botmot.return, BotMot_Actions\{botmot.return}>
+
+set MotSpeed_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent VERMOT_MOVE = <vermot.move, MotSpeed_Actions\{vermot.move}>
+fluent VERMOT_SLEEP = <vermot.sleep, MotSpeed_Actions\{vermot.sleep}>
+fluent HORMOT_MOVE = <hormot.move, MotSpeed_Actions\{hormot.move}>
+fluent HORMOT_SLEEP = <hormot.sleep, MotSpeed_Actions\{hormot.sleep}>
+fluent BOTMOT_SEEK = <botmot.seek, MotSpeed_Actions\{botmot.seek}>
+fluent BOTMOT_STOP = <botmot.stop, MotSpeed_Actions\{botmot.stop}>
+fluent BOTMOT_RETURN = <botmot.return, MotSpeed_Actions\{botmot.return}>
+fluent MOTSPEED_LEVEL1 = <motspeed.level1, MotSpeed_Actions\{motspeed.level1}>
+fluent MOTSPEED_LEVEL2 = <motspeed.level2, MotSpeed_Actions\{motspeed.level2}>
+fluent MOTSPEED_LEVEL3 = <motspeed.level3, MotSpeed_Actions\{motspeed.level3}>
+
+set Spec_state_seek_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent VERMOT_MOVE = <vermot.move, Spec_state_seek_Actions\{vermot.move}>
+fluent VERMOT_SLEEP = <vermot.sleep, Spec_state_seek_Actions\{vermot.sleep}>
+fluent HORMOT_MOVE = <hormot.move, Spec_state_seek_Actions\{hormot.move}>
+fluent HORMOT_SLEEP = <hormot.sleep, Spec_state_seek_Actions\{hormot.sleep}>
+fluent BOTMOT_SEEK = <botmot.seek, Spec_state_seek_Actions\{botmot.seek}>
+fluent BOTMOT_STOP = <botmot.stop, Spec_state_seek_Actions\{botmot.stop}>
+fluent BOTMOT_RETURN = <botmot.return, Spec_state_seek_Actions\{botmot.return}>
+fluent MOTSPEED_LEVEL1 = <motspeed.level1, Spec_state_seek_Actions\{motspeed.level1}>
+fluent MOTSPEED_LEVEL2 = <motspeed.level2, Spec_state_seek_Actions\{motspeed.level2}>
+fluent MOTSPEED_LEVEL3 = <motspeed.level3, Spec_state_seek_Actions\{motspeed.level3}>
+fluent SPEC_STATE_SEEK_S0 = <spec_state_seek.s0, Spec_state_seek_Actions\{spec_state_seek.s0}>
+fluent SPEC_STATE_SEEK_S1 = <spec_state_seek.s1, Spec_state_seek_Actions\{spec_state_seek.s1}>
+fluent SPEC_STATE_SEEK_S2 = <spec_state_seek.s2, Spec_state_seek_Actions\{spec_state_seek.s2}>
+fluent SPEC_STATE_SEEK_S3 = <spec_state_seek.s3, Spec_state_seek_Actions\{spec_state_seek.s3}>
+
+set Spec_state_return_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent VERMOT_MOVE = <vermot.move, Spec_state_return_Actions\{vermot.move}>
+fluent VERMOT_SLEEP = <vermot.sleep, Spec_state_return_Actions\{vermot.sleep}>
+fluent HORMOT_MOVE = <hormot.move, Spec_state_return_Actions\{hormot.move}>
+fluent HORMOT_SLEEP = <hormot.sleep, Spec_state_return_Actions\{hormot.sleep}>
+fluent BOTMOT_SEEK = <botmot.seek, Spec_state_return_Actions\{botmot.seek}>
+fluent BOTMOT_STOP = <botmot.stop, Spec_state_return_Actions\{botmot.stop}>
+fluent BOTMOT_RETURN = <botmot.return, Spec_state_return_Actions\{botmot.return}>
+fluent MOTSPEED_LEVEL1 = <motspeed.level1, Spec_state_return_Actions\{motspeed.level1}>
+fluent MOTSPEED_LEVEL2 = <motspeed.level2, Spec_state_return_Actions\{motspeed.level2}>
+fluent MOTSPEED_LEVEL3 = <motspeed.level3, Spec_state_return_Actions\{motspeed.level3}>
+fluent SPEC_STATE_SEEK_S0 = <spec_state_seek.s0, Spec_state_return_Actions\{spec_state_seek.s0}>
+fluent SPEC_STATE_SEEK_S1 = <spec_state_seek.s1, Spec_state_return_Actions\{spec_state_seek.s1}>
+fluent SPEC_STATE_SEEK_S2 = <spec_state_seek.s2, Spec_state_return_Actions\{spec_state_seek.s2}>
+fluent SPEC_STATE_SEEK_S3 = <spec_state_seek.s3, Spec_state_return_Actions\{spec_state_seek.s3}>
+fluent SPEC_STATE_RETURN_S0 = <spec_state_return.s0, Spec_state_return_Actions\{spec_state_return.s0}>
+fluent SPEC_STATE_RETURN_S1 = <spec_state_return.s1, Spec_state_return_Actions\{spec_state_return.s1}>
+fluent SPEC_STATE_RETURN_S2 = <spec_state_return.s2, Spec_state_return_Actions\{spec_state_return.s2}>
+
+set Spec_currentColor_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent VERMOT_MOVE = <vermot.move, Spec_currentColor_Actions\{vermot.move}>
+fluent VERMOT_SLEEP = <vermot.sleep, Spec_currentColor_Actions\{vermot.sleep}>
+fluent HORMOT_MOVE = <hormot.move, Spec_currentColor_Actions\{hormot.move}>
+fluent HORMOT_SLEEP = <hormot.sleep, Spec_currentColor_Actions\{hormot.sleep}>
+fluent BOTMOT_SEEK = <botmot.seek, Spec_currentColor_Actions\{botmot.seek}>
+fluent BOTMOT_STOP = <botmot.stop, Spec_currentColor_Actions\{botmot.stop}>
+fluent BOTMOT_RETURN = <botmot.return, Spec_currentColor_Actions\{botmot.return}>
+fluent MOTSPEED_LEVEL1 = <motspeed.level1, Spec_currentColor_Actions\{motspeed.level1}>
+fluent MOTSPEED_LEVEL2 = <motspeed.level2, Spec_currentColor_Actions\{motspeed.level2}>
+fluent MOTSPEED_LEVEL3 = <motspeed.level3, Spec_currentColor_Actions\{motspeed.level3}>
+fluent SPEC_STATE_SEEK_S0 = <spec_state_seek.s0, Spec_currentColor_Actions\{spec_state_seek.s0}>
+fluent SPEC_STATE_SEEK_S1 = <spec_state_seek.s1, Spec_currentColor_Actions\{spec_state_seek.s1}>
+fluent SPEC_STATE_SEEK_S2 = <spec_state_seek.s2, Spec_currentColor_Actions\{spec_state_seek.s2}>
+fluent SPEC_STATE_SEEK_S3 = <spec_state_seek.s3, Spec_currentColor_Actions\{spec_state_seek.s3}>
+fluent SPEC_STATE_RETURN_S0 = <spec_state_return.s0, Spec_currentColor_Actions\{spec_state_return.s0}>
+fluent SPEC_STATE_RETURN_S1 = <spec_state_return.s1, Spec_currentColor_Actions\{spec_state_return.s1}>
+fluent SPEC_STATE_RETURN_S2 = <spec_state_return.s2, Spec_currentColor_Actions\{spec_state_return.s2}>
+fluent SPEC_CURRENTCOLOR_RED = <spec_currentcolor.red, Spec_currentColor_Actions\{spec_currentcolor.red}>
+fluent SPEC_CURRENTCOLOR_GREEN = <spec_currentcolor.green, Spec_currentColor_Actions\{spec_currentcolor.green}>
+fluent SPEC_CURRENTCOLOR_BLUE = <spec_currentcolor.blue, Spec_currentColor_Actions\{spec_currentcolor.blue}>
+fluent SPEC_CURRENTCOLOR_BLACK = <spec_currentcolor.black, Spec_currentColor_Actions\{spec_currentcolor.black}>
+fluent SPEC_CURRENTCOLOR_YELLOW = <spec_currentcolor.yellow, Spec_currentColor_Actions\{spec_currentcolor.yellow}>
+fluent SPEC_CURRENTCOLOR_WHITE = <spec_currentcolor.white, Spec_currentColor_Actions\{spec_currentcolor.white}>
+
+set Spec_dropping_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent SPEC_DROPPING = <spec_dropping, Spec_dropping_Actions\{spec_dropping}>
+
+set Spec_speedButtonValidPressed_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent SPEC_SPEEDBUTTONVALIDPRESSED = <spec_speedbuttonvalidpressed, Spec_speedButtonValidPressed_Actions\{spec_speedbuttonvalidpressed}>
+
+set Spec_prevBotMotReturn_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent SPEC_PREVBOTMOTRETURN = <spec_prevbotmotreturn, Spec_prevBotMotReturn_Actions\{spec_prevbotmotreturn}>
+
+set Spec_prevBotMotSeek_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent SPEC_PREVBOTMOTSEEK = <spec_prevbotmotseek, Spec_prevBotMotSeek_Actions\{spec_prevbotmotseek}>
+
+set Spec_waiting_ack_ver_mot_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent SPEC_WAITING_ACK_VER_MOT = <spec_waiting_ack_ver_mot, Spec_waiting_ack_ver_mot_Actions\{spec_waiting_ack_ver_mot}>
+
+set Spec_waiting_ack_hor_mot_Actions = {vermot.move, vermot.sleep, hormot.move, hormot.sleep, botmot.seek, botmot.stop, botmot.return, motspeed.level1, motspeed.level2, motspeed.level3, spec_state_seek.s0, spec_state_seek.s1, spec_state_seek.s2, spec_state_seek.s3, spec_state_return.s0, spec_state_return.s1, spec_state_return.s2, spec_currentcolor.red, spec_currentcolor.green, spec_currentcolor.blue, spec_currentcolor.black, spec_currentcolor.yellow, spec_currentcolor.white, spec_dropping, not_spec_dropping, spec_speedbuttonvalidpressed, not_spec_speedbuttonvalidpressed, spec_prevbotmotreturn, not_spec_prevbotmotreturn, spec_prevbotmotseek, not_spec_prevbotmotseek, spec_waiting_ack_ver_mot, not_spec_waiting_ack_ver_mot, spec_waiting_ack_hor_mot, not_spec_waiting_ack_hor_mot, tick}
+fluent SPEC_WAITING_ACK_HOR_MOT = <spec_waiting_ack_hor_mot, Spec_waiting_ack_hor_mot_Actions\{spec_waiting_ack_hor_mot}>
+
+set ENV_CONSTRAINT_59_respondsTo_responded_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded, env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded, prev_19_0, not_prev_19_0, prev_20_1, not_prev_20_1, prev_29_2, not_prev_29_2, prev_34_3, not_prev_34_3, prev_40_4, not_prev_40_4, prev_41_5, not_prev_41_5, prev_42_6, not_prev_42_6, prev_43_7, not_prev_43_7}
 fluent ENV_CONSTRAINT_59_RESPONDSTO_RESPONDED = <env_constraint[59].respondsto.responded, ENV_CONSTRAINT_59_respondsTo_responded_Actions\{env_constraint[59].respondsto.responded}>
 
-set ENV_CONSTRAINT_68_respondsTo_responded_Actions = {env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded}
+set ENV_CONSTRAINT_68_respondsTo_responded_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded, env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded, prev_19_0, not_prev_19_0, prev_20_1, not_prev_20_1, prev_29_2, not_prev_29_2, prev_34_3, not_prev_34_3, prev_40_4, not_prev_40_4, prev_41_5, not_prev_41_5, prev_42_6, not_prev_42_6, prev_43_7, not_prev_43_7}
 fluent ENV_CONSTRAINT_68_RESPONDSTO_RESPONDED = <env_constraint[68].respondsto.responded, ENV_CONSTRAINT_68_respondsTo_responded_Actions\{env_constraint[68].respondsto.responded}>
 
-set PREV_19_0_Actions = {prev_19_0, not_prev_19_0}
+set PREV_19_0_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded, env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded, prev_19_0, not_prev_19_0, prev_20_1, not_prev_20_1, prev_29_2, not_prev_29_2, prev_34_3, not_prev_34_3, prev_40_4, not_prev_40_4, prev_41_5, not_prev_41_5, prev_42_6, not_prev_42_6, prev_43_7, not_prev_43_7}
 fluent PREV_19_0 = <prev_19_0, PREV_19_0_Actions\{prev_19_0}>
 
-set PREV_20_1_Actions = {prev_20_1, not_prev_20_1}
+set PREV_20_1_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded, env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded, prev_19_0, not_prev_19_0, prev_20_1, not_prev_20_1, prev_29_2, not_prev_29_2, prev_34_3, not_prev_34_3, prev_40_4, not_prev_40_4, prev_41_5, not_prev_41_5, prev_42_6, not_prev_42_6, prev_43_7, not_prev_43_7}
 fluent PREV_20_1 = <prev_20_1, PREV_20_1_Actions\{prev_20_1}>
 
-set PREV_29_2_Actions = {prev_29_2, not_prev_29_2}
+set PREV_29_2_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded, env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded, prev_19_0, not_prev_19_0, prev_20_1, not_prev_20_1, prev_29_2, not_prev_29_2, prev_34_3, not_prev_34_3, prev_40_4, not_prev_40_4, prev_41_5, not_prev_41_5, prev_42_6, not_prev_42_6, prev_43_7, not_prev_43_7}
 fluent PREV_29_2 = <prev_29_2, PREV_29_2_Actions\{prev_29_2}>
 
-set PREV_34_3_Actions = {prev_34_3, not_prev_34_3}
+set PREV_34_3_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded, env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded, prev_19_0, not_prev_19_0, prev_20_1, not_prev_20_1, prev_29_2, not_prev_29_2, prev_34_3, not_prev_34_3, prev_40_4, not_prev_40_4, prev_41_5, not_prev_41_5, prev_42_6, not_prev_42_6, prev_43_7, not_prev_43_7}
 fluent PREV_34_3 = <prev_34_3, PREV_34_3_Actions\{prev_34_3}>
 
-set PREV_40_4_Actions = {prev_40_4, not_prev_40_4}
+set PREV_40_4_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded, env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded, prev_19_0, not_prev_19_0, prev_20_1, not_prev_20_1, prev_29_2, not_prev_29_2, prev_34_3, not_prev_34_3, prev_40_4, not_prev_40_4, prev_41_5, not_prev_41_5, prev_42_6, not_prev_42_6, prev_43_7, not_prev_43_7}
 fluent PREV_40_4 = <prev_40_4, PREV_40_4_Actions\{prev_40_4}>
 
-set PREV_41_5_Actions = {prev_41_5, not_prev_41_5}
+set PREV_41_5_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded, env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded, prev_19_0, not_prev_19_0, prev_20_1, not_prev_20_1, prev_29_2, not_prev_29_2, prev_34_3, not_prev_34_3, prev_40_4, not_prev_40_4, prev_41_5, not_prev_41_5, prev_42_6, not_prev_42_6, prev_43_7, not_prev_43_7}
 fluent PREV_41_5 = <prev_41_5, PREV_41_5_Actions\{prev_41_5}>
 
-set PREV_42_6_Actions = {prev_42_6, not_prev_42_6}
+set PREV_42_6_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded, env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded, prev_19_0, not_prev_19_0, prev_20_1, not_prev_20_1, prev_29_2, not_prev_29_2, prev_34_3, not_prev_34_3, prev_40_4, not_prev_40_4, prev_41_5, not_prev_41_5, prev_42_6, not_prev_42_6, prev_43_7, not_prev_43_7}
 fluent PREV_42_6 = <prev_42_6, PREV_42_6_Actions\{prev_42_6}>
 
-set PREV_43_7_Actions = {prev_43_7, not_prev_43_7}
+set PREV_43_7_Actions = {env_constraint[59].respondsto.responded, not_env_constraint[59].respondsto.responded, env_constraint[68].respondsto.responded, not_env_constraint[68].respondsto.responded, prev_19_0, not_prev_19_0, prev_20_1, not_prev_20_1, prev_29_2, not_prev_29_2, prev_34_3, not_prev_34_3, prev_40_4, not_prev_40_4, prev_41_5, not_prev_41_5, prev_42_6, not_prev_42_6, prev_43_7, not_prev_43_7}
 fluent PREV_43_7 = <prev_43_7, PREV_43_7_Actions\{prev_43_7}>
 
 

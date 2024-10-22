@@ -5,41 +5,13 @@ set UncontrolledActions = {obstacle.clear, obstacle.blocked, sidesense.close, si
 set AllActions = {ControlledActions, UncontrolledActions}
 
 
-set Throttle_Actions = {throttle.fwd, throttle.bwd, throttle.stop, throttle.blocking_bwd, throttle.blocking_fwd, throttle.exit_fwd}
-fluent THROTTLE_FWD = <throttle.fwd, Throttle_Actions\{throttle.fwd}>
-fluent THROTTLE_BWD = <throttle.bwd, Throttle_Actions\{throttle.bwd}>
-fluent THROTTLE_STOP = <throttle.stop, Throttle_Actions\{throttle.stop}>
-fluent THROTTLE_BLOCKING_BWD = <throttle.blocking_bwd, Throttle_Actions\{throttle.blocking_bwd}>
-fluent THROTTLE_BLOCKING_FWD = <throttle.blocking_fwd, Throttle_Actions\{throttle.blocking_fwd}>
-fluent THROTTLE_EXIT_FWD = <throttle.exit_fwd, Throttle_Actions\{throttle.exit_fwd}>
-
-set Steer_Actions = {steer.right, steer.left, steer.center, steer.easy_right, steer.easy_left}
-fluent STEER_RIGHT = <steer.right, Steer_Actions\{steer.right}>
-fluent STEER_LEFT = <steer.left, Steer_Actions\{steer.left}>
-fluent STEER_CENTER = <steer.center, Steer_Actions\{steer.center}>
-fluent STEER_EASY_RIGHT = <steer.easy_right, Steer_Actions\{steer.easy_right}>
-fluent STEER_EASY_LEFT = <steer.easy_left, Steer_Actions\{steer.easy_left}>
-
-set ParkCommand_Actions = {parkcommand.start, parkcommand.stop, parkcommand.check}
-fluent PARKCOMMAND_START = <parkcommand.start, ParkCommand_Actions\{parkcommand.start}>
-fluent PARKCOMMAND_STOP = <parkcommand.stop, ParkCommand_Actions\{parkcommand.stop}>
-fluent PARKCOMMAND_CHECK = <parkcommand.check, ParkCommand_Actions\{parkcommand.check}>
-
-set Spec_policy_Actions = {spec_policy.seeking, spec_policy.measuring, spec_policy.parking_0, spec_policy.parking_1, spec_policy.parking_2, spec_policy.parked, spec_policy.exit_0, spec_policy.exit_1}
-fluent SPEC_POLICY_SEEKING = <spec_policy.seeking, Spec_policy_Actions\{spec_policy.seeking}>
-fluent SPEC_POLICY_MEASURING = <spec_policy.measuring, Spec_policy_Actions\{spec_policy.measuring}>
-fluent SPEC_POLICY_PARKING_0 = <spec_policy.parking_0, Spec_policy_Actions\{spec_policy.parking_0}>
-fluent SPEC_POLICY_PARKING_1 = <spec_policy.parking_1, Spec_policy_Actions\{spec_policy.parking_1}>
-fluent SPEC_POLICY_PARKING_2 = <spec_policy.parking_2, Spec_policy_Actions\{spec_policy.parking_2}>
-fluent SPEC_POLICY_PARKED = <spec_policy.parked, Spec_policy_Actions\{spec_policy.parked}>
-fluent SPEC_POLICY_EXIT_0 = <spec_policy.exit_0, Spec_policy_Actions\{spec_policy.exit_0}>
-fluent SPEC_POLICY_EXIT_1 = <spec_policy.exit_1, Spec_policy_Actions\{spec_policy.exit_1}>
-
-set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
+set Obstacle_Actions = {obstacle.clear, obstacle.blocked, sidesense.close, sidesense.centered, sidesense.far, sidesense.close_parking, sidesense.parallel_parking, sidesense.perpendicular, parkresult.na, parkresult.parallel, colorsense.black, colorsense.green, colorsense.red, command.auto, command.manual, command.fwd, command.bwd, command.fwd_right, command.fwd_left, command.bwd_left, command.bwd_right, command.right, command.left, command.center, reset.free, reset.pressed, tock}
 fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
 fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
 
-set SideSense_Actions = {sidesense.close, sidesense.centered, sidesense.far, sidesense.close_parking, sidesense.parallel_parking, sidesense.perpendicular}
+set SideSense_Actions = {obstacle.clear, obstacle.blocked, sidesense.close, sidesense.centered, sidesense.far, sidesense.close_parking, sidesense.parallel_parking, sidesense.perpendicular, parkresult.na, parkresult.parallel, colorsense.black, colorsense.green, colorsense.red, command.auto, command.manual, command.fwd, command.bwd, command.fwd_right, command.fwd_left, command.bwd_left, command.bwd_right, command.right, command.left, command.center, reset.free, reset.pressed, tock}
+fluent OBSTACLE_CLEAR = <obstacle.clear, SideSense_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, SideSense_Actions\{obstacle.blocked}>
 fluent SIDESENSE_CLOSE = <sidesense.close, SideSense_Actions\{sidesense.close}>
 fluent SIDESENSE_CENTERED = <sidesense.centered, SideSense_Actions\{sidesense.centered}>
 fluent SIDESENSE_FAR = <sidesense.far, SideSense_Actions\{sidesense.far}>
@@ -47,16 +19,47 @@ fluent SIDESENSE_CLOSE_PARKING = <sidesense.close_parking, SideSense_Actions\{si
 fluent SIDESENSE_PARALLEL_PARKING = <sidesense.parallel_parking, SideSense_Actions\{sidesense.parallel_parking}>
 fluent SIDESENSE_PERPENDICULAR = <sidesense.perpendicular, SideSense_Actions\{sidesense.perpendicular}>
 
-set ParkResult_Actions = {parkresult.na, parkresult.parallel}
+set ParkResult_Actions = {obstacle.clear, obstacle.blocked, sidesense.close, sidesense.centered, sidesense.far, sidesense.close_parking, sidesense.parallel_parking, sidesense.perpendicular, parkresult.na, parkresult.parallel, colorsense.black, colorsense.green, colorsense.red, command.auto, command.manual, command.fwd, command.bwd, command.fwd_right, command.fwd_left, command.bwd_left, command.bwd_right, command.right, command.left, command.center, reset.free, reset.pressed, tock}
+fluent OBSTACLE_CLEAR = <obstacle.clear, ParkResult_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, ParkResult_Actions\{obstacle.blocked}>
+fluent SIDESENSE_CLOSE = <sidesense.close, ParkResult_Actions\{sidesense.close}>
+fluent SIDESENSE_CENTERED = <sidesense.centered, ParkResult_Actions\{sidesense.centered}>
+fluent SIDESENSE_FAR = <sidesense.far, ParkResult_Actions\{sidesense.far}>
+fluent SIDESENSE_CLOSE_PARKING = <sidesense.close_parking, ParkResult_Actions\{sidesense.close_parking}>
+fluent SIDESENSE_PARALLEL_PARKING = <sidesense.parallel_parking, ParkResult_Actions\{sidesense.parallel_parking}>
+fluent SIDESENSE_PERPENDICULAR = <sidesense.perpendicular, ParkResult_Actions\{sidesense.perpendicular}>
 fluent PARKRESULT_NA = <parkresult.na, ParkResult_Actions\{parkresult.na}>
 fluent PARKRESULT_PARALLEL = <parkresult.parallel, ParkResult_Actions\{parkresult.parallel}>
 
-set ColorSense_Actions = {colorsense.black, colorsense.green, colorsense.red}
+set ColorSense_Actions = {obstacle.clear, obstacle.blocked, sidesense.close, sidesense.centered, sidesense.far, sidesense.close_parking, sidesense.parallel_parking, sidesense.perpendicular, parkresult.na, parkresult.parallel, colorsense.black, colorsense.green, colorsense.red, command.auto, command.manual, command.fwd, command.bwd, command.fwd_right, command.fwd_left, command.bwd_left, command.bwd_right, command.right, command.left, command.center, reset.free, reset.pressed, tock}
+fluent OBSTACLE_CLEAR = <obstacle.clear, ColorSense_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, ColorSense_Actions\{obstacle.blocked}>
+fluent SIDESENSE_CLOSE = <sidesense.close, ColorSense_Actions\{sidesense.close}>
+fluent SIDESENSE_CENTERED = <sidesense.centered, ColorSense_Actions\{sidesense.centered}>
+fluent SIDESENSE_FAR = <sidesense.far, ColorSense_Actions\{sidesense.far}>
+fluent SIDESENSE_CLOSE_PARKING = <sidesense.close_parking, ColorSense_Actions\{sidesense.close_parking}>
+fluent SIDESENSE_PARALLEL_PARKING = <sidesense.parallel_parking, ColorSense_Actions\{sidesense.parallel_parking}>
+fluent SIDESENSE_PERPENDICULAR = <sidesense.perpendicular, ColorSense_Actions\{sidesense.perpendicular}>
+fluent PARKRESULT_NA = <parkresult.na, ColorSense_Actions\{parkresult.na}>
+fluent PARKRESULT_PARALLEL = <parkresult.parallel, ColorSense_Actions\{parkresult.parallel}>
 fluent COLORSENSE_BLACK = <colorsense.black, ColorSense_Actions\{colorsense.black}>
 fluent COLORSENSE_GREEN = <colorsense.green, ColorSense_Actions\{colorsense.green}>
 fluent COLORSENSE_RED = <colorsense.red, ColorSense_Actions\{colorsense.red}>
 
-set Command_Actions = {command.auto, command.manual, command.fwd, command.bwd, command.fwd_right, command.fwd_left, command.bwd_left, command.bwd_right, command.right, command.left, command.center}
+set Command_Actions = {obstacle.clear, obstacle.blocked, sidesense.close, sidesense.centered, sidesense.far, sidesense.close_parking, sidesense.parallel_parking, sidesense.perpendicular, parkresult.na, parkresult.parallel, colorsense.black, colorsense.green, colorsense.red, command.auto, command.manual, command.fwd, command.bwd, command.fwd_right, command.fwd_left, command.bwd_left, command.bwd_right, command.right, command.left, command.center, reset.free, reset.pressed, tock}
+fluent OBSTACLE_CLEAR = <obstacle.clear, Command_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, Command_Actions\{obstacle.blocked}>
+fluent SIDESENSE_CLOSE = <sidesense.close, Command_Actions\{sidesense.close}>
+fluent SIDESENSE_CENTERED = <sidesense.centered, Command_Actions\{sidesense.centered}>
+fluent SIDESENSE_FAR = <sidesense.far, Command_Actions\{sidesense.far}>
+fluent SIDESENSE_CLOSE_PARKING = <sidesense.close_parking, Command_Actions\{sidesense.close_parking}>
+fluent SIDESENSE_PARALLEL_PARKING = <sidesense.parallel_parking, Command_Actions\{sidesense.parallel_parking}>
+fluent SIDESENSE_PERPENDICULAR = <sidesense.perpendicular, Command_Actions\{sidesense.perpendicular}>
+fluent PARKRESULT_NA = <parkresult.na, Command_Actions\{parkresult.na}>
+fluent PARKRESULT_PARALLEL = <parkresult.parallel, Command_Actions\{parkresult.parallel}>
+fluent COLORSENSE_BLACK = <colorsense.black, Command_Actions\{colorsense.black}>
+fluent COLORSENSE_GREEN = <colorsense.green, Command_Actions\{colorsense.green}>
+fluent COLORSENSE_RED = <colorsense.red, Command_Actions\{colorsense.red}>
 fluent COMMAND_AUTO = <command.auto, Command_Actions\{command.auto}>
 fluent COMMAND_MANUAL = <command.manual, Command_Actions\{command.manual}>
 fluent COMMAND_FWD = <command.fwd, Command_Actions\{command.fwd}>
@@ -69,38 +72,123 @@ fluent COMMAND_RIGHT = <command.right, Command_Actions\{command.right}>
 fluent COMMAND_LEFT = <command.left, Command_Actions\{command.left}>
 fluent COMMAND_CENTER = <command.center, Command_Actions\{command.center}>
 
-set Reset_Actions = {reset.free, reset.pressed}
+set Reset_Actions = {obstacle.clear, obstacle.blocked, sidesense.close, sidesense.centered, sidesense.far, sidesense.close_parking, sidesense.parallel_parking, sidesense.perpendicular, parkresult.na, parkresult.parallel, colorsense.black, colorsense.green, colorsense.red, command.auto, command.manual, command.fwd, command.bwd, command.fwd_right, command.fwd_left, command.bwd_left, command.bwd_right, command.right, command.left, command.center, reset.free, reset.pressed, tock}
+fluent OBSTACLE_CLEAR = <obstacle.clear, Reset_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, Reset_Actions\{obstacle.blocked}>
+fluent SIDESENSE_CLOSE = <sidesense.close, Reset_Actions\{sidesense.close}>
+fluent SIDESENSE_CENTERED = <sidesense.centered, Reset_Actions\{sidesense.centered}>
+fluent SIDESENSE_FAR = <sidesense.far, Reset_Actions\{sidesense.far}>
+fluent SIDESENSE_CLOSE_PARKING = <sidesense.close_parking, Reset_Actions\{sidesense.close_parking}>
+fluent SIDESENSE_PARALLEL_PARKING = <sidesense.parallel_parking, Reset_Actions\{sidesense.parallel_parking}>
+fluent SIDESENSE_PERPENDICULAR = <sidesense.perpendicular, Reset_Actions\{sidesense.perpendicular}>
+fluent PARKRESULT_NA = <parkresult.na, Reset_Actions\{parkresult.na}>
+fluent PARKRESULT_PARALLEL = <parkresult.parallel, Reset_Actions\{parkresult.parallel}>
+fluent COLORSENSE_BLACK = <colorsense.black, Reset_Actions\{colorsense.black}>
+fluent COLORSENSE_GREEN = <colorsense.green, Reset_Actions\{colorsense.green}>
+fluent COLORSENSE_RED = <colorsense.red, Reset_Actions\{colorsense.red}>
+fluent COMMAND_AUTO = <command.auto, Reset_Actions\{command.auto}>
+fluent COMMAND_MANUAL = <command.manual, Reset_Actions\{command.manual}>
+fluent COMMAND_FWD = <command.fwd, Reset_Actions\{command.fwd}>
+fluent COMMAND_BWD = <command.bwd, Reset_Actions\{command.bwd}>
+fluent COMMAND_FWD_RIGHT = <command.fwd_right, Reset_Actions\{command.fwd_right}>
+fluent COMMAND_FWD_LEFT = <command.fwd_left, Reset_Actions\{command.fwd_left}>
+fluent COMMAND_BWD_LEFT = <command.bwd_left, Reset_Actions\{command.bwd_left}>
+fluent COMMAND_BWD_RIGHT = <command.bwd_right, Reset_Actions\{command.bwd_right}>
+fluent COMMAND_RIGHT = <command.right, Reset_Actions\{command.right}>
+fluent COMMAND_LEFT = <command.left, Reset_Actions\{command.left}>
+fluent COMMAND_CENTER = <command.center, Reset_Actions\{command.center}>
 fluent RESET_FREE = <reset.free, Reset_Actions\{reset.free}>
 fluent RESET_PRESSED = <reset.pressed, Reset_Actions\{reset.pressed}>
 
-set ENV_CONSTRAINT_174_respondsTo_responded_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded}
+set Throttle_Actions = {throttle.fwd, throttle.bwd, throttle.stop, throttle.blocking_bwd, throttle.blocking_fwd, throttle.exit_fwd, steer.right, steer.left, steer.center, steer.easy_right, steer.easy_left, parkcommand.start, parkcommand.stop, parkcommand.check, spec_policy.seeking, spec_policy.measuring, spec_policy.parking_0, spec_policy.parking_1, spec_policy.parking_2, spec_policy.parked, spec_policy.exit_0, spec_policy.exit_1, tick}
+fluent THROTTLE_FWD = <throttle.fwd, Throttle_Actions\{throttle.fwd}>
+fluent THROTTLE_BWD = <throttle.bwd, Throttle_Actions\{throttle.bwd}>
+fluent THROTTLE_STOP = <throttle.stop, Throttle_Actions\{throttle.stop}>
+fluent THROTTLE_BLOCKING_BWD = <throttle.blocking_bwd, Throttle_Actions\{throttle.blocking_bwd}>
+fluent THROTTLE_BLOCKING_FWD = <throttle.blocking_fwd, Throttle_Actions\{throttle.blocking_fwd}>
+fluent THROTTLE_EXIT_FWD = <throttle.exit_fwd, Throttle_Actions\{throttle.exit_fwd}>
+
+set Steer_Actions = {throttle.fwd, throttle.bwd, throttle.stop, throttle.blocking_bwd, throttle.blocking_fwd, throttle.exit_fwd, steer.right, steer.left, steer.center, steer.easy_right, steer.easy_left, parkcommand.start, parkcommand.stop, parkcommand.check, spec_policy.seeking, spec_policy.measuring, spec_policy.parking_0, spec_policy.parking_1, spec_policy.parking_2, spec_policy.parked, spec_policy.exit_0, spec_policy.exit_1, tick}
+fluent THROTTLE_FWD = <throttle.fwd, Steer_Actions\{throttle.fwd}>
+fluent THROTTLE_BWD = <throttle.bwd, Steer_Actions\{throttle.bwd}>
+fluent THROTTLE_STOP = <throttle.stop, Steer_Actions\{throttle.stop}>
+fluent THROTTLE_BLOCKING_BWD = <throttle.blocking_bwd, Steer_Actions\{throttle.blocking_bwd}>
+fluent THROTTLE_BLOCKING_FWD = <throttle.blocking_fwd, Steer_Actions\{throttle.blocking_fwd}>
+fluent THROTTLE_EXIT_FWD = <throttle.exit_fwd, Steer_Actions\{throttle.exit_fwd}>
+fluent STEER_RIGHT = <steer.right, Steer_Actions\{steer.right}>
+fluent STEER_LEFT = <steer.left, Steer_Actions\{steer.left}>
+fluent STEER_CENTER = <steer.center, Steer_Actions\{steer.center}>
+fluent STEER_EASY_RIGHT = <steer.easy_right, Steer_Actions\{steer.easy_right}>
+fluent STEER_EASY_LEFT = <steer.easy_left, Steer_Actions\{steer.easy_left}>
+
+set ParkCommand_Actions = {throttle.fwd, throttle.bwd, throttle.stop, throttle.blocking_bwd, throttle.blocking_fwd, throttle.exit_fwd, steer.right, steer.left, steer.center, steer.easy_right, steer.easy_left, parkcommand.start, parkcommand.stop, parkcommand.check, spec_policy.seeking, spec_policy.measuring, spec_policy.parking_0, spec_policy.parking_1, spec_policy.parking_2, spec_policy.parked, spec_policy.exit_0, spec_policy.exit_1, tick}
+fluent THROTTLE_FWD = <throttle.fwd, ParkCommand_Actions\{throttle.fwd}>
+fluent THROTTLE_BWD = <throttle.bwd, ParkCommand_Actions\{throttle.bwd}>
+fluent THROTTLE_STOP = <throttle.stop, ParkCommand_Actions\{throttle.stop}>
+fluent THROTTLE_BLOCKING_BWD = <throttle.blocking_bwd, ParkCommand_Actions\{throttle.blocking_bwd}>
+fluent THROTTLE_BLOCKING_FWD = <throttle.blocking_fwd, ParkCommand_Actions\{throttle.blocking_fwd}>
+fluent THROTTLE_EXIT_FWD = <throttle.exit_fwd, ParkCommand_Actions\{throttle.exit_fwd}>
+fluent STEER_RIGHT = <steer.right, ParkCommand_Actions\{steer.right}>
+fluent STEER_LEFT = <steer.left, ParkCommand_Actions\{steer.left}>
+fluent STEER_CENTER = <steer.center, ParkCommand_Actions\{steer.center}>
+fluent STEER_EASY_RIGHT = <steer.easy_right, ParkCommand_Actions\{steer.easy_right}>
+fluent STEER_EASY_LEFT = <steer.easy_left, ParkCommand_Actions\{steer.easy_left}>
+fluent PARKCOMMAND_START = <parkcommand.start, ParkCommand_Actions\{parkcommand.start}>
+fluent PARKCOMMAND_STOP = <parkcommand.stop, ParkCommand_Actions\{parkcommand.stop}>
+fluent PARKCOMMAND_CHECK = <parkcommand.check, ParkCommand_Actions\{parkcommand.check}>
+
+set Spec_policy_Actions = {throttle.fwd, throttle.bwd, throttle.stop, throttle.blocking_bwd, throttle.blocking_fwd, throttle.exit_fwd, steer.right, steer.left, steer.center, steer.easy_right, steer.easy_left, parkcommand.start, parkcommand.stop, parkcommand.check, spec_policy.seeking, spec_policy.measuring, spec_policy.parking_0, spec_policy.parking_1, spec_policy.parking_2, spec_policy.parked, spec_policy.exit_0, spec_policy.exit_1, tick}
+fluent THROTTLE_FWD = <throttle.fwd, Spec_policy_Actions\{throttle.fwd}>
+fluent THROTTLE_BWD = <throttle.bwd, Spec_policy_Actions\{throttle.bwd}>
+fluent THROTTLE_STOP = <throttle.stop, Spec_policy_Actions\{throttle.stop}>
+fluent THROTTLE_BLOCKING_BWD = <throttle.blocking_bwd, Spec_policy_Actions\{throttle.blocking_bwd}>
+fluent THROTTLE_BLOCKING_FWD = <throttle.blocking_fwd, Spec_policy_Actions\{throttle.blocking_fwd}>
+fluent THROTTLE_EXIT_FWD = <throttle.exit_fwd, Spec_policy_Actions\{throttle.exit_fwd}>
+fluent STEER_RIGHT = <steer.right, Spec_policy_Actions\{steer.right}>
+fluent STEER_LEFT = <steer.left, Spec_policy_Actions\{steer.left}>
+fluent STEER_CENTER = <steer.center, Spec_policy_Actions\{steer.center}>
+fluent STEER_EASY_RIGHT = <steer.easy_right, Spec_policy_Actions\{steer.easy_right}>
+fluent STEER_EASY_LEFT = <steer.easy_left, Spec_policy_Actions\{steer.easy_left}>
+fluent PARKCOMMAND_START = <parkcommand.start, Spec_policy_Actions\{parkcommand.start}>
+fluent PARKCOMMAND_STOP = <parkcommand.stop, Spec_policy_Actions\{parkcommand.stop}>
+fluent PARKCOMMAND_CHECK = <parkcommand.check, Spec_policy_Actions\{parkcommand.check}>
+fluent SPEC_POLICY_SEEKING = <spec_policy.seeking, Spec_policy_Actions\{spec_policy.seeking}>
+fluent SPEC_POLICY_MEASURING = <spec_policy.measuring, Spec_policy_Actions\{spec_policy.measuring}>
+fluent SPEC_POLICY_PARKING_0 = <spec_policy.parking_0, Spec_policy_Actions\{spec_policy.parking_0}>
+fluent SPEC_POLICY_PARKING_1 = <spec_policy.parking_1, Spec_policy_Actions\{spec_policy.parking_1}>
+fluent SPEC_POLICY_PARKING_2 = <spec_policy.parking_2, Spec_policy_Actions\{spec_policy.parking_2}>
+fluent SPEC_POLICY_PARKED = <spec_policy.parked, Spec_policy_Actions\{spec_policy.parked}>
+fluent SPEC_POLICY_EXIT_0 = <spec_policy.exit_0, Spec_policy_Actions\{spec_policy.exit_0}>
+fluent SPEC_POLICY_EXIT_1 = <spec_policy.exit_1, Spec_policy_Actions\{spec_policy.exit_1}>
+
+set ENV_CONSTRAINT_174_respondsTo_responded_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded, prev_148_8, not_prev_148_8, prev_149_9, not_prev_149_9, prev_151_10, not_prev_151_10, prev_152_11, not_prev_152_11, prev_153_12, not_prev_153_12, prev_156_13, not_prev_156_13, prev_157_14, not_prev_157_14, prev_158_15, not_prev_158_15, prev_163_16, not_prev_163_16}
 fluent ENV_CONSTRAINT_174_RESPONDSTO_RESPONDED = <env_constraint[174].respondsto.responded, ENV_CONSTRAINT_174_respondsTo_responded_Actions\{env_constraint[174].respondsto.responded}>
 
-set PREV_148_8_Actions = {prev_148_8, not_prev_148_8}
+set PREV_148_8_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded, prev_148_8, not_prev_148_8, prev_149_9, not_prev_149_9, prev_151_10, not_prev_151_10, prev_152_11, not_prev_152_11, prev_153_12, not_prev_153_12, prev_156_13, not_prev_156_13, prev_157_14, not_prev_157_14, prev_158_15, not_prev_158_15, prev_163_16, not_prev_163_16}
 fluent PREV_148_8 = <prev_148_8, PREV_148_8_Actions\{prev_148_8}>
 
-set PREV_149_9_Actions = {prev_149_9, not_prev_149_9}
+set PREV_149_9_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded, prev_148_8, not_prev_148_8, prev_149_9, not_prev_149_9, prev_151_10, not_prev_151_10, prev_152_11, not_prev_152_11, prev_153_12, not_prev_153_12, prev_156_13, not_prev_156_13, prev_157_14, not_prev_157_14, prev_158_15, not_prev_158_15, prev_163_16, not_prev_163_16}
 fluent PREV_149_9 = <prev_149_9, PREV_149_9_Actions\{prev_149_9}>
 
-set PREV_151_10_Actions = {prev_151_10, not_prev_151_10}
+set PREV_151_10_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded, prev_148_8, not_prev_148_8, prev_149_9, not_prev_149_9, prev_151_10, not_prev_151_10, prev_152_11, not_prev_152_11, prev_153_12, not_prev_153_12, prev_156_13, not_prev_156_13, prev_157_14, not_prev_157_14, prev_158_15, not_prev_158_15, prev_163_16, not_prev_163_16}
 fluent PREV_151_10 = <prev_151_10, PREV_151_10_Actions\{prev_151_10}>
 
-set PREV_152_11_Actions = {prev_152_11, not_prev_152_11}
+set PREV_152_11_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded, prev_148_8, not_prev_148_8, prev_149_9, not_prev_149_9, prev_151_10, not_prev_151_10, prev_152_11, not_prev_152_11, prev_153_12, not_prev_153_12, prev_156_13, not_prev_156_13, prev_157_14, not_prev_157_14, prev_158_15, not_prev_158_15, prev_163_16, not_prev_163_16}
 fluent PREV_152_11 = <prev_152_11, PREV_152_11_Actions\{prev_152_11}>
 
-set PREV_153_12_Actions = {prev_153_12, not_prev_153_12}
+set PREV_153_12_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded, prev_148_8, not_prev_148_8, prev_149_9, not_prev_149_9, prev_151_10, not_prev_151_10, prev_152_11, not_prev_152_11, prev_153_12, not_prev_153_12, prev_156_13, not_prev_156_13, prev_157_14, not_prev_157_14, prev_158_15, not_prev_158_15, prev_163_16, not_prev_163_16}
 fluent PREV_153_12 = <prev_153_12, PREV_153_12_Actions\{prev_153_12}>
 
-set PREV_156_13_Actions = {prev_156_13, not_prev_156_13}
+set PREV_156_13_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded, prev_148_8, not_prev_148_8, prev_149_9, not_prev_149_9, prev_151_10, not_prev_151_10, prev_152_11, not_prev_152_11, prev_153_12, not_prev_153_12, prev_156_13, not_prev_156_13, prev_157_14, not_prev_157_14, prev_158_15, not_prev_158_15, prev_163_16, not_prev_163_16}
 fluent PREV_156_13 = <prev_156_13, PREV_156_13_Actions\{prev_156_13}>
 
-set PREV_157_14_Actions = {prev_157_14, not_prev_157_14}
+set PREV_157_14_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded, prev_148_8, not_prev_148_8, prev_149_9, not_prev_149_9, prev_151_10, not_prev_151_10, prev_152_11, not_prev_152_11, prev_153_12, not_prev_153_12, prev_156_13, not_prev_156_13, prev_157_14, not_prev_157_14, prev_158_15, not_prev_158_15, prev_163_16, not_prev_163_16}
 fluent PREV_157_14 = <prev_157_14, PREV_157_14_Actions\{prev_157_14}>
 
-set PREV_158_15_Actions = {prev_158_15, not_prev_158_15}
+set PREV_158_15_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded, prev_148_8, not_prev_148_8, prev_149_9, not_prev_149_9, prev_151_10, not_prev_151_10, prev_152_11, not_prev_152_11, prev_153_12, not_prev_153_12, prev_156_13, not_prev_156_13, prev_157_14, not_prev_157_14, prev_158_15, not_prev_158_15, prev_163_16, not_prev_163_16}
 fluent PREV_158_15 = <prev_158_15, PREV_158_15_Actions\{prev_158_15}>
 
-set PREV_163_16_Actions = {prev_163_16, not_prev_163_16}
+set PREV_163_16_Actions = {env_constraint[174].respondsto.responded, not_env_constraint[174].respondsto.responded, prev_148_8, not_prev_148_8, prev_149_9, not_prev_149_9, prev_151_10, not_prev_151_10, prev_152_11, not_prev_152_11, prev_153_12, not_prev_153_12, prev_156_13, not_prev_156_13, prev_157_14, not_prev_157_14, prev_158_15, not_prev_158_15, prev_163_16, not_prev_163_16}
 fluent PREV_163_16 = <prev_163_16, PREV_163_16_Actions\{prev_163_16}>
 
 

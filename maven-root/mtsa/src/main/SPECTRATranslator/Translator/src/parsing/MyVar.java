@@ -12,11 +12,13 @@ public class MyVar {
 	private List<String> actions; 
 	private TypeDef type;
 	private List<String> fluentNames;
+	private List<Integer> dimensions;
 	
 	public MyVar(String name, List<String> actions, TypeDef type) {
 		this.name = name.substring(0, 1).toUpperCase() + name.substring(1);
 		this.actions =actions;
 		this.type = type;
+		this.dimensions = type.getDimensions();
 		if(type.isBoolean()){
 			this.fluentNames = new ArrayList<String>();
 			this.fluentNames.add(name.toUpperCase());
@@ -47,5 +49,9 @@ public class MyVar {
 	
 	public List<String> getFluents() {
 		return this.fluentNames;
+	}
+	
+	public List<Integer> getDimensions() {
+		return dimensions;
 	}
 }
