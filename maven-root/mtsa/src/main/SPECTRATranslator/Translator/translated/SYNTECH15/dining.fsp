@@ -1,0 +1,111 @@
+//dining automatically_translated 
+
+set ControlledActions = {forks.free, forks.left, forks.right, tick}
+set UncontrolledActions = {hungry, not_hungry, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set Hungry_Actions = {hungry, not_hungry}
+fluent HUNGRY = <hungry, Hungry_Actions\{hungry}>
+
+set Forks_Actions = {forks.free, forks.left, forks.right}
+fluent FORKS_FREE = <forks.free, Forks_Actions\{forks.free}>
+fluent FORKS_LEFT = <forks.left, Forks_Actions\{forks.left}>
+fluent FORKS_RIGHT = <forks.right, Forks_Actions\{forks.right}>
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
+
+Turns(N=1) = Controller[N],
+Controller[i:1..N] = ({ControlledActions}\{tick} -> Controller[i-1] | tick -> Controller[N]),
+Controller[0] = (tick -> Controller[N]).
+
+||Full_Clock = (Clock || Turns(#ControlledActions)).//|| UTurns(#UncontrolledActions+2)).
+
+//fluent Tick = <tick, AllActions\{tick}>
+
+//assumption, env eventually gives control to sys
+fluent Tock = <tock, tick>
+assert A_clock = (Tock)
+
+//==================LTL Properties=============================
+
+//property divided into 1 subproperties.
+ltl_property Initial_0 = (!tick W (tick && ((FORKS[0]_FREE && FORKS[1]_FREE) && FORKS[2]_FREE)))
+minimal || Initial_0_min =  Initial_0.
+//property divided into 1 subproperties.
+ltl_property Initial_1 = (!tick W (tick && (((FORKS[0]_RIGHT <-> FORKS[1]_LEFT) && (FORKS[1]_RIGHT <-> FORKS[2]_LEFT)) && (FORKS[2]_RIGHT <-> FORKS[0]_LEFT))))
+minimal || Initial_1_min =  Initial_1.
+//property divided into 1 subproperties.
+constraint Initial_2 = (!tock W (tock && ((!HUNGRY[0] && !HUNGRY[1]) && !HUNGRY[2])))
+minimal || Initial_2_min =  Initial_2.
+//=======Starting values=======
+||Initial_Values = ( Initial_0_min ||  Initial_1_min ||  Initial_2_min).
+
+
+
+//property divided into 1 subproperties.
+assert G_l0 = (tick && !(FORKS[0]_RIGHT && FORKS[1]_LEFT))
+
+//property divided into 1 subproperties.
+assert G_l1 = (tick && !(FORKS[1]_RIGHT && FORKS[2]_LEFT))
+
+//property divided into 1 subproperties.
+assert G_l2 = (tick && !(FORKS[2]_RIGHT && FORKS[0]_LEFT))
+
+//property divided into 2 subproperties.
+ltl_property G0 = [](tick -> ((((FORKS[0]_RIGHT && FORKS[1]_LEFT) && HUNGRY[0]) -> X(!tick W (tick && (FORKS[0]_RIGHT && FORKS[1]_LEFT)))) && (((FORKS[1]_RIGHT && FORKS[2]_LEFT) && HUNGRY[1]) -> X(!tick W (tick && (FORKS[1]_RIGHT && FORKS[2]_LEFT))))))
+minimal ||G0_min = G0.
+ltl_property G1 = [](tick -> (((FORKS[2]_RIGHT && FORKS[0]_LEFT) && HUNGRY[2]) -> X(!tick W (tick && (FORKS[2]_RIGHT && FORKS[0]_LEFT)))))
+minimal ||G1_min = G1.
+
+//property divided into 3 subproperties.
+ltl_property G2 = [](tick -> (((!FORKS[0]_LEFT || X(!tick W (tick && !FORKS[0]_RIGHT))) && (!FORKS[0]_RIGHT || X(!tick W (tick && !FORKS[0]_LEFT)))) && ((!FORKS[1]_LEFT || X(!tick W (tick && !FORKS[1]_RIGHT))) && (!FORKS[1]_RIGHT || X(!tick W (tick && !FORKS[1]_LEFT))))))
+minimal ||G2_min = G2.
+ltl_property G3 = [](tick -> (!FORKS[2]_LEFT || X(!tick W (tick && !FORKS[2]_RIGHT))))
+minimal ||G3_min = G3.
+ltl_property G4 = [](tick -> (!FORKS[2]_RIGHT || X(!tick W (tick && !FORKS[2]_LEFT))))
+minimal ||G4_min = G4.
+
+//property divided into 2 subproperties.
+ltl_property G5 = [](tick -> ((!HUNGRY[0] -> (X(!tick W (tick && !FORKS[0]_RIGHT)) && X(!tick W (tick && !FORKS[1]_LEFT)))) && (!HUNGRY[1] -> (X(!tick W (tick && !FORKS[1]_RIGHT)) && X(!tick W (tick && !FORKS[2]_LEFT))))))
+minimal ||G5_min = G5.
+ltl_property G6 = [](tick -> (!HUNGRY[2] -> (X(!tick W (tick && !FORKS[2]_RIGHT)) && X(!tick W (tick && !FORKS[0]_LEFT)))))
+minimal ||G6_min = G6.
+
+
+//property divided into 1 subproperties.
+ltl_property G7 = [](tick -> X(!tick W (tick && (((FORKS[0]_RIGHT <-> FORKS[1]_LEFT) && (FORKS[1]_RIGHT <-> FORKS[2]_LEFT)) && (FORKS[2]_RIGHT <-> FORKS[0]_LEFT)))))
+minimal ||G7_min = G7.
+
+
+//property divided into 2 subproperties.
+constraint A0 = [](tock -> (((HUNGRY[0] && !(FORKS[0]_RIGHT && FORKS[1]_LEFT)) -> X(!tock W (tock && HUNGRY[0]))) && ((HUNGRY[1] && !(FORKS[1]_RIGHT && FORKS[2]_LEFT)) -> X(!tock W (tock && HUNGRY[1])))))
+minimal ||A0_min = A0.
+constraint A1 = [](tock -> ((HUNGRY[2] && !(FORKS[2]_RIGHT && FORKS[0]_LEFT)) -> X(!tock W (tock && HUNGRY[2]))))
+minimal ||A1_min = A1.
+
+
+
+||Domain_independent = (Full_Clock).
+||Env = (Domain_independent || Initial_Values ||
+		A0_min || A1_min || G0_min || G1_min || G2_min || G3_min || G4_min || G5_min || G6_min || G7_min). //safety assumptions and guarantees
+
+controllerSpec Goal = {
+       assumption = {A_clock}  //user liveness assumptions + A_clock
+       liveness = {G_l0, G_l1, G_l2}  //user liveeness guarantees
+       controllable = {ControlledActions}
+}
+
+heuristic ||Control = (Env)~{Goal}.
+checkCompatibility ||CheckControl = (Env)~{Goal}.
+
+||System = (Control || Env).
+
+assert Check = ((A_clock) -> ([]<>G_l0 && []<>G_l1 && []<>G_l2))
+assert ASM =   (A_clock)
+assert GNT = ([]<>G_l0 && []<>G_l1 && []<>G_l2)
+progress Time  = {tick}

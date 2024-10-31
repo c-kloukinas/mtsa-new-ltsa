@@ -104,7 +104,7 @@ public class MyConstraint {
 	}
 	
 	private void buildJustice(Spec toParse, String clockKind, Integer propertyNumber) {
-		String name = clockKind == "tock" ? "A_l" : "G_l";
+		String name = clockKind == "TOCK" ? "A_l" : "G_l";
 		name = name + propertyNumber.toString();
 		String LTLProp = "(" + clockKind + " && " + subParse(toParse, clockKind) + ")";
 		this.SubConstraints.add(new Pair<String, String>(name, LTLProp));
@@ -120,7 +120,7 @@ public class MyConstraint {
 		
 		while ((toParse instanceof SpecExp) &&
 				(((SpecExp) toParse).getOperator().equals(Operator.AND))) {
-			String name = clockKind == "tock" ? "A" : "G";
+			String name = clockKind == "TOCK" ? "A" : "G";
 			name = name + propertyNumber.toString();
 			propertyNumber += 1;
 			SpecExp exp = (SpecExp) toParse;
@@ -130,7 +130,7 @@ public class MyConstraint {
 			this.SubConstraints.add(new Pair<String, String>(name, "[](" + clockKind + " -> " +LTLProp+")"));
 		}
 		
-		String name = clockKind == "tock" ? "A" : "G";
+		String name = clockKind == "TOCK" ? "A" : "G";
 		name = name + propertyNumber.toString();
 		String LTLProp = subParse(toParse, clockKind);
 		this.SubConstraints.add(new Pair<String, String>(name, "[](" + clockKind + " -> " +LTLProp+")"));
@@ -459,6 +459,13 @@ public class MyConstraint {
 	}
 
 	public List<Pair<String, String>> getSubConstraints() {
-		return SubConstraints;
+		List<Pair<String, String>> newSubConstraints = new ArrayList<Pair<String, String>>();
+		for(int i = 0; i < SubConstraints.size(); i++) {
+			String updatedVal = SubConstraints.get(i).getValue();
+			updatedVal = updatedVal.replaceAll("\\[", "").replaceAll("\\]", "");
+			Pair<String, String> tmp = new Pair<String, String>(SubConstraints.get(i).getKey(), updatedVal);
+			newSubConstraints.add(tmp);
+			}
+		return newSubConstraints;
 	}
 }

@@ -9,24 +9,28 @@ import tau.smlab.syntech.gameinput.model.Variable;
 
 public class MyVar {
 	private String name;
-	private List<String> actions; 
+	private List<String> actions = new ArrayList<>(); 
 	private TypeDef type;
 	private List<String> fluentNames;
+	private List<Integer> dimensions;
 	
 	public MyVar(String name, List<String> actions, TypeDef type) {
+		
 		this.name = name.substring(0, 1).toUpperCase() + name.substring(1);
-		this.actions =actions;
+		this.dimensions = type.getDimensions();
 		this.type = type;
+		this.actions =actions; 
+
 		if(type.isBoolean()){
+			
 			this.fluentNames = new ArrayList<String>();
 			this.fluentNames.add(name.toUpperCase());
-		}else {
-			this.fluentNames = actions.stream().map(s -> s.toUpperCase()).collect(Collectors.toList());
-		}
+			
+		} else { this.fluentNames = actions.stream().map(s -> s.toUpperCase()).collect(Collectors.toList()); }
 	}
 	
 	public MyVar(Variable var) {
-		this(var.getName(), var.getActions(), var.getType());
+		this(var.getName(), var.getTranslatableActions(), var.getType());
 	}
 	
 	public String printActions() {
@@ -47,5 +51,9 @@ public class MyVar {
 	
 	public List<String> getFluents() {
 		return this.fluentNames;
+	}
+	
+	public List<Integer> getDimensions() {
+		return dimensions;
 	}
 }

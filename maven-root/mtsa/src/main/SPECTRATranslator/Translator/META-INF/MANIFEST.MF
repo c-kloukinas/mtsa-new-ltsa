@@ -4,7 +4,7 @@ Bundle-Name: D1_parsing
 Bundle-SymbolicName: SPECTRA_MTSA_Translator
 Bundle-Version: 1.0.0.qualifier
 Automatic-Module-Name: D1.parsing
-Bundle-RequiredExecutionEnvironment: JavaSE-11
+Bundle-RequiredExecutionEnvironment: JavaSE-21
 Require-Bundle: tau.smlab.syntech.Spectra;bundle-version="1.0.0",
  tau.smlab.syntech.spectragameinput;bundle-version="1.0.0",
  tau.smlab.syntech.gameinput;bundle-version="1.0.0",
