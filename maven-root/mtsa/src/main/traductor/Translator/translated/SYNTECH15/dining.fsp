@@ -5,12 +5,6 @@ set UncontrolledActions = {hungry0, not_hungry0, hungry1, not_hungry1, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
 
-set Hungry0_Actions = {hungry0, not_hungry0}
-fluent HUNGRY0 = <hungry0, Hungry0_Actions\{hungry0}>
-
-set Hungry1_Actions = {hungry1, not_hungry1}
-fluent HUNGRY1 = <hungry1, Hungry1_Actions\{hungry1}>
-
 set Forks0_Actions = {forks0.free, forks0.left, forks0.right}
 fluent FORKS0_FREE = <forks0.free, Forks0_Actions\{forks0.free}>
 fluent FORKS0_LEFT = <forks0.left, Forks0_Actions\{forks0.left}>
@@ -20,6 +14,12 @@ set Forks1_Actions = {forks1.free, forks1.left, forks1.right}
 fluent FORKS1_FREE = <forks1.free, Forks1_Actions\{forks1.free}>
 fluent FORKS1_LEFT = <forks1.left, Forks1_Actions\{forks1.left}>
 fluent FORKS1_RIGHT = <forks1.right, Forks1_Actions\{forks1.right}>
+
+set Hungry0_Actions = {hungry0, not_hungry0}
+fluent HUNGRY0 = <hungry0, Hungry0_Actions\{hungry0}>
+
+set Hungry1_Actions = {hungry1, not_hungry1}
+fluent HUNGRY1 = <hungry1, Hungry1_Actions\{hungry1}>
 
 set SYS_CONSTRAINT_18_pRespondsToS_state_Actions = {sys_constraint_18_prespondstos_state.s0, sys_constraint_18_prespondstos_state.s1}
 fluent SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0 = <sys_constraint_18_prespondstos_state.s0, SYS_CONSTRAINT_18_pRespondsToS_state_Actions\{sys_constraint_18_prespondstos_state.s0}>

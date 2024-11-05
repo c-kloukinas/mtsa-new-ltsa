@@ -126,14 +126,12 @@ public class MyConstraint {
 			Spec left = exp.getChildren()[0];
 			toParse = exp.getChildren()[1];
 			String LTLProp = subParse(left, clockKind);
-			System.out.println(LTLProp); 
 			this.SubConstraints.add(new Pair<String, String>(name, "[](" + clockKind + " -> " +LTLProp+")"));
 		}
 		
 		String name = clockKind == "TOCK" ? "A" : "G";
 		name = name + propertyNumber.toString();
 		String LTLProp = subParse(toParse, clockKind); 
-		System.out.println(LTLProp);
 		this.SubConstraints.add(new Pair<String, String>(name, "[](" + clockKind + " -> " +LTLProp+")"));
 	}
 	

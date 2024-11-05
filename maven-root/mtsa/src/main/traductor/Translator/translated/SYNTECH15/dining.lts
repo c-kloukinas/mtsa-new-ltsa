@@ -1,21 +1,10 @@
 //dining automatically_translated 
 
-const True = 1
 
 set ControlledActions = {forks0.free, forks0.left, forks0.right, forks1.free, forks1.left, forks1.right, tick, sys_constraint_18_prespondstos_state.s0, sys_constraint_18_prespondstos_state.s1, sys_constraint_26_prespondstos_state.s0, sys_constraint_26_prespondstos_state.s1, env_constraint_30_prespondstos_state.s0, env_constraint_30_prespondstos_state.s1, env_constraint_31_prespondstos_state.s0, env_constraint_31_prespondstos_state.s1}
 set UncontrolledActions = {hungry0, not_hungry0, hungry1, not_hungry1, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
-
-set Forks0_Actions = {forks0.free, forks0.left, forks0.right}
-fluent FORKS0_FREE = <forks0.free, Forks0_Actions\{forks0.free}> initially True 
-fluent FORKS0_LEFT = <forks0.left, Forks0_Actions\{forks0.left}>
-fluent FORKS0_RIGHT = <forks0.right, Forks0_Actions\{forks0.right}>
-
-set Forks1_Actions = {forks1.free, forks1.left, forks1.right}
-fluent FORKS1_FREE = <forks1.free, Forks1_Actions\{forks1.free}> initially True 
-fluent FORKS1_LEFT = <forks1.left, Forks1_Actions\{forks1.left}>
-fluent FORKS1_RIGHT = <forks1.right, Forks1_Actions\{forks1.right}>
 
 set Hungry0_Actions = {hungry0, not_hungry0}
 fluent HUNGRY0 = <hungry0, Hungry0_Actions\{hungry0}>
@@ -23,20 +12,30 @@ fluent HUNGRY0 = <hungry0, Hungry0_Actions\{hungry0}>
 set Hungry1_Actions = {hungry1, not_hungry1}
 fluent HUNGRY1 = <hungry1, Hungry1_Actions\{hungry1}>
 
+set Forks0_Actions = {forks0.free, forks0.left, forks0.right}
+fluent FORKS0_FREE = <forks0.free, Forks0_Actions\{forks0.free}>
+fluent FORKS0_LEFT = <forks0.left, Forks0_Actions\{forks0.left}>
+fluent FORKS0_RIGHT = <forks0.right, Forks0_Actions\{forks0.right}>
+
+set Forks1_Actions = {forks1.free, forks1.left, forks1.right}
+fluent FORKS1_FREE = <forks1.free, Forks1_Actions\{forks1.free}>
+fluent FORKS1_LEFT = <forks1.left, Forks1_Actions\{forks1.left}>
+fluent FORKS1_RIGHT = <forks1.right, Forks1_Actions\{forks1.right}>
+
 set SYS_CONSTRAINT_18_pRespondsToS_state_Actions = {sys_constraint_18_prespondstos_state.s0, sys_constraint_18_prespondstos_state.s1}
-fluent SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0 = <sys_constraint_18_prespondstos_state.s0, SYS_CONSTRAINT_18_pRespondsToS_state_Actions\{sys_constraint_18_prespondstos_state.s0}> initially True 
+fluent SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0 = <sys_constraint_18_prespondstos_state.s0, SYS_CONSTRAINT_18_pRespondsToS_state_Actions\{sys_constraint_18_prespondstos_state.s0}>
 fluent SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1 = <sys_constraint_18_prespondstos_state.s1, SYS_CONSTRAINT_18_pRespondsToS_state_Actions\{sys_constraint_18_prespondstos_state.s1}>
 
 set SYS_CONSTRAINT_26_pRespondsToS_state_Actions = {sys_constraint_26_prespondstos_state.s0, sys_constraint_26_prespondstos_state.s1}
-fluent SYS_CONSTRAINT_26_PRESPONDSTOS_STATE_S0 = <sys_constraint_26_prespondstos_state.s0, SYS_CONSTRAINT_26_pRespondsToS_state_Actions\{sys_constraint_26_prespondstos_state.s0}> initially True 
+fluent SYS_CONSTRAINT_26_PRESPONDSTOS_STATE_S0 = <sys_constraint_26_prespondstos_state.s0, SYS_CONSTRAINT_26_pRespondsToS_state_Actions\{sys_constraint_26_prespondstos_state.s0}>
 fluent SYS_CONSTRAINT_26_PRESPONDSTOS_STATE_S1 = <sys_constraint_26_prespondstos_state.s1, SYS_CONSTRAINT_26_pRespondsToS_state_Actions\{sys_constraint_26_prespondstos_state.s1}>
 
 set ENV_CONSTRAINT_30_pRespondsToS_state_Actions = {env_constraint_30_prespondstos_state.s0, env_constraint_30_prespondstos_state.s1}
-fluent ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S0 = <env_constraint_30_prespondstos_state.s0, ENV_CONSTRAINT_30_pRespondsToS_state_Actions\{env_constraint_30_prespondstos_state.s0}> initially True 
+fluent ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S0 = <env_constraint_30_prespondstos_state.s0, ENV_CONSTRAINT_30_pRespondsToS_state_Actions\{env_constraint_30_prespondstos_state.s0}>
 fluent ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S1 = <env_constraint_30_prespondstos_state.s1, ENV_CONSTRAINT_30_pRespondsToS_state_Actions\{env_constraint_30_prespondstos_state.s1}>
 
 set ENV_CONSTRAINT_31_pRespondsToS_state_Actions = {env_constraint_31_prespondstos_state.s0, env_constraint_31_prespondstos_state.s1}
-fluent ENV_CONSTRAINT_31_PRESPONDSTOS_STATE_S0 = <env_constraint_31_prespondstos_state.s0, ENV_CONSTRAINT_31_pRespondsToS_state_Actions\{env_constraint_31_prespondstos_state.s0}> initially True 
+fluent ENV_CONSTRAINT_31_PRESPONDSTOS_STATE_S0 = <env_constraint_31_prespondstos_state.s0, ENV_CONSTRAINT_31_pRespondsToS_state_Actions\{env_constraint_31_prespondstos_state.s0}>
 fluent ENV_CONSTRAINT_31_PRESPONDSTOS_STATE_S1 = <env_constraint_31_prespondstos_state.s1, ENV_CONSTRAINT_31_pRespondsToS_state_Actions\{env_constraint_31_prespondstos_state.s1}>
 
 
@@ -46,20 +45,20 @@ Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
 Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
 
 Turns = Controller[6],
-Controller[6] = (Forks1_Actions -> Controller[5] | tick -> Controller[6]),
-Controller[5] = (Forks0_Actions -> Controller[4] | tick -> Controller[6]),
-Controller[4] = (ENV_CONSTRAINT_31_pRespondsToS_state_Actions -> Controller[3] | tick -> Controller[6]),
-Controller[3] = (ENV_CONSTRAINT_30_pRespondsToS_state_Actions -> Controller[2] | tick -> Controller[6]),
-Controller[2] = (SYS_CONSTRAINT_26_pRespondsToS_state_Actions -> Controller[1] | tick -> Controller[6]),
-Controller[1] = (SYS_CONSTRAINT_18_pRespondsToS_state_Actions -> Controller[0] | tick -> Controller[6]),
+Controller[6] = (ENV_CONSTRAINT_31_pRespondsToS_state_Actions -> Controller[5] | tick -> Controller[6]),
+Controller[5] = (ENV_CONSTRAINT_30_pRespondsToS_state_Actions -> Controller[4] | tick -> Controller[6]),
+Controller[4] = (SYS_CONSTRAINT_26_pRespondsToS_state_Actions -> Controller[3] | tick -> Controller[6]),
+Controller[3] = (SYS_CONSTRAINT_18_pRespondsToS_state_Actions -> Controller[2] | tick -> Controller[6]),
+Controller[2] = (Forks1_Actions -> Controller[1] | tick -> Controller[6]),
+Controller[1] = (Forks0_Actions -> Controller[0] | tick -> Controller[6]),
 Controller[0] = (tick -> Controller[6]).
 
-||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2)).
+||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).
 
 fluent TICK = <tick, {AllActions}\{tick}>
 
 //assumption, env eventually gives control to sys
-fluent TOCK = <tock, {AllActions}\{tock}>
+fluent TOCK = <tock, tick>
 assert A_clock = (TOCK)
 
 //==================LTL Properties=============================
@@ -108,9 +107,9 @@ minimal ||G4_min = G4.
 
 //property name:dontGiveForkIfNoHungry
 //property divided into 2 subproperties.
-ltl_property G5 = [](TICK -> (!HUNGRY0 -> (X(!TICK W (TICK && !FORKS0_RIGHT)) && X(!TICK W (TICK && !FORKS1_LEFT)))))
+ltl_property G5 = [](TICK -> (!HUNGRY0 -> (X(!TICK W (TICK && !FORKS0_RIGHT && !FORKS1_LEFT)))))
 minimal ||G5_min = G5.
-ltl_property G6 = [](TICK -> (!HUNGRY1 -> (X(!TICK W (TICK && !FORKS1_RIGHT)) && X(!TICK W (TICK && !FORKS0_LEFT)))))
+ltl_property G6 = [](TICK -> (!HUNGRY1 -> (X(!TICK W (TICK && !FORKS1_RIGHT && !FORKS0_LEFT)))))
 minimal ||G6_min = G6.
 
 //property name:null
@@ -168,7 +167,7 @@ assert A_l0 = (TOCK && ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S0)
 assert A_l1 = (TOCK && ENV_CONSTRAINT_31_PRESPONDSTOS_STATE_S0)
 
 
-
+ 
 ||Domain_independent = (Full_Clock).
 ||Env = (Domain_independent || Initial_Values ||
 		A0_min || A1_min || G0_min || G1_min || G2_min || G3_min || G4_min || G5_min || G6_min || G7_min || G8_min || G9_min || G10_min || G11_min). //safety assumptions and guarantees

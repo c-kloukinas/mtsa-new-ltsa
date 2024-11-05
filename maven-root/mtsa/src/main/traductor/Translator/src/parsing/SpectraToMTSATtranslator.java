@@ -255,7 +255,6 @@ public class SpectraToMTSATtranslator {
 	private static void printGuarantees(PrintWriter out, GameInput gi) { 
 		List<Player> guaranteePlayers = Arrays.asList(gi.getSys(), gi.getAux());
 		for (Player p : guaranteePlayers) {
-			//System.out.println(p.getConstraints());
 			for (Constraint cons : p.getConstraints()) {
 				if (cons.isSafety()) {
 					MyConstraint myCons = new MyConstraint(cons,"TICK",safetyGuarantees);
@@ -320,7 +319,6 @@ public class SpectraToMTSATtranslator {
 				typeOfProp = "constraint";
 				clock = "TOCK";
 			}
-			System.out.println(pName);
 			for (Constraint cons : p.getConstraints()) {
 				if (cons.isInitial()) {
 					MyConstraint myCons = new MyConstraint(cons, clock, initialConstraints);
