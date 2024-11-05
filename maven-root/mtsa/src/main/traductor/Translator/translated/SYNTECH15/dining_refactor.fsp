@@ -1,6 +1,6 @@
 //dining_refactor automatically_translated 
 
-set ControlledActions = {forks0.free, forks0.left, forks0.right, forks1.free, forks1.left, forks1.right, tick, sys_constraint_10_prespondstos_state.s0, sys_constraint_10_prespondstos_state.s1, sys_constraint_18_prespondstos_state.s0, sys_constraint_18_prespondstos_state.s1, env_constraint_25_prespondstos_state.s0, env_constraint_25_prespondstos_state.s1, env_constraint_26_prespondstos_state.s0, env_constraint_26_prespondstos_state.s1}
+set ControlledActions = {forks0.free, forks0.left, forks0.right, forks1.free, forks1.left, forks1.right, tick, sys_constraint_10_prespondstos_state.s0, sys_constraint_10_prespondstos_state.s1, sys_constraint_18_prespondstos_state.s0, sys_constraint_18_prespondstos_state.s1, env_constraint_22_prespondstos_state.s0, env_constraint_22_prespondstos_state.s1, env_constraint_23_prespondstos_state.s0, env_constraint_23_prespondstos_state.s1}
 set UncontrolledActions = {hungry0, not_hungry0, hungry1, not_hungry1, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
@@ -29,13 +29,13 @@ set SYS_CONSTRAINT_18_pRespondsToS_state_Actions = {sys_constraint_18_prespondst
 fluent SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0 = <sys_constraint_18_prespondstos_state.s0, SYS_CONSTRAINT_18_pRespondsToS_state_Actions\{sys_constraint_18_prespondstos_state.s0}>
 fluent SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1 = <sys_constraint_18_prespondstos_state.s1, SYS_CONSTRAINT_18_pRespondsToS_state_Actions\{sys_constraint_18_prespondstos_state.s1}>
 
-set ENV_CONSTRAINT_25_pRespondsToS_state_Actions = {env_constraint_25_prespondstos_state.s0, env_constraint_25_prespondstos_state.s1}
-fluent ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S0 = <env_constraint_25_prespondstos_state.s0, ENV_CONSTRAINT_25_pRespondsToS_state_Actions\{env_constraint_25_prespondstos_state.s0}>
-fluent ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S1 = <env_constraint_25_prespondstos_state.s1, ENV_CONSTRAINT_25_pRespondsToS_state_Actions\{env_constraint_25_prespondstos_state.s1}>
+set ENV_CONSTRAINT_22_pRespondsToS_state_Actions = {env_constraint_22_prespondstos_state.s0, env_constraint_22_prespondstos_state.s1}
+fluent ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0 = <env_constraint_22_prespondstos_state.s0, ENV_CONSTRAINT_22_pRespondsToS_state_Actions\{env_constraint_22_prespondstos_state.s0}>
+fluent ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S1 = <env_constraint_22_prespondstos_state.s1, ENV_CONSTRAINT_22_pRespondsToS_state_Actions\{env_constraint_22_prespondstos_state.s1}>
 
-set ENV_CONSTRAINT_26_pRespondsToS_state_Actions = {env_constraint_26_prespondstos_state.s0, env_constraint_26_prespondstos_state.s1}
-fluent ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S0 = <env_constraint_26_prespondstos_state.s0, ENV_CONSTRAINT_26_pRespondsToS_state_Actions\{env_constraint_26_prespondstos_state.s0}>
-fluent ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S1 = <env_constraint_26_prespondstos_state.s1, ENV_CONSTRAINT_26_pRespondsToS_state_Actions\{env_constraint_26_prespondstos_state.s1}>
+set ENV_CONSTRAINT_23_pRespondsToS_state_Actions = {env_constraint_23_prespondstos_state.s0, env_constraint_23_prespondstos_state.s1}
+fluent ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S0 = <env_constraint_23_prespondstos_state.s0, ENV_CONSTRAINT_23_pRespondsToS_state_Actions\{env_constraint_23_prespondstos_state.s0}>
+fluent ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S1 = <env_constraint_23_prespondstos_state.s1, ENV_CONSTRAINT_23_pRespondsToS_state_Actions\{env_constraint_23_prespondstos_state.s1}>
 
 
 // move from synchronous play to asynchronous representation
@@ -44,8 +44,8 @@ Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
 Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
 
 Turns = Controller[6],
-Controller[6] = (ENV_CONSTRAINT_26_pRespondsToS_state_Actions -> Controller[5] | tick -> Controller[6]),
-Controller[5] = (ENV_CONSTRAINT_25_pRespondsToS_state_Actions -> Controller[4] | tick -> Controller[6]),
+Controller[6] = (ENV_CONSTRAINT_23_pRespondsToS_state_Actions -> Controller[5] | tick -> Controller[6]),
+Controller[5] = (ENV_CONSTRAINT_22_pRespondsToS_state_Actions -> Controller[4] | tick -> Controller[6]),
 Controller[4] = (SYS_CONSTRAINT_18_pRespondsToS_state_Actions -> Controller[3] | tick -> Controller[6]),
 Controller[3] = (SYS_CONSTRAINT_10_pRespondsToS_state_Actions -> Controller[2] | tick -> Controller[6]),
 Controller[2] = (Forks1_Actions -> Controller[1] | tick -> Controller[6]),
@@ -75,10 +75,10 @@ minimal || Initial_2_min =  Initial_2.
 ltl_property Initial_3 = (!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0))
 minimal || Initial_3_min =  Initial_3.
 //property divided into 1 subproperties.
-ltl_property Initial_4 = (!TICK W (TICK && ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S0))
+ltl_property Initial_4 = (!TICK W (TICK && ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0))
 minimal || Initial_4_min =  Initial_4.
 //property divided into 1 subproperties.
-ltl_property Initial_5 = (!TICK W (TICK && ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S0))
+ltl_property Initial_5 = (!TICK W (TICK && ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S0))
 minimal || Initial_5_min =  Initial_5.
 //property divided into 1 subproperties.
 constraint Initial_6 = (!TOCK W (TOCK && (!HUNGRY0 && !HUNGRY1)))
@@ -88,11 +88,23 @@ minimal || Initial_6_min =  Initial_6.
 
 
 
-//property divided into 1 subproperties.
-assert G_l0 = (TICK && !(FORKS0_RIGHT && FORKS1_LEFT))
+ltl_property G10 = (TICK -> (((((ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S1 && (!(FORKS0_RIGHT && FORKS1_LEFT) || (FORKS0_RIGHT && FORKS1_LEFT && !HUNGRY0)))  || (ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S1 && (FORKS0_RIGHT && FORKS1_LEFT && HUNGRY0)) || ((ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S1 && !HUNGRY0) && X(!TICK W (TICK && ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S0)))) || ((ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S1 && !!HUNGRY0) && X(!TICK W (TICK && ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S1))))))
+G10_min = S0,
+S0= ( not_hungry0, tick -> s0
+       | when (!(FORKS0_RIGHT && FORKS1_LEFT)) hungry0 -> s0
+       | when (FORKS0_RIGHT && FORKS1_LEFT) not_hungry0 -> s0
+       | when (FORKS0_RIGHT && FORKS1_LEFT) hungry0 -> s1),
+S1= (when (FORKS0_RIGHT && FORKS1_LEFT) hungry0, not_hungry0 -> s0,
+       when ((FORKS0_RIGHT && FORKS1_LEFT)) hungry0, not_hungry1 -> s1
+).
 
-//property divided into 1 subproperties.
-assert G_l1 = (TICK && !(FORKS1_RIGHT && FORKS0_LEFT))
+
+
+ltl_property G10 = (TICK -> ((
+       ((ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0 && (!(FORKS0_RIGHT && FORKS1_LEFT) || (FORKS0_RIGHT && FORKS1_LEFT && !HUNGRY0))) 
+              || ((ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S1 && !HUNGRY0) && X(!TICK W (TICK && ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0)))) && X(!TICK W (TICK && ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0))) 
+       || ((ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0 && (FORKS0_RIGHT && FORKS1_LEFT && HUNGRY0)) 
+              || ((ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S1 && !!HUNGRY0) && X(!TICK W (TICK && ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S1))))))
 
 //property divided into 2 subproperties.
 ltl_property G0 = (TICK -> (((FORKS0_RIGHT && FORKS1_LEFT) && HUNGRY0) -> X(!TICK W (TICK && (FORKS0_RIGHT && FORKS1_LEFT)))))
@@ -115,10 +127,10 @@ ltl_property G6 = (TICK -> (!HUNGRY1 -> (X(!TICK W (TICK && !FORKS1_RIGHT)) && X
 minimal ||G6_min = G6.
 
 //property divided into 1 subproperties.
-assert G_l2 = (TICK && SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S0)
+assert G_l0 = (TICK && SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S0)
 
 //property divided into 1 subproperties.
-assert G_l3 = (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0)
+assert G_l1 = (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0)
 
 
 //property divided into 1 subproperties.
@@ -127,22 +139,27 @@ minimal ||G7_min = G7.
 
 
 //property divided into 1 subproperties.
-ltl_property G8 = (TICK -> (((((SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S0 && (!(FORKS0_RIGHT && FORKS1_LEFT) || ((FORKS0_RIGHT && FORKS1_LEFT) && HUNGRY0))) && X(!TICK W (TICK && SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S0))) || ((SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S0 && ((FORKS0_RIGHT && FORKS1_LEFT) && !HUNGRY0)) && X(!TICK W (TICK && SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S1)))) || ((SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S1 && HUNGRY0) && X(!TICK W (TICK && SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S0)))) || ((SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S1 && !HUNGRY0) && X(!TICK W (TICK && SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S1)))))
+ltl_property G8 = (TICK -> (((((SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S0 && (!HUNGRY0 || (HUNGRY0 && (FORKS0_RIGHT && FORKS1_LEFT)))) && X(!TICK W (TICK && SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S0))) || ((SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S0 && (HUNGRY0 && !(FORKS0_RIGHT && FORKS1_LEFT))) && X(!TICK W (TICK && SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S1)))) || ((SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S1 && (FORKS0_RIGHT && FORKS1_LEFT)) && X(!TICK W (TICK && SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S0)))) || ((SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S1 && !(FORKS0_RIGHT && FORKS1_LEFT)) && X(!TICK W (TICK && SYS_CONSTRAINT_10_PRESPONDSTOS_STATE_S1)))))
 minimal ||G8_min = G8.
 
 
 //property divided into 1 subproperties.
-ltl_property G9 = (TICK -> (((((SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0 && (!(FORKS1_RIGHT && FORKS0_LEFT) || ((FORKS1_RIGHT && FORKS0_LEFT) && HUNGRY1))) && X(!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0))) || ((SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0 && ((FORKS1_RIGHT && FORKS0_LEFT) && !HUNGRY1)) && X(!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1)))) || ((SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1 && HUNGRY1) && X(!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0)))) || ((SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1 && !HUNGRY1) && X(!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1)))))
+ltl_property G9 = (TICK -> (((((SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0 && (!HUNGRY1 || (HUNGRY1 && (FORKS1_RIGHT && FORKS0_LEFT)))) && X(!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0))) || ((SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0 && (HUNGRY1 && !(FORKS1_RIGHT && FORKS0_LEFT))) && X(!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1)))) || ((SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1 && (FORKS1_RIGHT && FORKS0_LEFT)) && X(!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0)))) || ((SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1 && !(FORKS1_RIGHT && FORKS0_LEFT)) && X(!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1)))))
 minimal ||G9_min = G9.
 
+ltl_property G10b = [](TOCK -> (ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S0 && FORKS0_RIGHT && FORKS1_LEFT && HUNGRY0 && X(!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S1))))
+ltl_property G10a = [](TOCK -> (ENV_CONSTRAINT_30_PRESPONDSTOS_STATE_S0 && (!(FORKS0_RIGHT && FORKS1_LEFT) || (FORKS0_RIGHT && FORKS1_LEFT && !HUNGRY0)) && X(!TICK W (TICK && SYS_CONSTRAINT_18_PRESPONDSTOS_STATE_S0)))) 
 
 //property divided into 1 subproperties.
-ltl_property G10 = (TICK -> (((((ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S0 && (!(FORKS0_RIGHT && FORKS1_LEFT) || ((FORKS0_RIGHT && FORKS1_LEFT) && !HUNGRY0))) && X(!TICK W (TICK && ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S0))) || ((ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S0 && ((FORKS0_RIGHT && FORKS1_LEFT) && !!HUNGRY0)) && X(!TICK W (TICK && ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S1)))) || ((ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S1 && !HUNGRY0) && X(!TICK W (TICK && ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S0)))) || ((ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S1 && !!HUNGRY0) && X(!TICK W (TICK && ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S1)))))
+ltl_property G10 = (TICK -> (((((ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0 && (!(FORKS0_RIGHT && FORKS1_LEFT) || ((FORKS0_RIGHT && FORKS1_LEFT) && !HUNGRY0))) && X(!TICK W (TICK && ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0))) 
+       || ((ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0 && ((FORKS0_RIGHT && FORKS1_LEFT) && !!HUNGRY0)) && X(!TICK W (TICK && ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S1)))) 
+       || ((ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S1 && !HUNGRY0) && X(!TICK W (TICK && ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0)))) 
+       || ((ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S1 && !!HUNGRY0) && X(!TICK W (TICK && ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S1)))))
 minimal ||G10_min = G10.
 
 
 //property divided into 1 subproperties.
-ltl_property G11 = (TICK -> (((((ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S0 && (!(FORKS1_RIGHT && FORKS0_LEFT) || ((FORKS1_RIGHT && FORKS0_LEFT) && !HUNGRY1))) && X(!TICK W (TICK && ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S0))) || ((ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S0 && ((FORKS1_RIGHT && FORKS0_LEFT) && !!HUNGRY1)) && X(!TICK W (TICK && ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S1)))) || ((ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S1 && !HUNGRY1) && X(!TICK W (TICK && ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S0)))) || ((ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S1 && !!HUNGRY1) && X(!TICK W (TICK && ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S1)))))
+ltl_property G11 = (TICK -> (((((ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S0 && (!(FORKS1_RIGHT && FORKS0_LEFT) || ((FORKS1_RIGHT && FORKS0_LEFT) && !HUNGRY1))) && X(!TICK W (TICK && ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S0))) || ((ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S0 && ((FORKS1_RIGHT && FORKS0_LEFT) && !!HUNGRY1)) && X(!TICK W (TICK && ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S1)))) || ((ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S1 && !HUNGRY1) && X(!TICK W (TICK && ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S0)))) || ((ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S1 && !!HUNGRY1) && X(!TICK W (TICK && ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S1)))))
 minimal ||G11_min = G11.
 
 
@@ -153,10 +170,10 @@ constraint A1 = (TOCK -> ((HUNGRY1 && !(FORKS1_RIGHT && FORKS0_LEFT)) -> X(!TOCK
 minimal ||A1_min = A1.
 
 //property divided into 1 subproperties.
-assert A_l0 = (TOCK && ENV_CONSTRAINT_25_PRESPONDSTOS_STATE_S0)
+assert A_l0 = (TOCK && ENV_CONSTRAINT_22_PRESPONDSTOS_STATE_S0)
 
 //property divided into 1 subproperties.
-assert A_l1 = (TOCK && ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S0)
+assert A_l1 = (TOCK && ENV_CONSTRAINT_23_PRESPONDSTOS_STATE_S0)
 
 
 
@@ -166,7 +183,7 @@ assert A_l1 = (TOCK && ENV_CONSTRAINT_26_PRESPONDSTOS_STATE_S0)
 
 controllerSpec Goal = {
        assumption = {A_l0, A_l1, A_clock}  //user liveness assumptions + A_clock
-       liveness = {G_l0, G_l1, G_l2, G_l3}  //user liveeness guarantees
+       liveness = {G_l0, G_l1}  //user liveeness guarantees
        controllable = {ControlledActions}
 }
 
@@ -175,7 +192,7 @@ checkCompatibility ||CheckControl = (Env)~{Goal}.
 
 ||System = (Control || Env).
 
-assert Check = (([]<>A_l0 && []<>A_l1 && A_clock) -> ([]<>G_l0 && []<>G_l1 && []<>G_l2 && []<>G_l3))
+assert Check = (([]<>A_l0 && []<>A_l1 && A_clock) -> ([]<>G_l0 && []<>G_l1))
 assert ASM =   ([]<>A_l0 && []<>A_l1 && A_clock)
-assert GNT = ([]<>G_l0 && []<>G_l1 && []<>G_l2 && []<>G_l3)
+assert GNT = ([]<>G_l0 && []<>G_l1)
 progress Time  = {tick}

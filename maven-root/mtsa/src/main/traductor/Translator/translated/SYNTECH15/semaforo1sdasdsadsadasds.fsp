@@ -46,21 +46,25 @@ minimal || Initial_0_min =  Initial_0.
 
 
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G0 = (TICK -> X(!TICK W (TICK && !(GREENA && GREENB))))
+ltl_property G0 = [](TICK -> X(!TICK W (TICK && !(GREENA && GREENB))))
 minimal ||G0_min = G0.
 
 fluent True = <tick, tock>
 assert G_l0 = (True || !True)
+//property name:null
 //property divided into 1 subproperties.
 assert A_l0 = (TOCK && (!(CARA && CARB) || (!GREENA && !GREENB)))
 
+//property name:null
 //property divided into 1 subproperties.
-constraint A0 = (TOCK -> ((CARA && !GREENA) -> X(!TOCK W (TOCK && CARA))))
+constraint A0 = [](TOCK -> ((CARA && !GREENA) -> X(!TOCK W (TOCK && CARA))))
 minimal ||A0_min = A0.
 
+//property name:null
 //property divided into 1 subproperties.
-constraint A1 = (TOCK -> ((CARB && !GREENB) -> X(!TOCK W (TOCK && CARB))))
+constraint A1 = [](TOCK -> ((CARB && !GREENB) -> X(!TOCK W (TOCK && CARB))))
 minimal ||A1_min = A1.
 
 

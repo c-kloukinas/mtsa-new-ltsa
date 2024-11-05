@@ -57,7 +57,7 @@ public class SpectraToMTSATtranslator {
 		}
 		
 		for (String name : namesList) {
-			if(name.equals("unrealizable") || name.equals("DwyerPatterns.spectra")) {continue;}
+			if(name.equals("unrealizable") || name.equals("DwyerPatterns.spectra")|| name.equals("spectra-logs") ) {continue;}
 			
 			name = name.substring(0, name.length() - 8);//remove .spectra
 			
@@ -151,6 +151,8 @@ public class SpectraToMTSATtranslator {
 			printActions(out, controllableActions, "ControlledActions");
 			printActions(out, envActions, "UncontrolledActions");
 			out.println("set AllActions = {ControlledActions, UncontrolledActions}\n");
+			
+			
 			
 			printVars(out, playersMyVars);
 			
@@ -253,10 +255,12 @@ public class SpectraToMTSATtranslator {
 	private static void printGuarantees(PrintWriter out, GameInput gi) { 
 		List<Player> guaranteePlayers = Arrays.asList(gi.getSys(), gi.getAux());
 		for (Player p : guaranteePlayers) {
+			//System.out.println(p.getConstraints());
 			for (Constraint cons : p.getConstraints()) {
 				if (cons.isSafety()) {
 					MyConstraint myCons = new MyConstraint(cons,"TICK",safetyGuarantees);
 					safetyGuarantees += myCons.getSubConstraints().size();
+					out.println("//property name:" + cons.getName());
 					out.println("//property divided into " + myCons.getSubConstraints().size() + " subproperties.");
 					for (Pair<String, String> subCons : myCons.getSubConstraints()) {
 						out.println("ltl_property " + subCons.getKey() + " = "+ subCons.getValue());
@@ -264,6 +268,7 @@ public class SpectraToMTSATtranslator {
 					}
 				} else if(cons.isJustice()) {
 					MyConstraint myCons = new MyConstraint(cons,"TICK",justiceGuarantees);
+					out.println("//property name:" + cons.getName());
 					justiceGuarantees += myCons.getSubConstraints().size();
 					out.println("//property divided into " + myCons.getSubConstraints().size() + " subproperties.");
 					for (Pair<String, String> subCons : myCons.getSubConstraints()) {
@@ -285,6 +290,7 @@ public class SpectraToMTSATtranslator {
 			if (cons.isSafety()) {
 				MyConstraint myCons = new MyConstraint(cons,"TOCK",safetyAssumptions);
 				safetyAssumptions += myCons.getSubConstraints().size();
+				out.println("//property name:" + cons.getName());
 				out.println("//property divided into " + myCons.getSubConstraints().size() + " subproperties.");
 				for (Pair<String, String> subCons : myCons.getSubConstraints()) {
 					out.println("constraint " + subCons.getKey() + " = "+ subCons.getValue());
@@ -293,6 +299,7 @@ public class SpectraToMTSATtranslator {
 			} else if(cons.isJustice()) {
 				MyConstraint myCons = new MyConstraint(cons,"TOCK",justiceAssumptions);
 				justiceAssumptions += myCons.getSubConstraints().size();
+				out.println("//property name:" + cons.getName());
 				out.println("//property divided into " + myCons.getSubConstraints().size() + " subproperties.");
 				for (Pair<String, String> subCons : myCons.getSubConstraints()) {
 					out.println("assert " + subCons.getKey() + " = "+ subCons.getValue());
@@ -305,6 +312,7 @@ public class SpectraToMTSATtranslator {
 	private static void printInitialValues(PrintWriter out, GameInput gi) {
 		List<String> initialNames = new ArrayList<String>(); 
 		for (String pName : playerNames) {
+			
 			Player p = gi.getPlayer(pName);
 			String typeOfProp = "ltl_property";
 			String clock = "TICK";
@@ -312,6 +320,7 @@ public class SpectraToMTSATtranslator {
 				typeOfProp = "constraint";
 				clock = "TOCK";
 			}
+			System.out.println(pName);
 			for (Constraint cons : p.getConstraints()) {
 				if (cons.isInitial()) {
 					MyConstraint myCons = new MyConstraint(cons, clock, initialConstraints);
@@ -361,7 +370,7 @@ public class SpectraToMTSATtranslator {
 				+ "\n"
 				+ getController(out, playersMyVars)
 				+ "\n"
-				+ "||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2)).\n"
+				+ "||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).\n"
 				+ "\n"
 				+ "fluent TICK = <tick, {AllActions}\\{tick}>\n"
 				+ "\n"

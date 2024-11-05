@@ -26,7 +26,7 @@ public class MyConstraint {
 		} else if (cons.isJustice()) {
 			buildJustice(cons.getSpec(), clockKind, propertyNumber);
 		} else {
-			throw new Error("we neec to translate a new type of constraint");
+			throw new Error("we need to translate a new type of constraint");
 		}
 	}
 
@@ -117,7 +117,6 @@ public class MyConstraint {
 			//because modifying the constraints makes understanding them harder.			
 			toParse = changeNotOrder(toParse, false);
 		}
-		
 		while ((toParse instanceof SpecExp) &&
 				(((SpecExp) toParse).getOperator().equals(Operator.AND))) {
 			String name = clockKind == "TOCK" ? "A" : "G";
@@ -127,12 +126,14 @@ public class MyConstraint {
 			Spec left = exp.getChildren()[0];
 			toParse = exp.getChildren()[1];
 			String LTLProp = subParse(left, clockKind);
+			System.out.println(LTLProp); 
 			this.SubConstraints.add(new Pair<String, String>(name, "[](" + clockKind + " -> " +LTLProp+")"));
 		}
 		
 		String name = clockKind == "TOCK" ? "A" : "G";
 		name = name + propertyNumber.toString();
-		String LTLProp = subParse(toParse, clockKind);
+		String LTLProp = subParse(toParse, clockKind); 
+		System.out.println(LTLProp);
 		this.SubConstraints.add(new Pair<String, String>(name, "[](" + clockKind + " -> " +LTLProp+")"));
 	}
 	
@@ -462,7 +463,7 @@ public class MyConstraint {
 		List<Pair<String, String>> newSubConstraints = new ArrayList<Pair<String, String>>();
 		for(int i = 0; i < SubConstraints.size(); i++) {
 			String updatedVal = SubConstraints.get(i).getValue();
-			updatedVal = updatedVal.replaceAll("\\[", "").replaceAll("\\]", "");
+			updatedVal = updatedVal.replaceAll("\\[(\\w*\\d+\\w*)\\]", "$1");
 			Pair<String, String> tmp = new Pair<String, String>(SubConstraints.get(i).getKey(), updatedVal);
 			newSubConstraints.add(tmp);
 			}
