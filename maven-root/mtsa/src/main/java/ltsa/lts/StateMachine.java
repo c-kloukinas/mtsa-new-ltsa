@@ -85,7 +85,9 @@ class StateMachine {
         for (String key : explicit_states.keySet()) {
             int value = explicit_states.get(key);
             // remove index from indexed submachines
-            String submachineName = spec.name.toString() + "_" + key.split("\\.")[0];
+            //String submachineName = spec.name.toString() + "_" + key.split("\\.")[0];
+            // without removing index from submachines (we want the raw data, the index will be removed on processing)
+            String submachineName = spec.name.toString() + "_" + key;
             if (stateToSubmachine.containsKey(value)) {
                 // leave a sum of the names if there are aliases
                 submachineName += "-" + stateToSubmachine.get(value).split("_")[1]; //remove spec.name
