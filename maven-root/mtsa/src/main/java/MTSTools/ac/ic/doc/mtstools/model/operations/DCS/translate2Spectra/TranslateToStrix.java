@@ -169,12 +169,7 @@ public class TranslateToStrix<State, Action> {
             String envRule4 = envRule4Builder(transitionsByLts, statesIndexes, labelsByLts);
 
             // Regla 5
-            String envRule5 = "G( ";
-            for(Action contAction : l_c_actions){
-                envRule5 += "(X(L_" + contAction + ") -> (Lc_" + contAction + ")) & ";
-            }
-            envRule5 = envRule5.substring(0, envRule5.length() - 2);
-            envRule5 += " ) ";
+            String envRule5 = envRule5Builder(l_c_actions);
 
 
             // Estados iniciales del sistema
@@ -445,6 +440,16 @@ public class TranslateToStrix<State, Action> {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private static <Action> String envRule5Builder(HashSet<Action> l_c_actions) {
+        String envRule5 = "G( ";
+        for(Action contAction : l_c_actions){
+            envRule5 += "(X(L_" + contAction + ") -> (Lc_" + contAction + ")) & ";
+        }
+        envRule5 = envRule5.substring(0, envRule5.length() - 2);
+        envRule5 += " ) ";
+        return envRule5;
     }
 
     private static <State, Action> String envRule4Builder(HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts, HashMap<Integer, Set<State>> statesIndexes, HashMap<Integer, Set<Action>> labelsByLts) {
