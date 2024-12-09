@@ -31,6 +31,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControl
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.translate2Spectra.TranslateToStrix;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -632,8 +633,6 @@ public class TransitionSystemDispatcher {
         LTS<Long, String> lts = new LTSAdapter<>(
                 AutomataToMTSConverter.getInstance().convert(compositeState.getMachines().get(0)), TransitionType.REQUIRED);
 
-//        translate2Spectra translate = new translate2Spectra();
-//        translate.translateComposedPlant((MTS<Long, String>) lts, goal);
 
 
         MarkedWithIllegalLTSImpl<Long, String> plant = new MarkedWithIllegalLTSImpl<>(lts.getInitialState());
@@ -808,6 +807,14 @@ public class TransitionSystemDispatcher {
         }else{
             dcs = new DirectedControllerSynthesisBlocking<>();
         }
+
+        /**
+         *
+         *
+         * Translate To Strix
+         */
+        TranslateToStrix translate = new TranslateToStrix();
+        translate.translate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()) );
 
         output.outln("***********************************************************************************");
         output.outln("Synthesizing controller by DCS...");
