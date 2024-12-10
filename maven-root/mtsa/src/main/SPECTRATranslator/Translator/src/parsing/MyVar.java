@@ -16,9 +16,14 @@ public class MyVar {
 	
 	public MyVar(String name, List<String> actions, TypeDef type) {
 		this.name = name.substring(0, 1).toUpperCase() + name.substring(1);
-		this.actions =actions;
+		
 		this.type = type;
 		this.dimensions = type.getDimensions();
+		
+		// TODO: cambiar la línea 24 para que genere todas las n-acciones necesarias usando this.dimensions
+		this.actions =actions;
+		
+		// TODO: ver porqué usaban el if boolean.
 		if(type.isBoolean()){
 			this.fluentNames = new ArrayList<String>();
 			this.fluentNames.add(name.toUpperCase());

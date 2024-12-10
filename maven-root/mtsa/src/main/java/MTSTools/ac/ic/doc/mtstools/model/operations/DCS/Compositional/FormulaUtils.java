@@ -26,7 +26,7 @@ public class FormulaUtils {
             Formula rightFormula = ((OrFormula) formulaToCopy).getRightFormula();
             result = new OrFormula(copyFormula(leftFormula, fluentsCopy), copyFormula(rightFormula, fluentsCopy));
         } else if (isNotFormula(formulaToCopy)) {
-            result = new NotFormula(copyFormula(formulaToCopy, fluentsCopy));
+            result = new NotFormula(copyFormula(((NotFormula)formulaToCopy).getFormula(), fluentsCopy));
         } else if(isFluentPropositionalVariable(formulaToCopy)){
             result = new FluentPropositionalVariable(
                     new FluentImpl(((FluentPropositionalVariable) formulaToCopy).getName(),
@@ -53,6 +53,7 @@ public class FormulaUtils {
 
     private static boolean isAndFormula(Formula formulaToCopy) {
         return formulaToCopy.getClass().getSimpleName().equals("AndFormula");
+
     }
 
     /**

@@ -73,7 +73,7 @@ public class TestGR1Compositional {
             /*
             CompositeState sys = compiled.continueCompilation("DINERS");
             sys.compose(output);
-
+2
             Vector<CompactState> plantAndController = new Vector<>();
             plantAndController.add(sys.composition);
             plantAndController.add(compositeStateC.composition);

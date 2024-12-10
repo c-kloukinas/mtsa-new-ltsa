@@ -75,8 +75,8 @@ public class CompositionalApproach<State, Action> {
         //Sets the minimum level required for messages to be logged
         // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
         // we use fine/finer/finest to log exploration info
-        logger.setLevel(Level.FINEST);
-        handler.setLevel(Level.FINEST);
+        logger.setLevel(Level.SEVERE);
+        handler.setLevel(Level.SEVERE);
 
         //
 
@@ -125,8 +125,8 @@ public class CompositionalApproach<State, Action> {
              // alphabetOfMachines is the total alphabet of the LTS list
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
-            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2, k);
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "minS");
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2, k);
+            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "maxL");
 
             /* Statistics */
 

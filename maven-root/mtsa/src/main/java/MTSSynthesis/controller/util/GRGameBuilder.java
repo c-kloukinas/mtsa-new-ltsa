@@ -130,8 +130,8 @@ public class GRGameBuilder<State, Action> {
 					controllableNotIn.add(action);
 				}
 			}
-			Logger.getAnonymousLogger().log(Level.WARNING, "The following actions in the controller " +
-					"Goal does not belong to the mts action set.\n" + controllableNotIn);
+			// Logger.getAnonymousLogger().log(Level.WARNING, "The following actions in the controller " +
+			//		"Goal does not belong to the mts action set.\n" + controllableNotIn);
 		}
 		
 		for (Fluent fluent : goal.getFluents()) {

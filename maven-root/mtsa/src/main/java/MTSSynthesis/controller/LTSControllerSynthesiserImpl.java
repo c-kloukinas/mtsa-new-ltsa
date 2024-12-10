@@ -23,6 +23,8 @@ import MTSSynthesis.controller.util.GRGameBuilder;
 import MTSSynthesis.controller.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.lts.PrintTransitions;
 
 public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesiser<S,A> {
 
@@ -59,11 +61,15 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 		System.currentTimeMillis();
 
 
-
+		Strategy<S, Integer> strategy = solver.buildStrategy();
+		Set<S> allStates = solver.getGame().getStates();
+		Set<S> winningStates = solver.getWinningStates();
+		System.out.print("All States:" + allStates.size() + "\n");
+		System.out.print("Winning States:" + winningStates.size());
 		if (solver.isWinning(plant.getInitialState())) {
 
 			long startStrat = System.currentTimeMillis();
-			Strategy<S, Integer> strategy = solver.buildStrategy();
+			strategy = solver.buildStrategy();
 			long endStrat = System.currentTimeMillis();
 			long timeStrat  = (endStrat-startStrat);
 			System.currentTimeMillis();
@@ -94,6 +100,9 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			result.removeUnreachableStates();
 			return result;
 		} else {
+			/** DEBUGIN **/
+			PrintTransitions pt = new PrintTransitions(MTSToAutomataConverter.getInstance().convert((MTS<Long, String>) plant, "machineComposed", false));
+			String fsppt = pt.getFSP(999999);
 			return null;
 		}
 	}

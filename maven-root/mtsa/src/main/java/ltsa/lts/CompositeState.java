@@ -215,7 +215,7 @@ public class CompositeState{
         }
         if (isHeuristic) {
 			try {
-				TransitionSystemDispatcher.CompositionalApproach(this, output, stats);
+				TransitionSystemDispatcher.hcs(this, output, stats);
 			} catch (Exception e) {
 				throw new RuntimeException(e);
 			}

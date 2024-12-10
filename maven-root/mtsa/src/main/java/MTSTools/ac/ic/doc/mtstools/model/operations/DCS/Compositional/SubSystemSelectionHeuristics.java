@@ -65,7 +65,7 @@ public class SubSystemSelectionHeuristics {
     static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> selectSubSystemWithHeuristic(Vector<CompactState> machines,
                                                                                             String heuristic){
 
-        Set<Set<CompactState>> candidates = selectCandidates(machines, "minT");
+        Set<Set<CompactState>> candidates = selectCandidates(machines, "mustL");
         /** minS. Choose the candidate for which the product of the number of states in the automata is smallest **/
         Set<CompactState> minCandidate=null;
         if(heuristic=="minS"){
