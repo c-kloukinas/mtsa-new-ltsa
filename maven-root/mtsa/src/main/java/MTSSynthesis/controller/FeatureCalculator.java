@@ -47,8 +47,8 @@ public class FeatureCalculator<S, A> {
 
         header = new String[]{"state", "action", "child",
                 "state_rank", "child_rank",
-                "abstract_state", "abstract_action", "abstract_child",
-                "state_comp_states", "child_comp_states", // this might be counter-productive because it changes when scaling
+                "abstract_state", "action", "abstract_child",
+                "state_comp_states", "child_comp_states",
                 "is_controllable_action", "action_has_index",
                 "child_is_deadlock", "is_uncontrollable_state", "is_uncontrollable_child",
         };
@@ -79,8 +79,8 @@ public class FeatureCalculator<S, A> {
         String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
         row.add("\""+Arrays.toString(stateRoles)+"\""); // abstract_state (ROLES)
 
-        String actionWithoutIndex = action.toString().replaceAll("\\d", "");
-        row.add(actionWithoutIndex); // abstract_action (no index)
+        // String actionWithoutIndex = action.toString().replaceAll("\\d", ""); // abstract_action (no index)
+        row.add(action.toString()); // action
 
         String[] childRoles = plantStatesToComponentsSubmachines.get(child.hashCode());
         row.add("\""+Arrays.toString(childRoles)+"\""); // abstract_child (ROLES)
