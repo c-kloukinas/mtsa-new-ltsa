@@ -24,35 +24,9 @@ import java.util.stream.Stream;
 
 public class TranslateToStrix<State, Action> {
 
-
-    private FileWriter writerFile;
-    private HashSet<FluentPropositionalVariable> fluentsG = new HashSet<FluentPropositionalVariable>();
     private HashSet<Action> allUncontrollableLabels  = new HashSet<>();
 
     public void translate(List<LTS<State,Action>> ltss, Set<Action> controllable, HashSet<Formula> formulasAss, HashSet<Formula> formulasGar) {
-        System.out.print("Translating ..");
-
-        String problem = "CM";
-        HashSet<String> filenames = new HashSet<>();
-        for (int i = 1; i < 6; i++) {
-            for (int k = 1; k < 6; k++) {
-                filenames.add(problem+"-"+i+"-"+k);
-            }
-        }
-        
-        
-        File myObj = new File("/tmp/"+"filename"+".txt");
-
-        try {
-            if (myObj.createNewFile()) {}
-            FileWriter myWriter = new FileWriter(myObj);
-            this.writerFile = myWriter;
-
-
-        }catch (IOException e) {
-            System.out.println("An error occurred.");
-            e.printStackTrace();
-        }
 
         try {
 
@@ -294,38 +268,30 @@ public class TranslateToStrix<State, Action> {
                     Action uncontrollableActionRule = eachRule.getKey();
                     if(!eachRule.getValue().isEmpty() && !uncontrollableActionRule.equals("tau")){
                         sysRule2 += "(";
-                        writerFile.write(" (");
                         Integer cantAuto = 0;
                         for (Map.Entry<Integer, Set<State>> eachTransition : eachRule.getValue().entrySet()) {
                             Integer LTSKey = eachTransition.getKey();
                             if (!eachTransition.getValue().isEmpty()) {
                                 sysRule2 += "(";
-                                writerFile.write("(");
                                 Integer k = 0;
                                 for (State stateFrom : eachTransition.getValue()) {
                                     sysRule2 += "s"+ LTSKey + stateFrom;
-                                    writerFile.write("states_" + LTSKey + "=s" + stateFrom);
                                     k++;
                                     if (k < eachTransition.getValue().size()) {
                                         sysRule2 += " | ";
-                                        writerFile.write(" or ");
                                     }
                                 }
                                 sysRule2 +=")";
-                                writerFile.write(")");
                                 cantAuto++;
                                 if (cantAuto < eachRule.getValue().size()) {
                                     sysRule2 += " & ";
-                                    writerFile.write(" and ");
                                 }
                             }
                         }
                         sysRule2 +=")";
-                        writerFile.write(")");
                         cantLabels++;
                         if (cantLabels < rule_info.keySet().size()) {
                             sysRule2 += " | ";
-                            writerFile.write(" or ");
                         }
 
 
@@ -440,21 +406,396 @@ public class TranslateToStrix<State, Action> {
             }*/
 
 
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void binaryTranslate(List<LTS<State,Action>> ltss, Set<Action> controllable, HashSet<Formula> formulasAss, HashSet<Formula> formulasGar) {
+
+        try {
+
+            Iterator<LTS<State, Action>> it = ltss.iterator();
+            LTS<State, Action> lts;
+            Integer ltsNumber = 0;
+
+            HashSet<Action> l_e_actions = new HashSet<>();
+            HashSet<Action> l_c_actions = new HashSet<>();
+
+            HashMap<Integer, State> initialStates = new HashMap<>();
+            HashMap<Integer, Set<State>> statesIndexes = new HashMap<>();
+            HashMap<Integer, Set<Action>> labelsByLts = new HashMap<>();
+            HashMap<Integer, Set<Action>> controllableLabelsByLts = new HashMap<>();
+            HashMap<Integer, Set<Action>> uncontrollableLabelsByLts = new HashMap<>();
+
+            HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts = new HashMap<>();
+            Set<Action> uncontrollable = null;
+
+            // Itero entre los LTS de la composición.
+            while (it.hasNext()){
+                lts = it.next();
+                uncontrollable = new HashSet<>(lts.getActions());
+                Set<Action> finalControllable = controllable;
+                uncontrollable.removeIf(a -> finalControllable.contains(a));
+
+                Set<Action> cleanUncontrollable = new HashSet<>();
+                Set<Action> cleanControllable = new HashSet<>();
+
+                for (Action uAction : uncontrollable){
+                    cleanUncontrollable.add((Action) uAction.toString().replace(".", ""));
+                }
+                for (Action cAction : controllable){
+                    cleanControllable.add((Action) cAction.toString().replace(".", ""));
+                }
+
+                uncontrollable = cleanUncontrollable;
+                controllable = cleanControllable;
+
+                // VARIABLE L_e
+                l_e_actions.addAll(controllable);
+                l_e_actions.addAll(uncontrollable);
+                l_e_actions.removeIf(a -> a.equals("tau"));
+                // VARIABLE L_c
+                l_c_actions.addAll(controllable);
+
+                String classN = lts.getClass().getSimpleName();
+                if(classN.equals("LTSAdapter")){
+
+                    // Agrego estado inicial de los LTS que representan la planta y safety.
+                    initialStates.put(ltsNumber, lts.getInitialState());
+
+                    // Escribo las variables de estado del autómata
+                    statesIndexes.put(ltsNumber, lts.getStates());
+
+                    // Para cada estado
+                    // Map<State, BinaryRelation<Action, State>> transitionsLTS = lts.getTransitions();
+                    transitionsByLts.put(ltsNumber, lts.getTransitions());
+
+                    Set<Action> ltsActions = new HashSet<>();
+                    for(Action actionOfLts : lts.getActions()){
+                        if(actionOfLts!="tau"){
+                            ltsActions.add((Action) actionOfLts.toString().replace(".", ""));
+                        }
+                    }
+                    labelsByLts.put(ltsNumber, ltsActions);
+
+                    Set<Action> controllableLabels = new HashSet<>();
+                    Set<Action> uncontrollableLabels = new HashSet<>();
+
+                    for(Action actionCheck : lts.getActions()){
+                        if(controllable.contains(actionCheck.toString().replace(".", ""))){
+                            controllableLabels.add((Action) actionCheck.toString().replace(".", ""));
+                        }else if(uncontrollable.contains(actionCheck.toString().replace(".", ""))){
+                            uncontrollableLabels.add((Action) actionCheck.toString().replace(".", ""));
+                        }
+                    }
+                    allUncontrollableLabels.addAll(uncontrollableLabels);
+                    controllableLabelsByLts.put(ltsNumber, controllableLabels);
+                    uncontrollableLabelsByLts.put(ltsNumber, uncontrollableLabels);
+
+                }
+                ltsNumber++;
+            }
+
+            /**
+             *
+             * STRIX
+             */
+
+            // States of each LTS will be represented with log(#states) variables.
+            // For example: LTS 0 with 8 states (S00, .., S07) will be represented with 3 variables
+            // S00 will be (!S00 && !S01 && !S02)
+            // S06 will be (!S00 && S01 && S02)
+
+            // Get input variables
+            String inputVariables = "--ins=";
+            for(Map.Entry<Integer, Set<State>> indexState : statesIndexes.entrySet()){
+                Integer lts_number = indexState.getKey();
+                int statesSum = indexState.getValue().size();
+                int binarySumVariables = (int) Math.ceil(Math.log(statesSum) / Math.log(2));
+
+                for(int k=0; k<binarySumVariables; k++){
+                    inputVariables += "s" + lts_number + "" + k + ",";
+                }
+            }
+            Iterator<Action> actionsIt = l_e_actions.iterator();
+            inputVariables += "l" + actionsIt.next()+",";
+            while(actionsIt.hasNext()){
+                inputVariables += "l" + actionsIt.next()+",";
+            }
+
+            if(!formulasAss.isEmpty()) {
+                Iterator<Formula> formIt = formulasAss.iterator();
+                inputVariables += formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","") +",";
+                while(formIt.hasNext()){
+                    inputVariables += formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","")+",";
+                }
+            }
+            if(!formulasGar.isEmpty()) {
+                Iterator<Formula> formIt = formulasGar.iterator();
+                inputVariables += formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","") +",";
+                while(formIt.hasNext()){
+                    inputVariables += formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","")+",";
+                }
+            }
+
+            // Get output variables
+            String outputVariables = "--outs=";
+            Iterator<Action> actionsContIt = l_c_actions.iterator();
+            outputVariables += "lc" + actionsContIt.next()+",";
+            while(actionsContIt.hasNext()){
+                outputVariables += "lc" + actionsContIt.next()+",";
+            }
+            outputVariables += "none";
+
+            /**
+             *
+             * Assumptions
+             *
+             **/
+
+            // Mutual Exclusion between variables
+            String envMutualExclusion = envMutualExclusionBuilder(formulasAss, formulasGar, statesIndexes, l_e_actions);
+
+            // Variables Initialization
+            String envVariableInit = envVariableInit(formulasAss, formulasGar, statesIndexes);
+
+            // Env Rule 4
+            String envRule4 = envRule4Builder(transitionsByLts, statesIndexes, labelsByLts);
+
+            // Env Rule 5
+            String envRule5 = envRule5Builder(l_c_actions);
+
+            // Env Rule 6
+            String envRule6 = envRule6Builder(transitionsByLts, statesIndexes, l_e_actions, labelsByLts);
+
+            // Env Rule 7
+            // TODO: only supports conjunctions of FluentPropositionalVariable and requires a guarantee
+            String envRule7 = envRule7Builder(formulasAss, formulasGar, l_e_actions);
+
+            String assumptions
+                    = "( " + envVariableInit
+                    + "&" + envMutualExclusion
+                    //+ " & " + envVariableInit
+                    + " & (" + envRule4 + ")"
+                    + " & (" + envRule5 + ")"
+                    + " & (" + envRule6 + ")"
+                    + " & (" + envRule7 + "))";
+
+
+            /**
+             *
+             * Guarantees
+             *
+             **/
+
+            // Rule G1
+            String sysRule1 = "";
+            for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()){
+                Integer LTSKey = transitionsLTS.getKey();
+                Set<State> statesLTS = new HashSet<>(statesIndexes.get(LTSKey));
+                Set<Action> controllableLabelsInLts = controllableLabelsByLts.get(LTSKey);
+                for(State stateToCheck : statesLTS){
+                    for(Action controllableAction : controllableLabelsInLts){
+                        boolean hasTransition = false;
+                        for(Pair<Action, State> transitionInState : transitionsLTS.getValue().get(stateToCheck)){
+                            if(!transitionInState.getSecond().toString().equals("-1") && controllableAction.equals(transitionInState.getFirst().toString().replace(".",""))){ hasTransition=true; }
+                        }
+                        if(!hasTransition){
+                            sysRule1 += "G (s"+LTSKey+stateToCheck+" -> (!lc" + controllableAction+ ")) & ";
+                        }
+                    }
+                }
+            }
+            sysRule1 = sysRule1.substring(0, sysRule1.length() - 2);
+
+
+            // Rule G2
+            // Regla 2
+            Map<Action, Map<Integer, Set<State>>> rule_info = new HashMap<>();
+            for(Action uncontrollableAction : allUncontrollableLabels){ // Para toda l \in Sigma_u
+                rule_info.put(uncontrollableAction, new HashMap<>());
+
+                for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()) { // Para todo x \in Aut
+                    Integer LTSKey = transitionsLTS.getKey();
+                    Map<Integer, Set<State>> LTS_StatesFromUnc = rule_info.get(uncontrollableAction);
+
+                    if(uncontrollableLabelsByLts.get(LTSKey).contains(uncontrollableAction)){
+                        LTS_StatesFromUnc.put(LTSKey, new HashSet<>());
+                        Map<State, BinaryRelation<Action, State>> transitionOfLTS = transitionsLTS.getValue();
+                        for(Map.Entry<State, BinaryRelation<Action, State>> transition : transitionOfLTS.entrySet()){
+                            for(Pair<Action, State> transitionDest : transition.getValue()){
+                                if(transitionDest.getFirst().toString().replace(".","").equals(uncontrollableAction)){
+                                    Set<State> conjStates = LTS_StatesFromUnc.get(LTSKey);
+                                    conjStates.add(transition.getKey());
+                                }
+                            }
+                        }
 
 
 
+                    }
+
+                }
+            }
+            rule_info.remove("tau");
+            String sysRule2 = "";
+            if(!rule_info.isEmpty()) {
+                sysRule2 += "G (none -> (" ;
+                //writerFile.write(("gar always l_c=None -> "));
+                Integer cantLabels = 0;
+                for (Map.Entry<Action, Map<Integer, Set<State>>> eachRule : rule_info.entrySet()) {
+                    Action uncontrollableActionRule = eachRule.getKey();
+                    if(!eachRule.getValue().isEmpty() && !uncontrollableActionRule.equals("tau")){
+                        sysRule2 += "(";
+                        Integer cantAuto = 0;
+                        for (Map.Entry<Integer, Set<State>> eachTransition : eachRule.getValue().entrySet()) {
+                            Integer LTSKey = eachTransition.getKey();
+                            if (!eachTransition.getValue().isEmpty()) {
+                                sysRule2 += "(";
+                                Integer k = 0;
+                                for (State stateFrom : eachTransition.getValue()) {
+                                    sysRule2 += "s"+ LTSKey + stateFrom;
+                                    k++;
+                                    if (k < eachTransition.getValue().size()) {
+                                        sysRule2 += " | ";
+                                    }
+                                }
+                                sysRule2 +=")";
+                                cantAuto++;
+                                if (cantAuto < eachRule.getValue().size()) {
+                                    sysRule2 += " & ";
+                                }
+                            }
+                        }
+                        sysRule2 +=")";
+                        cantLabels++;
+                        if (cantLabels < rule_info.keySet().size()) {
+                            sysRule2 += " | ";
+                        }
 
 
+                    }else{ cantLabels++; }
+                }
+                sysRule2 +="))";
 
-            writerFile.close();
-            replaceAll("/tmp/"+"filename"+".txt", ".", "");
-            replaceAll("/tmp/"+"filename"+".txt", "-1", "e");
+            }
+
+            String guarantees = "(" + sysRule1 + ") & (" + sysRule2 + ")";
+
+
+            // Regla LIVENESS
+            String asmLiveness = "";
+            for (Formula formA : formulasAss){
+                asmLiveness += "(GF (" + getFluentsVariableFromFormula(formA) + ")) & ";
+            }
+            if(!formulasAss.isEmpty()){
+                asmLiveness = asmLiveness.substring(0, asmLiveness.length() - 2);
+                assumptions += " & ("+asmLiveness+")";
+            }
+
+            String garLiveness = "";
+            for (Formula formG : formulasGar){
+                garLiveness += "(GF (" + getFluentsVariableFromFormula(formG) + ")) & ";
+            }
+            if(!formulasGar.isEmpty()){
+                garLiveness = garLiveness.substring(0, garLiveness.length() - 2);
+                guarantees += " & ("+garLiveness+")";
+            }
+
+
+            String formula = "(" + assumptions + ") -> (" + guarantees + ")";
+
+            System.currentTimeMillis();
+
+            // Estados iniciales del sistema
+            /* writerFile.write("//// *************************\n" +
+                    "//// Estados iniciales del Controlador");
+            Set<Action> possibleInitalSystemActions = new HashSet<>();
+
+            for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()){
+                Integer LTSKey = transitionsLTS.getKey();
+                State initialStateLTS = ltss.get(LTSKey).getInitialState();
+                Set<Action> controllableLabelsInLts = controllableLabelsByLts.get(LTSKey);
+
+                // Agrego todas las transiciones controlables del LTS que estoy chequeando
+                for(Pair<Action, State> transitionInState : transitionsLTS.getValue().get(initialStateLTS)){
+                    if(controllable.contains(transitionInState.getFirst().toString().replace(".",""))){
+                        possibleInitalSystemActions.add((Action) transitionInState.getFirst().toString().replace(".",""));
+                    }
+                }
+                Set<Action> removeInitialActions = new HashSet<>();
+                for(Integer otherLTS : transitionsByLts.keySet()){
+                    if(!LTSKey.equals(otherLTS)){
+                        // Chequeo para cada 'otro' LTS si
+
+                        for(Action possibleInit : possibleInitalSystemActions){
+                            State initialStateOtherLTS = ltss.get(otherLTS).getInitialState();
+                            Set<Action> controllableLabelsInOtherLts = controllableLabelsByLts.get(otherLTS);
+                            boolean possibleInitInOtherInitialState = false;
+                            for(Pair<Action, State> transitionInState : transitionsByLts.get(otherLTS).get(initialStateOtherLTS)){
+                                if(possibleInit.equals(transitionInState.getFirst().toString().replace(".",""))) {
+                                    possibleInitInOtherInitialState=true;
+                                }
+                            }
+                            // remuevo la posible acción si el otro estado tiene la etiqueta entre sus controlables pero no en su estado inicial
+                            if(controllableLabelsInOtherLts.contains(possibleInit) && !possibleInitInOtherInitialState){
+                                removeInitialActions.add(possibleInit);
+                            }
+                        }
+
+
+                    }
+                }
+
+                possibleInitalSystemActions.removeAll(removeInitialActions);
+
+            }
+            writeLine();
+
+             */
+
+            /*
+            if(!possibleInitalSystemActions.isEmpty()){
+                writerFile.write("gar ini ");
+                int k=1;
+                for(Action possibleInitAction : possibleInitalSystemActions){
+                    if(k== possibleInitalSystemActions.size()){
+                        writerFile.write("l_c=" + possibleInitAction+";");
+                    }else{
+                        writerFile.write("l_c=" + possibleInitAction + " or ");
+                    }
+                    k++;
+                }
+            }
+            writeLine();
+
+
+            boolean initialHasUncontrollable = false;
+            for(Map.Entry<Integer, State> initState : initialStates.entrySet()) {
+                BinaryRelation<Action, State> transitionsInitial = transitionsByLts.get(initState.getKey()).get(initState.getValue());
+                for(Pair<Action, State> transitionFromInitial : transitionsInitial) {
+                    if (uncontrollableLabelsByLts.get(initState.getKey()).contains(transitionFromInitial.getFirst())) {
+                        initialHasUncontrollable = true;
+                    }
+                }
+            }
+            if(!initialHasUncontrollable){
+                writerFile.write("gar ini l_c=None;\n");
+                writeLine();
+            }*/
+
 
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
+
+
+
+
+    // Non-binary
     private String envRule7Builder(HashSet<Formula> formulasAss, HashSet<Formula> formulasGar, HashSet<Action> l_e_actions) throws IOException {
         String assRule = "";
         if(!formulasAss.isEmpty()){
@@ -675,312 +1016,6 @@ public class TranslateToStrix<State, Action> {
         return mutual_exclusion_fluents;
     }
 
-    public void translateWinningLoop(Set<Action> controllableActions, Set<Compostate<State, Action>> toCheckLoop){
-
-        String filename = "/tmp/composed_loop_translated.spectra";
-        System.out.print("Translating composed loop ..");
-        File myObj = new File(filename);
-
-        try {
-            if (myObj.createNewFile()) {}
-            FileWriter myWriter = new FileWriter(myObj);
-            this.writerFile = myWriter;
-        } catch (IOException e) {
-            System.out.println("An error occurred.");
-            e.printStackTrace();
-        }
-
-        try {
-            writeSpecTitle("pruebaLTS");
-            /******************************************/
-            writeLine();
-
-            /******************************************/
-            // Imprimo acciones L_e
-            HashSet<HAction<Action>> envLabels = new HashSet<>();
-            for(Compostate<State, Action> state : toCheckLoop){
-                for(HAction<Action> stateLabel : state.getTransitions()){
-                    envLabels.add(stateLabel);
-                }
-            }
-            Iterator<HAction<Action>> envLabelsIt = envLabels.iterator();
-            writerFile.write("env { " + envLabelsIt.next());
-
-            while (envLabelsIt.hasNext()) {
-                writerFile.write(", " + envLabelsIt.next());
-            }
-            writerFile.write(" } l_e; \n");
-            writeLine();
-
-            /******************************************/
-            // Imprimo acciones L_c
-            Iterator<Action> controllableActionsIt = controllableActions.iterator();
-            writerFile.write("sys { None, " + controllableActionsIt.next());
-            while(controllableActionsIt.hasNext()){
-                writerFile.write(", " + controllableActionsIt.next());
-            }
-            writerFile.write(" } l_c; \n");
-            writeLine();
-
-            /******************************************/
-            // Imprimo variable que representa al estado de la planta compuesta
-            int allStates = toCheckLoop.size();
-            writerFile.write("env { ");
-            for(int i=0; i<allStates; i++){
-                writerFile.write("s"+i);
-                if(i<allStates-1){ writerFile.write(", "); }
-            }
-            writerFile.write(" } state; \n");
-            writeLine();
-
-            /*** Represento estado de error que indica que tomo una acción a algo fuera del ciclo ***/
-            writerFile.write("env boolean se;");
-            writeLine();
-            writerFile.write("asm ini !se;");
-            writeLine();
-
-
-            /******************************************/
-            // Estado inicial es uno marcado
-            Integer initialState = 0;
-            for(Compostate<State, Action> state : toCheckLoop){
-                if(state.markedByGuarantee.size()>0 || state.markedByAssumption.size()>0){
-                    writerFile.write("asm ini state=s" + initialState+";");
-                    writeLine();
-                    break;
-                }
-                initialState++;
-            }
-
-            /******************************************/
-            // Regla de avance.
-            envLabelsIt = envLabels.iterator();
-
-            // Chequeo que el estado no tenga transiciones no controlables y no exploradas por fuera del loop
-            Integer checkNumberState = 0;
-            for(Compostate<State, Action> state : toCheckLoop){
-                Set<HAction<Action>> notExploredActions = new HashSet<>(state.transitions);
-                notExploredActions.removeAll(state.getExploredActions());
-
-                if(!notExploredActions.isEmpty()){
-                    for(HAction<Action> notExploredAction : notExploredActions){
-                        if(!controllableActions.contains(notExploredAction.getAction())){
-                            // Transición no controlable fuera del loop
-                            writerFile.write("gar alw state!=s" + checkNumberState + ";");
-                            writeLine();
-                        }
-                    }
-                }
-                checkNumberState++;
-            }
-
-            while(envLabelsIt.hasNext()){
-                HAction<Action> label = envLabelsIt.next();
-                Integer numberState = 0;
-                for(Compostate<State, Action> state : toCheckLoop){
-                    boolean stateHasTransition = false;
-                    Set<Pair<Action, Set<Compostate<State, Action>>>> exploredChildrenActions = new HashSet<>();
-                    for(Pair<Action, Set<Compostate<State, Action>>> exploredChildren : exploredChildrenActions){
-                        if(exploredChildren.getFirst().equals(label)){
-                            // Tiene transición
-                            stateHasTransition = true;
-                            Integer childrenState;
-                            for(Compostate<State, Action> transitionChildrens : exploredChildren.getSecond()){
-                                childrenState = 0;
-                                for(Compostate<State, Action> stateTestNumber : toCheckLoop){ if(transitionChildrens.equals(stateTestNumber)){ break; } childrenState++; }
-                                if(childrenState.equals(toCheckLoop.size())){
-                                    // Es una transición hacia un estado fuera del loop.
-
-                                    if(!transitionChildrens.isStatus(Status.GOAL) && !controllableActions.contains(label.getAction())){
-                                        writerFile.write("gar alw state!=s" + numberState + ";");
-                                        writeLine();
-                                    }
-
-                                }else if(childrenState < toCheckLoop.size()){
-                                    writerFile.write("asm alw (state=s" + numberState + " and next(l_e=" + label + ")) -> next(state=s"+childrenState+");");
-                                    writeLine();
-                                }
-
-                            }
-                        }
-                    }
-                    if(!stateHasTransition){
-                        // La transición no la tiene el estado
-                        writerFile.write("asm alw (state=s" + numberState + " and next(l_e=" + label + ")) -> false;");
-                        writeLine();
-                    }
-                    numberState++;
-                }
-            }
-
-            /******************************************/
-            // R3 del ambiente.
-            // Para cada transición controlable, tiene que ser producto de la sugerencia del controlador
-            for(Action controllableAction : controllableActions){
-                writerFile.write("asm alw next(l_e=" + controllableAction + ") -> l_c="+ controllableAction + ";");
-                writeLine();
-            }
-
-            /******************************************/
-            // R1 del sistema.
-            for(Action controllableAction : controllableActions) {
-                Integer numberState = 0;
-                for(Compostate<State, Action> states : toCheckLoop){
-
-                    boolean stateHasControllableTransition = false;
-                    for(Pair<Action, Set<Compostate<State, Action>>> stateTransition : states.getExploredChildrenActions()){
-
-                        if(stateTransition.getFirst().toString().equals(controllableAction)){
-                            stateHasControllableTransition=true;
-                        }
-                    }
-
-                    if(!stateHasControllableTransition){
-                        writerFile.write("gar alw state=s" + numberState + " and l_c=" + controllableAction + " -> false;");
-                        writeLine();
-                    }
-                    numberState++;
-                }
-            }
-
-            /******************************************/
-            // R2 del sistema.
-            Integer numberState = 0;
-            for(Compostate<State, Action> states : toCheckLoop){
-                if(states.isControlled()){
-                    writerFile.write("gar alw state=s" + numberState + " and l_c=None -> false;");
-                    writeLine();
-                }
-                numberState++;
-            }
-
-
-            /******************************************/
-            // Reglas de Liveness del sistema
-            numberState = 0;
-            for(Compostate<State, Action> state : toCheckLoop){
-                if(state.markedByGuarantee.size()>0 || state.markedByAssumption.size()>0){
-                    writerFile.write("gar alwEv state=s" + numberState + ";");
-                    writeLine();
-                }
-                numberState++;
-            }
-
-            writerFile.close();
-            replaceAll(filename, ".", "");
-            replaceAll(filename, "-1", "e");
-
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-    }
-
-    private void writeEnvVarFluent(Formula formG) throws IOException{
-        if (formG instanceof FluentPropositionalVariable) {
-            writerFile.write("env boolean " + ((FluentPropositionalVariable) formG).getName() + ";");
-            writerFile.write("asm ini !" + ((FluentPropositionalVariable) formG).getName() + ";");
-            writeLine();
-
-
-            // Initiating Actions
-            Iterator<Symbol> initiatingActionsIt = ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions().iterator();
-            writerFile.write("asm always !" + ((FluentPropositionalVariable) formG).getName() + " & " );
-            writerFile.write("next(l_e!=" + initiatingActionsIt.next());
-
-            while(initiatingActionsIt.hasNext()){
-                writerFile.write(" & l_e!=" + initiatingActionsIt.next());
-            }
-
-            writerFile.write(") -> next(!"+ ((FluentPropositionalVariable) formG).getName() +");");
-            writeLine();
-
-            /*
-            // TErminating Actions
-            Iterator<Symbol> terminatingActionsIt = ((FluentPropositionalVariable) formG).getFluent().getTerminatingActions().iterator();
-            writerFile.write("asm always " + ((FluentPropositionalVariable) formG).getName() + " & " );
-            writerFile.write("next(l_e!=" + terminatingActionsIt.next());
-
-            while(terminatingActionsIt.hasNext()){
-                writerFile.write(" & l_e!=" + terminatingActionsIt.next());
-            }
-
-            writerFile.write(") -> next("+ ((FluentPropositionalVariable) formG).getName() +");");
-            writeLine();
-
-             */
-
-
-        }else if(formG instanceof AndFormula){
-            writeEnvVarFluent(((AndFormula) formG).getLeftFormula());
-            writeEnvVarFluent(((AndFormula) formG).getRightFormula());
-        }else if(formG instanceof OrFormula){
-            writeEnvVarFluent(((OrFormula) formG).getLeftFormula());
-            writeEnvVarFluent(((OrFormula) formG).getRightFormula());
-        }else if(formG instanceof NotFormula){
-            Formula form = ((NotFormula) formG).getFormula();
-            writerFile.write("env boolean " + ((FluentPropositionalVariable) form).getName() + ";");
-            writerFile.write("asm ini !" + ((FluentPropositionalVariable) form).getName() + ";");
-            writeLine();
-        }
-
-    }
-
-    private void writeFluentsIn(Formula formG, HashSet<Action> l_e_actions) throws IOException{
-        if (formG instanceof FluentPropositionalVariable) {
-
-            for (Symbol initAction : ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions()){
-                writerFile.write("asm always next(l_e=" + initAction + ") -> next(" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","")+");");
-                writeLine();
-            }
-            for (Symbol terminatingAction : ((FluentPropositionalVariable) formG).getFluent().getTerminatingActions()){
-                if(terminatingAction.toString().equals("*")){
-                    for (Symbol initAction : ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions()){
-                        writerFile.write("asm always next(l_e!="+initAction+") -> next(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","")+");");
-                        writeLine();
-                    }
-                }else{
-                    writerFile.write("asm always next(l_e=" + terminatingAction + ") -> next(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","")+");");
-                }
-                writeLine();
-            }
-            writeLine();
-
-            HashSet<Action> actionsNofluent = new HashSet<>(l_e_actions);
-            HashSet<Action> actionsToRemove = new HashSet<>();
-            for(Symbol initActions : ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions()){
-                actionsToRemove.add((Action) initActions.toString().replace(".", ""));
-            }
-            for(Symbol initActions : ((FluentPropositionalVariable) formG).getFluent().getTerminatingActions()){
-                actionsToRemove.add((Action) initActions.toString().replace(".", ""));
-            }
-            actionsNofluent.removeAll(actionsToRemove);
-
-            for( Action actionWithoutFluent : actionsNofluent ){
-                writerFile.write("asm always next(l_e=" + actionWithoutFluent + ") & " + ((FluentPropositionalVariable) formG).getName() + " -> next(" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","")+");");
-                writeLine();
-                writerFile.write("asm always next(l_e=" + actionWithoutFluent + ") & !" + ((FluentPropositionalVariable) formG).getName() + " -> next(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","")+");");
-                writeLine();
-            }
-
-            //writerFile.write(((FluentPropositionalVariable) formG).getName());
-        }else if(formG instanceof AndFormula){
-            writeFluentsIn(((AndFormula) formG).getLeftFormula(), l_e_actions);
-            writeLine();
-            writeFluentsIn(((AndFormula) formG).getRightFormula(), l_e_actions);
-            writeLine();
-        }else if(formG instanceof OrFormula){
-            writeFluentsIn(((OrFormula) formG).getLeftFormula(), l_e_actions);
-            writeLine();
-            writeFluentsIn(((OrFormula) formG).getRightFormula(), l_e_actions);
-            writeLine();
-        }else if(formG instanceof NotFormula){
-            writeFluentsIn(((NotFormula) formG).getFormula(), l_e_actions);
-            writeLine();
-        }
-
-    }
-
     private String getFluentsVariableFromFormula(Formula formG) throws IOException {
         if (formG instanceof FluentPropositionalVariable) {
             return ((FluentPropositionalVariable) formG).getName().toString().toLowerCase().replace("_","").replace("F","").replace(".","");
@@ -997,67 +1032,6 @@ public class TranslateToStrix<State, Action> {
     }
 
 
-    public void writeLine() throws IOException{
-        try{
-            writerFile.write("\n");
-        }catch (IOException e){
-            e.printStackTrace();
-        }
-    }
-    public void writeSpecTitle(String title) throws IOException{
 
-        try {
-            writerFile.write("spec " + title);
-            writeLine();
-            writeLine();
-        } catch (IOException e){
-            e.printStackTrace();
-        }
-
-    }
-
-    public void closeWriter(){
-        try {
-            writerFile.close();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private void addLivenessPropertyFromFormula(Formula formula){
-        if (formula instanceof FluentPropositionalVariable) {
-            fluentsG.add(((FluentPropositionalVariable) formula));
-        }
-        /* else if (formula instanceof NotFormula) {
-            result = not(((NotFormula) formula).getFormula());
-        } else if (formula instanceof AndFormula) {
-            AndFormula andFormula = (AndFormula) formula;
-            result = binary(FormulaToMarkedLTS.BinaryOperation.AND, andFormula.getLeftFormula(), andFormula.getRightFormula());
-        } else if (formula instanceof OrFormula) {
-            OrFormula orFormula = (OrFormula) formula;
-            result = binary(FormulaToMarkedLTS.BinaryOperation.OR, orFormula.getLeftFormula(), orFormula.getRightFormula());
-        } else if (formula == Formula.FALSE_FORMULA) {
-            result = new MarkedLTSImpl<>(0L);
-        } else if (formula == Formula.TRUE_FORMULA) {
-            result = new MarkedLTSImpl<>(0L);
-            result.mark(0L);
-        } else {
-            throw new RuntimeException("Invalid formula " + formula);
-        } */
-    }
-
-    private static void replaceAll(String filePath, String text, String replacement) {
-
-        Path path = Paths.get(filePath);
-        // Get all the lines
-        try (Stream<String> stream = Files.lines(path, StandardCharsets.UTF_8)) {
-            // Do the replace operation
-            List<String> list = stream.map(line -> line.replace(text, replacement)).collect(Collectors.toList());
-            // Write the content back
-            Files.write(path, list, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
 
 }

@@ -814,7 +814,7 @@ public class TransitionSystemDispatcher {
          * Translate To Strix
          */
         TranslateToStrix translate = new TranslateToStrix();
-        translate.translate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()) );
+        translate.binaryTranslate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()) );
 
         output.outln("***********************************************************************************");
         output.outln("Synthesizing controller by DCS...");
