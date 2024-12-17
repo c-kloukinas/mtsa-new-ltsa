@@ -555,6 +555,7 @@ public class TranslateToStrix<State, Action> {
             }
             outputVariables += "none";
 
+            String variablesOfStrix = inputVariables + " " + outputVariables;
             /**
              *
              * Assumptions
@@ -574,7 +575,7 @@ public class TranslateToStrix<State, Action> {
             String envRule5 = envRule5Builder(l_c_actions);
 
             // Env Rule 6
-            String envRule6 = envRule6Builder(transitionsByLts, statesIndexes, l_e_actions, labelsByLts);
+            String envRule6 = envRule6BuilderBinary(transitionsByLts, statesIndexes, l_e_actions, labelsByLts);
 
             // Env Rule 7
             // TODO: only supports conjunctions of FluentPropositionalVariable and requires a guarantee
@@ -582,7 +583,7 @@ public class TranslateToStrix<State, Action> {
 
             String assumptions
                     = "( " + envVariableInit
-                    + "&" + envMutualExclusion
+                    // + "&" + envMutualExclusion
                     //+ " & " + envVariableInit
                     + " & (" + envRule4 + ")"
                     + " & (" + envRule5 + ")"
@@ -609,7 +610,8 @@ public class TranslateToStrix<State, Action> {
                             if(!transitionInState.getSecond().toString().equals("-1") && controllableAction.equals(transitionInState.getFirst().toString().replace(".",""))){ hasTransition=true; }
                         }
                         if(!hasTransition){
-                            sysRule1 += "G (s"+LTSKey+stateToCheck+" -> (!lc" + controllableAction+ ")) & ";
+                            String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
+                            sysRule1 += "G ("+ binaryRep +" -> (!lc" + controllableAction+ ")) & ";
                         }
                     }
                 }
@@ -638,18 +640,13 @@ public class TranslateToStrix<State, Action> {
                                 }
                             }
                         }
-
-
-
                     }
-
                 }
             }
             rule_info.remove("tau");
             String sysRule2 = "";
             if(!rule_info.isEmpty()) {
                 sysRule2 += "G (none -> (" ;
-                //writerFile.write(("gar always l_c=None -> "));
                 Integer cantLabels = 0;
                 for (Map.Entry<Action, Map<Integer, Set<State>>> eachRule : rule_info.entrySet()) {
                     Action uncontrollableActionRule = eachRule.getKey();
@@ -662,7 +659,9 @@ public class TranslateToStrix<State, Action> {
                                 sysRule2 += "(";
                                 Integer k = 0;
                                 for (State stateFrom : eachTransition.getValue()) {
-                                    sysRule2 += "s"+ LTSKey + stateFrom;
+                                    String binaryRep = getBinaryRepresentationFrom(LTSKey, stateFrom, statesIndexes);
+                                    // sysRule2 += "s"+ LTSKey + stateFrom;
+                                    sysRule2 += binaryRep;
                                     k++;
                                     if (k < eachTransition.getValue().size()) {
                                         sysRule2 += " | ";
@@ -882,6 +881,25 @@ public class TranslateToStrix<State, Action> {
         return envRule6;
     }
 
+    private static <State, Action> String envRule6BuilderBinary(HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts, HashMap<Integer, Set<State>> statesIndexes, HashSet<Action> l_e_actions, HashMap<Integer, Set<Action>> labelsByLts) {
+        String envRule6 = "";
+        for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()){
+            Integer LTSKey = transitionsLTS.getKey();
+            Set<State> statesLTS = statesIndexes.get(LTSKey);
+            Set<Action> labelsNotInLTS = new HashSet<>(l_e_actions);
+            labelsNotInLTS.removeAll(labelsByLts.get(LTSKey));
+
+            for(State stateToCheck : statesLTS){
+                for(Action labelNotInLTS : labelsNotInLTS){
+                    String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
+                    envRule6 += "G (" + binaryRep + " & X(l" + labelNotInLTS + ") -> X(" + binaryRep + ")) & ";
+                }
+            }
+        }
+        envRule6 = envRule6.substring(0, envRule6.length() - 2);
+        return envRule6;
+    }
+
     private static <Action> String envRule5Builder(HashSet<Action> l_c_actions) {
         String envRule5 = "G( ";
         for(Action contAction : l_c_actions){
@@ -931,26 +949,28 @@ public class TranslateToStrix<State, Action> {
         // it must return an string with binary representation of stateToCheck for the ltsNumber
         // for example, for an LTS (with number 2) with 12 states we will have 4 variables (S20, S21, S22, S23)
         // also, state 4 will be represented as "!S20 & !S21 & S22 & S23" (0100)
-        int number = (int) 3;
+        long number = (long) stateToCheck;
         StringBuilder binary = new StringBuilder();
         int indexOfVariable = 0;
         int binarySumVariables = (int) Math.ceil(Math.log(statesIndexes.get(ltsNumber).size()) / Math.log(2));
 
         while (number > 0) {
-            String variableToInsert = (number % 2)==0 ? "!S"+ltsNumber+indexOfVariable : "S"+ltsNumber+indexOfVariable;
-            binary.insert(0, variableToInsert);
+            String variableToInsert = (number % 2)==0 ? "!s"+ltsNumber+indexOfVariable : "s"+ltsNumber+indexOfVariable;
+            binary.append(variableToInsert);
             number /= 2;
             if(number >0){
-                binary.insert(0, " & ");
+                binary.append( " & ");
             }
             indexOfVariable++;
         }
         while(indexOfVariable < (binarySumVariables)){
-            binary.append(" & !S"+ltsNumber+indexOfVariable);
+            if(!(binary.length() ==0))
+                binary.append(" & ");
+            binary.append("!s"+ltsNumber+indexOfVariable);
             indexOfVariable++;
         }
 
-        return "";
+        return "(" + binary.toString() + ")";
     }
 
     private static <State, Action> String
@@ -972,13 +992,15 @@ public class TranslateToStrix<State, Action> {
                                     && labelToCheck.equals(transitionRelation.getFirst().toString().replace(".",""))){
                                 // Agrego etiqueta de transición
                                 enabledLabel = true;
-                                String test = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
-                                envRule4 += "G (s"+LTSKey+stateToCheck + " & " + "X(l"+ labelToCheck +") -> X(s"+LTSKey + transitionRelation.getSecond() + ")) & ";
+                                String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
+                                String binaryRepDst = getBinaryRepresentationFrom(LTSKey, transitionRelation.getSecond(), statesIndexes);
+                                envRule4 += "G ("+ binaryRep + " & " + "X(l"+ labelToCheck +") -> X(" + binaryRepDst + ")) & ";
                             }
                         }
                         if(!enabledLabel){
                             // Regla de False
-                            envRule4 += "(s"+LTSKey+stateToCheck + " & " + "X(l"+ labelToCheck +") -> false) & ";
+                            String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
+                            envRule4 += "("+ binaryRep + " & " + "X(l"+ labelToCheck +") -> false) & ";
                         }
                     }
                 }

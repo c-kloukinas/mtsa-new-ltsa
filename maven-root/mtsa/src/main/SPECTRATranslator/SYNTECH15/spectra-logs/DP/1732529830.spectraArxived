@@ -1,0 +1,10 @@
+import "DwyerPatterns.spectra"
+spec DiningPhilosophers     
+
+env boolean Methane;
+env boolean HighWater;
+sys boolean PumpOn;
+gar PumpOffWhenMethane: G (Methane -> next(!PumpOn));  
+gar PumpOnWhenHighWater: G (HighWater -> next(PumpOn)); 
+asm AvoidUnsafeLevels: G !(Methane and HighWater);  
+asm WaterLoweredWhenPumpOn: G (PumpOn -> next(!HighWater));
