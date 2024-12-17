@@ -428,12 +428,19 @@ public class TranslateToStrix<State, Action> {
             HashMap<Integer, Set<Action>> controllableLabelsByLts = new HashMap<>();
             HashMap<Integer, Set<Action>> uncontrollableLabelsByLts = new HashMap<>();
 
+            HashMap<Integer, Integer> statesByLTS = new HashMap<Integer, Integer>();
+
             HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts = new HashMap<>();
             Set<Action> uncontrollable = null;
 
             // Itero entre los LTS de la composición.
+            Integer idLTS=0;
             while (it.hasNext()){
+
                 lts = it.next();
+                statesByLTS.put(idLTS, lts.getStates().size());
+                idLTS++;
+
                 uncontrollable = new HashSet<>(lts.getActions());
                 Set<Action> finalControllable = controllable;
                 uncontrollable.removeIf(a -> finalControllable.contains(a));
@@ -558,10 +565,10 @@ public class TranslateToStrix<State, Action> {
             String envMutualExclusion = envMutualExclusionBuilder(formulasAss, formulasGar, statesIndexes, l_e_actions);
 
             // Variables Initialization
-            String envVariableInit = envVariableInit(formulasAss, formulasGar, statesIndexes);
+            String envVariableInit = envVariableInitBinary(formulasAss, formulasGar, statesIndexes);
 
             // Env Rule 4
-            String envRule4 = envRule4Builder(transitionsByLts, statesIndexes, labelsByLts);
+            String envRule4 = envRule4BuilderBinary(transitionsByLts, statesIndexes, labelsByLts);
 
             // Env Rule 5
             String envRule5 = envRule5Builder(l_c_actions);
@@ -916,6 +923,73 @@ public class TranslateToStrix<State, Action> {
         return envRule4;
     }
 
+    private static <State, Action> String
+    getBinaryRepresentationFrom(Integer ltsNumber,
+                                State stateToCheck,
+                                HashMap<Integer, Set<State>> statesIndexes){
+
+        // it must return an string with binary representation of stateToCheck for the ltsNumber
+        // for example, for an LTS (with number 2) with 12 states we will have 4 variables (S20, S21, S22, S23)
+        // also, state 4 will be represented as "!S20 & !S21 & S22 & S23" (0100)
+        int number = (int) 3;
+        StringBuilder binary = new StringBuilder();
+        int indexOfVariable = 0;
+        int binarySumVariables = (int) Math.ceil(Math.log(statesIndexes.get(ltsNumber).size()) / Math.log(2));
+
+        while (number > 0) {
+            String variableToInsert = (number % 2)==0 ? "!S"+ltsNumber+indexOfVariable : "S"+ltsNumber+indexOfVariable;
+            binary.insert(0, variableToInsert);
+            number /= 2;
+            if(number >0){
+                binary.insert(0, " & ");
+            }
+            indexOfVariable++;
+        }
+        while(indexOfVariable < (binarySumVariables)){
+            binary.append(" & !S"+ltsNumber+indexOfVariable);
+            indexOfVariable++;
+        }
+
+        return "";
+    }
+
+    private static <State, Action> String
+        envRule4BuilderBinary(HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts,
+                              HashMap<Integer, Set<State>> statesIndexes,
+                              HashMap<Integer, Set<Action>> labelsByLts) {
+        String envRule4 = "";
+        for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()){
+            Integer LTSKey = transitionsLTS.getKey();
+            Set<State> statesLTS = statesIndexes.get(LTSKey);
+            Set<Action> labelsLTS = labelsByLts.get(LTSKey);
+            for(Map.Entry<State, BinaryRelation<Action, State>> transition : transitionsLTS.getValue().entrySet()){
+                State stateToCheck = transition.getKey();
+                for(Action labelToCheck : labelsLTS){
+                    if(labelToCheck!="tau"){
+                        boolean enabledLabel = false;
+                        for(Pair<Action, State> transitionRelation : transition.getValue()){
+                            if(!transitionRelation.getSecond().toString().equals("-1")
+                                    && labelToCheck.equals(transitionRelation.getFirst().toString().replace(".",""))){
+                                // Agrego etiqueta de transición
+                                enabledLabel = true;
+                                String test = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
+                                envRule4 += "G (s"+LTSKey+stateToCheck + " & " + "X(l"+ labelToCheck +") -> X(s"+LTSKey + transitionRelation.getSecond() + ")) & ";
+                            }
+                        }
+                        if(!enabledLabel){
+                            // Regla de False
+                            envRule4 += "(s"+LTSKey+stateToCheck + " & " + "X(l"+ labelToCheck +") -> false) & ";
+                        }
+                    }
+                }
+            }
+        }
+        envRule4 = envRule4.substring(0, envRule4.length() - 2);
+        return envRule4;
+    }
+
+
+
     private static <State> String envVariableInit(HashSet<Formula> formulasAss, HashSet<Formula> formulasGar, HashMap<Integer, Set<State>> statesIndexes) {
         // 1) S_{x}_{i} (x: automaton, i: number of state)
         String variable_init_lts = "(";
@@ -923,6 +997,32 @@ public class TranslateToStrix<State, Action> {
             Integer lts_number = indexState.getKey();
             Iterator<State> stateIt = indexState.getValue().iterator();
             variable_init_lts += "s" + lts_number + "0 & ";
+        }
+        variable_init_lts = variable_init_lts.substring(0, variable_init_lts.length() - 3);
+        variable_init_lts += ")";
+
+        // 3) Fl_{i}
+        String variable_init_ass="";
+        String variable_init_gar="";
+
+        if(!formulasAss.isEmpty()){
+            variable_init_ass = initFluentsOf(formulasAss) + " & ";
+        }
+        if(!formulasGar.isEmpty()){
+            variable_init_gar = initFluentsOf(formulasGar);
+        }
+        return "(" + variable_init_lts + " & " + variable_init_ass + variable_init_gar + ")";
+    }
+
+    private static <State> String envVariableInitBinary(HashSet<Formula> formulasAss, HashSet<Formula> formulasGar, HashMap<Integer, Set<State>> statesIndexes) {
+        // 1) S_{x}_{i} (x: automaton, i: number of state)
+        String variable_init_lts = "(";
+        for(Map.Entry<Integer, Set<State>> indexState : statesIndexes.entrySet()){ // for each LTS
+            Integer lts_number = indexState.getKey();
+            int binarySumVariables = (int) Math.ceil(Math.log(indexState.getValue().size()) / Math.log(2));
+            for(int binaryVar=0; binaryVar<binarySumVariables; binaryVar++){
+                variable_init_lts += "!s" + lts_number + binaryVar + " & ";
+            }
         }
         variable_init_lts = variable_init_lts.substring(0, variable_init_lts.length() - 3);
         variable_init_lts += ")";
