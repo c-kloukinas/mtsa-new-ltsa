@@ -139,9 +139,9 @@ public class TranslateToStrix<State, Action> {
                 }
             }
             Iterator<Action> actionsIt = l_e_actions.iterator();
-            inputVariables += "l" + actionsIt.next()+",";
+            inputVariables += "l" + actionsIt.next().toString().toLowerCase()+",";
             while(actionsIt.hasNext()){
-                inputVariables += "l" + actionsIt.next()+",";
+                inputVariables += "l" + actionsIt.next().toString().toLowerCase()+",";
             }
 
             if(!formulasAss.isEmpty()) {
@@ -162,9 +162,9 @@ public class TranslateToStrix<State, Action> {
             // Get output variables
             String outputVariables = "--outs=";
             Iterator<Action> actionsContIt = l_c_actions.iterator();
-            outputVariables += "lc" + actionsContIt.next()+",";
+            outputVariables += "lc" + actionsContIt.next().toString().toLowerCase()+",";
             while(actionsContIt.hasNext()){
-                outputVariables += "lc" + actionsContIt.next()+",";
+                outputVariables += "lc" + actionsContIt.next().toString().toLowerCase()+",";
             }
             outputVariables += "none";
 
@@ -526,9 +526,9 @@ public class TranslateToStrix<State, Action> {
                 }
             }
             Iterator<Action> actionsIt = l_e_actions.iterator();
-            inputVariables += "l" + actionsIt.next()+",";
+            inputVariables += "l" + actionsIt.next().toString().toLowerCase()+",";
             while(actionsIt.hasNext()){
-                inputVariables += "l" + actionsIt.next()+",";
+                inputVariables += "l" + actionsIt.next().toString().toLowerCase()+",";
             }
 
             if(!formulasAss.isEmpty()) {
@@ -611,7 +611,7 @@ public class TranslateToStrix<State, Action> {
                         }
                         if(!hasTransition){
                             String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
-                            sysRule1 += "G ("+ binaryRep +" -> (!lc" + controllableAction+ ")) & ";
+                            sysRule1 += "G ("+ binaryRep +" -> ! lc" + controllableAction+ ") & ";
                         }
                     }
                 }
@@ -646,7 +646,7 @@ public class TranslateToStrix<State, Action> {
             rule_info.remove("tau");
             String sysRule2 = "";
             if(!rule_info.isEmpty()) {
-                sysRule2 += "G (none -> (" ;
+                sysRule2 += "G ((none) -> ((" ;
                 Integer cantLabels = 0;
                 for (Map.Entry<Action, Map<Integer, Set<State>>> eachRule : rule_info.entrySet()) {
                     Action uncontrollableActionRule = eachRule.getKey();
@@ -683,7 +683,7 @@ public class TranslateToStrix<State, Action> {
 
                     }else{ cantLabels++; }
                 }
-                sysRule2 +="))";
+                sysRule2 +=")))";
 
             }
 
@@ -693,7 +693,7 @@ public class TranslateToStrix<State, Action> {
             // Regla LIVENESS
             String asmLiveness = "";
             for (Formula formA : formulasAss){
-                asmLiveness += "(GF (" + getFluentsVariableFromFormula(formA) + ")) & ";
+                asmLiveness += "(G (F(" + getFluentsVariableFromFormula(formA) + "))) & ";
             }
             if(!formulasAss.isEmpty()){
                 asmLiveness = asmLiveness.substring(0, asmLiveness.length() - 2);
@@ -702,7 +702,7 @@ public class TranslateToStrix<State, Action> {
 
             String garLiveness = "";
             for (Formula formG : formulasGar){
-                garLiveness += "(GF (" + getFluentsVariableFromFormula(formG) + ")) & ";
+                garLiveness += "(G(F (" + getFluentsVariableFromFormula(formG) + "))) & ";
             }
             if(!formulasGar.isEmpty()){
                 garLiveness = garLiveness.substring(0, garLiveness.length() - 2);
@@ -830,17 +830,17 @@ public class TranslateToStrix<State, Action> {
         if (formG instanceof FluentPropositionalVariable) {
 
             for (Symbol initAction : ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions()){
-                result += "G( X(l" +initAction.toString().replace(".","").replace("_","") + ") -> X("
+                result += "G( X(l" +initAction.toString().toLowerCase().replace(".","").replace("_","") + ") -> X("
                         + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","")
                         + ")" + ") & ";
             }
             for (Symbol terminatingAction : ((FluentPropositionalVariable) formG).getFluent().getTerminatingActions()){
                 if(terminatingAction.toString().equals("*")){
                     for (Symbol initAction : ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions()){
-                        result += "G ( X(!l" +initAction.toString().toLowerCase().replace("_","").replace("F","").replace(".","")  + ") -> X(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
+                        result += "G ( X(! l" +initAction.toString().toLowerCase().replace("_","").replace("F","").replace(".","")  + ") -> X(! " + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
                     }
                 }else{
-                    result += "G (X(l" +terminatingAction.toString().toLowerCase().replace("_","").replace("F","").replace(".","")  + ") -> X(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
+                    result += "G (X(l" +terminatingAction.toString().toLowerCase().replace("_","").replace("F","").replace(".","")  + ") -> X(! " + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
                 }
             }
 
@@ -855,8 +855,8 @@ public class TranslateToStrix<State, Action> {
             actionsNofluent.removeAll(actionsToRemove);
 
             for( Action actionWithoutFluent : actionsNofluent ){
-                result += "( G X(l" +actionWithoutFluent.toString().replace(".","") + ") & (" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ") -> X(" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
-                result += "( G X(l" +actionWithoutFluent.toString().replace(".","") + ") & (!" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ") -> X(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
+                result += "( G X(l" +actionWithoutFluent.toString().toLowerCase().replace(".","") + ") & (" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ") -> X(" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
+                result += "( G X(l" +actionWithoutFluent.toString().toLowerCase().replace(".","") + ") & (! " + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ") -> X(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
             }
         }
         result = result.substring(0, result.length() - 2);
@@ -892,18 +892,19 @@ public class TranslateToStrix<State, Action> {
             for(State stateToCheck : statesLTS){
                 for(Action labelNotInLTS : labelsNotInLTS){
                     String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
-                    envRule6 += "G (" + binaryRep + " & X(l" + labelNotInLTS + ") -> X(" + binaryRep + ")) & ";
+                    envRule6 += "G ((" + binaryRep + " & X(l" + labelNotInLTS.toString().toLowerCase() + ")) -> (X(" + binaryRep + "))) & ";
                 }
             }
         }
-        envRule6 = envRule6.substring(0, envRule6.length() - 2);
+        if(!envRule6.isEmpty())
+            envRule6 = envRule6.substring(0, envRule6.length() - 2);
         return envRule6;
     }
 
     private static <Action> String envRule5Builder(HashSet<Action> l_c_actions) {
         String envRule5 = "G( ";
         for(Action contAction : l_c_actions){
-            envRule5 += "(X(l" + contAction + ") -> (lc" + contAction + ")) & ";
+            envRule5 += "((X(l" + contAction.toString().toLowerCase() + ")) -> (lc" + contAction.toString().toLowerCase() + ")) & ";
         }
         envRule5 = envRule5.substring(0, envRule5.length() - 2);
         envRule5 += " ) ";
@@ -970,7 +971,7 @@ public class TranslateToStrix<State, Action> {
             indexOfVariable++;
         }
 
-        return "(" + binary.toString() + ")";
+        return binary.toString();
     }
 
     private static <State, Action> String
@@ -989,18 +990,18 @@ public class TranslateToStrix<State, Action> {
                         boolean enabledLabel = false;
                         for(Pair<Action, State> transitionRelation : transition.getValue()){
                             if(!transitionRelation.getSecond().toString().equals("-1")
-                                    && labelToCheck.equals(transitionRelation.getFirst().toString().replace(".",""))){
+                                    && labelToCheck.equals(transitionRelation.getFirst().toString().toLowerCase().replace(".",""))){
                                 // Agrego etiqueta de transición
                                 enabledLabel = true;
                                 String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
                                 String binaryRepDst = getBinaryRepresentationFrom(LTSKey, transitionRelation.getSecond(), statesIndexes);
-                                envRule4 += "G ("+ binaryRep + " & " + "X(l"+ labelToCheck +") -> X(" + binaryRepDst + ")) & ";
+                                envRule4 += "G (("+ binaryRep + " & " + "X(l"+ labelToCheck.toString().toLowerCase() +")) -> (X(" + binaryRepDst + "))) & ";
                             }
                         }
                         if(!enabledLabel){
                             // Regla de False
                             String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
-                            envRule4 += "("+ binaryRep + " & " + "X(l"+ labelToCheck +") -> false) & ";
+                            envRule4 += "G (("+ binaryRep + " & " + "X(l"+ labelToCheck.toString().toLowerCase() +")) -> (false)) & ";
                         }
                     }
                 }
@@ -1043,7 +1044,7 @@ public class TranslateToStrix<State, Action> {
             Integer lts_number = indexState.getKey();
             int binarySumVariables = (int) Math.ceil(Math.log(indexState.getValue().size()) / Math.log(2));
             for(int binaryVar=0; binaryVar<binarySumVariables; binaryVar++){
-                variable_init_lts += "!s" + lts_number + binaryVar + " & ";
+                variable_init_lts += "! s" + lts_number + binaryVar + " & ";
             }
         }
         variable_init_lts = variable_init_lts.substring(0, variable_init_lts.length() - 3);
@@ -1066,9 +1067,9 @@ public class TranslateToStrix<State, Action> {
         String variable_init_ass = "";
         if(!formulasAss.isEmpty()) {
             Iterator<Formula> formIt = formulasAss.iterator();
-            variable_init_ass = "(!" + formIt.next().toString().toLowerCase().replace("_","").replace("F","");
+            variable_init_ass = "(! " + formIt.next().toString().toLowerCase().replace("_","").replace("F","");
             while(formIt.hasNext()){
-                variable_init_ass += " && !" + formIt.next().toString().toLowerCase().replace("_","").replace("F","");
+                variable_init_ass += " && ! " + formIt.next().toString().toLowerCase().replace("_","").replace("F","");
             }
             variable_init_ass += ")";
         }
