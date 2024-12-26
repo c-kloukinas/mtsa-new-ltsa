@@ -7,6 +7,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.*;
+import ai.onnxruntime.OrtException;
 
 import java.util.*;
 
@@ -178,12 +179,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         stratX = new HashMap<>();
 
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        mode = AbstractionMode.Ready;
-        abstraction = mode == AbstractionMode.Monotonic ?
-                new MonotonicAbstraction<>(this.ltss, this.defaultTargets, this.base, this.alphabet)
-                : new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
-//        abstraction = new DebuggingAbstraction<>();
-        abstraction = new RankingBasedAbstraction<>(this);
+        setupHeuristic();
 
         initial = buildInitialState();
         if(initial.isStatus(Status.NONE)) initial.open();
@@ -208,6 +204,20 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         return result;
+    }
+
+    private void setupHeuristic() {
+        mode = AbstractionMode.Ready;
+        abstraction = mode == AbstractionMode.Monotonic ?
+                new MonotonicAbstraction<>(this.ltss, this.defaultTargets, this.base, this.alphabet)
+                : new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
+//        abstraction = new DebuggingAbstraction<>();
+//        abstraction = new RankingBasedAbstraction<>(this);
+        try {
+            abstraction = new MLModelHeuristic<>(this, "src/main/resources/MLModel.onnx");
+        } catch (OrtException e) {
+            abstraction = new RankingBasedAbstraction<>(this);
+        }
     }
 
     private void checkGuarantees(){
