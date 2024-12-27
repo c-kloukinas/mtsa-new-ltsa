@@ -211,12 +211,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         abstraction = mode == AbstractionMode.Monotonic ?
                 new MonotonicAbstraction<>(this.ltss, this.defaultTargets, this.base, this.alphabet)
                 : new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
-//        abstraction = new DebuggingAbstraction<>();
 //        abstraction = new RankingBasedAbstraction<>(this);
+        String modelPath = "src/main/resources/models/BW_model.onnx";
         try {
-            abstraction = new MLModelHeuristic<>(this, "src/main/resources/MLModel.onnx");
+            abstraction = new MLModelHeuristic<>(this, modelPath);
         } catch (OrtException e) {
-            abstraction = new RankingBasedAbstraction<>(this);
+            System.err.println("Error loading model: " + e.getMessage());
+            abstraction = new DebuggingAbstraction<>();
         }
     }
 

@@ -11,13 +11,14 @@ import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 public class MLModelHeuristic<State, Action> implements Abstraction<State, Action> {
     private final DirectedControllerSynthesisBlocking<State, Action> dcs;
+    private final List<LTSAdapter<State, Action>> ltssAdapters;
+    private final List<String> rolesEncoder;
+    private final List<String> actionEncoder;
+
     private OrtEnvironment ortEnv;
     private OrtSession.SessionOptions opts;
     private OrtSession session;
@@ -27,10 +28,44 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         ortEnv = null;
         opts = null;
         session = null;
-//        loadModelFromPath(modelPath); // TODO uncomment this
+        loadModelFromPath(modelPath);
 
         this.dcs = dcs;
-        this.transitionsRanking = new HashMap<>();
+        transitionsRanking = new HashMap<>();
+
+        // Roles
+        ltssAdapters = new ArrayList<>();
+        Set<String> allAbstractRoles = new HashSet<>();
+        for (int i = 0; i < dcs.ltss.size(); i++) {
+            LTS<State, Action> lts = dcs.ltss.get(i);
+            if(lts instanceof MarkedLTSImpl) continue; // TODO NEXT add support for MarkedLTS, we need the F_s0 and F_s1 roles
+
+            try{
+                LTSAdapter<State, Action> ltsAdapter = (LTSAdapter<State, Action>) lts;
+                ltssAdapters.add(ltsAdapter);
+                // add the abstract version of the role (without index)
+                for (String role : ltsAdapter.stateToSubmachine.values()) {
+                    allAbstractRoles.add(removeIndexFrom(role));
+                }
+            }
+            catch (ClassCastException e){
+                System.err.println("LTS: " + lts.toString() + " is not an LTSAdapter, cannot extract roles");
+            }
+        }
+        // add the abstract roles alphabetically
+        rolesEncoder = new ArrayList<>(new TreeSet<>(allAbstractRoles));
+
+        // Abstract actions
+        Set<String> allActions = new HashSet<>();
+        for (LTSAdapter<State, Action> lts : ltssAdapters) {
+            for (Action action : lts.getActions()) {
+                String abstractAction = removeIndexFrom(action.toString());
+                if (abstractAction.equals("tau")) continue; // TODO NEXT add tau to the FeatureCalculator so it appears in the train data
+                allActions.add(abstractAction);
+            }
+        }
+        // add the abstract actions alphabetically
+        actionEncoder = new ArrayList<>(new TreeSet<>(allActions));
     }
 
     public void loadModelFromPath(String modelPath) throws OrtException {
@@ -75,8 +110,6 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
 
         try {
             // predict ranking
-            // TODO create a featurizer that calculates ALL the features for this transition
-            //  that's including abstract states (roles binned ternary) columns
             ArrayList<Float> features = extractFeatures(compostate, action, child);
 
             float [] featureVector = new float[features.size()]; // TODO receive the expected size from the model?
@@ -86,6 +119,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
                 featureVector[i] = features.get(i);
             }
 
+            // call the model
             OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);
             OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("X", inputTensor)).get(0);
             float[] res = (float[])tRes.getValue();
@@ -93,7 +127,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
             predictedRanking = (int)res[0];
 
         } catch (OrtException e) {
-            System.err.println("Error predicting ranking for transition " + action.toString()
+            System.err.println("Error: " + e.getMessage() + "\npredicting ranking for transition " + action.toString()
                     + " from compostate " + compostate.toString() + " to compostate " + child.toString());
             e.printStackTrace();
         }
@@ -117,66 +151,57 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
 
         // ternary binned abstract roles for parent, child and "local" ************
         // for each lts get the submachine (role) for the parent and child
-        List<LTS<State,Action>> ltss = dcs.ltss;
         ArrayList<String> roles_parent = new ArrayList<>();
         ArrayList<String> roles_child = new ArrayList<>();
         ArrayList<String> roles_local = new ArrayList<>(); //only machines that changed roles between parent and child
-        for (int i = 0; i < ltss.size(); i++) {
-            LTS<State, Action> lts = ltss.get(i);
-            if(lts instanceof MarkedLTSImpl) continue;
 
-            try{
-                LTSAdapter<State, Action> ltsAdapter = (LTSAdapter<State, Action>) lts;
+        for (int i = 0; i < ltssAdapters.size(); i++) {
+            LTSAdapter<State, Action> ltsAdapter = ltssAdapters.get(i);
 
-                // TODO NEXT: add ALL possible roles to the features, not only the ones that are present (with 0 as value)
-                String stateRole = ltsAdapter.stateToSubmachine.get(getIntStateOfSubmachine(parent, i));
-                roles_parent.add(stateRole);
+            String stateRole = ltsAdapter.stateToSubmachine.get(getIntStateOfSubmachine(parent, i));
+            roles_parent.add(stateRole);
 
-                String childRole = ltsAdapter.stateToSubmachine.get(getIntStateOfSubmachine(child, i));
-                roles_child.add(childRole);
+            String childRole = ltsAdapter.stateToSubmachine.get(getIntStateOfSubmachine(child, i));
+            roles_child.add(childRole);
 
-                if(!stateRole.equals(childRole)){
-                    roles_local.add(stateRole);
-                }
-            }
-            catch (ClassCastException e){
-                System.err.println("LTS: " + lts.toString() + " is not an LTSAdapter, cannot extract roles");
+            if(!stateRole.equals(childRole)){
+                roles_local.add(stateRole);
             }
         }
 
-        //abstract_state__Document_Count-Document,
-        //abstract_state__Crew_Crew-Pending,
-        //abstract_state__F_s0,
-        //abstract_state__Crew_Assigned,
-        //abstract_state__Document_Count,
-        //abstract_state__Crew_Rejected,
-        //abstract_state__F_s1,
-        //abstract_state__Document_Rejected,
         //abstract_state__Crew_Accepted,
+        //abstract_state__Crew_Assigned,
+        //abstract_state__Crew_Crew-Pending,
+        //abstract_state__Crew_Rejected,
+        //abstract_state__Document_Count,
+        //abstract_state__Document_Count-Document,
+        //abstract_state__Document_Rejected,
+        //abstract_state__F_s0,
+        //abstract_state__F_s1,
         ArrayList<Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent);
         features.addAll(encodedRoles_parent);
 
-        //abstract_child__Document_Count-Document,
-        //abstract_child__Crew_Crew-Pending,
-        //abstract_child__F_s0,
-        //abstract_child__Crew_Assigned,
-        //abstract_child__Document_Rejected,
         //abstract_child__Crew_Accepted,
-        //abstract_child__Document_Count,
+        //abstract_child__Crew_Assigned,
+        //abstract_child__Crew_Crew-Pending,
         //abstract_child__Crew_Rejected,
+        //abstract_child__Document_Count,
+        //abstract_child__Document_Count-Document,
+        //abstract_child__Document_Rejected,
+        //abstract_child__F_s0,
         //abstract_child__F_s1,
         ArrayList<Float> encodedRoles_child = binarizeAndEncodeRoles(roles_child);
         features.addAll(encodedRoles_child);
 
-        //abstract_child_local__Crew_Assigned,
-        //abstract_child_local__Document_Rejected,
         //abstract_child_local__Crew_Accepted,
-        //abstract_child_local__Document_Count,
-        //abstract_child_local__Crew_Rejected,
-        //abstract_child_local__Document_Count-Document,
+        //abstract_child_local__Crew_Assigned,
         //abstract_child_local__Crew_Crew-Pending,
-        //abstract_child_local__F_s1,
+        //abstract_child_local__Crew_Rejected,
+        //abstract_child_local__Document_Count,
+        //abstract_child_local__Document_Count-Document,
+        //abstract_child_local__Document_Rejected,
         //abstract_child_local__F_s0,
+        //abstract_child_local__F_s1,
         ArrayList<Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local);
         features.addAll(encodedRoles_local);
 
@@ -186,9 +211,8 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         //abstract_action_assign,
         //abstract_action_refuse,
         //abstract_action_reject
-
-        //TODO
-
+        ArrayList<Float> encodedAction = encodeAction(action.getAction());
+        features.addAll(encodedAction);
 
         return features;
     }
@@ -205,16 +229,27 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
 
     private ArrayList<Float> binarizeAndEncodeRoles(ArrayList<String> roles){
         HashMap<String, Integer> roleCounts = new HashMap<>();
-        for (String role : roles) {
-            if(!roleCounts.containsKey(role)){
-                roleCounts.put(role, 1);
-            } else {
-                roleCounts.put(role, roleCounts.get(role) + 1);
-            }
+        for (String abstractRole : rolesEncoder) {
+            roleCounts.put(abstractRole, 0);
         }
-        // encode to columns
+
+        for (String role : roles) {
+            String abstractRole = removeIndexFrom(role);
+            roleCounts.put(abstractRole, roleCounts.get(abstractRole) + 1);
+        }
+
+        // encode to columns, in alphabetical order
         ArrayList<Float> encodedRoles = new ArrayList<>();
-        for (String role : roleCounts.keySet()) {
+
+        TreeSet<String> keysOrdered = new TreeSet<>(roleCounts.keySet());
+
+        //TODO delete, this is for debugging:
+        // assert the keys are in order
+        List<String> correctOrder = List.of("Crew_Accepted", "Crew_Assigned", "Crew_Crew-Pending", "Crew_Rejected",
+                "Document_Count", "Document_Count-Document", "Document_Rejected", "F_s0", "F_s1");
+        assert keysOrdered.equals(new TreeSet<>(correctOrder));
+
+        for (String role : keysOrdered) {
             Integer amount = roleCounts.get(role);
             if(amount > 1){
                 encodedRoles.add(2.0f); // +1 is encoded as 2
@@ -224,5 +259,24 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         }
 
         return encodedRoles;
+    }
+
+    private ArrayList<Float> encodeAction(Action action){
+        String actionStr = action.toString();
+
+        ArrayList<Float> encodedAction = new ArrayList<>();
+        for (String abstractAction : actionEncoder) {
+            if (abstractAction.equals(actionStr)) {
+                encodedAction.add(1.0f);
+            } else {
+                encodedAction.add(0.0f);
+            }
+        }
+        return encodedAction;
+    }
+
+    private String removeIndexFrom(String role){
+        // Removes the index (any number after a dot), used to abstract the roles and actions
+        return role.replaceAll(".\\d", "");
     }
 }
