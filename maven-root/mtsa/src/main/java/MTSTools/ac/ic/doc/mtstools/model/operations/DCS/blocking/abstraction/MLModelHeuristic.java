@@ -1,6 +1,8 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Compostate;
@@ -10,6 +12,10 @@ import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.control.util.ControllerUtils;
+import ltsa.lts.CompactState;
 
 import java.util.*;
 
@@ -38,20 +44,32 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         Set<String> allAbstractRoles = new HashSet<>();
         for (int i = 0; i < dcs.ltss.size(); i++) {
             LTS<State, Action> lts = dcs.ltss.get(i);
-            if(lts instanceof MarkedLTSImpl) continue; // TODO NEXT add support for MarkedLTS, we need the F_s0 and F_s1 roles
+            LTSAdapter<State, Action> ltsAdapter;
 
-            try{
-                LTSAdapter<State, Action> ltsAdapter = (LTSAdapter<State, Action>) lts;
-                ltssAdapters.add(ltsAdapter);
-                // add the abstract version of the role (without index)
-                for (String role : ltsAdapter.stateToSubmachine.values()) {
-                    allAbstractRoles.add(removeIndexFrom(role));
-                }
+            if(lts instanceof MarkedLTSImpl){
+                Fluent fluent = ((MarkedLTSImpl<State, Action>) lts).getFluent();
+                MTS<Long, String> modelFrom = ControllerUtils.getModelFrom(fluent);
+                CompactState automataWithRoles = MTSToAutomataConverter.getInstance()
+                        .convert(modelFrom, fluent.getName(), true);
+
+                LTSAdapter<Long, String> ltsA = new LTSAdapter<>(AutomataToMTSConverter.getInstance()
+                                .convert(automataWithRoles), MTS.TransitionType.REQUIRED);
+                ltsA.stateToSubmachine = automataWithRoles.getStateToSubmachine();
+                ltsAdapter = (LTSAdapter<State, Action>) ltsA;
+
+            } else if (lts instanceof LTSAdapter){
+                ltsAdapter = (LTSAdapter<State, Action>) lts;
+            } else {
+                throw new IllegalArgumentException("LTS type not supported");
             }
-            catch (ClassCastException e){
-                System.err.println("LTS: " + lts.toString() + " is not an LTSAdapter, cannot extract roles");
+
+            ltssAdapters.add(ltsAdapter);
+            // add the abstract version of the role (without index)
+            for (String role : ltsAdapter.stateToSubmachine.values()) {
+                allAbstractRoles.add(removeIndexFrom(role));
             }
         }
+
         // add the abstract roles alphabetically
         rolesEncoder = new ArrayList<>(new TreeSet<>(allAbstractRoles));
 
@@ -106,25 +124,27 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
             return transitionsRanking.get(transitionRep);
         }
 
-        int predictedRanking = Integer.MAX_VALUE;
+        int predictedRanking = 1; // Ranking is between 0 (best) and 1 (worst) (both inclusive)
 
         try {
             // predict ranking
             ArrayList<Float> features = extractFeatures(compostate, action, child);
 
-            float [] featureVector = new float[features.size()]; // TODO receive the expected size from the model?
+            float [][] featureVector = new float[1][features.size()]; // TODO receive the expected size from the model?
             // TODO we have to be careful because of new "not seen" roles will change the size of the feature vector
             //  this should not happen with our benchmark but it is a restriction
             for (int i = 0; i < features.size(); i++) {
-                featureVector[i] = features.get(i);
+                featureVector[0][i] = features.get(i);
             }
 
             // call the model
             OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);
-            OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("X", inputTensor)).get(0);
-            float[] res = (float[])tRes.getValue();
-
-            predictedRanking = (int)res[0];
+            OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("float_input", inputTensor)).get(0);
+            float[][] res = (float[][])tRes.getValue();
+            float predictedRankingFloat = res[0][0];
+            // TODO check this, it's mostly because HDist uses integers
+            // convert from a float between 0 and 1 to an int between 0 and 100000
+            predictedRanking = (int) (predictedRankingFloat * 100000);
 
         } catch (OrtException e) {
             System.err.println("Error: " + e.getMessage() + "\npredicting ranking for transition " + action.toString()
@@ -138,15 +158,21 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
 
     private ArrayList<Float> extractFeatures(Compostate<State, Action> parent,
                                              HAction<Action> action, Compostate<State, Action> child) {
+        ArrayList<String> featuresNames = new ArrayList<>();
         ArrayList<Float> features = new ArrayList<>();
         // Ejemplo para BW
 
         // "usual" features ************
         // is_controllable_action, is_uncontrollable_state, is_uncontrollable_child, child_is_deadlock, action_has_index,
+        featuresNames.add("is_controllable_action");
         features.add((action.isControllable()) ? 1.0f : 0.0f); // is_controllable_action
+        featuresNames.add("is_uncontrollable_state");
         features.add((parent.isControlled()) ? 0.0f : 1.0f); // is_uncontrollable_state
+        featuresNames.add("is_uncontrollable_child");
         features.add((child.isControlled()) ? 0.0f : 1.0f); // is_uncontrollable_child
+        featuresNames.add("child_is_deadlock");
         features.add((child.isDeadlock()) ? 1.0f : 0.0f); // child_is_deadlock
+        featuresNames.add("action_has_index");
         features.add((actionHasIndex(action)) ? 1.0f : 0.0f); // action_has_index
 
         // ternary binned abstract roles for parent, child and "local" ************
@@ -178,7 +204,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         //abstract_state__Document_Rejected,
         //abstract_state__F_s0,
         //abstract_state__F_s1,
-        ArrayList<Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent);
+        ArrayList<Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state", featuresNames);
         features.addAll(encodedRoles_parent);
 
         //abstract_child__Crew_Accepted,
@@ -190,7 +216,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         //abstract_child__Document_Rejected,
         //abstract_child__F_s0,
         //abstract_child__F_s1,
-        ArrayList<Float> encodedRoles_child = binarizeAndEncodeRoles(roles_child);
+        ArrayList<Float> encodedRoles_child = binarizeAndEncodeRoles(roles_child, "abstract_child", featuresNames);
         features.addAll(encodedRoles_child);
 
         //abstract_child_local__Crew_Accepted,
@@ -202,7 +228,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         //abstract_child_local__Document_Rejected,
         //abstract_child_local__F_s0,
         //abstract_child_local__F_s1,
-        ArrayList<Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local);
+        ArrayList<Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local, "abstract_child_local", featuresNames);
         features.addAll(encodedRoles_local);
 
         // one-hot encoded abstract action
@@ -211,7 +237,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         //abstract_action_assign,
         //abstract_action_refuse,
         //abstract_action_reject
-        ArrayList<Float> encodedAction = encodeAction(action.getAction());
+        ArrayList<Float> encodedAction = encodeAction(action.getAction(), featuresNames);
         features.addAll(encodedAction);
 
         return features;
@@ -227,7 +253,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         return state_of_submachine.intValue();
     }
 
-    private ArrayList<Float> binarizeAndEncodeRoles(ArrayList<String> roles){
+    private ArrayList<Float> binarizeAndEncodeRoles(ArrayList<String> roles, String namePrefix, ArrayList<String> featuresNames){
         HashMap<String, Integer> roleCounts = new HashMap<>();
         for (String abstractRole : rolesEncoder) {
             roleCounts.put(abstractRole, 0);
@@ -250,6 +276,9 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         assert keysOrdered.equals(new TreeSet<>(correctOrder));
 
         for (String role : keysOrdered) {
+            if (role.contains("ERROR")) continue; // TODO: the model never sees the ERROR role, is that ok?
+
+            featuresNames.add(namePrefix + "__" + role);
             Integer amount = roleCounts.get(role);
             if(amount > 1){
                 encodedRoles.add(2.0f); // +1 is encoded as 2
@@ -261,11 +290,12 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         return encodedRoles;
     }
 
-    private ArrayList<Float> encodeAction(Action action){
+    private ArrayList<Float> encodeAction(Action action, ArrayList<String> featuresNames){
         String actionStr = action.toString();
 
         ArrayList<Float> encodedAction = new ArrayList<>();
         for (String abstractAction : actionEncoder) {
+            featuresNames.add("abstract_action_" + abstractAction);
             if (abstractAction.equals(actionStr)) {
                 encodedAction.add(1.0f);
             } else {
@@ -277,6 +307,6 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
 
     private String removeIndexFrom(String role){
         // Removes the index (any number after a dot), used to abstract the roles and actions
-        return role.replaceAll(".\\d", "");
+        return role.replaceAll("\\.\\d", "");
     }
 }

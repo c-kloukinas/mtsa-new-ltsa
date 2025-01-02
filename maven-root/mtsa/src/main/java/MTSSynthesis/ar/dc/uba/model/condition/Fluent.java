@@ -21,7 +21,7 @@ public interface Fluent {
 	 * Returns the Fluent's initial value
 	 * @return
 	 */
-	boolean isInitialValue();
+	boolean getInitialValue();
 	
 	/**
 	 * Returns the Fluent's initiating actions

@@ -139,7 +139,7 @@ public class UpdatingControllerSynthesizer {
                 }
             }
 
-            Fluent resultantFl = new FluentImpl(fl.getName(), fl.getInitiatingActions(), terminating, fl.isInitialValue());
+            Fluent resultantFl = new FluentImpl(fl.getName(), fl.getInitiatingActions(), terminating, fl.getInitialValue());
             resultantFluents.add(resultantFl);
             goalFluents.add(resultantFl);
         }

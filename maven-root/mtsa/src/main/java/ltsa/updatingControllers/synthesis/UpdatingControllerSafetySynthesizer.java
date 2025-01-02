@@ -50,7 +50,7 @@ public class UpdatingControllerSafetySynthesizer {
         // add initially true fluents to the initial state
         for (Fluent fl : fluents){
 
-            if (fl.isInitialValue()){
+            if (fl.getInitialValue()){
                 fsv.addHoldingFluent(firstState,fl);
             }
         }

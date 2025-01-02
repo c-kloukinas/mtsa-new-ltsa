@@ -69,7 +69,7 @@ public class ControllerUtils {
 		trueState = 0L;
 		falseState = 1L;
 		MTS<Long, String> mtsFromFluent;
-		if (fluent.isInitialValue()) {
+		if (fluent.getInitialValue()) {
 			mtsFromFluent = new MTSImpl<Long, String>(trueState);
 			mtsFromFluent.addState(falseState);
 		} else {
