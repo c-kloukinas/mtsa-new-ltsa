@@ -57,6 +57,9 @@ import org.apache.commons.collections15.ListUtils;
 import org.apache.commons.lang.Validate;
 import ltsa.lts.LTSOutput;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.*;
 import java.util.Map.Entry;
 
@@ -808,13 +811,6 @@ public class TransitionSystemDispatcher {
             dcs = new DirectedControllerSynthesisBlocking<>();
         }
 
-        /**
-         *
-         *
-         * Translate To Strix
-         */
-        TranslateToStrix translate = new TranslateToStrix();
-        translate.binaryTranslate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()) );
 
         output.outln("***********************************************************************************");
         output.outln("Synthesizing controller by DCS...");
@@ -858,8 +854,138 @@ public class TransitionSystemDispatcher {
         }
     }
 
+    public static String translateToStrix(CompositeState compositeState, final LTSOutput output, Statistics... stats) {
+        ControllerGoal<String> goal = compositeState.goal;
 
-    public static boolean isLTSRefinement(CompactState refines, CompactState refined, LTSOutput output) {
+        if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
+            output.outln("Marking or liveness requirements (exactly one of them) are required for translation.");
+            return null;
+        }
+        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+            output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
+            return null;
+        }
+
+        // ltss
+        List<LTS<Long, String>> ltss = new ArrayList<>();
+        Set<String> actions = new HashSet<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+            actions.addAll(lts.getActions());
+            ltss.add(lts);
+        }
+
+        // goal (marked or blocking)
+        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+        LTS<Long, String> formulaLTS;
+        HashMap<Integer, Integer> guarantees = new HashMap<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
+        HashMap<Integer, Integer> assumptions = new HashMap<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
+
+        if (!goal.getGuarantees().isEmpty()) { // blocking
+            for (int ai = 0; ai < goal.getAssumptions().size(); ai++) {
+                Formula a = goal.getAssumptions().get(ai);
+                NotFormula notA = new NotFormula(a);
+                formulaLTS = ftm.translate(notA); //states that negate an assumption are winning states
+                ltss.add(formulaLTS);
+                assumptions.put(ai, ltss.size() - 1);
+            }
+            for (int gi = 0; gi < goal.getGuarantees().size(); gi++) {
+                Formula g = goal.getGuarantees().get(gi);
+                formulaLTS = ftm.translate(g);
+                ltss.add(formulaLTS);
+                guarantees.put(gi, ltss.size() - 1);
+            }
+        } else { // non blocking
+            Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
+            for (String action : actions)
+                (goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
+            formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
+            ltss.add(0, formulaLTS);
+        }
+
+        if (!goal.getGuarantees().isEmpty() && goal.getFluents().stream().anyMatch(f -> f.getName().equals("tick_a"))) {
+            //remove potential unwanted "*" actions related to "tick". This is a hack to optimize cases translated from synchronous systems.
+            for (int asm : assumptions.values()) {
+                if (ltss.get(asm).getActions().contains("*")) {
+                    ltss.get(asm).removeAction("*");
+                }
+            }
+            for (int gar : guarantees.values()) {
+                if (ltss.get(gar).getActions().contains("*")) {
+                    ltss.get(gar).removeAction("*");
+                }
+            }
+            output.outln("CAREFUL: when using the \"tick\" action as an event while modeling synchronous" +
+                    "systems, do not use other actions as events, since to optimize \"tick\", other actions" +
+                    "will ignore actions of the plant not in the LTL_property.");
+        }
+
+        Set<String> propertiesActions = new HashSet<>();
+        Set<String> plantActions = new HashSet<>();
+        int plantComponents = compositeState.getMachines().size();
+        for (int ltsindex = 0; ltsindex < ltss.size(); ltsindex++) {
+            if (ltsindex < plantComponents) {
+                plantActions.addAll(ltss.get(ltsindex).getActions());
+            } else {
+                propertiesActions.addAll(ltss.get(ltsindex).getActions());
+            }
+        }
+        plantActions.remove("tau");  //tau represents internal computation, it doesn't matter for these checks
+        propertiesActions.remove("tau");
+
+        if (propertiesActions.contains("*")) {
+            for (int asm : assumptions.values()) {
+                MarkedLTSImpl<Long, String> current = (MarkedLTSImpl<Long, String>) ltss.get(asm);
+                ftm.populateAsterisk(current, plantActions);
+                current.removeAction("*");
+            }
+            for (int gar : guarantees.values()) {
+                MarkedLTSImpl<Long, String> current = (MarkedLTSImpl<Long, String>) ltss.get(gar);
+                ftm.populateAsterisk(current, plantActions);
+                current.removeAction("*");
+            }
+            propertiesActions.remove("*");
+        }
+
+        if (!plantActions.containsAll(propertiesActions)) {
+            output.outln("Assumptions and Guarantees cant include actions that are not permited by the plant");
+            propertiesActions.removeAll(plantActions);
+            output.outln("the actions missing from the plant are: " + propertiesActions.toString());
+            return null;
+        }
+
+        /**
+         *
+         * Translate To Strix
+         */
+
+        TranslateToStrix translate = new TranslateToStrix();
+        String strixTranslationFormula = translate.binaryTranslate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
+        String strixVariablesForCommand = translate.getVariablesOfCommandForStrix(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
+
+        // Create a temporary file in /tmp directory
+        File tmpFile = null;
+        try {
+            tmpFile = File.createTempFile("tmp", ".strix", new File("/tmp"));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        // Write the string to the temporary file
+        try (FileWriter writer = new FileWriter(tmpFile)) {
+            writer.write(strixTranslationFormula);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        return "strix -F " + tmpFile + " " + strixVariablesForCommand;
+    }
+
+
+
+
+        public static boolean isLTSRefinement(CompactState refines, CompactState refined, LTSOutput output) {
         LTSSimulationSemantics ss = new LTSSimulationSemantics(); // previously
         // using
         // emptySet

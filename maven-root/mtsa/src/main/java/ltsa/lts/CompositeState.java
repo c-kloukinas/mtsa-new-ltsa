@@ -214,15 +214,12 @@ public class CompositeState{
         	applyHiding();
         }
         if (isHeuristic) {
-			try {
-				TransitionSystemDispatcher.hcs(this, output, stats);
-			} catch (Exception e) {
-				throw new RuntimeException(e);
-			}
-
-			// TransitionSystemDispatcher.hcs(this, output, stats);
+			TransitionSystemDispatcher.hcs(this, output, stats);
         	applyHiding();
         }
+		if (isHeuristic){ // TODO: cambiar a una keyword específica
+			TransitionSystemDispatcher.translateToStrix(this, output, stats);
+		}
 		if (isMonolithicDirector) {
 			TransitionSystemDispatcher.monolithicDirectorSynthesis(this, output, stats);
 			applyHiding();

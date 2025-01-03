@@ -398,7 +398,7 @@ public class TranslateToStrix<State, Action> {
         }
     }
 
-    public void binaryTranslate(List<LTS<State,Action>> ltss, Set<Action> controllable, HashSet<Formula> formulasAss, HashSet<Formula> formulasGar) {
+    public String binaryTranslate(List<LTS<State,Action>> ltss, Set<Action> controllable, HashSet<Formula> formulasAss, HashSet<Formula> formulasGar) {
 
         try {
 
@@ -719,8 +719,7 @@ public class TranslateToStrix<State, Action> {
 
 
             String formula = "(" + assumptions + ") -> (" + guarantees + ")";
-
-            System.currentTimeMillis();
+            return formula;
 
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -797,8 +796,8 @@ public class TranslateToStrix<State, Action> {
             actionsNofluent.removeAll(actionsToRemove);
 
             for( Action actionWithoutFluent : actionsNofluent ){
-                result += "( G (l" +actionWithoutFluent.toString().replace(".","") + ") & (" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ") -> X(" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
-                result += "( G (l" +actionWithoutFluent.toString().replace(".","") + ") & (!" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ") -> X(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
+                result += "( G ((X l" +actionWithoutFluent.toString().replace(".","") + ") & (" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ")) -> X(" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
+                result += "( G ((X l" +actionWithoutFluent.toString().replace(".","") + ") & (!" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ")) -> X(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
             }
         }
         result = result.substring(0, result.length() - 2);
@@ -1160,16 +1159,6 @@ public class TranslateToStrix<State, Action> {
     }
 
 
-    private String mutualExclusionFluents(HashSet<Formula> formulas) {
-        assert(!formulas.isEmpty());
-        Iterator<Formula> formIt = formulas.iterator();
-        String mutual_exclusion_fluents = "G (" + formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","");
-        while(formIt.hasNext()){
-            mutual_exclusion_fluents += " XOR " + formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","");
-        }
-        mutual_exclusion_fluents += ")";
-        return mutual_exclusion_fluents;
-    }
 
     private String getFluentsVariableFromFormula(Formula formG) throws IOException {
         if (formG instanceof FluentPropositionalVariable) {
@@ -1187,6 +1176,144 @@ public class TranslateToStrix<State, Action> {
     }
 
 
+    public String getVariablesOfCommandForStrix(List<LTS<Long, String>> ltss, Set<String> controllable, HashSet<Formula> formulasAss, HashSet<Formula> formulasGar) {
+        Iterator<LTS<Long, String>> it = ltss.iterator();
+        LTS<State, Action> lts;
+        Integer ltsNumber = 0;
 
+        HashSet<String> l_e_actions = new HashSet<>();
+        HashSet<String> l_c_actions = new HashSet<>();
+
+        HashMap<Integer, State> initialStates = new HashMap<>();
+        HashMap<Integer, Set<State>> statesIndexes = new HashMap<>();
+        HashMap<Integer, Set<Action>> labelsByLts = new HashMap<>();
+        HashMap<Integer, Set<Action>> controllableLabelsByLts = new HashMap<>();
+        HashMap<Integer, Set<Action>> uncontrollableLabelsByLts = new HashMap<>();
+
+        HashMap<Integer, Integer> statesByLTS = new HashMap<Integer, Integer>();
+
+        HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts = new HashMap<>();
+        Set<String> uncontrollable = null;
+
+        // Itero entre los LTS de la composición.
+        Integer idLTS=0;
+        while (it.hasNext()){
+
+            lts = (LTS<State, Action>) it.next();
+            statesByLTS.put(idLTS, lts.getStates().size());
+            idLTS++;
+
+            uncontrollable = new HashSet<>();
+            for(Action action : lts.getActions()){
+                uncontrollable.add(action.toString());
+            }
+            Set<String> finalControllable = controllable;
+            uncontrollable.removeIf(a -> finalControllable.contains(a));
+
+            Set<String> cleanUncontrollable = new HashSet<>();
+            Set<String> cleanControllable = new HashSet<>();
+
+            for (String uAction : uncontrollable){
+                cleanUncontrollable.add(uAction.toString().replace(".", ""));
+            }
+            for (String cAction : controllable){
+                cleanControllable.add((String) cAction.toString().replace(".", ""));
+            }
+
+            uncontrollable = cleanUncontrollable;
+            controllable = cleanControllable;
+
+            // VARIABLE L_e
+            l_e_actions.addAll(controllable);
+            l_e_actions.addAll(uncontrollable);
+            l_e_actions.removeIf(a -> a.equals("tau"));
+            // VARIABLE L_c
+            l_c_actions.addAll(controllable);
+
+            String classN = lts.getClass().getSimpleName();
+            if(classN.equals("LTSAdapter")){
+
+                // Agrego estado inicial de los LTS que representan la planta y safety.
+                initialStates.put(ltsNumber, lts.getInitialState());
+
+                // Escribo las variables de estado del autómata
+                statesIndexes.put(ltsNumber, lts.getStates());
+
+                // Para cada estado
+                // Map<State, BinaryRelation<Action, State>> transitionsLTS = lts.getTransitions();
+                transitionsByLts.put(ltsNumber, lts.getTransitions());
+
+                Set<Action> ltsActions = new HashSet<>();
+                for(Action actionOfLts : lts.getActions()){
+                    if(actionOfLts!="tau"){
+                        ltsActions.add((Action) actionOfLts.toString().replace(".", ""));
+                    }
+                }
+                labelsByLts.put(ltsNumber, ltsActions);
+
+                Set<Action> controllableLabels = new HashSet<>();
+                Set<Action> uncontrollableLabels = new HashSet<>();
+
+                for(Action actionCheck : lts.getActions()){
+                    if(controllable.contains(actionCheck.toString().replace(".", ""))){
+                        controllableLabels.add((Action) actionCheck.toString().replace(".", ""));
+                    }else if(uncontrollable.contains(actionCheck.toString().replace(".", ""))){
+                        uncontrollableLabels.add((Action) actionCheck.toString().replace(".", ""));
+                    }
+                }
+                allUncontrollableLabels.addAll(uncontrollableLabels);
+                controllableLabelsByLts.put(ltsNumber, controllableLabels);
+                uncontrollableLabelsByLts.put(ltsNumber, uncontrollableLabels);
+
+            }
+            ltsNumber++;
+        }
+        // Get input variables
+        String inputVariables = "--ins=";
+
+        Iterator<String> actionsIt = l_e_actions.iterator();
+        inputVariables += "l" + actionsIt.next()+",";
+        while(actionsIt.hasNext()){
+            inputVariables += "l" + actionsIt.next()+",";
+        }
+
+        if(!formulasAss.isEmpty()) {
+            Iterator<Formula> formIt = formulasAss.iterator();
+            inputVariables += formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","") +",";
+            while(formIt.hasNext()){
+                inputVariables += formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","")+",";
+            }
+        }
+        if(!formulasGar.isEmpty()) {
+            Iterator<Formula> formIt = formulasGar.iterator();
+            inputVariables += formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","") +",";
+            while(formIt.hasNext()){
+                inputVariables += formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","")+",";
+            }
+        }
+
+        // Get output variables
+        String outputVariables = "--outs=";
+        Iterator<String> actionsContIt = l_c_actions.iterator();
+        outputVariables += "lc" + actionsContIt.next()+",";
+        while(actionsContIt.hasNext()){
+            outputVariables += "lc" + actionsContIt.next()+",";
+        }
+        for(Map.Entry<Integer, Set<State>> indexState : statesIndexes.entrySet()){
+            Integer lts_number = indexState.getKey();
+            int statesSum = indexState.getValue().size();
+            int binarySumVariables = (int) Math.ceil(Math.log(statesSum) / Math.log(2));
+
+            for(int k=0; k<binarySumVariables; k++){
+                outputVariables += "s" + lts_number + "" + k + ",";
+            }
+        }
+
+        String noneVar = getNoneVar((HashSet<Action>) l_c_actions);
+
+        String variablesOfStrix = inputVariables + " " + outputVariables;
+        return variablesOfStrix;
+
+    }
 
 }
