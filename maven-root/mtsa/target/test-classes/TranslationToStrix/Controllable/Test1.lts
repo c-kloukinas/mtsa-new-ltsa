@@ -19,4 +19,4 @@ controllable = {a}
 controller ||MonolithicController = Plant~{Goal}.
 assert Check = ([]<>S1 && []<>S2)
 
-||Sys = (DirectedController || Plant).
+||Sys = (MonolithicController || Plant).
