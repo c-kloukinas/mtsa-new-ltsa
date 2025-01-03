@@ -2,25 +2,13 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.translate2Spectra;
 
 import MTSSynthesis.ar.dc.uba.model.condition.*;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
-import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Compostate;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.HAction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Status;
 
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class TranslateToStrix<State, Action> {
 
@@ -139,9 +127,9 @@ public class TranslateToStrix<State, Action> {
                 }
             }
             Iterator<Action> actionsIt = l_e_actions.iterator();
-            inputVariables += "l" + actionsIt.next().toString().toLowerCase()+",";
+            inputVariables += "l" + actionsIt.next()+",";
             while(actionsIt.hasNext()){
-                inputVariables += "l" + actionsIt.next().toString().toLowerCase()+",";
+                inputVariables += "l" + actionsIt.next()+",";
             }
 
             if(!formulasAss.isEmpty()) {
@@ -162,9 +150,9 @@ public class TranslateToStrix<State, Action> {
             // Get output variables
             String outputVariables = "--outs=";
             Iterator<Action> actionsContIt = l_c_actions.iterator();
-            outputVariables += "lc" + actionsContIt.next().toString().toLowerCase()+",";
+            outputVariables += "lc" + actionsContIt.next()+",";
             while(actionsContIt.hasNext()){
-                outputVariables += "lc" + actionsContIt.next().toString().toLowerCase()+",";
+                outputVariables += "lc" + actionsContIt.next()+",";
             }
             outputVariables += "none";
 
@@ -231,7 +219,6 @@ public class TranslateToStrix<State, Action> {
 
 
             // Rule G2
-            // Regla 2
             Map<Action, Map<Integer, Set<State>>> rule_info = new HashMap<>();
             for(Action uncontrollableAction : allUncontrollableLabels){ // Para toda l \in Sigma_u
                 rule_info.put(uncontrollableAction, new HashMap<>());
@@ -526,9 +513,9 @@ public class TranslateToStrix<State, Action> {
                 }
             }
             Iterator<Action> actionsIt = l_e_actions.iterator();
-            inputVariables += "l" + actionsIt.next().toString().toLowerCase()+",";
+            inputVariables += "l" + actionsIt.next()+",";
             while(actionsIt.hasNext()){
-                inputVariables += "l" + actionsIt.next().toString().toLowerCase()+",";
+                inputVariables += "l" + actionsIt.next()+",";
             }
 
             if(!formulasAss.isEmpty()) {
@@ -553,49 +540,19 @@ public class TranslateToStrix<State, Action> {
             while(actionsContIt.hasNext()){
                 outputVariables += "lc" + actionsContIt.next()+",";
             }
-            outputVariables += "none";
+
+            String noneVar = getNoneVar(l_c_actions);
 
             String variablesOfStrix = inputVariables + " " + outputVariables;
-            /**
-             *
-             * Assumptions
-             *
-             **/
-
-            // Mutual Exclusion between variables
-            String envMutualExclusion = envMutualExclusionBuilder(formulasAss, formulasGar, statesIndexes, l_e_actions);
-
-            // Variables Initialization
-            String envVariableInit = envVariableInitBinary(formulasAss, formulasGar, statesIndexes);
-
-            // Env Rule 4
-            String envRule4 = envRule4BuilderBinary(transitionsByLts, statesIndexes, labelsByLts);
-
-            // Env Rule 5
-            String envRule5 = envRule5Builder(l_c_actions);
-
-            // Env Rule 6
-            String envRule6 = envRule6BuilderBinary(transitionsByLts, statesIndexes, l_e_actions, labelsByLts);
-
-            // Env Rule 7
-            // TODO: only supports conjunctions of FluentPropositionalVariable and requires a guarantee
-            String envRule7 = envRule7Builder(formulasAss, formulasGar, l_e_actions);
-
-            String assumptions
-                    = "( " + envVariableInit
-                    // + "&" + envMutualExclusion
-                    //+ " & " + envVariableInit
-                    + " & (" + envRule4 + ")"
-                    + " & (" + envRule5 + ")"
-                    + " & (" + envRule6 + ")"
-                    + " & (" + envRule7 + "))";
-
+            String assumptions = "";
 
             /**
              *
              * Guarantees
              *
              **/
+            // Variables Initialization
+            String sysVariableInit = envVariableInitBinary(formulasAss, formulasGar, statesIndexes);
 
             // Rule G1
             String sysRule1 = "";
@@ -611,13 +568,12 @@ public class TranslateToStrix<State, Action> {
                         }
                         if(!hasTransition){
                             String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
-                            sysRule1 += "G ("+ binaryRep +" -> ! lc" + controllableAction+ ") & ";
+                            sysRule1 += "G ((!"+ binaryRep +") | (!lc" + controllableAction+ ")) & ";
                         }
                     }
                 }
             }
             sysRule1 = sysRule1.substring(0, sysRule1.length() - 2);
-
 
             // Rule G2
             // Regla 2
@@ -646,7 +602,7 @@ public class TranslateToStrix<State, Action> {
             rule_info.remove("tau");
             String sysRule2 = "";
             if(!rule_info.isEmpty()) {
-                sysRule2 += "G ((none) -> ((" ;
+                sysRule2 += "G ("+noneVar+" -> (" ;
                 Integer cantLabels = 0;
                 for (Map.Entry<Action, Map<Integer, Set<State>>> eachRule : rule_info.entrySet()) {
                     Action uncontrollableActionRule = eachRule.getKey();
@@ -683,17 +639,34 @@ public class TranslateToStrix<State, Action> {
 
                     }else{ cantLabels++; }
                 }
-                sysRule2 +=")))";
-
+                sysRule2 +="))";
             }
 
-            String guarantees = "(" + sysRule1 + ") & (" + sysRule2 + ")";
+            // Sys Rule states update
+            String sysRuleStateUpdate = sysRuleStateUpdate(transitionsByLts, statesIndexes, labelsByLts);
 
+
+            String guarantees = sysVariableInit + " & ";
+            if(!sysRule1.isEmpty())
+                guarantees+= sysRule1;
+
+            if(!sysRule2.isEmpty()){
+                if(!sysRule1.isEmpty())
+                    guarantees += " & ";
+
+                guarantees += sysRule2 ;
+            }
+            guarantees += " & " + sysRuleStateUpdate;
+
+            if(l_c_actions.size()>1){
+                String sysMutualExclusion = sysMutualExclusionBuilder(l_c_actions);
+                guarantees+= " & " + sysMutualExclusion;
+            }
 
             // Regla LIVENESS
             String asmLiveness = "";
             for (Formula formA : formulasAss){
-                asmLiveness += "(G (F(" + getFluentsVariableFromFormula(formA) + "))) & ";
+                asmLiveness += "(G F (" + getFluentsVariableFromFormula(formA) + ")) & ";
             }
             if(!formulasAss.isEmpty()){
                 asmLiveness = asmLiveness.substring(0, asmLiveness.length() - 2);
@@ -702,7 +675,7 @@ public class TranslateToStrix<State, Action> {
 
             String garLiveness = "";
             for (Formula formG : formulasGar){
-                garLiveness += "(G(F (" + getFluentsVariableFromFormula(formG) + "))) & ";
+                garLiveness += "(G F (" + getFluentsVariableFromFormula(formG) + ")) & ";
             }
             if(!formulasGar.isEmpty()){
                 garLiveness = garLiveness.substring(0, garLiveness.length() - 2);
@@ -710,95 +683,64 @@ public class TranslateToStrix<State, Action> {
             }
 
 
+
+            /**
+             *
+             * Assumptions
+             *
+             **/
+
+            // Mutual Exclusion between variables
+            String envMutualExclusion = envMutualExclusionBuilder(formulasAss, formulasGar, statesIndexes, l_e_actions);
+
+
+
+
+            // Env Rule 5
+            String envRule5 = envRule5BuilderBinary(statesIndexes, transitionsByLts, labelsByLts, l_e_actions, l_c_actions, controllableLabelsByLts, sysRule2);
+
+            // Env Rule 6
+            String envRule6 = envRule6BuilderBinary(transitionsByLts, statesIndexes, l_e_actions, labelsByLts);
+
+            // Env Rule 7
+            // TODO: only supports conjunctions of FluentPropositionalVariable and requires a guarantee
+            String envRule7 = envRule7Builder(formulasAss, formulasGar, l_e_actions);
+
+
+
+            assumptions = envMutualExclusion;
+            if(!envRule5.isEmpty())
+                assumptions+=" & " + envRule5;
+            if(!envRule6.isEmpty())
+                assumptions+=" & " + envRule6 ;
+            if(!envRule7.isEmpty())
+                assumptions+=" & " + envRule7;
+
+
+
             String formula = "(" + assumptions + ") -> (" + guarantees + ")";
 
             System.currentTimeMillis();
-
-            // Estados iniciales del sistema
-            /* writerFile.write("//// *************************\n" +
-                    "//// Estados iniciales del Controlador");
-            Set<Action> possibleInitalSystemActions = new HashSet<>();
-
-            for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()){
-                Integer LTSKey = transitionsLTS.getKey();
-                State initialStateLTS = ltss.get(LTSKey).getInitialState();
-                Set<Action> controllableLabelsInLts = controllableLabelsByLts.get(LTSKey);
-
-                // Agrego todas las transiciones controlables del LTS que estoy chequeando
-                for(Pair<Action, State> transitionInState : transitionsLTS.getValue().get(initialStateLTS)){
-                    if(controllable.contains(transitionInState.getFirst().toString().replace(".",""))){
-                        possibleInitalSystemActions.add((Action) transitionInState.getFirst().toString().replace(".",""));
-                    }
-                }
-                Set<Action> removeInitialActions = new HashSet<>();
-                for(Integer otherLTS : transitionsByLts.keySet()){
-                    if(!LTSKey.equals(otherLTS)){
-                        // Chequeo para cada 'otro' LTS si
-
-                        for(Action possibleInit : possibleInitalSystemActions){
-                            State initialStateOtherLTS = ltss.get(otherLTS).getInitialState();
-                            Set<Action> controllableLabelsInOtherLts = controllableLabelsByLts.get(otherLTS);
-                            boolean possibleInitInOtherInitialState = false;
-                            for(Pair<Action, State> transitionInState : transitionsByLts.get(otherLTS).get(initialStateOtherLTS)){
-                                if(possibleInit.equals(transitionInState.getFirst().toString().replace(".",""))) {
-                                    possibleInitInOtherInitialState=true;
-                                }
-                            }
-                            // remuevo la posible acción si el otro estado tiene la etiqueta entre sus controlables pero no en su estado inicial
-                            if(controllableLabelsInOtherLts.contains(possibleInit) && !possibleInitInOtherInitialState){
-                                removeInitialActions.add(possibleInit);
-                            }
-                        }
-
-
-                    }
-                }
-
-                possibleInitalSystemActions.removeAll(removeInitialActions);
-
-            }
-            writeLine();
-
-             */
-
-            /*
-            if(!possibleInitalSystemActions.isEmpty()){
-                writerFile.write("gar ini ");
-                int k=1;
-                for(Action possibleInitAction : possibleInitalSystemActions){
-                    if(k== possibleInitalSystemActions.size()){
-                        writerFile.write("l_c=" + possibleInitAction+";");
-                    }else{
-                        writerFile.write("l_c=" + possibleInitAction + " or ");
-                    }
-                    k++;
-                }
-            }
-            writeLine();
-
-
-            boolean initialHasUncontrollable = false;
-            for(Map.Entry<Integer, State> initState : initialStates.entrySet()) {
-                BinaryRelation<Action, State> transitionsInitial = transitionsByLts.get(initState.getKey()).get(initState.getValue());
-                for(Pair<Action, State> transitionFromInitial : transitionsInitial) {
-                    if (uncontrollableLabelsByLts.get(initState.getKey()).contains(transitionFromInitial.getFirst())) {
-                        initialHasUncontrollable = true;
-                    }
-                }
-            }
-            if(!initialHasUncontrollable){
-                writerFile.write("gar ini l_c=None;\n");
-                writeLine();
-            }*/
-
 
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
-
-
+    /**
+     *
+     * @param l_c_actions
+     * @return an string representing negation of all l_c_actions
+     */
+    private String getNoneVar(HashSet<Action> l_c_actions) {
+        String noneVar = "(";
+        for(Action controllableAction : l_c_actions){
+            noneVar += "!lc" + controllableAction + " & ";
+        }
+        noneVar = noneVar.substring(0, noneVar.length() - 2);
+        noneVar += ")";
+        return noneVar;
+    }
 
 
     // Non-binary
@@ -822,7 +764,7 @@ public class TranslateToStrix<State, Action> {
             garRule += ")";
         }
 
-        return "G(" + assRule + garRule + ")";
+        return "(" + assRule + garRule + ")";
     }
 
     private String envformulasFluentRule7(Formula formG, HashSet<Action> l_e_actions) throws IOException {
@@ -830,17 +772,17 @@ public class TranslateToStrix<State, Action> {
         if (formG instanceof FluentPropositionalVariable) {
 
             for (Symbol initAction : ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions()){
-                result += "G( X(l" +initAction.toString().toLowerCase().replace(".","").replace("_","") + ") -> X("
+                result += "G(( l" +initAction.toString().replace(".","").replace("_","") + ") -> ("
                         + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","")
                         + ")" + ") & ";
             }
             for (Symbol terminatingAction : ((FluentPropositionalVariable) formG).getFluent().getTerminatingActions()){
                 if(terminatingAction.toString().equals("*")){
                     for (Symbol initAction : ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions()){
-                        result += "G ( X(! l" +initAction.toString().toLowerCase().replace("_","").replace("F","").replace(".","")  + ") -> X(! " + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
+                        result += "G (( !l" +initAction.toString().toLowerCase().replace("_","").replace("F","").replace(".","")  + ") -> (  !" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
                     }
                 }else{
-                    result += "G (X(l" +terminatingAction.toString().toLowerCase().replace("_","").replace("F","").replace(".","")  + ") -> X(! " + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
+                    result += "G ((l" +terminatingAction.toString().toLowerCase().replace("_","").replace("F","").replace(".","")  + ") -> (  !" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
                 }
             }
 
@@ -855,8 +797,8 @@ public class TranslateToStrix<State, Action> {
             actionsNofluent.removeAll(actionsToRemove);
 
             for( Action actionWithoutFluent : actionsNofluent ){
-                result += "( G X(l" +actionWithoutFluent.toString().toLowerCase().replace(".","") + ") & (" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ") -> X(" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
-                result += "( G X(l" +actionWithoutFluent.toString().toLowerCase().replace(".","") + ") & (! " + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ") -> X(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
+                result += "( G (l" +actionWithoutFluent.toString().replace(".","") + ") & (" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ") -> X(" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
+                result += "( G (l" +actionWithoutFluent.toString().replace(".","") + ") & (!" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ") -> X(!" + ((FluentPropositionalVariable) formG).getFluent().getName().toLowerCase().replace("_","").replace("F","").replace(".","") + ")" + ") & ";
             }
         }
         result = result.substring(0, result.length() - 2);
@@ -881,6 +823,27 @@ public class TranslateToStrix<State, Action> {
         return envRule6;
     }
 
+    private static <State, Action> String sysRule7Builder(HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts, HashMap<Integer, Set<State>> statesIndexes, HashSet<Action> l_e_actions, HashMap<Integer, Set<Action>> labelsByLts) {
+        String rule = "";
+        for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()){
+            Integer LTSKey = transitionsLTS.getKey();
+            Set<State> statesLTS = statesIndexes.get(LTSKey);
+
+            for(State stateToCheck : statesLTS){
+                Set<Action> labelsNotInState = new HashSet<>(l_e_actions);
+                for(Pair<Action, State> transitionsOfState : transitionsLTS.getValue().get(stateToCheck)){
+                    labelsNotInState.remove(transitionsOfState.getFirst());
+                }
+                for(Action labelNotInLTS : labelsNotInState){
+                    String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
+                    rule += "G ((" + binaryRep + " & X l" + labelNotInLTS + ") -> (X " + binaryRep + ")) & ";
+                }
+            }
+        }
+        rule = rule.substring(0, rule.length() - 2);
+        return rule;
+    }
+
     private static <State, Action> String envRule6BuilderBinary(HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts, HashMap<Integer, Set<State>> statesIndexes, HashSet<Action> l_e_actions, HashMap<Integer, Set<Action>> labelsByLts) {
         String envRule6 = "";
         for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()){
@@ -892,7 +855,7 @@ public class TranslateToStrix<State, Action> {
             for(State stateToCheck : statesLTS){
                 for(Action labelNotInLTS : labelsNotInLTS){
                     String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
-                    envRule6 += "G ((" + binaryRep + " & X(l" + labelNotInLTS.toString().toLowerCase() + ")) -> (X(" + binaryRep + "))) & ";
+                    envRule6 += "G (!(" + binaryRep + " & X l" + labelNotInLTS + ") | (X " + binaryRep + ")) & ";
                 }
             }
         }
@@ -902,13 +865,72 @@ public class TranslateToStrix<State, Action> {
     }
 
     private static <Action> String envRule5Builder(HashSet<Action> l_c_actions) {
-        String envRule5 = "G( ";
+        String envRule5 = "";
         for(Action contAction : l_c_actions){
-            envRule5 += "((X(l" + contAction.toString().toLowerCase() + ")) -> (lc" + contAction.toString().toLowerCase() + ")) & ";
+            envRule5 += "G (!lc"+contAction+" -> (X !l"+contAction+")) & ";
         }
         envRule5 = envRule5.substring(0, envRule5.length() - 2);
-        envRule5 += " ) ";
         return envRule5;
+    }
+    private static <State, Action> String envRule5BuilderBinary(HashMap<Integer, Set<State>> statesIndexes, HashMap<Integer,
+                                                                        Map<State, BinaryRelation<Action,State>>> transitionsByLts, HashMap<Integer, Set<Action>> labelsByLts,
+                                                                HashSet<Action> l_e_actions, HashSet<Action> l_c_actions, HashMap<Integer, Set<Action>> controllableLabelsByLts, String sysRule2) {
+
+
+        // For controllable actions
+        String envRule5 = "G ((" + sysRule2.substring(2) + ") -> (";
+
+        for(Action contAction : l_c_actions){
+            envRule5 += "(X (l"+contAction+") ->  lc"+contAction+") & ";
+        }
+        envRule5 = envRule5.substring(0, envRule5.length() - 2);
+        envRule5 += ")) & ";
+
+        // For uncontrollable actions
+        Set<Action> uncontrollableActions = new HashSet<>(l_e_actions);
+
+        Set<String> l_c_actions_renamed = l_c_actions.stream()
+                .map(s -> s.toString().replace(".", ""))
+                .collect(Collectors.toSet());
+        //uncontrollableActions.removeAll(l_c_actions_renamed);
+
+        for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()){
+            Integer LTSKey = transitionsLTS.getKey();
+            Set<State> statesLTS = new HashSet<>(statesIndexes.get(LTSKey));
+            Set<Action> controllableLabelsInLts = controllableLabelsByLts.get(LTSKey);
+            for(State stateToCheck : statesLTS){
+                Set<Action> outgoingTransitionsFromState = getOutgoingTransitionsFromState(stateToCheck, transitionsLTS);
+                Set<Action> invalidTransitionsFromState = new HashSet<>(labelsByLts.get(LTSKey));
+                Set<Action> updatedinvalidTransitionsFromState = (Set<Action>) invalidTransitionsFromState.stream()
+                        .map(s -> s.toString().replace(".", ""))
+                        .collect(Collectors.toSet());
+                updatedinvalidTransitionsFromState.removeAll(outgoingTransitionsFromState);
+
+
+                /*invalidTransitionsFromState.removeAll(l_c_actions_renamed);
+                outgoingTransitionsFromState.removeAll(l_c_actions_renamed);
+*/
+                String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
+
+                for(Action validLabel : outgoingTransitionsFromState){
+                    envRule5 += "G(((X l" +validLabel.toString().replace(".","") + ") & ("+binaryRep+")) -> true) & ";
+                }
+                for(Action invalidLabel : updatedinvalidTransitionsFromState){
+                    envRule5 += "G(!((X l" +invalidLabel.toString().replace(".","") + ") & ("+binaryRep+"))) & ";
+                }
+            }
+        }
+
+        envRule5 = envRule5.substring(0, envRule5.length() - 2);
+        return envRule5;
+    }
+
+    private static <Action, State> Set<Action> getOutgoingTransitionsFromState(State stateToCheck, Map.Entry<Integer, Map<State, BinaryRelation<Action,State>>> transitionsLTS) {
+        Set<Action> outgoingTransitions = new HashSet<>();
+        for(Pair<Action, State> transitionInState : transitionsLTS.getValue().get(stateToCheck)){
+            outgoingTransitions.add((Action) transitionInState.getFirst().toString().replace(".",""));
+        }
+        return outgoingTransitions;
     }
 
     private static <State, Action> String envRule4Builder(HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts, HashMap<Integer, Set<State>> statesIndexes, HashMap<Integer, Set<Action>> labelsByLts) {
@@ -971,13 +993,13 @@ public class TranslateToStrix<State, Action> {
             indexOfVariable++;
         }
 
-        return binary.toString();
+        return "(" + binary.toString() + ")";
     }
 
     private static <State, Action> String
-        envRule4BuilderBinary(HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts,
-                              HashMap<Integer, Set<State>> statesIndexes,
-                              HashMap<Integer, Set<Action>> labelsByLts) {
+    sysRuleStateUpdate(HashMap<Integer, Map<State, BinaryRelation<Action, State>>> transitionsByLts,
+                       HashMap<Integer, Set<State>> statesIndexes,
+                       HashMap<Integer, Set<Action>> labelsByLts) {
         String envRule4 = "";
         for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()){
             Integer LTSKey = transitionsLTS.getKey();
@@ -990,18 +1012,18 @@ public class TranslateToStrix<State, Action> {
                         boolean enabledLabel = false;
                         for(Pair<Action, State> transitionRelation : transition.getValue()){
                             if(!transitionRelation.getSecond().toString().equals("-1")
-                                    && labelToCheck.equals(transitionRelation.getFirst().toString().toLowerCase().replace(".",""))){
+                                    && labelToCheck.equals(transitionRelation.getFirst().toString().replace(".",""))){
                                 // Agrego etiqueta de transición
                                 enabledLabel = true;
                                 String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
                                 String binaryRepDst = getBinaryRepresentationFrom(LTSKey, transitionRelation.getSecond(), statesIndexes);
-                                envRule4 += "G (("+ binaryRep + " & " + "X(l"+ labelToCheck.toString().toLowerCase() +")) -> (X(" + binaryRepDst + "))) & ";
+                                envRule4 += "G ( ("+ binaryRep + " & " + "(X l"+ labelToCheck +")) -> (X " + binaryRepDst + " )) & ";
                             }
                         }
                         if(!enabledLabel){
                             // Regla de False
                             String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
-                            envRule4 += "G (("+ binaryRep + " & " + "X(l"+ labelToCheck.toString().toLowerCase() +")) -> (false)) & ";
+                            // envRule4 += "G (("+ binaryRep + " & " + "(X l"+ labelToCheck +")) -> false) & ";
                         }
                     }
                 }
@@ -1044,7 +1066,7 @@ public class TranslateToStrix<State, Action> {
             Integer lts_number = indexState.getKey();
             int binarySumVariables = (int) Math.ceil(Math.log(indexState.getValue().size()) / Math.log(2));
             for(int binaryVar=0; binaryVar<binarySumVariables; binaryVar++){
-                variable_init_lts += "! s" + lts_number + binaryVar + " & ";
+                variable_init_lts += "!s" + lts_number + binaryVar + " & ";
             }
         }
         variable_init_lts = variable_init_lts.substring(0, variable_init_lts.length() - 3);
@@ -1060,16 +1082,16 @@ public class TranslateToStrix<State, Action> {
         if(!formulasGar.isEmpty()){
             variable_init_gar = initFluentsOf(formulasGar);
         }
-        return "(" + variable_init_lts + " & " + variable_init_ass + variable_init_gar + ")";
+        return "(" + variable_init_lts + ")";
     }
 
     private static String initFluentsOf(HashSet<Formula> formulasAss) {
         String variable_init_ass = "";
         if(!formulasAss.isEmpty()) {
             Iterator<Formula> formIt = formulasAss.iterator();
-            variable_init_ass = "(! " + formIt.next().toString().toLowerCase().replace("_","").replace("F","");
+            variable_init_ass = "(!" + formIt.next().toString().toLowerCase().replace("_","").replace("F","");
             while(formIt.hasNext()){
-                variable_init_ass += " && ! " + formIt.next().toString().toLowerCase().replace("_","").replace("F","");
+                variable_init_ass += " && !" + formIt.next().toString().toLowerCase().replace("_","").replace("F","");
             }
             variable_init_ass += ")";
         }
@@ -1077,56 +1099,66 @@ public class TranslateToStrix<State, Action> {
     }
 
     private String envMutualExclusionBuilder(HashSet<Formula> formulasAss, HashSet<Formula> formulasGar, HashMap<Integer, Set<State>> statesIndexes, HashSet<Action> l_e_actions) {
+        String mutual_exclusion = "";
 
-        String mutual_exclusion = "( ";
-        Iterator<Action> actionsIt;
-        // 1) S_{x}_{i} (x: automaton, i: number of state)
-        String mutual_exclusion_lts = "G (";
-        for(Map.Entry<Integer, Set<State>> indexState : statesIndexes.entrySet()){
-            Integer lts_number = indexState.getKey();
-            Iterator<State> stateIt = indexState.getValue().iterator();
-            mutual_exclusion_lts += "(s" + lts_number + stateIt.next();
-            while(stateIt.hasNext()){
-                mutual_exclusion_lts += " XOR s" + lts_number + stateIt.next();
-            }
-            mutual_exclusion_lts += ") & ";
-        }
-        mutual_exclusion_lts = mutual_exclusion_lts.substring(0, mutual_exclusion_lts.length() - 2);
-        mutual_exclusion_lts += ")";
-        mutual_exclusion += mutual_exclusion_lts + " & ";
-
-        // 2) L_{l} (l: labels in sigma)
+        // 1) L_{l} (l: labels in sigma)
         // Imprimo acciones L_e
-        actionsIt = l_e_actions.iterator();
-        String mutual_exclusion_labels = "G (";
-        mutual_exclusion_labels += "l" + actionsIt.next();
-        while(actionsIt.hasNext()){
-            mutual_exclusion_labels += " XOR " + "l" + actionsIt.next();
-        }
-        mutual_exclusion_labels += ")";
-
-        mutual_exclusion += mutual_exclusion_labels;
-        if(formulasGar.size()>1)
-            mutual_exclusion += " & ";
-
-        // 3) Fl_{i}
-        // Agarro fórmulas Assumptions y extraigo todos sus fluents
-        // TODO: only supports conjunctions of FluentPropositionalVariable and requires a guarantee
-        String mutual_exclusion_fluents_assumptions="";
-        String mutual_exclusion_fluents_guarantees="";
-        if(formulasAss.size() > 1) {
-            mutual_exclusion_fluents_assumptions = mutualExclusionFluents(formulasAss);
-            mutual_exclusion += mutual_exclusion_fluents_assumptions + " & ";
-
-        }
-        if(formulasGar.size() > 1) {
-            mutual_exclusion_fluents_guarantees = mutualExclusionFluents(formulasGar);
-            mutual_exclusion += mutual_exclusion_fluents_guarantees;
-        }
-
-        mutual_exclusion += ")";
+        String mutualExc = generateExactlyOneTrueFormula(l_e_actions, true,"l");
+        mutual_exclusion += "G(" +mutualExc+ ")";
         return mutual_exclusion;
     }
+
+    private String sysMutualExclusionBuilder(HashSet<Action> actions) {
+
+        String mutual_exclusion = "";
+
+        // 1) L_{l} (l: labels in sigma)
+        // Imprimo acciones L_e
+        //actions.add((Action) "none");
+        String mutualExc = generateExactlyOneTrueFormula(actions, true, "lc");
+        mutual_exclusion += "(" +mutualExc+ ")";
+        return mutual_exclusion;
+    }
+
+
+    private String generateExactlyOneTrueFormula(HashSet<Action> variables, Boolean onlyOne, String prefix) {
+        StringBuilder formula = new StringBuilder();
+        boolean isFirst = true;
+
+        // Part 1: Mutual exclusion
+        for (Action var1 : variables) {
+            for (Action var2 : variables) {
+                if (!var1.equals(var2)) {
+                    if (!isFirst) {
+                        formula.append(" && ");
+                    }
+                    formula.append("!(").append(prefix+var1).append(" && ").append(prefix+var2).append(")");
+                    isFirst = false;
+                }
+            }
+        }
+
+        // Part 2: At least one is true
+        if(onlyOne){
+            StringBuilder atLeastOneTrue = new StringBuilder();
+            isFirst = true;
+            for (Action var : variables) {
+                if (!isFirst) {
+                    atLeastOneTrue.append(" || ");
+                }
+                atLeastOneTrue.append(prefix+var);
+                isFirst = false;
+            }
+            // Combine mutual exclusion and at least one true condition
+            if (formula.length() > 0) {
+                formula.append(" && ");
+            }
+            formula.append("(").append(atLeastOneTrue).append(")");
+        }
+
+        return formula.toString();
+    }
+
 
     private String mutualExclusionFluents(HashSet<Formula> formulas) {
         assert(!formulas.isEmpty());
