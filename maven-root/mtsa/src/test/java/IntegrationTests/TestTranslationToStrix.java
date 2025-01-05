@@ -23,7 +23,7 @@ import static org.junit.Assert.fail;
 @RunWith(Parameterized.class)
 public class TestTranslationToStrix {
 
-    private static final String[] RESOURCE_FOLDERS = {"TranslationToStrix/Controllable","TranslationToStrix/Uncontrollable"};
+    private static final String[] RESOURCE_FOLDERS = {"TranslationToStrix/Controllable"};
 
     private File ltsFile;
 

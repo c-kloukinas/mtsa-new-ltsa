@@ -602,7 +602,7 @@ public class TranslateToStrix<State, Action> {
             rule_info.remove("tau");
             String sysRule2 = "";
             if(!rule_info.isEmpty()) {
-                sysRule2 += "G ("+noneVar+" -> (" ;
+                sysRule2 += "G (!("+noneVar+") | (" ;
                 Integer cantLabels = 0;
                 for (Map.Entry<Action, Map<Integer, Set<State>>> eachRule : rule_info.entrySet()) {
                     Action uncontrollableActionRule = eachRule.getKey();
@@ -876,11 +876,14 @@ public class TranslateToStrix<State, Action> {
                                                                 HashSet<Action> l_e_actions, HashSet<Action> l_c_actions, HashMap<Integer, Set<Action>> controllableLabelsByLts, String sysRule2) {
 
 
-        // For controllable actions
-        String envRule5 = "G ((" + sysRule2.substring(2) + ") -> (";
+        String envRule5 = "G ((";
+        if(!sysRule2.isEmpty()){
+            envRule5 = "G ((" + sysRule2.substring(2) + ") -> (";
+        }
 
+        // For controllable actions
         for(Action contAction : l_c_actions){
-            envRule5 += "(X (l"+contAction+") ->  lc"+contAction+") & ";
+            envRule5 += "( !(X (l"+contAction+")) |  (lc"+contAction+")) & ";
         }
         envRule5 = envRule5.substring(0, envRule5.length() - 2);
         envRule5 += ")) & ";
@@ -912,7 +915,7 @@ public class TranslateToStrix<State, Action> {
                 String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
 
                 for(Action validLabel : outgoingTransitionsFromState){
-                    envRule5 += "G(((X l" +validLabel.toString().replace(".","") + ") & ("+binaryRep+")) -> true) & ";
+                    // envRule5 += "G(((X l" +validLabel.toString().replace(".","") + ") & ("+binaryRep+")) -> true) & ";
                 }
                 for(Action invalidLabel : updatedinvalidTransitionsFromState){
                     envRule5 += "G(!((X l" +invalidLabel.toString().replace(".","") + ") & ("+binaryRep+"))) & ";
@@ -1016,7 +1019,7 @@ public class TranslateToStrix<State, Action> {
                                 enabledLabel = true;
                                 String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
                                 String binaryRepDst = getBinaryRepresentationFrom(LTSKey, transitionRelation.getSecond(), statesIndexes);
-                                envRule4 += "G ( ("+ binaryRep + " & " + "(X l"+ labelToCheck +")) -> (X " + binaryRepDst + " )) & ";
+                                envRule4 += "G ( (!("+ binaryRep + " & " + "(X l"+ labelToCheck +"))) | (X " + binaryRepDst + " )) & ";
                             }
                         }
                         if(!enabledLabel){
