@@ -10,21 +10,21 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 
 public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Action> implements MTS<State, Action> {
-
 	// for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
-	public HashMap<Integer, String[]> statesToComponentsSubmachines;
-	public CompactState[] components;
-	public HashMap<Integer, int[]> statesToComponentStates;
+	private CompactState[] components;
+	private HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates;
+	private HashMap<Integer, int[]> stateToComponentStates;
 	//---------------------------------------------------------------------------------------
 
 	private EnumMap<TransitionType, Map<State, BinaryRelation<Action, State>>> transitionsByType;
 
-	public MTSImpl(State initialState, HashMap<Integer, String[]> statesToComponentsSubmachines,
-				   CompactState[] components, HashMap<Integer, int[]> statesToComponentStates) {
+	public MTSImpl(State initialState, CompactState[] components,
+				   HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates,
+				   HashMap<Integer, int[]> stateToComponentStates) {
 		super(initialState);
-		this.statesToComponentsSubmachines = statesToComponentsSubmachines;
 		this.components = components;
-		this.statesToComponentStates = statesToComponentStates;
+		this.statePlusActionToComponentStates = statePlusActionToComponentStates;
+		this.stateToComponentStates = stateToComponentStates;
 	}
 
 	public MTSImpl(State initialState) {
@@ -216,5 +216,34 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 		for (Map<State, BinaryRelation<Action, State>> transitions : this.transitionsByType.values()) {
 			this.removeTransitions(transitions, unreachableStates);
 		}
+	}
+
+	// ROLES feature for Monolithic
+	public HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> getStatePlusActionToComponentStates() {
+		return statePlusActionToComponentStates;
+	}
+
+	public void setStatePlusActionToComponentStates(HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates) {
+		this.statePlusActionToComponentStates = statePlusActionToComponentStates;
+	}
+
+	public HashMap<Integer, int[]> getStateToComponentStates() {
+		return stateToComponentStates;
+	}
+
+	public void setStateToComponentStates(HashMap<Integer, int[]> stateToComponentStates) {
+		this.stateToComponentStates = stateToComponentStates;
+	}
+
+	public CompactState[] getComponents() {
+		return components;
+	}
+
+	public void setComponents(CompactState[] components) {
+		this.components = components;
+	}
+
+	public Boolean isComposition() {
+		return this.components != null && this.components.length > 0;
 	}
 }

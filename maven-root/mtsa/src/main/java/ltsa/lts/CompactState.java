@@ -6,6 +6,7 @@ import java.io.PrintStream;
 import java.math.BigDecimal;
 import static org.junit.Assert.*;
 import java.util.*;
+import java.util.AbstractMap.SimpleEntry;
 
 public class CompactState implements Automata {
 
@@ -18,9 +19,10 @@ public class CompactState implements Automata {
     private HashMap<Integer, String> stateToSubmachine;
 
     // for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
-    private HashMap<Integer, String[]> statesToComponentsSubmachines;
     public CompactState[] components;
-    public HashMap<Integer, int[]> statesToComponentStates;
+    public HashMap<Integer, int[]> stateToComponentStates;
+    public HashMap<SimpleEntry<Integer, Integer>, int[]>  statePlusActionToComponentStates;
+        // ^ mostly because -1 leads to multiple combinations of component states
     //-------------------------------------------------------------------------
 
     private String mtsControlProblemAnswer;
@@ -82,27 +84,24 @@ public class CompactState implements Automata {
         this.stateMap = (MyHashStack) statemap;
     }
 
-    public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence, StateCodec coder,
-                        HashMap<Integer, int[]> statesToComponentStates, HashMap<Integer, String[]> statesToComponentsSubmachines,
-                        CompactState[] components) {
+    public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet,
+                        int endSequence, StateCodec coder,
+                        HashMap<SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates,
+                        CompactState[] components, HashMap<Integer, int[]> stateToComponentStates) {
         this(size, name, statemap, transitions, alphabet, endSequence, coder);
-        this.statesToComponentStates = statesToComponentStates;
-        this.statesToComponentsSubmachines = statesToComponentsSubmachines;
-        this.stateToSubmachine = null; // this is a composition // TODO refactor to one logic to rule them all
+        this.statePlusActionToComponentStates = statePlusActionToComponentStates;
+        this.stateToComponentStates = stateToComponentStates;
         this.components = components;
+        this.stateToSubmachine = null; // this is a composition // TODO refactor to one logic to rule them all
     }
 
     public HashMap<Integer, String> getStateToSubmachine() {
         return stateToSubmachine;
     }
 
-    public HashMap<Integer, String[]> getStatesToComponentsSubmachines() {
-        return statesToComponentsSubmachines;
-    }
-
-    public void setStatesToComponentsSubmachines(HashMap<Integer, String[]> statesToComponentsSubmachines) {
-        this.statesToComponentsSubmachines = statesToComponentsSubmachines;
-        this.stateToSubmachine = null; // this is a composition // TODO refactor to one logic to rule them all
+    public Boolean isComposition() {
+        return components != null && components.length > 0
+                && stateToComponentStates != null && !stateToComponentStates.isEmpty();
     }
 
     public void removeAtActions(){
@@ -546,15 +545,13 @@ public class CompactState implements Automata {
         // information for ROLES feature for ML
         if(stateToSubmachine != null)
             m.stateToSubmachine = new HashMap<>(stateToSubmachine);
-        else m.stateToSubmachine = null;
 
         // information for ROLES feature for ML, when the CompactState is a composition of components
-        if(statesToComponentsSubmachines != null){
-            m.statesToComponentsSubmachines = new HashMap<>(statesToComponentsSubmachines);
+        if(statePlusActionToComponentStates != null && !statePlusActionToComponentStates.isEmpty()){
             m.components = components;
-            m.statesToComponentStates = new HashMap<>(statesToComponentStates);
+            m.statePlusActionToComponentStates = new HashMap<>(statePlusActionToComponentStates);
+            m.stateToComponentStates = new HashMap<>(stateToComponentStates);
         }
-        else m.statesToComponentsSubmachines = null;
 
 
         m.states = new EventState[maxStates];

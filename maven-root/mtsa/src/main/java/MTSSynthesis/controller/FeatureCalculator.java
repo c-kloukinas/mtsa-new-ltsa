@@ -12,14 +12,15 @@ import ltsa.ui.EnvConfiguration;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.*;
+import java.util.AbstractMap.SimpleEntry;
 
 public class FeatureCalculator<S, A> {
 
     private final MTSImpl<S, A> plant;
     private final ControllerGoal<A> goal;
-    private final Map<Integer, String[]> plantStatesToComponentsSubmachines;
     private final CompactState[] plantComponents;
-    private final Map<Integer, int[]> plantStatesToComponentStates;
+    private final HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> plantStatePlusActionToComponentStates;
+    public HashMap<Integer, int[]> plantStateToComponentStates;
     private final List<List<String>> outputInfo;
     private final GRGameSolver<S> grSolver;
     private final String[] header;
@@ -31,15 +32,9 @@ public class FeatureCalculator<S, A> {
         this.goal = goal;
         this.grSolver = grSolver;
 
-        this.plantStatesToComponentsSubmachines = plant.statesToComponentsSubmachines;
-        this.plantComponents = plant.components;
-        this.plantStatesToComponentStates = plant.statesToComponentStates;
-
-        // add plantStatesToComponentStates for state "-1" (deadlock) to avoid null pointer exceptions
-        int cant = plantStatesToComponentStates.get(plant.getInitialState().hashCode()).length;
-        int[] deadlock = new int[cant];
-        Arrays.fill(deadlock, -1);
-        this.plantStatesToComponentStates.put(-1, deadlock);
+        this.plantComponents = plant.getComponents();
+        this.plantStatePlusActionToComponentStates = plant.getStatePlusActionToComponentStates();
+        this.plantStateToComponentStates = plant.getStateToComponentStates();
 
         // queremos armar una tabla
         // | state | action | child | rank | abstract_state (roles) | abstract_action (no index) | abstract_child (roles) | feature1 | feature2 | ... | featureN |
@@ -54,7 +49,7 @@ public class FeatureCalculator<S, A> {
         };
 
         for (S state : plant.getStates()){
-            if (isDeadlock(state)) rows.add(getDeadlockStateInfo(state));
+//            if (isDeadlock(state)) rows.add(getDeadlockStateInfo(state));
 
             for (Pair<A, S> transition : plant.getTransitions(state, MTS.TransitionType.REQUIRED)) {
                 A action = transition.getFirst();
@@ -76,18 +71,18 @@ public class FeatureCalculator<S, A> {
         row.add(getRanksInfo(child)); // child rank para ML
 
         // Abstractions:
-        String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
+        String[] stateRoles = getRolesForState(state);
         row.add("\""+Arrays.toString(stateRoles)+"\""); // abstract_state (ROLES)
 
         // String actionWithoutIndex = action.toString().replaceAll("\\d", ""); // abstract_action (no index)
         row.add(action.toString()); // action
 
-        String[] childRoles = plantStatesToComponentsSubmachines.get(child.hashCode());
+        String[] childRoles = getRolesForChild(state, action, child);
         row.add("\""+Arrays.toString(childRoles)+"\""); // abstract_child (ROLES)
 
         // "extra" features:
-        row.add("\""+Arrays.toString(plantStatesToComponentStates.get(((Long) state).intValue()))+"\""); // state_comp_states
-        row.add("\""+Arrays.toString(plantStatesToComponentStates.get(((Long) child).intValue()))+"\""); // child_comp_states
+        row.add("\""+Arrays.toString(plantStatePlusActionToComponentStates.get(((Long) state).intValue()))+"\""); // state_comp_states
+        row.add("\""+Arrays.toString(plantStatePlusActionToComponentStates.get(((Long) child).intValue()))+"\""); // child_comp_states
 
         row.add(goal.getControllableActions().contains(action) ? "true" : "false"); // is controllable action
         row.add(action.toString().matches(".*\\d.*") ? "true" : "false"); // action has index
@@ -99,25 +94,37 @@ public class FeatureCalculator<S, A> {
         return row;
     }
 
-    private List<String> getDeadlockStateInfo(S state){
-        List<String> row = new ArrayList<>();
-        row.add(state.toString());
-        row.add("null"); // action //TODO create a row class/dict or a way to resolve this nulls automatically when adding new columns
-        row.add("null"); // child
-        row.add(getRanksInfo(state)); // state_rank
-        row.add("null"); // child_rank
-        String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
-        row.add("\""+Arrays.toString(stateRoles)+"\"");
-        row.add("null"); // abstract_action
-        row.add("null"); // abstract_child
-        row.add("\""+Arrays.toString(plantStatesToComponentStates.get(state.hashCode()))+"\"");
-        row.add("null"); // child_comp_states
-        row.add("null"); // is controllable action
-        row.add("null"); // action has index
-        row.add("null"); // child is deadlock
-        row.add("null"); // is uncontrollable state //deadlock is uncontrollable?
-        row.add("null"); // is uncontrollable child
-        return row;
+    private String[] getRolesForChild(S state, A action, S child) {
+        int[] componentStates;
+        // if child is a deadlock state get the component states from the plantStatePlusActionToComponentStates
+        if (isDeadlock(child)) {
+            SimpleEntry<Integer, Integer> key = new SimpleEntry<>((Integer) state, (Integer) action);
+            componentStates = plantStatePlusActionToComponentStates.get(key);
+        } else {
+            componentStates = plantStateToComponentStates.get((Integer) child);
+        }
+        assert componentStates != null;
+        return getRolesForComponentStates(componentStates);
+    }
+
+    private String[] getRolesForState(S state) {
+        int[] componentStates = plantStateToComponentStates.get((Integer) state);
+        assert componentStates != null;
+        return getRolesForComponentStates(componentStates);
+    }
+
+    private String[] getRolesForComponentStates(int[] componentStates) {
+        List<String> roles = new ArrayList<>();
+        for (int i = 0; i < componentStates.length; i++) {
+            CompactState component = plantComponents[i];
+            int state = componentStates[i];
+            if (component.getStateToSubmachine() != null) {
+                roles.add(component.getStateToSubmachine().get(state));
+            } else {
+                System.err.println("WARNING: stateToSubmachine for component " + component.name + " is null.");
+            }
+        }
+        return roles.toArray(new String[0]);
     }
 
     private String getRanksInfo(S state) {

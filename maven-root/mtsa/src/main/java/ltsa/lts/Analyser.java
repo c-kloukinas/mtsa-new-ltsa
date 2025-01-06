@@ -252,23 +252,23 @@ public class Analyser implements Animator, Automata {
         int ret = newState_compose();
 
         // information for ROLES feature for ML  # TODO refactor
-        HashMap<Integer, String[]> statesToComponentsSubmachines;
-        HashMap<Integer, int[]> statesToComponentStates;
+        HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates;
+        HashMap<Integer, int[]> stateToComponentStates;
         CompactState[] components;
-        if (explorerContext.statesToComponentsSubmachines == null || explorerContext.statesToComponentsSubmachines.isEmpty()) {
+        if (explorerContext.statePlusActionToComponentStates == null || explorerContext.statePlusActionToComponentStates.isEmpty()) {
             //it's a composition of one machine (entire Plant), the info is lost we need to recover it from the Plant
-            statesToComponentsSubmachines = cs.env.getStatesToComponentsSubmachines();
-            statesToComponentStates = cs.env.statesToComponentStates;
+            stateToComponentStates = cs.env.stateToComponentStates;
+            statePlusActionToComponentStates = cs.env.statePlusActionToComponentStates;
             components = cs.env.components;
         } else {
-            statesToComponentsSubmachines = explorerContext.statesToComponentsSubmachines;
-            statesToComponentStates = explorerContext.statesToComponentStates;
+            stateToComponentStates = explorerContext.stateToComponentStates;
+            statePlusActionToComponentStates = explorerContext.statePlusActionToComponentStates;
             components = explorerContext.sm;
         }
 
         CompactState c = new CompactState(explorerContext.stateCount, cs.name,
                 compositionEngine.getExploredStates(), compTrans, actionName, explorerContext.endSequence, coder,
-                statesToComponentStates, statesToComponentsSubmachines, components);
+                statePlusActionToComponentStates, components, stateToComponentStates);
         if (dohiding) {
             if (cs.hidden != null) {
                 if (!cs.exposeNotHide)

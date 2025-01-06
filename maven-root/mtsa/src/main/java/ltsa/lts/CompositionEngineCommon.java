@@ -1,7 +1,6 @@
 package ltsa.lts;
 
 import java.util.List;
-import java.util.Arrays;
 import java.util.Iterator;
 
 public class CompositionEngineCommon {
@@ -30,7 +29,7 @@ public class CompositionEngineCommon {
 				ctx.compTrans.add(ctx.stateCount - 1, code, nextState[ctx.Nmach]);
 
 				// information for ROLES features for ML
-				ctx.addStateToComponentSubmachines(ctx.stateCount - 1, nextState, ctx.sm);
+				ctx.addStatePlusActionToComponentStates(ctx.stateCount - 1, nextState, code);
 			} else {
 				ctx.compTrans.add(ctx.stateCount - 1, code, nextState[ctx.Nmach],
 								  ProbabilisticTransition.composeBundles(nextProbTr.sourceStates, nextProbTr.sourceBundles),
