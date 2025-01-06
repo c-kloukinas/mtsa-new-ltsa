@@ -709,7 +709,7 @@ public class TranslateToStrix<State, Action> {
 
 
             // Env Rule 5
-            String envRule5 = envRule5BuilderBinary(statesIndexes, transitionsByLts, labelsByLts, l_e_actions, l_c_actions, controllableLabelsByLts, sysRule2);
+            String envRule5 = envRule5BuilderBinary(statesIndexes, transitionsByLts, labelsByLts, l_e_actions, l_c_actions, controllableLabelsByLts, sysRule2, sysRule1);
 
             // Env Rule 6
             String envRule6 = envRule6BuilderBinary(transitionsByLts, statesIndexes, l_e_actions, labelsByLts);
@@ -931,13 +931,20 @@ public class TranslateToStrix<State, Action> {
     }
     private <State, Action> String envRule5BuilderBinary(HashMap<Integer, Set<State>> statesIndexes, HashMap<Integer,
                                                                  Map<State, BinaryRelation<Action, State>>> transitionsByLts, HashMap<Integer, Set<Action>> labelsByLts,
-                                                         HashSet<Action> l_e_actions, HashSet<Action> l_c_actions, HashMap<Integer, Set<Action>> controllableLabelsByLts, String sysRule2) {
+                                                         HashSet<Action> l_e_actions, HashSet<Action> l_c_actions, HashMap<Integer, Set<Action>> controllableLabelsByLts, String sysRule2, String sysRule1) {
 
 
         String envRule5 = "G ((";
-        if(!sysRule2.isEmpty()){
-            envRule5 = "G ((" + sysRule2.substring(2) + ") -> (";
+        if(!sysRule2.isEmpty() || !sysRule1.isEmpty()){
+            if(!sysRule2.isEmpty() && !sysRule1.isEmpty())
+                envRule5 = "G (( (" + sysRule1.substring(2) + ") && " + sysRule2.substring(2) + ") -> (";
+            if(!sysRule2.isEmpty() && sysRule1.isEmpty())
+                envRule5 = "G (( " + sysRule2.substring(2) + ") -> (";
+            if(sysRule2.isEmpty() && !sysRule1.isEmpty())
+                envRule5 = "G (( " + sysRule1.substring(2) + ") -> (";
+
         }
+
 
         // For controllable actions
         for(Action contAction : l_c_actions){
