@@ -52,6 +52,7 @@ public class TestTranslationToStrix {
         LTSCompiler compiled = new LTSCompiler(lts, output, ".");
         compiled.compile();
 
+
         CompositeState ltsToTranslate = compiled.continueCompilation("MonolithicController");
         String command = TransitionSystemDispatcher.translateToStrix(ltsToTranslate, output);
 

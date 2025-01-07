@@ -214,6 +214,8 @@ public class CompositeState{
         	applyHiding();
         }
         if (isHeuristic) {
+			TransitionSystemDispatcher.translateToStrix(this, output, stats);
+
 			TransitionSystemDispatcher.hcs(this, output, stats);
         	applyHiding();
         }
