@@ -17,7 +17,7 @@ public class ModelExplorerContext {
 	public int stateCount = 0;									// number of states analysed
 	public MyList compTrans;									// list of transitions
 	public boolean[] violated;									// true if this property already violated
-	public String[] actionName;
+	public String[] actionNames;
 
 	// information for ROLES feature for ML //TODO refactor
 	// here component refers to the Plant's submachines and
@@ -25,19 +25,25 @@ public class ModelExplorerContext {
 	// ex. Philosopher = IDLE, ... (IDLE would be a "submachine" and the Philosopher one of the Plant's components)
 	// plant state to component states
 	public HashMap<Integer, int[]> stateToComponentStates = new HashMap<>();
-	public void addStateToComponentStates(int state, int[] componentStates) {
-		stateToComponentStates.put(state, componentStates);
+	public void addStateToComponentStates(int state, int[] childAndAction) {
+		// the last index of childAndAction is the action number
+		int action = childAndAction[childAndAction.length - 1];
+		int[] childComponentStates = java.util.Arrays.copyOf(childAndAction, childAndAction.length - 1);
+
+		stateToComponentStates.put(state, childComponentStates);
 	}
 
 	// plant state + action to component states (of the child) // TODO refactor
 	// (mostly because -1 leads to multiple combinations of component states)
-	public HashMap<SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates = new HashMap<>();
+	public HashMap<SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates = new HashMap<>();
 	public void addStatePlusActionToComponentStates(int state, int[] childAndAction, byte[] code) {
 		// code is the codification of the child (byte[] code= coder.encode(nextState);)
 
 		// the last index of childAndAction is the action number
 		int action = childAndAction[childAndAction.length - 1];
 		int[] childComponentStates = java.util.Arrays.copyOf(childAndAction, childAndAction.length - 1);
+
+		String actionName = actionNames[action];
 
 		if (sm.length == 1 && sm[0].isComposition()) {
 			// this is already a composition, the information of statesToComponentStates is already there
@@ -50,7 +56,7 @@ public class ModelExplorerContext {
 //			return;
 //		}
 
-		SimpleEntry<Integer, Integer> key = new SimpleEntry<>(state, action);
+		SimpleEntry<Integer, String> key = new SimpleEntry<>(state, actionName);
 
 		if (!statePlusActionToComponentStates.containsKey(key)) {
 			ArrayList<Integer> componentStatesList = new ArrayList<>();
@@ -59,7 +65,7 @@ public class ModelExplorerContext {
 				CompactState component = sm[i];
 				int componentFromState = getComponentStateFor(state, i);
 				int componentToState = childComponentStates[i];
-				ArrayList<Integer> componentStates = component.getPrimitiveStates(componentFromState, action, componentToState);
+				ArrayList<Integer> componentStates = component.getPrimitiveStates(componentFromState, actionName, componentToState);
 
 				if (componentStates != null && !componentStates.isEmpty()) {
 					componentStatesList.addAll(componentStates);
@@ -73,7 +79,7 @@ public class ModelExplorerContext {
 				componentStatesTemp[i] = componentStatesList.get(i);
 			}
 
-			statePlusActionToComponentStates.put(new SimpleEntry<>(state, action), componentStatesTemp);
+			statePlusActionToComponentStates.put(new SimpleEntry<>(state, actionName), componentStatesTemp);
 		}
 	}
 

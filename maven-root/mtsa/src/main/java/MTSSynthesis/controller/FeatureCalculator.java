@@ -19,7 +19,7 @@ public class FeatureCalculator<S, A> {
     private final MTSImpl<S, A> plant;
     private final ControllerGoal<A> goal;
     private final CompactState[] plantComponents;
-    private final HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> plantStatePlusActionToComponentStates;
+    private final HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> plantStatePlusActionToComponentStates;
     public HashMap<Integer, int[]> plantStateToComponentStates;
     private final List<List<String>> outputInfo;
     private final GRGameSolver<S> grSolver;

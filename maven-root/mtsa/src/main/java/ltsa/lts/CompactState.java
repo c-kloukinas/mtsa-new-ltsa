@@ -21,7 +21,7 @@ public class CompactState implements Automata {
     // for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
     public CompactState[] components;
     public HashMap<Integer, int[]> stateToComponentStates;
-    public HashMap<SimpleEntry<Integer, Integer>, int[]>  statePlusActionToComponentStates;
+    public HashMap<SimpleEntry<Integer, String>, int[]>  statePlusActionToComponentStates;
         // ^ mostly because -1 leads to multiple combinations of component states
     //-------------------------------------------------------------------------
 
@@ -86,7 +86,7 @@ public class CompactState implements Automata {
 
     public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet,
                         int endSequence, StateCodec coder,
-                        HashMap<SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates,
+                        HashMap<SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates,
                         CompactState[] components, HashMap<Integer, int[]> stateToComponentStates) {
         this(size, name, statemap, transitions, alphabet, endSequence, coder);
         this.statePlusActionToComponentStates = statePlusActionToComponentStates;
@@ -104,14 +104,14 @@ public class CompactState implements Automata {
                 && stateToComponentStates != null && !stateToComponentStates.isEmpty();
     }
 
-    public ArrayList<Integer> getPrimitiveStates(int fromState, int action, int toState) {
+    public ArrayList<Integer> getPrimitiveStates(int fromState, String actionName, int toState) {
         // Returns the primitive states representation for the given composition state 'toState'
         if(this.isComposition()){
             ArrayList<Integer> primitiveStatesList = new ArrayList<>();
 
             // fromState should always exist in stateToComponentStates since it's never the deadlock (-1) state
             int[] componentStatesFrom = stateToComponentStates.get(fromState);
-            int[] componentStatesTo = getComponentStatesFor(fromState, action, toState);
+            int[] componentStatesTo = getComponentStatesFor(fromState, actionName, toState);
 
             if(componentStatesFrom.length != componentStatesTo.length){
                 fail("componentStatesFrom and componentStatesTo have different lengths");
@@ -125,7 +125,7 @@ public class CompactState implements Automata {
                 int componentFromState = componentStatesFrom[i];
                 int componentToState = componentStatesTo[i];
 
-                ArrayList<Integer> primitiveStatesForComponent = component.getPrimitiveStates(componentFromState, action, componentToState);
+                ArrayList<Integer> primitiveStatesForComponent = component.getPrimitiveStates(componentFromState, actionName, componentToState);
                 primitiveStatesList.addAll(primitiveStatesForComponent);
             }
             return primitiveStatesList;
@@ -136,7 +136,7 @@ public class CompactState implements Automata {
         }
     }
 
-    private int[] getComponentStatesFor(int fromState, int action, int toState) {
+    private int[] getComponentStatesFor(int fromState, String actionName, int toState) {
         if(stateToComponentStates == null || statePlusActionToComponentStates == null){ // TODO delete
             fail("stateToComponentStates or statePlusActionToComponentStates is null");
         }
@@ -148,7 +148,7 @@ public class CompactState implements Automata {
         if(stateToComponentStates.containsKey(toState)){
             componentStates = stateToComponentStates.get(toState);
         } else {
-            SimpleEntry<Integer, Integer> key = new SimpleEntry<>(fromState, action);
+            SimpleEntry<Integer, String> key = new SimpleEntry<>(fromState, actionName);
             componentStates = statePlusActionToComponentStates.get(key);
         }
 

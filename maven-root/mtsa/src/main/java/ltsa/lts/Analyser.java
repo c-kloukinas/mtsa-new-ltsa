@@ -154,7 +154,7 @@ public class Analyser implements Animator, Automata {
         actionName = new String[alphabet.size()];
         actionCount = new int[alphabet.size()];
         explorerContext.actionCount = actionCount;
-        explorerContext.actionName = actionName;
+        explorerContext.actionNames = actionName;
         // output.outln("Alphabet:");
         e = alphabet.keys();
         while (e.hasMoreElements()) {
@@ -252,7 +252,7 @@ public class Analyser implements Animator, Automata {
         int ret = newState_compose();
 
         // information for ROLES feature for ML  # TODO refactor
-        HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates;
+        HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates;
         HashMap<Integer, int[]> stateToComponentStates;
         CompactState[] components;
         if (explorerContext.statePlusActionToComponentStates == null || explorerContext.statePlusActionToComponentStates.isEmpty()) {

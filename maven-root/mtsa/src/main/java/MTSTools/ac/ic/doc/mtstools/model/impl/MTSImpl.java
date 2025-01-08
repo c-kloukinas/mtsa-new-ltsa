@@ -12,14 +12,14 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Action> implements MTS<State, Action> {
 	// for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
 	private CompactState[] components;
-	private HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates;
+	private HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates;
 	private HashMap<Integer, int[]> stateToComponentStates;
 	//---------------------------------------------------------------------------------------
 
 	private EnumMap<TransitionType, Map<State, BinaryRelation<Action, State>>> transitionsByType;
 
 	public MTSImpl(State initialState, CompactState[] components,
-				   HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates,
+				   HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates,
 				   HashMap<Integer, int[]> stateToComponentStates) {
 		super(initialState);
 		this.components = components;
@@ -219,11 +219,11 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 	}
 
 	// ROLES feature for Monolithic
-	public HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> getStatePlusActionToComponentStates() {
+	public HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> getStatePlusActionToComponentStates() {
 		return statePlusActionToComponentStates;
 	}
 
-	public void setStatePlusActionToComponentStates(HashMap<AbstractMap.SimpleEntry<Integer, Integer>, int[]> statePlusActionToComponentStates) {
+	public void setStatePlusActionToComponentStates(HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates) {
 		this.statePlusActionToComponentStates = statePlusActionToComponentStates;
 	}
 
