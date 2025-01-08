@@ -136,11 +136,43 @@ public class CompactState implements Automata {
         }
     }
 
-    private int[] getComponentStatesFor(int fromState, String actionName, int toState) {
-        if(stateToComponentStates == null || statePlusActionToComponentStates == null){ // TODO delete
-            fail("stateToComponentStates or statePlusActionToComponentStates is null");
+    public ArrayList<String> getRoles(Integer fromState, String actionName, int toState) {
+        // Returns the roles representation for the given composition state 'toState'
+        if(this.isComposition()){
+            ArrayList<String> roles = new ArrayList<>();
+
+            if (fromState == null){
+                // We are getting the information for the initial state (there's not transitions leading to it)
+                for (int i = 0; i < components.length; i++) {
+                    CompactState component = components[i];
+                    int componentToState = stateToComponentStates.get(toState)[i];
+                    ArrayList<String> primitiveStatesForComponent = component.getRoles(null, null, componentToState);
+                    roles.addAll(primitiveStatesForComponent);
+                }
+            }
+
+            // fromState should always exist in stateToComponentStates since it's never the deadlock (-1) state
+            int[] componentStatesFrom = stateToComponentStates.get(fromState);
+            int[] componentStatesTo = getComponentStatesFor(fromState, actionName, toState);
+
+            for (int i = 0; i < components.length; i++) {
+                CompactState component = components[i];
+                int componentFromState = componentStatesFrom[i];
+                int componentToState = componentStatesTo[i];
+
+                ArrayList<String> primitiveStatesForComponent = component.getRoles(componentFromState, actionName, componentToState);
+                roles.addAll(primitiveStatesForComponent);
+            }
+            return roles;
+        } else {
+            ArrayList<String> roles = new ArrayList<>();
+            roles.add(stateToSubmachine.get(toState));
+            return roles;
         }
 
+    }
+
+    private int[] getComponentStatesFor(Integer fromState, String actionName, int toState) {
         int[] componentStates;
 
         // if it's the deadlock state it represents multiple composition states at once
@@ -150,10 +182,6 @@ public class CompactState implements Automata {
         } else {
             SimpleEntry<Integer, String> key = new SimpleEntry<>(fromState, actionName);
             componentStates = statePlusActionToComponentStates.get(key);
-        }
-
-        if(componentStates == null){
-            fail("componentStates is null");
         }
         return componentStates;
     }

@@ -25,6 +25,8 @@ public class FeatureCalculator<S, A> {
     private final GRGameSolver<S> grSolver;
     private final String[] header;
 
+    private HashMap<Integer, String> stateToRoles;
+
     private List<String> features = new ArrayList<>();
 
     public FeatureCalculator(MTS<S, A> plant_mts, ControllerGoal<A> goal, GRGameSolver<S> grSolver) {
@@ -48,23 +50,25 @@ public class FeatureCalculator<S, A> {
                 "child_is_deadlock", "is_uncontrollable_state", "is_uncontrollable_child",
         };
 
+        stateToRoles = new HashMap<>();
+
         for (S state : plant.getStates()){
 //            if (isDeadlock(state)) rows.add(getDeadlockStateInfo(state));
 
             for (Pair<A, S> transition : plant.getTransitions(state, MTS.TransitionType.REQUIRED)) {
-                A action = transition.getFirst();
+                A actionName = transition.getFirst();
                 S child = transition.getSecond();
-                rows.add(getTransitionInfo(state, action, child));
+                rows.add(getTransitionInfo(state, actionName, child));
             }
         }
 
         this.outputInfo = rows;
     }
 
-    private List<String> getTransitionInfo(S state, A action, S child) {
+    private List<String> getTransitionInfo(S state, A actionName, S child) {
         List<String> row = new ArrayList<>();
         row.add(state.toString()); // state
-        row.add(action.toString());
+        row.add(actionName.toString());
         row.add(child.toString());
 
         row.add(getRanksInfo(state)); // state rank para el RankingBasedAbstraction
@@ -75,17 +79,17 @@ public class FeatureCalculator<S, A> {
         row.add("\""+Arrays.toString(stateRoles)+"\""); // abstract_state (ROLES)
 
         // String actionWithoutIndex = action.toString().replaceAll("\\d", ""); // abstract_action (no index)
-        row.add(action.toString()); // action
+        row.add(actionName.toString()); // action
 
-        String[] childRoles = getRolesForChild(state, action, child);
+        String[] childRoles = getRolesForChild(state, actionName, child);
         row.add("\""+Arrays.toString(childRoles)+"\""); // abstract_child (ROLES)
 
         // "extra" features:
         row.add("\""+Arrays.toString(plantStatePlusActionToComponentStates.get(((Long) state).intValue()))+"\""); // state_comp_states
         row.add("\""+Arrays.toString(plantStatePlusActionToComponentStates.get(((Long) child).intValue()))+"\""); // child_comp_states
 
-        row.add(goal.getControllableActions().contains(action) ? "true" : "false"); // is controllable action
-        row.add(action.toString().matches(".*\\d.*") ? "true" : "false"); // action has index
+        row.add(goal.getControllableActions().contains(actionName) ? "true" : "false"); // is controllable action
+        row.add(actionName.toString().matches(".*\\d.*") ? "true" : "false"); // action has index
 
         row.add(isDeadlock(child) ? "true" : "false"); // child is deadlock
         row.add(grSolver.getGame().isUncontrollable(state) ? "true" : "false"); // is uncontrollable state
@@ -94,21 +98,21 @@ public class FeatureCalculator<S, A> {
         return row;
     }
 
-    private String[] getRolesForChild(S state, A action, S child) {
+    private String[] getRolesForChild(S state, A actionName, S child) {
         int[] componentStates;
         // if child is a deadlock state get the component states from the plantStatePlusActionToComponentStates
         if (isDeadlock(child)) {
-            SimpleEntry<Integer, Integer> key = new SimpleEntry<>((Integer) state, (Integer) action);
+            SimpleEntry<Integer, String> key = new SimpleEntry<>(((Long) state).intValue(), actionName.toString());
             componentStates = plantStatePlusActionToComponentStates.get(key);
         } else {
-            componentStates = plantStateToComponentStates.get((Integer) child);
+            componentStates = plantStateToComponentStates.get(((Long) child).intValue());
         }
         assert componentStates != null;
         return getRolesForComponentStates(componentStates);
     }
 
     private String[] getRolesForState(S state) {
-        int[] componentStates = plantStateToComponentStates.get((Integer) state);
+        int[] componentStates = plantStateToComponentStates.get(((Long) state).intValue());
         assert componentStates != null;
         return getRolesForComponentStates(componentStates);
     }
@@ -118,11 +122,7 @@ public class FeatureCalculator<S, A> {
         for (int i = 0; i < componentStates.length; i++) {
             CompactState component = plantComponents[i];
             int state = componentStates[i];
-            if (component.getStateToSubmachine() != null) {
-                roles.add(component.getStateToSubmachine().get(state));
-            } else {
-                System.err.println("WARNING: stateToSubmachine for component " + component.name + " is null.");
-            }
+            roles.addAll(component.getRoles(state)); // TODO NEXT CONTINUE
         }
         return roles.toArray(new String[0]);
     }
