@@ -104,6 +104,60 @@ public class CompactState implements Automata {
                 && stateToComponentStates != null && !stateToComponentStates.isEmpty();
     }
 
+    public ArrayList<Integer> getPrimitiveStates(int fromState, int action, int toState) {
+        // Returns the primitive states representation for the given composition state 'toState'
+        if(this.isComposition()){
+            ArrayList<Integer> primitiveStatesList = new ArrayList<>();
+
+            // fromState should always exist in stateToComponentStates since it's never the deadlock (-1) state
+            int[] componentStatesFrom = stateToComponentStates.get(fromState);
+            int[] componentStatesTo = getComponentStatesFor(fromState, action, toState);
+
+            if(componentStatesFrom.length != componentStatesTo.length){
+                fail("componentStatesFrom and componentStatesTo have different lengths");
+            }
+            if(components.length != componentStatesFrom.length){
+                fail("components and componentStatesFrom/To have different lengths");
+            }
+
+            for (int i = 0; i < components.length; i++) {
+                CompactState component = components[i];
+                int componentFromState = componentStatesFrom[i];
+                int componentToState = componentStatesTo[i];
+
+                ArrayList<Integer> primitiveStatesForComponent = component.getPrimitiveStates(componentFromState, action, componentToState);
+                primitiveStatesList.addAll(primitiveStatesForComponent);
+            }
+            return primitiveStatesList;
+        } else {
+            ArrayList<Integer> primitiveStatesList = new ArrayList<>();
+            primitiveStatesList.add(toState);
+            return primitiveStatesList;
+        }
+    }
+
+    private int[] getComponentStatesFor(int fromState, int action, int toState) {
+        if(stateToComponentStates == null || statePlusActionToComponentStates == null){ // TODO delete
+            fail("stateToComponentStates or statePlusActionToComponentStates is null");
+        }
+
+        int[] componentStates;
+
+        // if it's the deadlock state it represents multiple composition states at once
+        // we need the action to know which one to return
+        if(stateToComponentStates.containsKey(toState)){
+            componentStates = stateToComponentStates.get(toState);
+        } else {
+            SimpleEntry<Integer, Integer> key = new SimpleEntry<>(fromState, action);
+            componentStates = statePlusActionToComponentStates.get(key);
+        }
+
+        if(componentStates == null){
+            fail("componentStates is null");
+        }
+        return componentStates;
+    }
+
     public void removeAtActions(){
         EventState[] newStates = new EventState[states.length];
         Hashtable<Integer, Integer> oldToNewIndexes = new Hashtable<>();
