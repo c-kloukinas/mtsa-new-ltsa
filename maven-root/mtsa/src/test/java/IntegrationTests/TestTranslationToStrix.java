@@ -23,7 +23,7 @@ import static org.junit.Assert.fail;
 @RunWith(Parameterized.class)
 public class TestTranslationToStrix {
 
-    private static final String[] RESOURCE_FOLDERS = {"TranslationToStrix/Controllable"};
+    private static final String[] RESOURCE_FOLDERS = {"TranslationToStrix/Experimentation"};
 
     private File ltsFile;
 
@@ -53,8 +53,8 @@ public class TestTranslationToStrix {
         compiled.compile();
 
 
-        CompositeState ltsToTranslate = compiled.continueCompilation("MonolithicController");
-        String command = TransitionSystemDispatcher.translateToStrix(ltsToTranslate, output);
+        CompositeState ltsToTranslate = compiled.continueCompilation("DirectedController");
+        String command = TransitionSystemDispatcher.translateToStrix(ltsToTranslate, ltsFile.getName(), output);
 
         // Split the command into arguments
         List<String> commandList = Arrays.asList(command.split("\\s+"));

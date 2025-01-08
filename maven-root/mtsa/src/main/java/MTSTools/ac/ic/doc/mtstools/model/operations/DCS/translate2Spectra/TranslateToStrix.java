@@ -317,7 +317,6 @@ public class TranslateToStrix<State, Action> {
 
             String formula = "(" + assumptions + ") -> (" + guarantees + ")";
 
-            System.currentTimeMillis();
 
             // Estados iniciales del sistema
             /* writerFile.write("//// *************************\n" +
@@ -661,11 +660,33 @@ public class TranslateToStrix<State, Action> {
                 sysRule2 +="))";
             }
 
+            String notErrorState = "";
+            StringBuilder allTrue = new StringBuilder();
+            for(Integer ltsNumber2 : transitionsByLts.keySet()){
+                if(statesIndexes.get(ltsNumber2).contains((long) -1)){
+                    int binarySumVariables = (int) Math.ceil(Math.log(statesIndexes.get(ltsNumber2).size()) / Math.log(2));
+                    allTrue.append("!(");
+                    for (int i = 0; i < binarySumVariables; i++) {
+                        if (i > 0) {
+                            allTrue.append(" & ");
+                        }
+                        allTrue.append("s").append(ltsNumber2).append(i);
+                    }
+                    allTrue.append(") | ");
+                }
+            }
+            if(allTrue.length()>0){
+                allTrue.insert(0, "G(");
+                allTrue.setLength(allTrue.length()-2);
+                allTrue.append(") && ");
+            }
+            notErrorState = allTrue.toString();
+
             // Sys Rule states update
             String sysRuleStateUpdate = sysRuleStateUpdate(transitionsByLts, statesIndexes, labelsByLts);
 
 
-            String guarantees = sysVariableInit + " & ";
+            String guarantees = sysVariableInit + " & " + notErrorState;
             if(!sysRule1.isEmpty())
                 guarantees+= sysRule1;
 
@@ -997,7 +1018,7 @@ public class TranslateToStrix<State, Action> {
                 for(Action labelNotInLTS : labelsNotInLTS){
                     String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
                     String labelBinaryRep = labelToBinary.get(labelNotInLTS);
-                    envRule6 += "G (!(" + binaryRep + " & X (" + labelBinaryRep + ")) | (X " + binaryRep + ")) & ";
+                    envRule6 += "G ((" + binaryRep + " & X(" + labelBinaryRep + ")) -> (X " + binaryRep + ")) & ";
                 }
             }
         }
@@ -1019,7 +1040,7 @@ public class TranslateToStrix<State, Action> {
                                                          HashSet<Action> l_e_actions, HashSet<Action> l_c_actions, HashMap<Integer, Set<Action>> controllableLabelsByLts, String sysRule2, String sysRule1) {
 
         String conditionForControllableProblem="";
-        if(l_e_actions.size()==l_c_actions.size()){
+        if(true){
             conditionForControllableProblem="!(";
             for(String contAction : binaryControllableLabels){
                 conditionForControllableProblem+="!" + contAction + " & ";
@@ -1033,10 +1054,35 @@ public class TranslateToStrix<State, Action> {
             disableInvalidControllable += "(" + controllableLabelToBinary.get("invalid")+") &&";
         }
 
+        // if we are in -1 state
+        String notErrorState = "";
+        StringBuilder allTrue = new StringBuilder();
+        for(Integer ltsNumber : transitionsByLts.keySet()){
+            if(statesIndexes.get(ltsNumber).contains((long) -1)){
+                int binarySumVariables = (int) Math.ceil(Math.log(statesIndexes.get(ltsNumber).size()) / Math.log(2));
+                allTrue.append("(!(");
+                for (int i = 0; i < binarySumVariables; i++) {
+                    if (i > 0) {
+                        allTrue.append(" & ");
+                    }
+                    allTrue.append("s").append(ltsNumber).append(i);
+                }
+                allTrue.append(")) | ");
+            }
+        }
+        if(allTrue.length()>0){
+            allTrue.insert(0, "(");
+            allTrue.setLength(allTrue.length()-2);
+            allTrue.append(") && ");
+        }
+        notErrorState = allTrue.toString();
+
+
+
         String envRule5 = " G ";
         if(!sysRule2.isEmpty() || !sysRule1.isEmpty()){
             if(!sysRule2.isEmpty() && !sysRule1.isEmpty())
-                envRule5 += "(( "+ conditionForControllableProblem + disableInvalidControllable + sysRule2.substring(2) + ") -> (";
+                envRule5 += "(( "+ notErrorState + conditionForControllableProblem + disableInvalidControllable + "(" + sysRule1.substring(2).replace("G","") + ") && (" +  sysRule2.substring(2) + ")) -> (";
             if(!sysRule2.isEmpty() && sysRule1.isEmpty())
                 envRule5 += "(( " + conditionForControllableProblem + disableInvalidControllable + " ("+ sysRule2.substring(2) + ")) -> (";
             if(sysRule2.isEmpty() && !sysRule1.isEmpty())
@@ -1067,26 +1113,30 @@ public class TranslateToStrix<State, Action> {
             Set<State> statesLTS = new HashSet<>(statesIndexes.get(LTSKey));
             Set<Action> controllableLabelsInLts = controllableLabelsByLts.get(LTSKey);
             for(State stateToCheck : statesLTS){
-                Set<Action> outgoingTransitionsFromState = getOutgoingTransitionsFromState(stateToCheck, transitionsLTS);
-                Set<Action> invalidTransitionsFromState = new HashSet<>(labelsByLts.get(LTSKey));
-                Set<Action> updatedinvalidTransitionsFromState = (Set<Action>) invalidTransitionsFromState.stream()
-                        .map(s -> s.toString().replace(".", ""))
-                        .collect(Collectors.toSet());
-                updatedinvalidTransitionsFromState.removeAll(outgoingTransitionsFromState);
+                if((long) stateToCheck!=-1){
+
+                    Set<Action> outgoingTransitionsFromState = getOutgoingTransitionsFromState(stateToCheck, transitionsLTS);
+                    Set<Action> invalidTransitionsFromState = new HashSet<>(labelsByLts.get(LTSKey));
+                    Set<Action> updatedinvalidTransitionsFromState = (Set<Action>) invalidTransitionsFromState.stream()
+                            .map(s -> s.toString().replace(".", ""))
+                            .collect(Collectors.toSet());
+                    updatedinvalidTransitionsFromState.removeAll(outgoingTransitionsFromState);
 
 
-                /*invalidTransitionsFromState.removeAll(l_c_actions_renamed);
-                outgoingTransitionsFromState.removeAll(l_c_actions_renamed);
-*/
-                String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
+                    /*invalidTransitionsFromState.removeAll(l_c_actions_renamed);
+                    outgoingTransitionsFromState.removeAll(l_c_actions_renamed);
+    */
+                    String binaryRep = getBinaryRepresentationFrom(LTSKey, stateToCheck, statesIndexes);
 
-                for(Action validLabel : outgoingTransitionsFromState){
-                    // envRule5 += "G(((X l" +validLabel.toString().replace(".","") + ") & ("+binaryRep+")) -> true) & ";
+                    for(Action validLabel : outgoingTransitionsFromState){
+                        // envRule5 += "G(((X l" +validLabel.toString().replace(".","") + ") & ("+binaryRep+")) -> true) & ";
+                    }
+                    for(Action invalidLabel : updatedinvalidTransitionsFromState){
+                        String binaryRepLabel = labelToBinary.get(invalidLabel);
+                        envRule5 += "G(!((X (" +binaryRepLabel+ ")) & ("+binaryRep+"))) & ";
+                    }
                 }
-                for(Action invalidLabel : updatedinvalidTransitionsFromState){
-                    String binaryRepLabel = labelToBinary.get(invalidLabel);
-                    envRule5 += "G(!((X (" +binaryRepLabel+ ")) & ("+binaryRep+"))) & ";
-                }
+
             }
         }
 
@@ -1145,6 +1195,18 @@ public class TranslateToStrix<State, Action> {
         StringBuilder binary = new StringBuilder();
         int indexOfVariable = 0;
         int binarySumVariables = (int) Math.ceil(Math.log(statesIndexes.get(ltsNumber).size()) / Math.log(2));
+
+        // Check if the stateToCheck is -1
+        if (((long)stateToCheck)  == -1) {
+            StringBuilder allTrue = new StringBuilder();
+            for (int i = 0; i < binarySumVariables; i++) {
+                if (i > 0) {
+                    allTrue.append(" & ");
+                }
+                allTrue.append("s").append(ltsNumber).append(i);
+            }
+            return "(" + allTrue.toString() + ")";
+        }
 
         while (number > 0) {
             String variableToInsert = (number % 2)==0 ? "!s"+ltsNumber+indexOfVariable : "s"+ltsNumber+indexOfVariable;

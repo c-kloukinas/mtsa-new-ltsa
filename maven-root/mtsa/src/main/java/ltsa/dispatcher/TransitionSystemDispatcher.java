@@ -854,7 +854,7 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static String translateToStrix(CompositeState compositeState, final LTSOutput output, Statistics... stats) {
+    public static String translateToStrix(CompositeState compositeState, String filename, final LTSOutput output, Statistics... stats) {
         ControllerGoal<String> goal = compositeState.goal;
 
         if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
@@ -967,7 +967,7 @@ public class TransitionSystemDispatcher {
         // Create a temporary file in /tmp directory
         File tmpFile = null;
         try {
-            tmpFile = File.createTempFile("tmp", ".strix", new File("/tmp"));
+            tmpFile = File.createTempFile(filename, ".strix", new File("/tmp/strix"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
