@@ -59,27 +59,7 @@ public class ModelExplorerContext {
 		SimpleEntry<Integer, String> key = new SimpleEntry<>(state, actionName);
 
 		if (!statePlusActionToComponentStates.containsKey(key)) {
-			ArrayList<Integer> componentStatesList = new ArrayList<>();
-
-			for (int i = 0; i < childComponentStates.length; i++) {
-				CompactState component = sm[i];
-				int componentFromState = getComponentStateFor(state, i);
-				int componentToState = childComponentStates[i];
-				ArrayList<Integer> componentStates = component.getPrimitiveStates(componentFromState, actionName, componentToState);
-
-				if (componentStates != null && !componentStates.isEmpty()) {
-					componentStatesList.addAll(componentStates);
-				} else {
-					System.err.println("WARNING: componentStates for component " + component.name + " is null or empty.");
-				}
-			}
-
-			int[] componentStatesTemp = new int[componentStatesList.size()];
-			for (int i = 0; i < componentStatesList.size(); i++) {
-				componentStatesTemp[i] = componentStatesList.get(i);
-			}
-
-			statePlusActionToComponentStates.put(new SimpleEntry<>(state, actionName), componentStatesTemp);
+			statePlusActionToComponentStates.put(new SimpleEntry<>(state, actionName), childComponentStates);
 		}
 	}
 
