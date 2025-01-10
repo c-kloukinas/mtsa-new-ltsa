@@ -149,6 +149,7 @@ public class CompactState implements Automata {
                     ArrayList<String> primitiveStatesForComponent = component.getRoles(null, null, componentToState);
                     roles.addAll(primitiveStatesForComponent);
                 }
+                return roles;
             }
 
             // fromState should always exist in stateToComponentStates since it's never the deadlock (-1) state

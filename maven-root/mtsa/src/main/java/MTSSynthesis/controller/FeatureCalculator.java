@@ -44,7 +44,7 @@ public class FeatureCalculator<S, A> {
 
         header = new String[]{"state", "action", "child",
                 "state_rank", "child_rank",
-                "abstract_state", "action", "abstract_child",
+                "abstract_state", "abstract_child",
                 "state_comp_states", "child_comp_states",
                 "is_controllable_action", "action_has_index",
                 "child_is_deadlock", "is_uncontrollable_state", "is_uncontrollable_child",
@@ -65,24 +65,28 @@ public class FeatureCalculator<S, A> {
         this.outputInfo = rows;
     }
 
-    private List<String> getTransitionInfo(S state, A actionName, S child) {
+    private List<String> getTransitionInfo(S state, A action, S child) {
+        Integer stateInt = castStateToInt(state);
+        String actionName = action.toString();
+        Integer childInt = castStateToInt(child);
+
+        int[] componentStatesFrom = plantStateToComponentStates.get(stateInt);
+        int[] componentStatesTo = getComponentStatesForTo(stateInt, actionName, childInt);
+
         List<String> row = new ArrayList<>();
         row.add(state.toString()); // state
-        row.add(actionName.toString());
-        row.add(child.toString());
+        row.add(actionName); // action
+        row.add(child.toString()); // child
 
         row.add(getRanksInfo(state)); // state rank para el RankingBasedAbstraction
         row.add(getRanksInfo(child)); // child rank para ML
 
         // Abstractions:
-        String[] stateRoles = getRolesForState(state);
-        row.add("\""+Arrays.toString(stateRoles)+"\""); // abstract_state (ROLES)
+        ArrayList<String> stateRoles = getRolesFor(null, null, componentStatesFrom);
+        row.add("\""+stateRoles+"\""); // abstract_state (ROLES)
 
-        // String actionWithoutIndex = action.toString().replaceAll("\\d", ""); // abstract_action (no index)
-        row.add(actionName.toString()); // action
-
-        String[] childRoles = getRolesForChild(state, actionName, child);
-        row.add("\""+Arrays.toString(childRoles)+"\""); // abstract_child (ROLES)
+        ArrayList<String> childRoles = getRolesFor(componentStatesFrom, actionName, componentStatesTo);
+        row.add("\""+childRoles+"\""); // abstract_child (ROLES)
 
         // "extra" features:
         row.add("\""+Arrays.toString(plantStatePlusActionToComponentStates.get(((Long) state).intValue()))+"\""); // state_comp_states
@@ -98,33 +102,38 @@ public class FeatureCalculator<S, A> {
         return row;
     }
 
-    private String[] getRolesForChild(S state, A actionName, S child) {
-        int[] componentStates;
-        // if child is a deadlock state get the component states from the plantStatePlusActionToComponentStates
-        if (isDeadlock(child)) {
-            SimpleEntry<Integer, String> key = new SimpleEntry<>(((Long) state).intValue(), actionName.toString());
-            componentStates = plantStatePlusActionToComponentStates.get(key);
-        } else {
-            componentStates = plantStateToComponentStates.get(((Long) child).intValue());
-        }
-        assert componentStates != null;
-        return getRolesForComponentStates(componentStates);
-    }
+    private ArrayList<String> getRolesFor(int[] componentStatesFrom, String actionName, int[] componentStatesTo) {
+        // Returns the role for state 'To'
+        ArrayList<String> roles = new ArrayList<>();
 
-    private String[] getRolesForState(S state) {
-        int[] componentStates = plantStateToComponentStates.get(((Long) state).intValue());
-        assert componentStates != null;
-        return getRolesForComponentStates(componentStates);
-    }
-
-    private String[] getRolesForComponentStates(int[] componentStates) {
-        List<String> roles = new ArrayList<>();
-        for (int i = 0; i < componentStates.length; i++) {
+        for (int i = 0; i < plantComponents.length; i++) {
             CompactState component = plantComponents[i];
-            int state = componentStates[i];
-            roles.addAll(component.getRoles(state)); // TODO NEXT CONTINUE
+            Integer componentFromState = componentStatesFrom == null ? null : componentStatesFrom[i];
+            int componentToState = componentStatesTo[i];
+
+            ArrayList<String> primitiveStatesForComponent = component.getRoles(componentFromState, actionName, componentToState);
+            roles.addAll(primitiveStatesForComponent);
         }
-        return roles.toArray(new String[0]);
+
+        return roles;
+    }
+
+    private Integer castStateToInt(S state) {
+        return state == null ? null : ((Long) state).intValue();
+    }
+
+    private int[] getComponentStatesForTo(Integer fromState, String actionName, int toState) {
+        int[] componentStates;
+
+        // if it's the deadlock state it represents multiple composition states at once
+        // we need the action to know which one to return
+        if(plantStateToComponentStates.containsKey(toState)){
+            componentStates = plantStateToComponentStates.get(toState);
+        } else {
+            SimpleEntry<Integer, String> key = new SimpleEntry<>(fromState, actionName);
+            componentStates = plantStatePlusActionToComponentStates.get(key);
+        }
+        return componentStates;
     }
 
     private String getRanksInfo(S state) {
