@@ -30,6 +30,8 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
     private OrtSession session;
     private HashMap<String, Integer> transitionsRanking;
 
+    private Boolean printFeatures = true;
+
     public MLModelHeuristic(DirectedControllerSynthesisBlocking<State, Action> dcs, String modelPath) throws OrtException {
         ortEnv = null;
         opts = null;
@@ -139,7 +141,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
 
             // call the model
             OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);
-            OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("float_input", inputTensor)).get(0);
+            OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("input", inputTensor)).get(0);
             float[][] res = (float[][])tRes.getValue();
             float predictedRankingFloat = res[0][0];
             // TODO check this, it's mostly because HDist uses integers
@@ -147,8 +149,8 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
             predictedRanking = (int) (predictedRankingFloat * 100000);
 
         } catch (OrtException e) {
-            System.err.println("Error: " + e.getMessage() + "\npredicting ranking for transition " + action.toString()
-                    + " from compostate " + compostate.toString() + " to compostate " + child.toString());
+            System.err.println("Error: " + e.getMessage() + "\npredicting ranking for transition '" + action.toString()
+                    + "' from compostate '" + compostate.toString() + "' to compostate '" + child.toString() + "'");
             e.printStackTrace();
         }
 
@@ -240,6 +242,11 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         ArrayList<Float> encodedAction = encodeAction(action.getAction(), featuresNames);
         features.addAll(encodedAction);
 
+        if (printFeatures){ // print only once
+            System.out.println("Features: " + featuresNames);
+            printFeatures = false;
+        }
+
         return features;
     }
 
@@ -269,15 +276,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
 
         TreeSet<String> keysOrdered = new TreeSet<>(roleCounts.keySet());
 
-        //TODO delete, this is for debugging:
-        // assert the keys are in order
-        List<String> correctOrder = List.of("Crew_Accepted", "Crew_Assigned", "Crew_Crew-Pending", "Crew_Rejected",
-                "Document_Count", "Document_Count-Document", "Document_Rejected", "F_s0", "F_s1");
-        assert keysOrdered.equals(new TreeSet<>(correctOrder));
-
         for (String role : keysOrdered) {
-            if (role.contains("ERROR")) continue; // TODO: the model never sees the ERROR role, is that ok?
-
             featuresNames.add(namePrefix + "__" + role);
             Integer amount = roleCounts.get(role);
             if(amount > 1){
