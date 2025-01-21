@@ -525,6 +525,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private Set<Compostate<State, Action>> findNewGoals() {
         logger.finest("we are gatheringGoals with c: " + loop.toString());
+        statistics.incFindNewGoalsCalls();
 
         Set<Compostate<State, Action>> newGoals = tripleFixPoint(loop, true, false);
         logger.finest("newGoals: " + newGoals.toString());
@@ -547,6 +548,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
     private Set<Compostate<State, Action>> findNewErrors() {
         logger.finer("we are gatheringErrors with loop: " + loop.toString());
+        statistics.incFindNewErrorsCalls();
 
         Set<Compostate<State, Action>> c = new HashSet<>(loop);
         int previous_size = 0;
@@ -650,6 +652,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private void propagateGoal(Set<Compostate<State, Action>> newGoals, Set<Compostate<State, Action>> parent) {
         logger.finest("we are propagatingGoals from: " + newGoals.toString());
+        statistics.incPropagateGoalsCalls();
+
         Set<Compostate<State, Action>> toCheck = new HashSet<>();
         if (parent == null) {
             for (Compostate<State, Action> state : newGoals) {
@@ -709,6 +713,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private void propagateError(Set<Compostate<State, Action>> newErrors, Set<Compostate<State, Action>> parent) {
         logger.finer("we are propagatingErrors from: " + newErrors.toString());
+        statistics.incPropagateErrorsCalls();
+
         Set<Compostate<State, Action>> toCheck = new HashSet<>();
         if(parent == null){
             for (Compostate<State, Action> state : newErrors) {
