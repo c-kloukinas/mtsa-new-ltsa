@@ -1,6 +1,8 @@
 package ltsa.ui;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.AbstractionMode;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DCSWithFeatures;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.FeatureBasedExplorationHeuristic;
 import jargs.gnu.CmdLineParser;
@@ -248,6 +250,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option dummy = cmdParser.addBooleanOption('d', "dummy");
 		Option bfs = cmdParser.addBooleanOption('b', "bfs");
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
+		Option ml_model = cmdParser.addStringOption('x', "ml_model");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
 
@@ -266,6 +269,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean readyValue = (Boolean)cmdParser.getOptionValue(ready);
 		Boolean bfsValue = (Boolean)cmdParser.getOptionValue(bfs);
 		Boolean debuggingValue = (Boolean)cmdParser.getOptionValue(debugging);
+		String ml_modelValue = (String)cmdParser.getOptionValue(ml_model);
 		Boolean guiValue = (Boolean)cmdParser.getOptionValue(gui);
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
@@ -297,6 +301,14 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.BFS;
 			else if (debuggingValue != null && debuggingValue)
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
+
+			// for GR(1) //TODO: clean up the options depending on the synthesis mode (gr1/non-blocking)
+			if (ml_modelValue != null && !ml_modelValue.isEmpty()) {
+				DirectedControllerSynthesisBlocking.mode = AbstractionMode.ML_model;
+				DirectedControllerSynthesisBlocking.ml_modelPath = ml_modelValue.toString();
+				System.out.println("Using ML heuristic with model path: " + DirectedControllerSynthesisBlocking.ml_modelPath);
+			}
+
 			process(fileTxt, controllerValue, outputValue);
 
 			System.exit(0);

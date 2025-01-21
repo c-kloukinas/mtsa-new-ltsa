@@ -32,6 +32,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Indicates the abstraction to use in order to compute the heuristic. */
     public static AbstractionMode mode = AbstractionMode.Ready;
 
+    /** Path to the model used to compute the heuristic if ml_model is selected */
+    public static String ml_modelPath = "src/main/resources/models/BW_model.onnx";
+
     /** List of LTS that compose the environment. Note that the marked ltss are a prefix of the list! */
     public List<LTS<State,Action>> ltss;
 
@@ -207,18 +210,18 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     private void setupHeuristic() {
-        mode = AbstractionMode.Ready;
-        abstraction = mode == AbstractionMode.Monotonic ?
-                new MonotonicAbstraction<>(this.ltss, this.defaultTargets, this.base, this.alphabet)
-                : new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
-//        abstraction = new RankingBasedAbstraction<>(this);
-        String modelPath = "src/main/resources/models/BW_model.onnx";
-        try {
-            abstraction = new MLModelHeuristic<>(this, modelPath);
-        } catch (OrtException e) {
-            System.err.println("Error loading model: " + e.getMessage());
-            abstraction = new DebuggingAbstraction<>();
+        if (mode == AbstractionMode.Monotonic)
+            abstraction = new MonotonicAbstraction<>(this.ltss, this.defaultTargets, this.base, this.alphabet);
+        else if (mode == AbstractionMode.ML_model) {
+            try {
+                abstraction = new MLModelHeuristic<>(this, ml_modelPath);
+            } catch (OrtException e) {
+                System.err.println("Error loading model: " + e.getMessage());
+                abstraction = new DebuggingAbstraction<>();
+            }
         }
+        else
+            abstraction = new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
     }
 
     private void checkGuarantees(){
