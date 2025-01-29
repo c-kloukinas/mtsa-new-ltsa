@@ -437,7 +437,12 @@ public class TranslateToStrix<State, Action> {
 
                 Set<Action> cleanUncontrollable = new HashSet<>();
                 Set<Action> cleanControllable = new HashSet<>();
+                Set<Action> cleanActions = new HashSet<>();
 
+
+                for (Action uAction : lts.getActions()){
+                    cleanActions.add((Action) uAction.toString().replace(".", ""));
+                }
                 for (Action uAction : uncontrollable){
                     cleanUncontrollable.add((Action) uAction.toString().replace(".", ""));
                 }
@@ -448,6 +453,8 @@ public class TranslateToStrix<State, Action> {
                 uncontrollable = cleanUncontrollable;
                 controllable = cleanControllable;
 
+                uncontrollable.retainAll(cleanActions);
+                controllable.retainAll(cleanActions);
                 // VARIABLE L_e
                 l_e_actions.addAll(controllable);
                 l_e_actions.addAll(uncontrollable);
@@ -496,6 +503,16 @@ public class TranslateToStrix<State, Action> {
                 ltsNumber++;
             }
 
+
+            l_e_actions.remove("tau");
+            l_c_actions.remove("tau");
+            l_c_actions.remove("tau?");
+            l_e_actions.remove("tau?");
+
+            l_e_actions.removeIf(s -> s.toString().endsWith("?"));
+            l_c_actions.removeIf(s -> s.toString().endsWith("?"));
+
+
             /**
              *
              * STRIX
@@ -518,7 +535,7 @@ public class TranslateToStrix<State, Action> {
             binaryLabels = binaryRepresentationOfLabels.getFirst();
 
             // controllable label representation
-            Pair<Set<String>, HashMap<Action, String>> controllableBinaryRepresentationOfLabels = getControllableBinaryRepresentationFromLabels((HashSet<Action>) controllable);
+            Pair<Set<String>, HashMap<Action, String>> controllableBinaryRepresentationOfLabels = getControllableBinaryRepresentationFromLabels((HashSet<Action>) l_c_actions);
             controllableLabelToBinary = controllableBinaryRepresentationOfLabels.getSecond();
             binaryControllableLabels = controllableBinaryRepresentationOfLabels.getFirst();
 
@@ -715,7 +732,8 @@ public class TranslateToStrix<State, Action> {
 
             String garLiveness = "";
             for (Formula formG : formulasGar){
-                garLiveness += "(G F (" + getFluentsVariableFromFormula(formG) + ")) & ";
+                if(formG!=Formula.TRUE_FORMULA)
+                    garLiveness += "(G F (" + getFluentsVariableFromFormula(formG) + ")) & ";
             }
             if(!formulasGar.isEmpty()){
                 garLiveness = garLiveness.substring(0, garLiveness.length() - 2);
@@ -954,7 +972,10 @@ public class TranslateToStrix<State, Action> {
                 result += "( G ((X(" +binaryAction+")) & (!" + ((FluentPropositionalVariable) formG).getName().replace(".","").toLowerCase().replace("_","").replace("F","").replace(".","") + ")) -> X(!" + getFluentNameSanitized((FluentPropositionalVariable) formG) + ")" + ") & ";
             }
         }
-        result = result.substring(0, result.length() - 2);
+        if(result.length()>0){ result = result.substring(0, result.length() - 2); } else{
+            return "true";
+        }
+
         return result;
     }
 
@@ -1095,6 +1116,9 @@ public class TranslateToStrix<State, Action> {
         for(Action contAction : l_c_actions){
             String binaryRepAction = labelToBinary.get(contAction);
             String binaryRepControllableAction = controllableLabelToBinary.get(contAction);
+            if(binaryRepAction==null || binaryRepControllableAction==null){
+                System.currentTimeMillis();
+            }
             envRule5 += "(( (X ("+binaryRepAction+")) -> ("+binaryRepControllableAction+"))) & ";
         }
         envRule5 = envRule5.substring(0, envRule5.length() - 2);
@@ -1133,6 +1157,9 @@ public class TranslateToStrix<State, Action> {
                     }
                     for(Action invalidLabel : updatedinvalidTransitionsFromState){
                         String binaryRepLabel = labelToBinary.get(invalidLabel);
+                        if(binaryRepLabel=="null"){
+                            System.currentTimeMillis();
+                        }
                         envRule5 += "G(!((X (" +binaryRepLabel+ ")) & ("+binaryRep+"))) & ";
                     }
                 }
@@ -1517,6 +1544,7 @@ public class TranslateToStrix<State, Action> {
             }
         }
         if(!formulasGar.isEmpty()) {
+            formulasGar.removeIf(f -> f.toString().toLowerCase().replace("_","").replace("F","").equals("true"));
             Iterator<Formula> formIt = formulasGar.iterator();
             inputVariables += formIt.next().toString().toLowerCase().replace("_","").replace("F","").replace(".","") +",";
             while(formIt.hasNext()){

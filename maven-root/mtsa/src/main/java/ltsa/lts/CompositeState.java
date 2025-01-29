@@ -215,7 +215,7 @@ public class CompositeState{
         }
         if (isHeuristic) {
 
-			TransitionSystemDispatcher.hcs(this, output, stats);
+			TransitionSystemDispatcher.CompositionalApproach(this, output, stats);
         	applyHiding();
         }
 		if (isMonolithicDirector) {

@@ -9,9 +9,11 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.Transition;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
+import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
@@ -207,8 +209,17 @@ public class LocalSynt {
 
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
         goal.setPermissive(true);
-        MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
 
+        long startSyntMTSA = System.currentTimeMillis();
+        MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
+        long endSyntMTSA = System.currentTimeMillis();
+        System.err.println("MTSASynt: " + (endSyntMTSA-startSyntMTSA));
+
+
+        /** ONLY FOR EXP: SPECTRA TRANSLATION **/
+        TransitionSystemDispatcher.translateToStrix(compositeState, goal, "filename.strix", output);
+        //TransitionSystemDispatcher.translateToSpectra(compositeState, goal, "filename.spectra", output);
+        /**  ONLY FOR EXP  **/
 
         if(synthesised==null){
             return null;

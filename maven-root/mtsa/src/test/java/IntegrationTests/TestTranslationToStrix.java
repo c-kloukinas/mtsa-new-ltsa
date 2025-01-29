@@ -54,7 +54,7 @@ public class TestTranslationToStrix {
 
 
         CompositeState ltsToTranslate = compiled.continueCompilation("DirectedController");
-        String command = TransitionSystemDispatcher.translateToStrix(ltsToTranslate, ltsFile.getName(), output);
+        String command = TransitionSystemDispatcher.translateToStrix(ltsToTranslate, null, ltsFile.getName(), output);
 
         // Split the command into arguments
         List<String> commandList = Arrays.asList(command.split("\\s+"));

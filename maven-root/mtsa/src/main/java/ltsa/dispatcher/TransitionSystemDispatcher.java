@@ -32,6 +32,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.translate2Spectra.TranslateToStrix;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.translate2Spectra.translate2Spectra;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -57,13 +58,12 @@ import org.apache.commons.collections15.ListUtils;
 import org.apache.commons.lang.Validate;
 import ltsa.lts.LTSOutput;
 
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.util.*;
 import java.util.Map.Entry;
 
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 /**
@@ -854,8 +854,11 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static String translateToStrix(CompositeState compositeState, String filename, final LTSOutput output, Statistics... stats) {
-        ControllerGoal<String> goal = compositeState.goal;
+    public static String translateToStrix(CompositeState compositeState, ControllerGoal<String> goal, String filename, final LTSOutput output, Statistics... stats) {
+
+        if(goal==null){
+            goal = compositeState.goal;
+        }
 
         if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
             output.outln("Marking or liveness requirements (exactly one of them) are required for translation.");
@@ -967,7 +970,7 @@ public class TransitionSystemDispatcher {
         // Create a temporary file in /tmp directory
         File tmpFile = null;
         try {
-            tmpFile = File.createTempFile(filename, ".strix", new File("/tmp/strix"));
+            tmpFile = File.createTempFile(filename, ".strix", new File("/tmp"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -979,7 +982,40 @@ public class TransitionSystemDispatcher {
             throw new RuntimeException(e);
         }
 
-        return "strix -F " + tmpFile + " " + strixVariablesForCommand;
+        String command= "strix -F " + tmpFile + " " + strixVariablesForCommand + " -t info -o hoa -O " + filename + ".hoa";
+        // Split the command into arguments
+        List<String> commandList = Arrays.asList(command.split("\\s+"));
+        ProcessBuilder processBuilder = new ProcessBuilder(commandList);
+
+        // Start the process
+        Process process = null;
+        try {
+            process = processBuilder.start();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        // Capture the output
+        BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+        String line;
+        System.out.println("Output:");
+        while (true) {
+            try {
+                if (!((line = reader.readLine()) != null)) break;
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        // Wait for the process to complete and get the exit value
+        int exitCode = 0;
+        try {
+            exitCode = process.waitFor();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+        System.out.println("Exit Code: " + exitCode);
+        return null;
     }
 
 
@@ -993,6 +1029,145 @@ public class TransitionSystemDispatcher {
         MTS<Long, String> refinesMTS = AutomataToMTSConverter.getInstance().convert(refines);
         return isRefinement(refinesMTS, refines.name, refinedMTS, refined.name, ss, output);
     }
+
+    public static void translateToSpectra(CompositeState compositeState, ControllerGoal<String> goal, String filename, final LTSOutput output, Statistics... stats) {
+
+        if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
+            output.outln("Marking or liveness requirements (exactly one of them) are required for translation.");
+            return;
+        }
+        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+            output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
+            return;
+        }
+
+        // ltss
+        List<LTS<Long, String>> ltss = new ArrayList<>();
+        Set<String> actions = new HashSet<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+            actions.addAll(lts.getActions());
+            ltss.add(lts);
+        }
+
+        // goal (marked or blocking)
+        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+        LTS<Long, String> formulaLTS;
+        HashMap<Integer, Integer> guarantees = new HashMap<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
+        HashMap<Integer, Integer> assumptions = new HashMap<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
+
+        if (!goal.getGuarantees().isEmpty()) { // blocking
+            for (int ai = 0; ai < goal.getAssumptions().size(); ai++) {
+                Formula a = goal.getAssumptions().get(ai);
+                NotFormula notA = new NotFormula(a);
+                formulaLTS = ftm.translate(notA); //states that negate an assumption are winning states
+                ltss.add(formulaLTS);
+                assumptions.put(ai, ltss.size() - 1);
+            }
+            for (int gi = 0; gi < goal.getGuarantees().size(); gi++) {
+                Formula g = goal.getGuarantees().get(gi);
+                formulaLTS = ftm.translate(g);
+                ltss.add(formulaLTS);
+                guarantees.put(gi, ltss.size() - 1);
+            }
+        } else { // non blocking
+            Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
+            for (String action : actions)
+                (goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
+            formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
+            ltss.add(0, formulaLTS);
+        }
+
+        if (!goal.getGuarantees().isEmpty() && goal.getFluents().stream().anyMatch(f -> f.getName().equals("tick_a"))) {
+            //remove potential unwanted "*" actions related to "tick". This is a hack to optimize cases translated from synchronous systems.
+            for (int asm : assumptions.values()) {
+                if (ltss.get(asm).getActions().contains("*")) {
+                    ltss.get(asm).removeAction("*");
+                }
+            }
+            for (int gar : guarantees.values()) {
+                if (ltss.get(gar).getActions().contains("*")) {
+                    ltss.get(gar).removeAction("*");
+                }
+            }
+            output.outln("CAREFUL: when using the \"tick\" action as an event while modeling synchronous" +
+                    "systems, do not use other actions as events, since to optimize \"tick\", other actions" +
+                    "will ignore actions of the plant not in the LTL_property.");
+        }
+
+        Set<String> propertiesActions = new HashSet<>();
+        Set<String> plantActions = new HashSet<>();
+        int plantComponents = compositeState.getMachines().size();
+        for (int ltsindex = 0; ltsindex < ltss.size(); ltsindex++) {
+            if (ltsindex < plantComponents) {
+                plantActions.addAll(ltss.get(ltsindex).getActions());
+            } else {
+                propertiesActions.addAll(ltss.get(ltsindex).getActions());
+            }
+        }
+        plantActions.remove("tau");  //tau represents internal computation, it doesn't matter for these checks
+        propertiesActions.remove("tau");
+
+        if (propertiesActions.contains("*")) {
+            for (int asm : assumptions.values()) {
+                MarkedLTSImpl<Long, String> current = (MarkedLTSImpl<Long, String>) ltss.get(asm);
+                ftm.populateAsterisk(current, plantActions);
+                current.removeAction("*");
+            }
+            for (int gar : guarantees.values()) {
+                MarkedLTSImpl<Long, String> current = (MarkedLTSImpl<Long, String>) ltss.get(gar);
+                ftm.populateAsterisk(current, plantActions);
+                current.removeAction("*");
+            }
+            propertiesActions.remove("*");
+        }
+
+        if (!plantActions.containsAll(propertiesActions)) {
+            output.outln("Assumptions and Guarantees cant include actions that are not permited by the plant");
+            propertiesActions.removeAll(plantActions);
+            output.outln("the actions missing from the plant are: " + propertiesActions.toString());
+            return;
+        }
+
+        /**
+         *
+         * Translate To Strix
+         */
+
+        translate2Spectra<Long, String> translator = new translate2Spectra<>();
+        translator.translate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
+
+        // Creates a file named /tmp/filename.spectra
+
+        long startSpectra = System.currentTimeMillis();
+        String command = "java -jar /home/hernan/Escritorio/gr1-exp/spectra-cli/spectra-cli.jar -i /tmp/filename.spectra -s";
+
+        // Split the command into arguments
+        List<String> commandList = Arrays.asList(command.split("\\s+"));
+        ProcessBuilder processBuilder = new ProcessBuilder(commandList);
+
+        // Start the process
+        Process process = null;
+        try {
+            process = processBuilder.start();
+            // Wait for the process to complete and get the exit value
+            int exitCode = 0;
+            try {
+                exitCode = process.waitFor();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            System.out.println("Exit Code: " + exitCode);
+            long endSpectra = System.currentTimeMillis();
+            System.err.println("SpectraSynt: " + (endSpectra-startSpectra));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+
+    }
+
 
     /**
      * Checks if <code>refines</code> model it's a refinement of refined

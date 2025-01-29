@@ -126,7 +126,7 @@ public class CompositionalApproach<State, Action> {
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2, k);
-            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "maxL");
+            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "minS");
 
             /* Statistics */
 
@@ -183,7 +183,13 @@ public class CompositionalApproach<State, Action> {
                 selfLoopUnc.addAll(translatorControllable.keySet());
                 adaptedGoal.setSelfLoopsUncontrollable(selfLoopUnc);
 
-                CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
+                //CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
+
+                /** ONLY FOR EXP: SPECTRA TRANSLATION **/
+
+                TransitionSystemDispatcher.translateToStrix(composedSubSys, adaptedGoal, "filename.strix", output);
+
+                /**  ONLY FOR EXP  **/
                 statistics.end();
                 System.out.print(statistics.toString() + "\n");
                 return;
@@ -297,7 +303,7 @@ public class CompositionalApproach<State, Action> {
                 machines = inverseRenaming(machines, distinguisher.getValue0(), output);
                 controlled = inverseRenaming(controlled, distinguisher.getValue0(), output);
 
-                machines.add(0, MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
+                machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
                 for(Set<String> renamedLabels : statesToBeFixed.values()){
@@ -310,7 +316,7 @@ public class CompositionalApproach<State, Action> {
             }else{
                 //deterministic reduction
                 // machines.add(localController);
-                machines.add(0, MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
+                machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
                 controlled.add(localController);
             }
             endT = System.currentTimeMillis();

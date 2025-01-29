@@ -478,7 +478,6 @@ public class SyntEquivalence {
 
                     }else {
 
-
                         // i want to check if there is a {label} transition in this state, in that case return NULL
                         /* for(Pair<String, Long> transitionToCheck : result.getTransitions(classIndex, MTS.TransitionType.REQUIRED)){
                             if(transitionToCheck.getFirst().equals(label)){
