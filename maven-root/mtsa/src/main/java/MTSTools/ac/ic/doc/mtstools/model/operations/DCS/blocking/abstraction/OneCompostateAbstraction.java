@@ -5,6 +5,6 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Compostate;
 /**
  * Abstract class for abstractions.
  */
-public interface Abstraction<State, Action> {
+public interface OneCompostateAbstraction<State, Action> {
     void eval(Compostate<State, Action> compostate);
 }

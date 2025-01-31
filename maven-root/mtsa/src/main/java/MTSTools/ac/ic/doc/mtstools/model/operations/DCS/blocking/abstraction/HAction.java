@@ -1,4 +1,7 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
+
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Alphabet;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisGR1;
 
 /**
  * This class serves as a proxy for the Action type argument.
@@ -8,7 +11,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
  */
 public class HAction<Action> implements Comparable<HAction<Action>> {
 
-    private final DirectedControllerSynthesisBlocking<?, Action> directedControllerSynthesisBlocking;
+    private final DirectedControllerSynthesisGR1<?, Action> directedControllerSynthesisGR1;
     /**
      * Hash value for this action.
      */
@@ -18,12 +21,12 @@ public class HAction<Action> implements Comparable<HAction<Action>> {
     /**
      * Constructor for an HAction given a common Action.
      */
-    public HAction(DirectedControllerSynthesisBlocking<?, Action> directedControllerSynthesisBlocking, Alphabet<Action> alphabet, Action action) {
-        this.directedControllerSynthesisBlocking = directedControllerSynthesisBlocking;
+    public HAction(DirectedControllerSynthesisGR1<?, Action> directedControllerSynthesisGR1, Alphabet<Action> alphabet, Action action) {
+        this.directedControllerSynthesisGR1 = directedControllerSynthesisGR1;
         hash = alphabet.actions.size();
         alphabet.actions.add(action);
         alphabet.hactions.add(this);
-        if (directedControllerSynthesisBlocking.controllable.isEmpty() || directedControllerSynthesisBlocking.controllable.contains(action))
+        if (directedControllerSynthesisGR1.controllable.isEmpty() || directedControllerSynthesisGR1.controllable.contains(action))
             alphabet.controlbits.set(hash);
     }
 
@@ -56,7 +59,7 @@ public class HAction<Action> implements Comparable<HAction<Action>> {
      * Indicates whether this action is controllable.
      */
     public boolean isControllable() {
-        return directedControllerSynthesisBlocking.alphabet.controlbits.get(hash);
+        return directedControllerSynthesisGR1.alphabet.controlbits.get(hash);
     }
 
 
@@ -64,7 +67,7 @@ public class HAction<Action> implements Comparable<HAction<Action>> {
      * Returns the Action this HAction proxies.
      */
     public Action getAction() {
-        return directedControllerSynthesisBlocking.alphabet.actions.get(hash);
+        return directedControllerSynthesisGR1.alphabet.actions.get(hash);
     }
 
     /**

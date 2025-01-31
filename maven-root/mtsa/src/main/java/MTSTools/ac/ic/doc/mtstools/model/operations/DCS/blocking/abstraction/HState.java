@@ -2,7 +2,6 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.HAction;
 
 import java.util.List;
 import java.util.Set;

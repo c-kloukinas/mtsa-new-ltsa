@@ -1,7 +1,5 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
 
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.HAction;
-
 /**
  * This class represents a recommended course of action computed by the
  * heuristic procedure.

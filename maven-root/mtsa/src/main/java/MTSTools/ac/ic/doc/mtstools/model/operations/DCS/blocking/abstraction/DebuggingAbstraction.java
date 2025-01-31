@@ -4,7 +4,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.*;
 
 import java.util.Comparator;
 
-public class DebuggingAbstraction<State, Action>  implements Abstraction<State, Action> {
+public class DebuggingAbstraction<State, Action>  implements OneCompostateAbstraction<State, Action> {
     /**
      * This is a mock Abstraction, we only want to make the compostates usable
      * But we dont want to have a good heuristic, we want to order the recommedations as we see fit.

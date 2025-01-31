@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HAction;
 
 import java.util.*;
 

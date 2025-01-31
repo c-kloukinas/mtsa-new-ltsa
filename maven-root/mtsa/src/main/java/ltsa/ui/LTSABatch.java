@@ -1,10 +1,8 @@
 package ltsa.ui;
 
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.AbstractionMode;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DCSWithFeatures;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.FeatureBasedExplorationHeuristic;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
 
@@ -304,9 +302,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 			// for GR(1) //TODO: clean up the options depending on the synthesis mode (gr1/non-blocking)
 			if (ml_modelValue != null && !ml_modelValue.isEmpty()) {
-				DirectedControllerSynthesisBlocking.mode = AbstractionMode.ML_model;
-				DirectedControllerSynthesisBlocking.ml_modelPath = ml_modelValue.toString();
-				System.out.println("Using ML heuristic with model path: " + DirectedControllerSynthesisBlocking.ml_modelPath);
+				DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
+				DirectedControllerSynthesisGR1.ml_modelPath = ml_modelValue.toString();
+				System.out.println("Using ML heuristic with model path: " + DirectedControllerSynthesisGR1.ml_modelPath);
 			}
 
 			process(fileTxt, controllerValue, outputValue);

@@ -10,7 +10,7 @@ import java.util.*;
 /**
  * This class implements the Monotonic Abstraction (MA).
  */
-public class MonotonicAbstraction<State, Action> implements Abstraction<State, Action> {
+public class MonotonicAbstraction<State, Action> implements OneCompostateAbstraction<State, Action> {
 
     private final TransitionSet<State, Action> base;
     private final List<LTS<State, Action>> ltss;
@@ -260,7 +260,7 @@ public class MonotonicAbstraction<State, Action> implements Abstraction<State, A
      */
     private Integer dist(HState<State, Action> source, HAction<Action> label) {
         if (!stateGenerations.containsKey(source) || !actionGenerations.containsKey(label))
-            return DirectedControllerSynthesisBlocking.INF;
+            return DirectedControllerSynthesisGR1.INF;
         return 1 + Math.max(0, actionGenerations.get(label) - stateGenerations.get(source));
     }
 
@@ -269,7 +269,7 @@ public class MonotonicAbstraction<State, Action> implements Abstraction<State, A
      * Returns the minimum distance from the valid transitions from a given state.
      */
     private Integer minDist(HState<State, Action> source, Set<HAction<Action>> labels) {
-        int result = DirectedControllerSynthesisBlocking.INF;
+        int result = DirectedControllerSynthesisGR1.INF;
         for (HAction<Action> action : labels)
             result = Math.min(result, dist(source, action));
         return result;
@@ -280,8 +280,8 @@ public class MonotonicAbstraction<State, Action> implements Abstraction<State, A
      * Adds to distances (maxing at overflows).
      */
     private Integer addDist(Integer d1, Integer d2) {
-        if (d1 == DirectedControllerSynthesisBlocking.INF || d2 == DirectedControllerSynthesisBlocking.INF)
-            return DirectedControllerSynthesisBlocking.INF;
+        if (d1 == DirectedControllerSynthesisGR1.INF || d2 == DirectedControllerSynthesisGR1.INF)
+            return DirectedControllerSynthesisGR1.INF;
         return d1 + d2;
     }
 
@@ -315,8 +315,8 @@ public class MonotonicAbstraction<State, Action> implements Abstraction<State, A
                         manyStepsReachableFromSource.put(destination, manyStepsToDestination = new HashMap<>());
                     }
                     Integer newDist = dist(source, label);
-                    if (newDist != DirectedControllerSynthesisBlocking.INF) { //!!!
-                        DirectedControllerSynthesisBlocking.putmin(manyStepsToDestination, label, newDist);
+                    if (newDist != DirectedControllerSynthesisGR1.INF) { //!!!
+                        DirectedControllerSynthesisGR1.putmin(manyStepsToDestination, label, newDist);
                         oneStepToDestination.add(label);
                         statesPopulated |= lastStates.get(source).add(Pair.create(label, destination));
                     }
@@ -337,7 +337,7 @@ public class MonotonicAbstraction<State, Action> implements Abstraction<State, A
                                 = manyStepsReachableFromSource.computeIfAbsent(target, k -> new HashMap<>());
                         Integer newDist = addDist(distIntermediate, minDist(intermediate,
                                 oneStepReachableStates.get(intermediate).get(target)));
-                        if (newDist != DirectedControllerSynthesisBlocking.INF) { //!!!
+                        if (newDist != DirectedControllerSynthesisGR1.INF) { //!!!
                             Integer current = manyStepsReachableFromSourceToTarget.get(label);
                             if (current == null || current > newDist) {
                                 manyStepsReachableFromSourceToTarget.put(label, newDist);

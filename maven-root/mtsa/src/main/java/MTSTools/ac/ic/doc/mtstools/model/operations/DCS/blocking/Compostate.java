@@ -3,6 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HAction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HEstimate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Ranker;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Recommendation;
@@ -19,7 +20,7 @@ import static org.junit.Assert.assertSame;
  *  the given problem can then be extracted directly from the partial
  *  construction achieved by using these states. */
 public class Compostate<State, Action> implements Comparable<Compostate<State, Action>> {
-    private final DirectedControllerSynthesisBlocking<State, Action> directedControllerSynthesisBlocking;
+    private final DirectedControllerSynthesisGR1<State, Action> directedControllerSynthesisGR1;
     /** States by each LTS in the environment that conform this state. */
     private final List<State> states; // Note: should be a set of lists for non-deterministic LTSs
 
@@ -85,12 +86,12 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
 
 
     /** Constructor for a Composed State. */
-    public Compostate(DirectedControllerSynthesisBlocking<State, Action> directedControllerSynthesisBlocking, List<State> states) {
-        this.directedControllerSynthesisBlocking = directedControllerSynthesisBlocking;
+    public Compostate(DirectedControllerSynthesisGR1<State, Action> directedControllerSynthesisGR1, List<State> states) {
+        this.directedControllerSynthesisGR1 = directedControllerSynthesisGR1;
         this.states = states;
         this.status = Status.NONE;
-        this.distance = DirectedControllerSynthesisBlocking.INF;
-        this.depth = DirectedControllerSynthesisBlocking.INF;
+        this.distance = DirectedControllerSynthesisGR1.INF;
+        this.depth = DirectedControllerSynthesisGR1.INF;
         this.live = false;
         this.inOpen = false;
         this.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
@@ -101,24 +102,24 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         this.loopID = -1;
         this.bestDistToWinLoop = -1;
         this.markedByGuarantee = new HashSet<>();
-        for(Map.Entry<Integer, Integer> entry : directedControllerSynthesisBlocking.guarantees.entrySet()) {
+        for(Map.Entry<Integer, Integer> entry : directedControllerSynthesisGR1.guarantees.entrySet()) {
             int gNumber = entry.getKey();
             int gIndex = entry.getValue();
 
-            if (directedControllerSynthesisBlocking.defaultTargets.get(gIndex).contains(states.get(gIndex))) {
+            if (directedControllerSynthesisGR1.defaultTargets.get(gIndex).contains(states.get(gIndex))) {
                 markedByGuarantee.add(gNumber);
-                directedControllerSynthesisBlocking.composByGuarantee.get(gNumber).add(this);
+                directedControllerSynthesisGR1.composByGuarantee.get(gNumber).add(this);
             }
         }
 
         this.markedByAssumption = new HashSet<>();
-        for(Map.Entry<Integer, Integer> entry : directedControllerSynthesisBlocking.assumptions.entrySet()) {
+        for(Map.Entry<Integer, Integer> entry : directedControllerSynthesisGR1.assumptions.entrySet()) {
             int aNumber = entry.getKey();
             int aIndex = entry.getValue();
 
-            if (directedControllerSynthesisBlocking.defaultTargets.get(aIndex).contains(states.get(aIndex))) {
+            if (directedControllerSynthesisGR1.defaultTargets.get(aIndex).contains(states.get(aIndex))) {
                 markedByAssumption.add(aNumber);
-                directedControllerSynthesisBlocking.notComposByAssumption.get(aNumber).add(this);
+                directedControllerSynthesisGR1.notComposByAssumption.get(aNumber).add(this);
             }
         }
 
@@ -199,11 +200,11 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     public void addTargets(Compostate<State, Action> compostate) {
         List<State> states = compostate.getStates();
         if (targets.isEmpty()) {
-            targets = new ArrayList<>(directedControllerSynthesisBlocking.ltssSize);
-            for (int lts = 0; lts < directedControllerSynthesisBlocking.ltssSize; ++lts)
+            targets = new ArrayList<>(directedControllerSynthesisGR1.ltssSize);
+            for (int lts = 0; lts < directedControllerSynthesisGR1.ltssSize; ++lts)
                 targets.add(new HashSet<>());
         }
-        for (int lts = 0; lts < directedControllerSynthesisBlocking.ltssSize; ++lts)
+        for (int lts = 0; lts < directedControllerSynthesisGR1.ltssSize; ++lts)
             targets.get(lts).add(states.get(lts));
     }
 
@@ -375,7 +376,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         live = true;
         if (!inOpen) {
             if (inOpen = !hasStatusChild(Status.NONE)) {
-                result = directedControllerSynthesisBlocking.open.add(this);
+                result = directedControllerSynthesisGR1.open.add(this);
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
                 for (Pair<HAction<Action>, Compostate<State, Action>> transition : getExploredChildren()) {
                     Compostate<State, Action> child = transition.getSecond();
@@ -385,7 +386,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
                     }
                 }
                 if (inOpen = (!result || isControlled()))
-                    result = directedControllerSynthesisBlocking.open.add(this);
+                    result = directedControllerSynthesisGR1.open.add(this);
             }
         }
         return result;
@@ -412,29 +413,29 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Initializes the set of actions enabled from this composed state. */
     private Set<HAction<Action>> buildTransitions() { // Note: here I can code the wia and ia behavior for non-deterministic ltss
         Set<HAction<Action>> result = new HashSet<>();
-        if (directedControllerSynthesisBlocking.facilitators == null) {
+        if (directedControllerSynthesisGR1.facilitators == null) {
             for (int i = 0; i < states.size(); ++i) {
-                for (Pair<Action,State> transition : directedControllerSynthesisBlocking.ltss.get(i).getTransitions(states.get(i))) {
-                    HAction<Action> action = directedControllerSynthesisBlocking.alphabet.getHAction(transition.getFirst());
-                    directedControllerSynthesisBlocking.allowed.add(i, action);
+                for (Pair<Action,State> transition : directedControllerSynthesisGR1.ltss.get(i).getTransitions(states.get(i))) {
+                    HAction<Action> action = directedControllerSynthesisGR1.alphabet.getHAction(transition.getFirst());
+                    directedControllerSynthesisGR1.allowed.add(i, action);
                 }
             }
         } else {
             for (int i = 0; i < states.size(); ++i)
-                if (!directedControllerSynthesisBlocking.facilitators.get(i).equals(states.get(i)))
-                    for (Pair<Action,State> transition : directedControllerSynthesisBlocking.ltss.get(i).getTransitions(directedControllerSynthesisBlocking.facilitators.get(i))) {
-                        HAction<Action> action = directedControllerSynthesisBlocking.alphabet.getHAction(transition.getFirst());
-                        directedControllerSynthesisBlocking.allowed.remove(i, action); // remove old non-shared facilitators transitions
+                if (!directedControllerSynthesisGR1.facilitators.get(i).equals(states.get(i)))
+                    for (Pair<Action,State> transition : directedControllerSynthesisGR1.ltss.get(i).getTransitions(directedControllerSynthesisGR1.facilitators.get(i))) {
+                        HAction<Action> action = directedControllerSynthesisGR1.alphabet.getHAction(transition.getFirst());
+                        directedControllerSynthesisGR1.allowed.remove(i, action); // remove old non-shared facilitators transitions
                     }
             for (int i = 0; i < states.size(); ++i)
-                if (!directedControllerSynthesisBlocking.facilitators.get(i).equals(states.get(i)))
-                    for (Pair<Action,State> transition : directedControllerSynthesisBlocking.ltss.get(i).getTransitions(states.get(i))) {
-                        HAction<Action> action = directedControllerSynthesisBlocking.alphabet.getHAction(transition.getFirst());
-                        directedControllerSynthesisBlocking.allowed.add(i, action); // add new non-shared facilitators transitions
+                if (!directedControllerSynthesisGR1.facilitators.get(i).equals(states.get(i)))
+                    for (Pair<Action,State> transition : directedControllerSynthesisGR1.ltss.get(i).getTransitions(states.get(i))) {
+                        HAction<Action> action = directedControllerSynthesisGR1.alphabet.getHAction(transition.getFirst());
+                        directedControllerSynthesisGR1.allowed.add(i, action); // add new non-shared facilitators transitions
                     }
         }
-        result.addAll(directedControllerSynthesisBlocking.allowed.getEnabled());
-        directedControllerSynthesisBlocking.facilitators = states;
+        result.addAll(directedControllerSynthesisGR1.allowed.getEnabled());
+        directedControllerSynthesisGR1.facilitators = states;
 
         //this removes mixed compostates, if there are uncontrollable transitions we ignore controllable ones
         boolean hasU = false;
@@ -488,7 +489,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
 
     /** Returns the distance to the goal of a child of this compostate following a given action. */
     public int getChildDistance(HAction<Action> action) {
-        int result = DirectedControllerSynthesisBlocking.UNDEF; // exploredChildren should never be empty or null
+        int result = DirectedControllerSynthesisGR1.UNDEF; // exploredChildren should never be empty or null
         for (Compostate<State, Action> compostate : exploredChildren.getImage(action)) { // Note: maximum of non-deterministic exploredChildren
             if (result < compostate.getDistance())
                 result = compostate.getDistance();
@@ -533,7 +534,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         /** Indicates whether the procedure consider a non-blocking requirement (by default we consider a stronger goal). */
         boolean nonblocking = false;
         if (!nonblocking) // this is a quick fix to allow reopening weak states marked as errors
-            directedControllerSynthesisBlocking.compostates.remove(states);
+            directedControllerSynthesisGR1.compostates.remove(states);
     }
 
 

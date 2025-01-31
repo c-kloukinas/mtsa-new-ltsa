@@ -10,7 +10,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.*;
 import java.util.*;
 
 /** This class implements the Ready Abstraction (RA). */
-public class ReadyAbstraction<State, Action> implements Abstraction<State, Action> {
+public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction<State, Action> {
 
     /** Set of vertices in the RA graph. */
     private Set<HAction<Action>> vertices;
@@ -168,7 +168,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
                 State t = transitions.getSecond();
                 if (t.equals(-1L))
                     continue;
-                int mt = 2, dt = DirectedControllerSynthesisBlocking.INF;
+                int mt = 2, dt = DirectedControllerSynthesisGR1.INF;
                 if (markedStates.contains(t)) {
                     mt = targetStates.contains(t) ? 0 : 1;
                     dt = 1;
@@ -208,7 +208,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
                     HDist tDist = estimates.get(t).get(lts);
                     HDist lDist = estimates.get(l).get(lts);
                     Integer dl = addDist(tDist.getSecond(), dtl);
-                    HDist newlDist = dl == DirectedControllerSynthesisBlocking.INF ? HDist.chasm : getHDist(tDist.getFirst(), dl);
+                    HDist newlDist = dl == DirectedControllerSynthesisGR1.INF ? HDist.chasm : getHDist(tDist.getFirst(), dl);
                     if (newlDist.compareTo(lDist) < 0) {
                         estimates.get(l).set(lts, newlDist);
                         fresh.add(l);
@@ -248,14 +248,14 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
             if (s.contains(l)) {
                 Map<HAction<Action>, Integer> actionFromSourceToTarget = manyStepsReachableActions.get(s).get(t);
                 Integer dl = actionFromSourceToTarget == null ? null : actionFromSourceToTarget.get(l);
-                dl = dl == null ? DirectedControllerSynthesisBlocking.INF : dl - 1;
+                dl = dl == null ? DirectedControllerSynthesisGR1.INF : dl - 1;
                 if (dl > result)
                     result = dl;
             } else {
                 score = 1;
             }
         }
-        if (result != DirectedControllerSynthesisBlocking.INF)
+        if (result != DirectedControllerSynthesisGR1.INF)
             result += score;
         gapCache.get(l).put(t, result);
         return result;
@@ -264,7 +264,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
 
     /** Adds to distances (maxing at overflows). */
     private Integer addDist(Integer d1, Integer d2) {
-        return (d1 == DirectedControllerSynthesisBlocking.INF || d2 == DirectedControllerSynthesisBlocking.INF) ? DirectedControllerSynthesisBlocking.INF : d1 + d2;
+        return (d1 == DirectedControllerSynthesisGR1.INF || d2 == DirectedControllerSynthesisGR1.INF) ? DirectedControllerSynthesisGR1.INF : d1 + d2;
     }
 
 

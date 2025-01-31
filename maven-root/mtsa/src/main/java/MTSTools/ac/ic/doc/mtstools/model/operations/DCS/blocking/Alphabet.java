@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HAction;
 
 import java.util.*;
 
@@ -36,7 +37,7 @@ public class Alphabet<Action> implements Iterable<HAction<Action>> {
     /**
      * Constructor for the Alphabet.
      */
-    public <State> Alphabet(DirectedControllerSynthesisBlocking<State, Action> directedControllerSynthesisBlocking, List<LTS<State, Action>> ltss) {
+    public <State> Alphabet(DirectedControllerSynthesisGR1<State, Action> directedControllerSynthesisGR1, List<LTS<State, Action>> ltss) {
         actions = new ArrayList<>();
         hactions = new ArrayList<>();
         codes = new HashMap<>();
@@ -51,7 +52,7 @@ public class Alphabet<Action> implements Iterable<HAction<Action>> {
         for (Action label : labels) {
             HAction<Action> code = codes.get(label);
             if (code == null) {
-                HAction<Action> value = new HAction<>(directedControllerSynthesisBlocking, this, label);
+                HAction<Action> value = new HAction<>(directedControllerSynthesisGR1, this, label);
                 codes.put(label, value);
             }
         }

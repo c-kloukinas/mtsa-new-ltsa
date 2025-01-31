@@ -6,8 +6,7 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Compostate;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.HAction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisGR1;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
@@ -19,8 +18,8 @@ import ltsa.lts.CompactState;
 
 import java.util.*;
 
-public class MLModelHeuristic<State, Action> implements Abstraction<State, Action> {
-    private final DirectedControllerSynthesisBlocking<State, Action> dcs;
+public class MLModelHeuristic<State, Action> implements OneCompostateAbstraction<State, Action> {
+    private final DirectedControllerSynthesisGR1<State, Action> dcs;
     private final List<LTSAdapter<State, Action>> ltssAdapters;
     private final List<String> rolesEncoder;
     private final List<String> actionEncoder;
@@ -32,7 +31,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
 
     private Boolean printFeatures = true;
 
-    public MLModelHeuristic(DirectedControllerSynthesisBlocking<State, Action> dcs, String modelPath) throws OrtException {
+    public MLModelHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) throws OrtException {
         ortEnv = null;
         opts = null;
         session = null;
@@ -80,7 +79,7 @@ public class MLModelHeuristic<State, Action> implements Abstraction<State, Actio
         for (LTSAdapter<State, Action> lts : ltssAdapters) {
             for (Action action : lts.getActions()) {
                 String abstractAction = removeIndexFrom(action.toString());
-                if (abstractAction.equals("tau")) continue; // TODO NEXT add tau to the FeatureCalculator so it appears in the train data
+                if (abstractAction.equals("tau")) continue; // TODO add tau to the FeatureCalculator so it appears in the train data
                 allActions.add(abstractAction);
             }
         }

@@ -21,7 +21,7 @@ import java.util.logging.Logger;
 
 /** This class contains the logic to synthesize a controller for
  *  a deterministic environment using an informed search procedure. */
-public class DirectedControllerSynthesisBlocking<State, Action> extends DirectedControllerSynthesis<State, Action> {
+public class DirectedControllerSynthesisGR1<State, Action> extends DirectedControllerSynthesis<State, Action> {
 
     /** Constant used to represent an infinite distance to the goal. */
     public static final int INF = Integer.MAX_VALUE;
@@ -57,7 +57,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     public List<State> facilitators;
 
     /** Abstraction used to rank the transitions from a state. */
-    private Abstraction<State, Action> abstraction;
+    private OneCompostateAbstraction<State, Action> abstraction;
 
     /** Queue of open states, the most promising state should be expanded first. */
     public Queue<Compostate<State, Action>> open;
@@ -108,7 +108,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private final Statistics statistics = new Statistics();
 
     /** Logger */
-    private final Logger logger = Logger.getLogger(DirectedControllerSynthesisBlocking.class.getName());
+    private final Logger logger = Logger.getLogger(DirectedControllerSynthesisGR1.class.getName());
 
 
     /** This method starts the directed synthesis of a controller.
