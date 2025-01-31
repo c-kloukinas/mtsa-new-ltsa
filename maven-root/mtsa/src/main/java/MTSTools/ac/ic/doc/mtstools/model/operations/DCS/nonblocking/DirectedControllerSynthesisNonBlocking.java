@@ -259,7 +259,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         heuristic.notifyExpandingState(state, action, child);
 
-        open(state, action, child);
+        explore(state, action, child);
 
         child.setExpanded();
 
@@ -299,7 +299,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  If the child to "open" is a goal (or closes a loop over a marked state)
      *  it propagates the goal through the ancestors. If the child is an error
      *  (or closes a loop over non-marked states) it propagates an error. */
-    private void open(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
+    private void explore(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
         assert isNone(parent);  //the parent should be NONE, otherwise exploring is useless
         //System.err.printLn("opening from " + parent.toString() + " using " + action.toString() + " to " + child.toString());
 

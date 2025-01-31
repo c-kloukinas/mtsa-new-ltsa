@@ -1,8 +1,6 @@
 package IntegrationTests;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
-import java.util.Arrays;
-import java.util.Vector;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
@@ -20,14 +18,14 @@ import static org.junit.Assert.*;
 import static org.junit.Assert.fail;
 
 @RunWith(Parameterized.class)
-public class TestBlockingDCS {
+public class TestGR1DCS {
 
     private static final String[] RESOURCE_FOLDERS = {"Blocking/ControllableFSPs","Blocking/NoControllableFSPs"};
     private static final String FSP_NAME = "DirectedController";
     private File ltsFile;
 
 
-    public TestBlockingDCS(File getFile) {
+    public TestGR1DCS(File getFile) {
         ltsFile = getFile;
 
     }

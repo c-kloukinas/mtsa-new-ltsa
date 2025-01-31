@@ -15,6 +15,7 @@ public class MonotonicAbstraction<State, Action> implements OneCompostateAbstrac
     private final TransitionSet<State, Action> base;
     private final List<LTS<State, Action>> ltss;
     private final Alphabet<Action> alphabet;
+    private DirectedControllerSynthesisGR1<State, Action> dcs;
     /**
      * Set of enabled events (ready in each LTS).
      */
@@ -92,6 +93,11 @@ public class MonotonicAbstraction<State, Action> implements OneCompostateAbstrac
         this.base = base;
         this.ltss = ltss;
         this.alphabet = alphabet;
+    }
+
+    public MonotonicAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs) {
+        this(dcs.ltss, dcs.defaultTargets, dcs.base, dcs.alphabet);
+        this.dcs = dcs;
     }
 
 

@@ -46,13 +46,13 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     public Recommendation<Action> recommendation;
 
     /** Indicates whether the state is actively being used. */
-    private boolean live;
+    boolean live;
 
     /** Indicates whether the state is in the open queue. */
     public boolean inOpen;
 
     /** Indicates whether the state is controlled or not. */
-    private boolean controlled;
+    boolean controlled;
 
     /** Indicates what guarantees the compostate fulfills */
     public final Set<Integer> markedByGuarantee;
@@ -79,7 +79,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     private final Set<HAction<Action>> transitions;
 
     /** Stores target states (i.e., already visited marked states) to reach from this state. */
-    private List<Set<State>> targets = emptyList();
+    List<Set<State>> targets = emptyList();
 
     private boolean hasGoalChild = false;
     private boolean hasErrorChild = false;
@@ -368,31 +368,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         return result;
     }
 
-
-    /** Adds this state to the open queue (reopening it if was previously closed). */
-    public boolean open() {
-        assertSame("reopening compostate " + toString() + " with status != NONE", status, Status.NONE);
-        boolean result = false;
-        live = true;
-        if (!inOpen) {
-            if (inOpen = !hasStatusChild(Status.NONE)) {
-                result = directedControllerSynthesisGR1.open.add(this);
-            } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
-                for (Pair<HAction<Action>, Compostate<State, Action>> transition : getExploredChildren()) {
-                    Compostate<State, Action> child = transition.getSecond();
-                    if (child.isStatus(Status.NONE) && child.hasValidRecommendation()){
-                        if (!child.isLive())// || (!child.inOpen && !transition.getFirst().isControllable()))
-                            result |= child.open();
-                    }
-                }
-                if (inOpen = (!result || isControlled()))
-                    result = directedControllerSynthesisGR1.open.add(this);
-            }
-        }
-        return result;
-    }
-
-
     /** Closes this state to avoid further exploration. */
     public void close() {
         live = false;
@@ -544,4 +519,14 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         return states.toString();
     }
 
+    public HEstimate getEstimate() {
+        return estimate;
+    }
+
+    /**
+     * Peek the next recommendation, without advancing the iterator.
+     */
+    public Recommendation<Action> peekRecommendation() {
+        return recommendation;
+    }
 }

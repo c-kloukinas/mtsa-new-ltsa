@@ -93,6 +93,37 @@ public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction
         init();
     }
 
+    static public class CompostateRanker<State, Action> implements Comparator<Compostate<State, Action>> {
+
+        @Override
+        public int compare(Compostate<State, Action> c1, Compostate<State, Action> c2) {
+            Recommendation<Action> r1 = c1.peekRecommendation();
+            Recommendation<Action> r2 = c2.peekRecommendation();
+
+            // FIXME: parece que pueden quedar compostates con recom en null. Hay que
+            // investigar.
+            if (r1 == null)
+                return 1;
+            if (r2 == null)
+                return -1;
+
+            // Uncontrollables have higher priority
+            int controllable1 = r1.getAction().isControllable() ? 1 : 0;
+            int controllable2 = r2.getAction().isControllable() ? 1 : 0;
+            int result = controllable1 - controllable2;
+
+            // If equal controllability, compare their first recommendation
+            if (result == 0)
+                result = controllable1 == 1 ? r1.compareTo(r2) : r2.compareTo(r1);
+
+            // Depth is the tiebreaker
+            if (result == 0)
+                result = c1.getDepth() - c2.getDepth();
+
+            return result;
+        }
+    }
+
 
     /** Initializes the RA precomputing tables. */
     private void init() {
