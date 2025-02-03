@@ -128,10 +128,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         return !state.hasValidRecommendation();
     }
 
-    public boolean hasUncontrollableUnexplored(Compostate<State, Action> state) {
-        return state.recommendation != null && !state.recommendation.getAction().isControllable();
-    }
-
     public void initialize(Compostate<State, Action> state) {
         state.live = false;
         state.inOpen = false;

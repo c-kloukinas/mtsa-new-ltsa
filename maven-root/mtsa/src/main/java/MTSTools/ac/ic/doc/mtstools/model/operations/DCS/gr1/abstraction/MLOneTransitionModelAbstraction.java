@@ -18,7 +18,7 @@ import ltsa.lts.CompactState;
 
 import java.util.*;
 
-public class MLModelHeuristic<State, Action> implements OneCompostateAbstraction<State, Action> {
+public class MLOneTransitionModelAbstraction<State, Action> implements OneCompostateAbstraction<State, Action> {
     private final DirectedControllerSynthesisGR1<State, Action> dcs;
     private final List<LTSAdapter<State, Action>> ltssAdapters;
     private final List<String> rolesEncoder;
@@ -31,7 +31,7 @@ public class MLModelHeuristic<State, Action> implements OneCompostateAbstraction
 
     private Boolean printFeatures = true;
 
-    public MLModelHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) throws OrtException {
+    public MLOneTransitionModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) throws OrtException {
         ortEnv = null;
         opts = null;
         session = null;
