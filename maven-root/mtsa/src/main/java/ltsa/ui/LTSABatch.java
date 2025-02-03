@@ -1,8 +1,8 @@
 package ltsa.ui;
 
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisGR1;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.AbstractionMode;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.AbstractionMode;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
 

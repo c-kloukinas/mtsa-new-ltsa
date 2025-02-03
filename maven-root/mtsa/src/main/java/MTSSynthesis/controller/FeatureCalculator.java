@@ -70,6 +70,11 @@ public class FeatureCalculator<S, A> {
         String actionName = action.toString();
         Integer childInt = castStateToInt(child);
 
+        if(stateInt == null || childInt == null || plantStateToComponentStates == null){
+            // TODO check WHEN this happens and fix
+            return new ArrayList<>();
+        }
+
         int[] componentStatesFrom = plantStateToComponentStates.get(stateInt);
         int[] componentStatesTo = getComponentStatesForTo(stateInt, actionName, childInt);
 

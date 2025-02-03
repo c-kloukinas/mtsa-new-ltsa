@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1;
 
 import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -6,7 +6,7 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.*;
 
 import java.util.*;
 

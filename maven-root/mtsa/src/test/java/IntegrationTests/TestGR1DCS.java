@@ -20,7 +20,7 @@ import static org.junit.Assert.fail;
 @RunWith(Parameterized.class)
 public class TestGR1DCS {
 
-    private static final String[] RESOURCE_FOLDERS = {"Blocking/ControllableFSPs","Blocking/NoControllableFSPs"};
+    private static final String[] RESOURCE_FOLDERS = {"DCSGR1/ControllableFSPs", "DCSGR1/NoControllableFSPs"};
     private static final String FSP_NAME = "DirectedController";
     private File ltsFile;
 

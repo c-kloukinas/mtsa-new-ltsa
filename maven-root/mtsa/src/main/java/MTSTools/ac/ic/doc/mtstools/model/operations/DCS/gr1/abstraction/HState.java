@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;

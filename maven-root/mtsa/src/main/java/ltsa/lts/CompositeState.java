@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Vector;
 
 import MTSSynthesis.controller.model.ControllerGoal;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
 public class CompositeState{

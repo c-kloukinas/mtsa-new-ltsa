@@ -252,14 +252,16 @@ public class Analyser implements Animator, Automata {
         int ret = newState_compose();
 
         // information for ROLES feature for ML  # TODO refactor
-        HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates;
-        HashMap<Integer, int[]> stateToComponentStates;
-        CompactState[] components;
+        HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates = null;
+        HashMap<Integer, int[]> stateToComponentStates = null;
+        CompactState[] components = null;
         if (explorerContext.statePlusActionToComponentStates == null || explorerContext.statePlusActionToComponentStates.isEmpty()) {
             //it's a composition of one machine (entire Plant), the info is lost we need to recover it from the Plant
-            stateToComponentStates = cs.env.stateToComponentStates;
-            statePlusActionToComponentStates = cs.env.statePlusActionToComponentStates;
-            components = cs.env.components;
+            if(cs != null && cs.env!=null){ // TODO see WHEN they are null and fix
+                stateToComponentStates = cs.env.stateToComponentStates;
+                statePlusActionToComponentStates = cs.env.statePlusActionToComponentStates;
+                components = cs.env.components;
+            }
         } else {
             stateToComponentStates = explorerContext.stateToComponentStates;
             statePlusActionToComponentStates = explorerContext.statePlusActionToComponentStates;

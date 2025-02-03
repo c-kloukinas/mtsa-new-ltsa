@@ -1,7 +1,7 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Alphabet;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisGR1;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Alphabet;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 
 /**
  * This class serves as a proxy for the Action type argument.

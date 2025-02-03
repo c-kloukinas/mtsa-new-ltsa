@@ -1,12 +1,12 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HAction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HEstimate;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Ranker;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Recommendation;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.HAction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.HEstimate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.Ranker;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.Recommendation;
 
 import java.util.*;
 

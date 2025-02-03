@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 /**
  * This enum lists the available abstractions.
