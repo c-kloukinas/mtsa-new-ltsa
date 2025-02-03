@@ -135,7 +135,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     public void initialize(Compostate<State, Action> state) {
         state.live = false;
         state.inOpen = false;
-        state.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
         state.targets = emptyList();
     }
 }

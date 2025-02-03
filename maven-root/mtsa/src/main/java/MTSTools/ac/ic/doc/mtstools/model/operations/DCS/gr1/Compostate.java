@@ -94,7 +94,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         this.depth = DirectedControllerSynthesisGR1.INF;
         this.live = false;
         this.inOpen = false;
-        this.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
         this.exploredChildren = new BinaryRelationImpl<>();
         this.childrenExploredThroughUncontrollable = new HashSet<>();
         this.childrenExploredThroughControllable = new HashSet<>();
@@ -262,25 +261,11 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     }
 
 
-    /** Adds a new recommendation to this state and returns whether an
-     *  error action has been introduced (no other recommendations should
-     *  be added after an error is detected).
+    /** Adds a new recommendation to this state
      *  Recommendations should not be added after they have been sorted and
      *  with an iterator in use. */
-    public boolean addRecommendation(HAction<Action> action, HEstimate estimate) {
-        boolean uncontrollableAction = !action.isControllable();
-        if (controlled) { // may not work with lists of recommendations
-            if (uncontrollableAction)
-                controlled = false;
-        }
-        if (!estimate.isConflict()) // update recommendation
-            recommendations.add(new Recommendation(action, estimate));
-        boolean error = uncontrollableAction && estimate.isConflict();
-        if (error){// an uncontrollable state with at least one INF estimate is an automatic error
-            recommendations.clear();
-            this.setStatus(Status.ERROR);
-        }
-        return error;
+    public void addRecommendation(HAction<Action> action, HEstimate estimate) {
+        recommendations.add(new Recommendation<>(action, estimate));
     }
 
 
@@ -412,14 +397,24 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         result.addAll(directedControllerSynthesisGR1.allowed.getEnabled());
         directedControllerSynthesisGR1.facilitators = states;
 
-        //this removes mixed compostates, if there are uncontrollable transitions we ignore controllable ones
-        boolean hasU = false;
+        boolean hasUncontrollableActions = false;
         for(HAction<Action> ha : result){
-            if (!ha.isControllable()) hasU = true;
+            if (!ha.isControllable()){
+                hasUncontrollableActions = true;
+                break;
+            }
         }
-        if(hasU){
-            result.removeIf(HAction::isControllable);
-        }
+        controlled = !hasUncontrollableActions;
+
+        //this removes mixed compostates, if there are uncontrollable transitions we ignore controllable ones
+        // TODO ^ WHY?!
+//        boolean hasU = false;
+//        for(HAction<Action> ha : result){
+//            if (!ha.isControllable()) hasU = true;
+//        }
+//        if(hasU){
+//            result.removeIf(HAction::isControllable);
+//        }
         return result;
     }
 

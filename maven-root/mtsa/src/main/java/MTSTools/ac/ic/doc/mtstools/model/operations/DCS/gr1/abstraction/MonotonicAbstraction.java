@@ -253,8 +253,7 @@ public class MonotonicAbstraction<State, Action> implements OneCompostateAbstrac
         for (HAction<Action> action : compostate.getTransitions()) {
             HEstimate estimate = estimates.get(action);
             estimate.reduceMax();
-            if (compostate.addRecommendation(action, estimate))
-                break;
+            compostate.addRecommendation(action, estimate);
         }
         compostate.rankRecommendations();
         compostate.initRecommendations();

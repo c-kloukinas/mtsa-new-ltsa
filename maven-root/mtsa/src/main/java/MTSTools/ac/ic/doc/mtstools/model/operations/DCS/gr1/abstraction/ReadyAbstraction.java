@@ -346,34 +346,22 @@ public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction
     @SuppressWarnings("unchecked")
     private void extractRecommendations(Compostate<State, Action> compostate) {
         compostate.setupRecommendations();
+        // TODO: maybe move this 'explored' to a method in compostate
+        // TODO: optimizable, tener las exploradas precomputadas en el compostate
+        HashSet<HAction<Action>> explored = new HashSet<>();
+        for (Pair<HAction<Action>, Compostate<State, Action>> transition : compostate.getExploredChildren()) {
+            HAction<Action> action = transition.getFirst();
+            explored.add(action);
+        }
         for (HAction<Action> action : compostate.getTransitions()) {
+            if (explored.contains(action)) {
+                continue;
+            }
             HEstimate estimate = estimates.get(action);
             estimate.sortDescending();
-            if (compostate.addRecommendation(action, estimate))
-                break;
+            compostate.addRecommendation(action, estimate);
         }
-        Recommendation<Action> first = compostate.rankRecommendations();
-        if (first != null && !first.getEstimate().isConflict()) {
-            HEstimate ef = (HEstimate)first.getEstimate().clone();
-            HAction<Action> af = first.getAction();
-            for (int i = 0; i < compostate.recommendations.size(); ++i) {
-                Recommendation<Action> ri = compostate.recommendations.get(i);
-                HEstimate ei = ri.getEstimate();
-                if (!af.isControllable() && ri.getAction().isControllable()) {
-                    first = ri;
-                    ef = (HEstimate)first.getEstimate().clone();
-                    af = first.getAction();
-                }
-                if (!ri.getAction().isControllable())
-                    ei.values.add(0, getHDist(0,0));
-                else if (ei.equals(ef))
-                    ei.values.add(0, getHDist(0,1));
-                else if (!ei.isConflict())
-                    ei.values.add(0, getHDist(0,2));
-                else
-                    ei.values.add(0, HDist.chasm);
-            }
-        }
+        compostate.rankRecommendations();
         compostate.initRecommendations();
     }
 

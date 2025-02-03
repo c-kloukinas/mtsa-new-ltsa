@@ -138,8 +138,11 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         //Sets the minimum level required for messages to be logged
         // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
         // we use fine/finer/finest to log exploration info
-        logger.setLevel(Level.WARNING);
-        handler.setLevel(Level.WARNING);
+//        logger.setLevel(Level.WARNING);
+//        handler.setLevel(Level.WARNING);
+//
+        logger.setLevel(Level.FINEST);
+        handler.setLevel(Level.FINEST);
 
         //
         this.ltss = ltss;
@@ -368,7 +371,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
                          Compostate<State, Action> child) {
         assert(!isError(parent) && !isGoal(parent));  //the parent should be NONE, otherwise exploring is useless
         logger.fine(parent.toString() + " -> " + action.toString() + " -> " + child.toString());
-        if (isError(child) ){
+        if (isError(child)) {
             propagateError(newHashSet(child), newHashSet(parent));
 
         } else if (isGoal(child) ){
