@@ -181,7 +181,6 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         stratY = new HashMap<>();
         stratX = new HashMap<>();
 
-        // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         setupHeuristic();
 
         open = new PriorityQueue<>();
@@ -190,7 +189,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         heuristic.setInitialState(initial);
 
         while(heuristic.somethingLeftToExplore() && initial.isStatus(Status.NONE)) {
-            Pair<Compostate<State, Action>, HAction<Action>> next = heuristic.getNextAction();
+            Pair<Compostate<State, Action>, HAction<Action>> next = heuristic.getNextStep();
 
             expand(next.getFirst(), next.getSecond());
         }
@@ -211,11 +210,13 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     }
 
     private void setupHeuristic() {
-//        if (mode == AbstractionMode.ML_model){
-//            heuristic = new MLModelHeuristic<>(this, ml_modelPath);
-//        } else {
+        // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
+//        mode = AbstractionMode.ML_model;
+        if (mode == AbstractionMode.ML_model){
+            heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath);
+        } else {
             heuristic = new OpenSetExplorationHeuristic<>(this, mode);
-//        }
+        }
     }
 
     private void checkGuarantees(){
@@ -410,30 +411,6 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         return markedInLoop.size() == guarantees.size();
     }
 
-    private Set<Compostate<State, Action>> playerCanForceWinMax(Set<Compostate<State, Action>> c, boolean allowNones){
-        Set<Compostate<State, Action>> k = new HashSet<>(c);
-        auxiliarListStates.addAll(c);
-
-        int old_size = -1;
-
-        while(old_size != k.size()){
-            old_size = k.size();
-
-            for (int i = 0; i < auxiliarListStates.size(); ++i) {
-                Compostate<State, Action> state = auxiliarListStates.get(i);
-
-                if(!playerCanForce(state, k, allowNones, c)){
-                    k.remove(state);
-                    auxiliarListStates.remove(state);
-                }
-            }
-        }
-
-        auxiliarListStates.clear();
-        logger.fine("playerCanForceWin with allowNones = " + allowNones + " and c = " + c.toString() + "\n\t\t\t - is = " + k.toString());
-        return k;
-    }
-
     /**checks if the player can force any of set target, Goals or (if allowNones) any Nones outside of nonesNotWanted */
     private boolean playerCanForce(Compostate<State, Action> v,
                                    Set<Compostate<State, Action>> target,
@@ -444,7 +421,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         boolean hasUncontrollableToTargetOrGoal = false;
 
         if(v.hasValidRecommendation()){
-            if(v.hasValidUncontrollableRecommendation()){
+            if(v.hasUncontrollableUnexplored()){
                 hasUncontrollableToUnexplored = true;
             } else{
                 hasControllableToUnexplored = true;
@@ -780,7 +757,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         boolean hasUncontrollableToUnexplored = false;
 
         if (v.hasValidRecommendation()) {
-            if (v.hasValidUncontrollableRecommendation()) {
+            if (v.hasUncontrollableUnexplored()) {
                 hasUncontrollableToUnexplored = true;
             } else {
                 hasControllableToUnexplored = true;
@@ -967,7 +944,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     }
 
     /** Returns whether a given state is an error or not. */
-    private boolean isError(Compostate<State, Action> compostate) {
+    boolean isError(Compostate<State, Action> compostate) {
         return compostate.isStatus(Status.ERROR) || compostate.getStates().contains(-1L) || compostate.isDeadlock();
     }
 

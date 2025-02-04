@@ -11,7 +11,7 @@ public interface ExplorationHeuristic<State, Action> {
 
     void expansionDone(Compostate<State, Action> first, HAction<Action> second, Compostate<State, Action> child);
 
-    Pair<Compostate<State,Action>, HAction<Action>> getNextAction();
+    Pair<Compostate<State,Action>, HAction<Action>> getNextStep();
 
     void notifyStateIsNone(Compostate<State, Action> state);
 
@@ -22,6 +22,4 @@ public interface ExplorationHeuristic<State, Action> {
     void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<Action> action, Compostate<State, Action> child);
 
     boolean fullyExplored(Compostate<State, Action> state);
-
-    void initialize(Compostate<State, Action> state);
 }

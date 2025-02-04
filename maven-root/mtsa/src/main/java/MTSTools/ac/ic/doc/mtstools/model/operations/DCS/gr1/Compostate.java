@@ -83,6 +83,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
 
     private boolean hasGoalChild = false;
     private boolean hasErrorChild = false;
+    private int uncontrollableUnexplored = 0;
 
 
     /** Constructor for a Composed State. */
@@ -265,29 +266,30 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
      *  Recommendations should not be added after they have been sorted and
      *  with an iterator in use. */
     public void addRecommendation(HAction<Action> action, HEstimate estimate) {
+        if (!action.isControllable()){
+            uncontrollableUnexplored++;
+        }
         recommendations.add(new Recommendation<>(action, estimate));
     }
 
 
     /** Returns whether the iterator points to a valid recommendation. */
     public boolean hasValidRecommendation() {
-        return /*isEvaluated()*/recommendations != null/**/ && recommendation != null; // replaced during aggressive inlining
+        return recommendations != null && recommendation != null;
     }
 
 
     /** Returns whether the iterator points to a valid uncontrollable recommendation. */
-    public boolean hasValidUncontrollableRecommendation() {
-        return /*hasValidRecommendation()*/recommendation != null/**/ && !recommendation.getAction().isControllable(); // replaced during aggressive inlining
-    }
-
-    /** Returns whether the iterator points to a valid controllable recommendation. */
-    public boolean hasValidControllableRecommendation() { //strongly relies on recommendations being uncontrollable first and controllable last
-        return recommendation != null && recommendations.get(recommendations.size() - 1).getAction().isControllable();
+    public boolean hasUncontrollableUnexplored() {
+        return uncontrollableUnexplored > 0;
     }
 
     /** Advances the iterator to the next recommendation. */
     public Recommendation<Action> nextRecommendation() {
         Recommendation<Action> result = recommendation;
+        if (!result.getAction().isControllable()){
+            uncontrollableUnexplored--;
+        }
         updateRecommendation();
         return result;
     }

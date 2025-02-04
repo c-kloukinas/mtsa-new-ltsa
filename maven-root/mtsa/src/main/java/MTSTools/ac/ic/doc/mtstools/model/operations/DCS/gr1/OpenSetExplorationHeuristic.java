@@ -50,7 +50,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         open = new PriorityQueue<>(this.compostateRanker);
     }
 
-    public Pair<Compostate<State,Action>, HAction<Action>> getNextAction() {
+    public Pair<Compostate<State,Action>, HAction<Action>> getNextStep() {
         Compostate<State,Action> state = getNextState();
         Recommendation<Action> recommendation = state.nextRecommendation();
         return new Pair<>(state, recommendation.getAction());
@@ -126,11 +126,5 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public boolean fullyExplored(Compostate<State, Action> state) {
         return !state.hasValidRecommendation();
-    }
-
-    public void initialize(Compostate<State, Action> state) {
-        state.live = false;
-        state.inOpen = false;
-        state.targets = emptyList();
     }
 }

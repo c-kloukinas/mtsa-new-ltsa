@@ -6,7 +6,7 @@ import MTSTools.ac.ic.doc.commons.relations.OrdPair;
 /**
  * This class represents the distance from a state to a goal.
  */
-class HDist extends OrdPair<Integer, Integer> {
+public class HDist extends OrdPair<Integer, Integer> {
     /** Constant used to represent an infinite distance to the goal. */
     public static final int INF = Integer.MAX_VALUE;
 

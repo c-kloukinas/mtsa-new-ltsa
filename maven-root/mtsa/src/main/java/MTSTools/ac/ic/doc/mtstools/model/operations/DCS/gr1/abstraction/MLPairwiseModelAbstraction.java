@@ -8,7 +8,6 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.ExplorationHeuristic;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
@@ -32,23 +31,6 @@ public class MLPairwiseModelAbstraction<State, Action> {
     private HashMap<Pair<Transition, Transition>, Integer> cache;
 
     private Boolean printFeatures = true;
-
-    public class Transition {
-        Compostate<State, Action> parent;
-        HAction<Action> action;
-        Compostate<State, Action> child;
-
-        public Transition(Compostate<State, Action> parent, HAction<Action> action, Compostate<State, Action> child) {
-            this.parent = parent;
-            this.action = action;
-            this.child = child;
-        }
-
-        @Override
-        public String toString() {
-            return "Transition(" + parent.toString() + " -- " + action.toString() + " --> " + child.toString() + ")";
-        }
-    }
 
     public MLPairwiseModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) throws OrtException {
         ortEnv = null;
@@ -106,7 +88,7 @@ public class MLPairwiseModelAbstraction<State, Action> {
         actionEncoder = new ArrayList<>(new TreeSet<>(allActions));
     }
 
-    public void loadModelFromPath(String modelPath) throws OrtException {
+    private void loadModelFromPath(String modelPath) throws OrtException {
         if(!modelPath.isEmpty()) {
             ortEnv = OrtEnvironment.getEnvironment();
             opts = new OrtSession.SessionOptions();
@@ -115,7 +97,7 @@ public class MLPairwiseModelAbstraction<State, Action> {
         }
     }
 
-    private int predictOrder(Transition t1, Transition t2){
+    public int compare(Transition t1, Transition t2){
         Pair<Transition, Transition> key = new Pair(t1, t2);
         if(cache.containsKey(key)){
             return cache.get(key);
@@ -141,9 +123,8 @@ public class MLPairwiseModelAbstraction<State, Action> {
 
             // call the model
             OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);
-            OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("input", inputTensor)).get(0);
-            float[][] res = (float[][])tRes.getValue();
-            float predictedOrder = res[0][0];
+            OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("float_input", inputTensor)).get(0);
+            float predictedOrder = ((long[]) tRes.getValue())[0];
             order = Math.round(predictedOrder);
 
             // TODO safety check for the model: check if the inverted comparison gives the same result
@@ -161,9 +142,9 @@ public class MLPairwiseModelAbstraction<State, Action> {
     }
 
     private ArrayList<Float> extractTransitionFeatures(Transition transition) {
-        Compostate<State, Action> parent = transition.parent;
-        HAction<Action> action = transition.action;
-        Compostate<State, Action> child = transition.child;
+        Compostate<State, Action> parent = transition.getState();
+        HAction<Action> action = transition.getAction();
+        Compostate<State, Action> child = transition.getChild();
 
         ArrayList<String> featuresNames = new ArrayList<>();
         ArrayList<Float> features = new ArrayList<>();
