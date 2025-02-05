@@ -19,13 +19,10 @@ import static org.junit.Assert.assertSame;
  *  environment required to reach the goal on-the-fly. The controller for
  *  the given problem can then be extracted directly from the partial
  *  construction achieved by using these states. */
-public class Compostate<State, Action> implements Comparable<Compostate<State, Action>> {
+public class Compostate<State, Action> {
     private final DirectedControllerSynthesisGR1<State, Action> directedControllerSynthesisGR1;
     /** States by each LTS in the environment that conform this state. */
     private final List<State> states; // Note: should be a set of lists for non-deterministic LTSs
-
-    /** The estimated distance to the goal from this state. */
-    private HEstimate estimate;
 
     /** Indicates whether this state is a goal (1) or an error (-1) or not yet known (0). */
     private Status status;
@@ -265,11 +262,11 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Adds a new recommendation to this state
      *  Recommendations should not be added after they have been sorted and
      *  with an iterator in use. */
-    public void addRecommendation(HAction<Action> action, HEstimate estimate) {
-        if (!action.isControllable()){
+    public void addRecommendation(Recommendation<Action> recommendation) {
+        if (!recommendation.isControllable()){
             uncontrollableUnexplored++;
         }
-        recommendations.add(new Recommendation<>(action, estimate));
+        recommendations.add(recommendation);
     }
 
 
@@ -306,7 +303,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     private void updateRecommendation() {
         if (recommendit.hasNext()) {
             recommendation = recommendit.next();
-            estimate = recommendation.getEstimate(); // update this state estimate in case the state is reopened
         } else {
             recommendation = null;
         }
@@ -407,16 +403,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
             }
         }
         controlled = !hasUncontrollableActions;
-
-        //this removes mixed compostates, if there are uncontrollable transitions we ignore controllable ones
-        // TODO ^ WHY?!
-//        boolean hasU = false;
-//        for(HAction<Action> ha : result){
-//            if (!ha.isControllable()) hasU = true;
-//        }
-//        if(hasU){
-//            result.removeIf(HAction::isControllable);
-//        }
         return result;
     }
 
@@ -445,7 +431,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     public Set<Compostate<State, Action>> getChildrenExploredThroughControllable() {
         return childrenExploredThroughControllable;
     }
-
 
 
     /** Returns all exploredChildren of this state. */
@@ -490,15 +475,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         return result;
     }
 
-    /** Compares two composed states by their estimated distance to a goal by (<=). */
-    @Override
-    public int compareTo(Compostate o) {
-        int result = estimate.compareTo(o.estimate);
-        if (result == 0)
-            result = this.depth - o.depth;
-        return result;
-    }
-
 
     /** Clears the internal state removing parent and exploredChildren. */
     public void clear() {
@@ -517,7 +493,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     }
 
     public HEstimate getEstimate() {
-        return estimate;
+        return recommendation.getEstimate();
     }
 
     /**

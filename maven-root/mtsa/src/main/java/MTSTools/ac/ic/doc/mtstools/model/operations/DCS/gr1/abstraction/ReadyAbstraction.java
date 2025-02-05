@@ -359,7 +359,7 @@ public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction
             }
             HEstimate estimate = estimates.get(action);
             estimate.sortDescending();
-            compostate.addRecommendation(action, estimate);
+            compostate.addRecommendation(new Recommendation<>(action, estimate));
         }
         compostate.rankRecommendations();
         compostate.initRecommendations();

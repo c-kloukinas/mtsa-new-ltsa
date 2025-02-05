@@ -33,7 +33,8 @@ public class TestGR1DCS_adhoc {
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = new ArrayList();
-        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test47.lts"));
+        allFiles.add(new File("target/BW-1-1.lts"));
+//        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test47.lts"));
 //        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test36.lts"));
         return allFiles;
     }

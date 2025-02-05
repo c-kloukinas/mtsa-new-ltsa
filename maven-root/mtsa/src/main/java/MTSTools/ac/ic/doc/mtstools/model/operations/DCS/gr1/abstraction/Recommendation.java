@@ -24,6 +24,13 @@ public class Recommendation<Action> implements Comparable<Recommendation<Action>
         this.estimate = estimate;
     }
 
+    /**
+     * Constructor for a recommendation with a numeric estimate.
+     * NumericEstimates are used to wrap a single number as an HEstimate.
+     */
+    public Recommendation(HAction<Action> action, Integer value) {
+        this(action, new NumericEstimate(value));
+    }
 
     /**
      * Returns the action this recommendation suggests.
@@ -58,4 +65,7 @@ public class Recommendation<Action> implements Comparable<Recommendation<Action>
         return action.toString() + estimate;
     }
 
+    public boolean isControllable() {
+        return action.isControllable();
+    }
 }

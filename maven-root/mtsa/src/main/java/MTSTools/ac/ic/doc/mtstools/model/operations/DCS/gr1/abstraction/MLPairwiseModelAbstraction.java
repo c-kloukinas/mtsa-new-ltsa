@@ -98,12 +98,18 @@ public class MLPairwiseModelAbstraction<State, Action> {
     }
 
     public int compare(Transition t1, Transition t2){
-        Pair<Transition, Transition> key = new Pair(t1, t2);
+        Pair<Transition, Transition> key = new Pair<>(t1, t2);
         if(cache.containsKey(key)){
             return cache.get(key);
         }
+        Pair<Transition, Transition> inversedKey = new Pair<>(t1, t2);
+        if(cache.containsKey(inversedKey)){
+            return -cache.get(inversedKey);
+        }
 
         Integer order = null;
+
+        // TODO we could force the order when the child of one of the transitions is an error
         try {
             // predict ranking
             ArrayList<Float> features_t1 = extractTransitionFeatures(t1);
@@ -136,6 +142,7 @@ public class MLPairwiseModelAbstraction<State, Action> {
             System.exit(1);
         }
 
+//        System.err.println("Predicted order between " + t1 + " and " + t2 + " is " + order);
         cache.put(key, order);
 
         return order;

@@ -27,7 +27,7 @@ public class DebuggingAbstraction<State, Action>  implements OneCompostateAbstra
                     priorityOfAction = characters.charAt(0) + characters.charAt(1) + characters.charAt(2);
                 }
                 HEstimate estimate = new HEstimate(1, new HDist(priorityOfAction, 1));
-                compostate.addRecommendation(action, estimate);
+                compostate.addRecommendation(new Recommendation<>(action, estimate));
             }
             //compostate.rankRecommendations(); //we dont use the regular rankRecommendations because the ranker is
             //smarter than what we want.

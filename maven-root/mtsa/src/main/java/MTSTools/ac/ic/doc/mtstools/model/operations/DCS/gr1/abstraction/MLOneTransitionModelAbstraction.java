@@ -109,7 +109,7 @@ public class MLOneTransitionModelAbstraction<State, Action> implements OneCompos
 
                 // esto es bastante horrible
                 HEstimate estimate = new HEstimate(1, new HDist(predicted_child_rank, 1));
-                compostate.addRecommendation(action, estimate);
+                compostate.addRecommendation(new Recommendation<>(action, estimate));
             }
             compostate.rankRecommendations(); // TODO esto ordena no controlable primero, cambiarlo?
             compostate.initRecommendations();
