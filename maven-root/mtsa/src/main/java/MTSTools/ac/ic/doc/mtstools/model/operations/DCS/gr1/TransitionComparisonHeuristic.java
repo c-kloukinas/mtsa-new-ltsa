@@ -123,9 +123,6 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
             stateTransitions.add(new Transition<>(state, action, child));
         }
 
-        //the model returns -1 if t1 < t2 else (1 if t1 > t2 else 0)
-
-        //stateTransitions.sort((t1, t2) -> model.compare(t1, t2)); // TODO should work
         selectionSort(stateTransitions);
 
         // add the transitions as recommendations to the state, ordered, with index as the estimate
@@ -147,12 +144,13 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
             // Find the minimum element in the remaining unsorted part of the list
             for (int j = i + 1; j < n; j++) {
-                if (model.compare(list.get(j), list.get(minIndex)) < 0) {
+                // The model returns 1 if t1 > t2, and 0 otherwise
+                if (model.compare(list.get(minIndex), list.get(j)) == 0) {
                     minIndex = j;
                 }
             }
 
-            // Swap the found minimum element with the first element
+            // Swap the found minimum element with the i element
             Transition<State, Action> temp = list.get(i);
             list.set(i, list.get(minIndex));
             list.set(minIndex, temp);
