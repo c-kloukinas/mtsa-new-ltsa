@@ -19,7 +19,7 @@ public class DebuggingAbstraction<State, Action>  implements OneCompostateAbstra
         //this needs to set "recommendations", "recommendations", "recommendit" so the compostate can work as usual
         if (!compostate.isEvaluated()) {
             compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
-            for (HAction<Action> action : compostate.getTransitions()) {
+            for (HAction<Action> action : compostate.getAvailableActions()) {
                 //the estimates are the first 1 or 3 chars of the action name, so it is easy to order them!
                 String characters = action.toString();
                 int priorityOfAction = characters.charAt(0);

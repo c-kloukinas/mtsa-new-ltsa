@@ -45,8 +45,8 @@ public class Compostate<State, Action> {
     /** Indicates whether the state is actively being used. */
     boolean live;
 
-    /** Indicates whether the state is in the open queue. */
-    public boolean inOpen;
+    /** Indicates whether the state is being currently explored. */
+    public boolean inExploration;
 
     /** Indicates whether the state is controlled or not. */
     boolean controlled;
@@ -91,7 +91,7 @@ public class Compostate<State, Action> {
         this.distance = DirectedControllerSynthesisGR1.INF;
         this.depth = DirectedControllerSynthesisGR1.INF;
         this.live = false;
-        this.inOpen = false;
+        this.inExploration = false;
         this.exploredChildren = new BinaryRelationImpl<>();
         this.childrenExploredThroughUncontrollable = new HashSet<>();
         this.childrenExploredThroughControllable = new HashSet<>();
@@ -162,7 +162,7 @@ public class Compostate<State, Action> {
     }
 
     public boolean isDeadlock(){
-        return getTransitions().isEmpty();
+        return getAvailableActions().isEmpty();
     }
 
 
@@ -364,7 +364,7 @@ public class Compostate<State, Action> {
 
 
     /** Returns the set of actions enabled from this composed state. */
-    public Set<HAction<Action>> getTransitions() {
+    public Set<HAction<Action>> getAvailableActions() {
         return transitions;
     }
 

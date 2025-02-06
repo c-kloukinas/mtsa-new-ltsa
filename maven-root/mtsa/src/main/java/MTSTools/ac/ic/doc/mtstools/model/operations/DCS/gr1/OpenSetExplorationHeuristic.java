@@ -5,8 +5,6 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.*;
 
 import java.util.*;
 
-import static java.util.Collections.emptyList;
-
 public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
     /** Queue of open states, the most promising state should be expanded first. */
@@ -16,7 +14,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     OneCompostateAbstraction<State,Action> abstraction;
 
     DirectedControllerSynthesisGR1<State,Action> dcs;
-    private final Comparator<Compostate<State, Action>> compostateRanker;
 
     private List<Set<State>> knownMarked;
     private List<Set<State>> goals;
@@ -46,8 +43,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                 abstraction = new DebuggingAbstraction<>();
                 break;
         }
-        this.compostateRanker = compostateRanker;
-        open = new PriorityQueue<>(this.compostateRanker);
+        open = new PriorityQueue<>(compostateRanker);
     }
 
     public Pair<Compostate<State,Action>, HAction<Action>> getNextStep() {
@@ -58,7 +54,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public Compostate<State,Action> getNextState() {
         Compostate<State,Action> state = open.remove();
-        state.inOpen = false;
+        state.inExploration = false;
         return state;
     }
 
@@ -71,7 +67,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         // System.err.println("opening" + state);
         boolean result = false;
         state.live = true;
-        if (!state.inOpen) {
+        if (!state.inExploration) {
             if (!state.hasStatusChild(Status.NONE)) {
                 result = addToOpen(state);
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
@@ -89,7 +85,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public boolean addToOpen(Compostate<State, Action> state) {
-        state.inOpen = true;
+        state.inExploration = true;
         return open.add(state);
     }
 

@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.util.*;
 import java.util.AbstractMap.SimpleEntry;
 
-public class FeatureCalculator<S, A> {
+public class MonolithicFeatureCalculator<S, A> {
 
     private final MTSImpl<S, A> plant;
     private final ControllerGoal<A> goal;
@@ -29,7 +29,7 @@ public class FeatureCalculator<S, A> {
 
     private List<String> features = new ArrayList<>();
 
-    public FeatureCalculator(MTS<S, A> plant_mts, ControllerGoal<A> goal, GRGameSolver<S> grSolver) {
+    public MonolithicFeatureCalculator(MTS<S, A> plant_mts, ControllerGoal<A> goal, GRGameSolver<S> grSolver) {
         this.plant = (MTSImpl<S, A>) plant_mts;
         this.goal = goal;
         this.grSolver = grSolver;

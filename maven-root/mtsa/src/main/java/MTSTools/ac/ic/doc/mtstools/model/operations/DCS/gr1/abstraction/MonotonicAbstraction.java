@@ -232,7 +232,7 @@ public class MonotonicAbstraction<State, Action> implements OneCompostateAbstrac
     private void reconcilateCrossLTS(Compostate<State, Action> compostate) {
         for (int lts = 0; lts < ltss.size(); ++lts) {
             HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
-            for (HAction<Action> l : compostate.getTransitions()) {
+            for (HAction<Action> l : compostate.getAvailableActions()) {
                 if (!selected.contains(lts))
                     estimates.get(l).set(lts, HDist.zero);
                 if (!ltss.get(lts).getActions().contains(l.getAction()) || s.isSelfLoop(l)) {
@@ -250,7 +250,7 @@ public class MonotonicAbstraction<State, Action> implements OneCompostateAbstrac
      */
     private void extractRecommendations(Compostate<State, Action> compostate) {
         compostate.setupRecommendations();
-        for (HAction<Action> action : compostate.getTransitions()) {
+        for (HAction<Action> action : compostate.getAvailableActions()) {
             HEstimate estimate = estimates.get(action);
             estimate.reduceMax();
             compostate.addRecommendation(new Recommendation<>(action, estimate));

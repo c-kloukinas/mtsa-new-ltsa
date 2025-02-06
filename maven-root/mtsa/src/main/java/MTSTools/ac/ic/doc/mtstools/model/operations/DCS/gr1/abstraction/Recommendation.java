@@ -1,5 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
+
 /**
  * This class represents a recommended course of action computed by the
  * heuristic procedure.
@@ -16,6 +18,8 @@ public class Recommendation<Action> implements Comparable<Recommendation<Action>
      */
     private final HEstimate estimate;
 
+    private final Compostate<State, Action> child;
+
     /**
      * Constructor for a recommendation.
      */
@@ -30,6 +34,10 @@ public class Recommendation<Action> implements Comparable<Recommendation<Action>
      */
     public Recommendation(HAction<Action> action, Integer value) {
         this(action, new NumericEstimate(value));
+    }
+
+    public <Action, State> Recommendation(HAction<Action> action, Compostate<State, Action> child, int i) {
+
     }
 
     /**

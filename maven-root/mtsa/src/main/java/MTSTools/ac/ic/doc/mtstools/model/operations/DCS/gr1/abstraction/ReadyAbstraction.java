@@ -223,7 +223,7 @@ public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction
                 if (newlDist.compareTo(currentDist) < 0) {
                     estimates.get(l).set(lts, newlDist);
                     fresh.add(l);
-                    if (compostate.getTransitions().contains(l)) // register only the shortest distances for enabled events
+                    if (compostate.getAvailableActions().contains(l)) // register only the shortest distances for enabled events
                         registerShort(lts, newlDist);
                 }
             }
@@ -243,7 +243,7 @@ public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction
                     if (newlDist.compareTo(lDist) < 0) {
                         estimates.get(l).set(lts, newlDist);
                         fresh.add(l);
-                        if (compostate.getTransitions().contains(l))
+                        if (compostate.getAvailableActions().contains(l))
                             registerShort(lts, newlDist);
                     }
                 }
@@ -328,7 +328,7 @@ public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction
                 shortest.put(lts, shortLts);
             }
         }
-        for (HAction<Action> l : compostate.getTransitions()) { // this loops fills missing goals with shortest paths
+        for (HAction<Action> l : compostate.getAvailableActions()) { // this loops fills missing goals with shortest paths
             HEstimate el = estimates.get(l);
             for (int lts = 0; lts < ltss.size(); ++lts) {
                 HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
@@ -353,7 +353,7 @@ public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction
             HAction<Action> action = transition.getFirst();
             explored.add(action);
         }
-        for (HAction<Action> action : compostate.getTransitions()) {
+        for (HAction<Action> action : compostate.getAvailableActions()) {
             if (explored.contains(action)) {
                 continue;
             }

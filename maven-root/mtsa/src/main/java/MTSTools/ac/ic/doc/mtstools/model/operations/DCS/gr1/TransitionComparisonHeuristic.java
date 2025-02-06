@@ -2,7 +2,6 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.*;
-import ai.onnxruntime.OrtException;
 
 import java.util.*;
 
@@ -10,7 +9,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
     private final DirectedControllerSynthesisGR1<State, Action> dcs;
     private MLPairwiseModelAbstraction<State, Action> model;
 
-    private ArrayList<Transition<State, Action>> transitions = new ArrayList<>();
+    private ArrayList<Compostate<State, Action>> statesToExplore = new ArrayList<>();
 
     private Set<Compostate<State, Action>> evaluatedStates = new HashSet<>();
     private Set<Compostate<State, Action>> notEvaluatedStates = new HashSet<>();
@@ -21,12 +20,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
     public TransitionComparisonHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         this.dcs = dcs;
-
-        try {
-            model = new MLPairwiseModelAbstraction<>(dcs, modelPath);
-        } catch (OrtException e) {
-            throw new RuntimeException(e);
-        }
+        model = new MLPairwiseModelAbstraction<>(dcs, modelPath);
     }
 
     @Override
@@ -34,28 +28,28 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         // initial state is created with newState, nothing to do here
     }
 
-    private void addTransitionsToExplore(ArrayList<Transition<State, Action>> newTransitions){
-        // transitions are already ordered by the model, we need to merge them with the current list
-        int index = 0;
-        ArrayList<Transition<State, Action>> leadingToErrors = new ArrayList<>();
-        for (Transition<State, Action> transition : newTransitions) {
-            if (dcs.isError(transition.getChild())) {
-                // if the child is an error, add the transition to the end of the list // TODO this is meta-heuristic
-                leadingToErrors.add(transition);
-            } else {
-                // otherwise, compare transitions using the model to leave them ordered
-                while (index < this.transitions.size() && model.compare(transition, this.transitions.get(index)) > 0) {
-                    index++;
-                }
-                this.transitions.add(index, transition);
+    private void addStateToExplore(Compostate<State, Action> state) {
+        // compare this state's best transition with the other states to explore and insert it in the right place
+        int i = 0;
+        boolean positionFound = false;
+        while (i < statesToExplore.size() && !positionFound) {
+
+            Compostate<State, Action> otherState = statesToExplore.get(i);
+
+            if (model.compare(state.getBestTransition(), otherState.getBestTransition()) == 1) {
+                statesToExplore.add(i, state);
+                positionFound = true;
             }
+            i++;
         }
-        this.transitions.addAll(leadingToErrors); // adding errors at the end
-        // TODO there could be a meta-heuristic to "fail fast" using this transitions
     }
 
     @Override
     public boolean somethingLeftToExplore() {
+        // remove all transitions that come from states that are not NONE
+        while (!transitions.isEmpty() && !transitions.get(0).getState().isStatus(Status.NONE)) {
+            transitions.remove(0);
+        }
         return !transitions.isEmpty();
     }
 
@@ -68,10 +62,10 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
     @Override
     public Pair<Compostate<State, Action>, HAction<Action>> getNextStep() {
-        Transition<State, Action> transition = transitions.remove(0);
+        Compostate<State, Action> state = statesToExplore.remove(0);
         // advance the recommendations of the state
-        transition.getState().nextRecommendation();
-        return new Pair<>(transition.getState(), transition.getAction());
+        Recommendation<Action> recommendation = state.nextRecommendation();
+        return new Pair<>(state, recommendation.getAction());
     }
 
     @Override
@@ -81,13 +75,16 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
             notEvaluatedStates.remove(state);
             expandStateTransitions(state);
             evaluatedStates.add(state);
+        } else {
+            // if it's in evaluatedStates, we need to add it to the list of states to explore
+            statesToExplore.add(state);
         }
     }
 
     @Override
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
-        // remove all transitions from this state
-        transitions.removeIf(t -> t.getState().equals(state));
+        state.live = false;
+        state.clearRecommendations();
     }
 
     @Override
@@ -110,12 +107,27 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         }
     }
 
+    @Override
+    public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<Action> action, Compostate<State, Action> child) {
+        if (child.isStatus(Status.NONE)) {
+            notifyStateIsNone(child);
+        }
+    }
+
+    @Override
+    public boolean fullyExplored(Compostate<State, Action> state) {
+        assert evaluatedStates.contains(state) || notEvaluatedStates.contains(state);
+        // if the state is in notEvaluatedStates, it has not been expanded yet, otherwise we need to check if it has a valid recommendation
+        boolean fullyExplored = !notEvaluatedStates.contains(state) && !state.hasValidRecommendation();
+        return fullyExplored;
+    }
+
     private void expandStateTransitions(Compostate<State, Action> state) {
         openingAState = true;
 
         state.setupRecommendations();
         ArrayList<Transition<State, Action>> stateTransitions = new ArrayList<>();
-        Set<HAction<Action>> actions = state.getTransitions();
+        Set<HAction<Action>> actions = state.getAvailableActions();
 
         for (HAction<Action> action : actions) {
             Compostate<State, Action> child = dcs.buildCompostate(state, action);
@@ -128,11 +140,11 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         // add the transitions as recommendations to the state, ordered, with index as the estimate
         for (int i = 0; i < stateTransitions.size(); i++) {
             Transition<State, Action> transition = stateTransitions.get(i);
-            state.addRecommendation(new Recommendation<>(transition.getAction(), i));
+            state.addRecommendation(new Recommendation<>(transition.getAction(), transition.getChild(), i));
         }
 
         state.initRecommendations();
-        addTransitionsToExplore(stateTransitions);
+        addStateToExplore(state);
         openingAState = false;
     }
 
@@ -155,20 +167,5 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
             list.set(i, list.get(minIndex));
             list.set(minIndex, temp);
         }
-    }
-
-    @Override
-    public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<Action> action, Compostate<State, Action> child) {
-        if (child.isStatus(Status.NONE)) {
-            notifyStateIsNone(child);
-        }
-    }
-
-    @Override
-    public boolean fullyExplored(Compostate<State, Action> state) {
-        assert evaluatedStates.contains(state) || notEvaluatedStates.contains(state);
-        // if the state is in notEvaluatedStates, it has not been expanded yet, otherwise we need to check if it has a valid recommendation
-        boolean fullyExplored = !notEvaluatedStates.contains(state) && !state.hasValidRecommendation();
-        return fullyExplored;
     }
 }

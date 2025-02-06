@@ -66,8 +66,8 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 		}
 
 		// Feature calculator for ML // TODO refactor maybe
-		FeatureCalculator<S, A> featureCalculator = new FeatureCalculator<>(plant, goal, grSolver);
-		featureCalculator.outputCsvWithFeatures();
+		MonolithicFeatureCalculator<S, A> monolithicFeatureCalculator = new MonolithicFeatureCalculator<>(plant, goal, grSolver);
+		monolithicFeatureCalculator.outputCsvWithFeatures();
 
 		return result;
 	}
