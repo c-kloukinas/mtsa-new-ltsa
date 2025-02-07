@@ -41,7 +41,14 @@ public class DCSFeatureCalculator<State, Action> {
                 MarkedLTSImpl<State, Action> markedLTS = (MarkedLTSImpl<State, Action>) lts;
 
                 if(markedLTS.getFluent() == null){
-                    throw new IllegalArgumentException("MarkedLTS without fluent not supported");
+                    actions = markedLTS.getActions();
+                    stateToSubmachine = new HashMap<>();
+                    // add all marked states as the submachine "marked" and the rest as "not-marked"
+                    for (State state : markedLTS.getStates()) {
+                        Integer stateAsInt = ((Long) state).intValue();
+                        stateToSubmachine.put(stateAsInt, markedLTS.getMarkedStates().contains(state) ? "marked" : "not-marked");
+                    }
+
                 } else {
                     Fluent fluent = markedLTS.getFluent();
                     MTS<Long, String> modelFrom = ControllerUtils.getModelFrom(fluent);
