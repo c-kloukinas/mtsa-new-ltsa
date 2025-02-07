@@ -43,7 +43,7 @@ public class DebuggingAbstraction<State, Action>  implements OneCompostateAbstra
     /**
      * Ranker that doesnt care if the action is controllable or not, it only returns lexicografical order.
      */
-    private class DebuggingRanker implements Comparator<Recommendation<Action>> {
+    private class DebuggingRanker implements Comparator<Recommendation<State, Action>> {
 
         /**
          * Compares two recommendations for ranking purposes.
@@ -53,7 +53,7 @@ public class DebuggingAbstraction<State, Action>  implements OneCompostateAbstra
          * 1 if r1 is greater than r2.
          */
         @Override
-        public int compare(Recommendation<Action> r1, Recommendation<Action> r2) {
+        public int compare(Recommendation<State, Action> r1, Recommendation<State, Action> r2) {
             int c1 = r1.getAction().isControllable() ? 1 : 0;
             int c2 = r2.getAction().isControllable() ? 1 : 0;
             int result = c1 - c2;

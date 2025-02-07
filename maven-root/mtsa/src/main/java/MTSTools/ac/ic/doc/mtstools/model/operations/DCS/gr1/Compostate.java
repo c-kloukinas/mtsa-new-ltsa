@@ -34,13 +34,13 @@ public class Compostate<State, Action> {
     private int depth;
 
     /** A ranking of the outgoing transitions from this state. */
-    public List<Recommendation<Action>> recommendations;
+    public List<Recommendation<State, Action>> recommendations;
 
     /** An iterator for the ranking of recommendations. */
-    private Iterator<Recommendation<Action>> recommendit;
+    private Iterator<Recommendation<State, Action>> recommendit;
 
     /** Current recommendation (or null). */
-    public Recommendation<Action> recommendation;
+    public Recommendation<State, Action> recommendation;
 
     /** Indicates whether the state is actively being used. */
     boolean live;
@@ -73,7 +73,7 @@ public class Compostate<State, Action> {
     private final BinaryRelation<HAction<Action>, Compostate<State, Action>> parents;
 
     /** Set of actions enabled from this state. */
-    private final Set<HAction<Action>> transitions;
+    private final Set<HAction<Action>> availableActions;
 
     /** Stores target states (i.e., already visited marked states) to reach from this state. */
     List<Set<State>> targets = emptyList();
@@ -120,7 +120,7 @@ public class Compostate<State, Action> {
             }
         }
 
-        this.transitions = buildTransitions();
+        this.availableActions = buildTransitions();
     }
 
 
@@ -242,8 +242,8 @@ public class Compostate<State, Action> {
     }
 
     /** Sorts this state's recommendations in order to be iterated properly. */
-    public Recommendation<Action> rankRecommendations() {
-        Recommendation<Action> result = null;
+    public Recommendation<State, Action> rankRecommendations() {
+        Recommendation<State, Action> result = null;
         if (!recommendations.isEmpty()) {
             recommendations.sort(new Ranker<>());
             result = recommendations.get(0);
@@ -262,7 +262,7 @@ public class Compostate<State, Action> {
     /** Adds a new recommendation to this state
      *  Recommendations should not be added after they have been sorted and
      *  with an iterator in use. */
-    public void addRecommendation(Recommendation<Action> recommendation) {
+    public void addRecommendation(Recommendation<State, Action> recommendation) {
         if (!recommendation.isControllable()){
             uncontrollableUnexplored++;
         }
@@ -282,8 +282,8 @@ public class Compostate<State, Action> {
     }
 
     /** Advances the iterator to the next recommendation. */
-    public Recommendation<Action> nextRecommendation() {
-        Recommendation<Action> result = recommendation;
+    public Recommendation<State, Action> nextRecommendation() {
+        Recommendation<State, Action> result = recommendation;
         if (!result.getAction().isControllable()){
             uncontrollableUnexplored--;
         }
@@ -365,7 +365,7 @@ public class Compostate<State, Action> {
 
     /** Returns the set of actions enabled from this composed state. */
     public Set<HAction<Action>> getAvailableActions() {
-        return transitions;
+        return availableActions;
     }
 
     /** Initializes the set of actions enabled from this composed state. */
@@ -499,7 +499,7 @@ public class Compostate<State, Action> {
     /**
      * Peek the next recommendation, without advancing the iterator.
      */
-    public Recommendation<Action> peekRecommendation() {
+    public Recommendation<State, Action> peekRecommendation() {
         return recommendation;
     }
 }

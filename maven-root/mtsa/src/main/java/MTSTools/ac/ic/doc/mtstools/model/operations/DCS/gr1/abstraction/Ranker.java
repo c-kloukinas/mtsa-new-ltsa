@@ -7,7 +7,7 @@ import java.util.Comparator;
  * ranking of events. That is, a sorted list where first we have uncontrollable
  * events in descending order followed by controllable events in ascending order.
  */
-public class Ranker<Action> implements Comparator<Recommendation<Action>> {
+public class Ranker<State, Action> implements Comparator<Recommendation<State, Action>> {
 
     /**
      * Compares two recommendations for ranking purposes.
@@ -17,7 +17,7 @@ public class Ranker<Action> implements Comparator<Recommendation<Action>> {
      * 1 if r1 is greater than r2.
      */
     @Override
-    public int compare(Recommendation<Action> r1, Recommendation<Action> r2) {
+    public int compare(Recommendation<State, Action> r1, Recommendation<State, Action> r2) {
         int c1 = r1.getAction().isControllable() ? 1 : 0;
         int c2 = r2.getAction().isControllable() ? 1 : 0;
         int result = c1 - c2;

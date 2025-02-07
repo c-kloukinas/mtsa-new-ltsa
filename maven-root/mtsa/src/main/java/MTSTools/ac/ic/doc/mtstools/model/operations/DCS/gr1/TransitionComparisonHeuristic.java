@@ -20,7 +20,8 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
     public TransitionComparisonHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         this.dcs = dcs;
-        model = new MLPairwiseModelAbstraction<>(dcs, modelPath);
+//        model = new MLPairwiseModelAbstraction<>(dcs, modelPath);
+        model = new DebugML(dcs);
     }
 
     @Override
@@ -29,28 +30,32 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
     }
 
     private void addStateToExplore(Compostate<State, Action> state) {
+        if (state.inExploration || fullyExplored(state) || dcs.isError(state)) {
+            return;
+        }
+
         // compare this state's best transition with the other states to explore and insert it in the right place
+        Transition<State, Action> stateBestTransition = getBestTransition(state);
+
         int i = 0;
-        boolean positionFound = false;
-        while (i < statesToExplore.size() && !positionFound) {
-
-            Compostate<State, Action> otherState = statesToExplore.get(i);
-
-            if (model.compare(state.getBestTransition(), otherState.getBestTransition()) == 1) {
-                statesToExplore.add(i, state);
-                positionFound = true;
-            }
+        while (i < statesToExplore.size() &&
+                model.isBigger(stateBestTransition, getBestTransition(statesToExplore.get(i))) == 1) {
+            // stateBestTransition > otherStateBestTransition (it's worse, should be explored later)
             i++;
         }
+        statesToExplore.add(i, state);
+        state.inExploration = true;
+    }
+
+    private Transition<State, Action> getBestTransition(Compostate<State, Action> state) {
+        // best transition from UNEXPLORED ones
+        Recommendation<State, Action> recommendation = state.peekRecommendation();
+        return new Transition<>(state, recommendation.getAction(), recommendation.getChild());
     }
 
     @Override
     public boolean somethingLeftToExplore() {
-        // remove all transitions that come from states that are not NONE
-        while (!transitions.isEmpty() && !transitions.get(0).getState().isStatus(Status.NONE)) {
-            transitions.remove(0);
-        }
-        return !transitions.isEmpty();
+        return !statesToExplore.isEmpty();
     }
 
     @Override
@@ -63,22 +68,20 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
     @Override
     public Pair<Compostate<State, Action>, HAction<Action>> getNextStep() {
         Compostate<State, Action> state = statesToExplore.remove(0);
+        state.inExploration = false;
         // advance the recommendations of the state
-        Recommendation<Action> recommendation = state.nextRecommendation();
+        Recommendation<State, Action> recommendation = state.nextRecommendation();
         return new Pair<>(state, recommendation.getAction());
     }
 
     @Override
     public void notifyStateIsNone(Compostate<State, Action> state) {
-        // if it's in notEvaluatedStates, we need to expand its transitions
         if (notEvaluatedStates.contains(state)) {
             notEvaluatedStates.remove(state);
             expandStateTransitions(state);
             evaluatedStates.add(state);
-        } else {
-            // if it's in evaluatedStates, we need to add it to the list of states to explore
-            statesToExplore.add(state);
         }
+        addStateToExplore(state);
     }
 
     @Override
@@ -92,17 +95,17 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         // openingAState is used to avoid adding the complete chain of children of a state to 'transitions'
         // because dcs.buildCompostate calls newState, so we need to "cut" the recursion at the first level
         if (openingAState) {
-            notEvaluatedStates.add(state);
+            if (!evaluatedStates.contains(state)) {
+                notEvaluatedStates.add(state);
+            }
         } else {
             if (!evaluatedStates.contains(state)) {
                 notEvaluatedStates.remove(state);
-
-                // only evaluate the state transitions if it is not an error
-                if (!dcs.isError(state)) {
-                    expandStateTransitions(state);
-                }
-
                 evaluatedStates.add(state);
+
+                expandStateTransitions(state);
+
+                addStateToExplore(state);
             }
         }
     }
@@ -123,6 +126,10 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
     }
 
     private void expandStateTransitions(Compostate<State, Action> state) {
+        // only evaluate the state transitions if it is not an error
+        if (dcs.isError(state)) {
+            return;
+        }
         openingAState = true;
 
         state.setupRecommendations();
@@ -131,7 +138,6 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
         for (HAction<Action> action : actions) {
             Compostate<State, Action> child = dcs.buildCompostate(state, action);
-            notEvaluatedStates.add(child);
             stateTransitions.add(new Transition<>(state, action, child));
         }
 
@@ -140,11 +146,10 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         // add the transitions as recommendations to the state, ordered, with index as the estimate
         for (int i = 0; i < stateTransitions.size(); i++) {
             Transition<State, Action> transition = stateTransitions.get(i);
-            state.addRecommendation(new Recommendation<>(transition.getAction(), transition.getChild(), i));
+            state.addRecommendation(new Recommendation<>(transition.getAction(), i, transition.getChild()));
         }
 
         state.initRecommendations();
-        addStateToExplore(state);
         openingAState = false;
     }
 
@@ -157,7 +162,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
             // Find the minimum element in the remaining unsorted part of the list
             for (int j = i + 1; j < n; j++) {
                 // The model returns 1 if t1 > t2, and 0 otherwise
-                if (model.compare(list.get(minIndex), list.get(j)) == 0) {
+                if (model.isBigger(list.get(minIndex), list.get(j)) == 0) {
                     minIndex = j;
                 }
             }

@@ -6,7 +6,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
  * This class represents a recommended course of action computed by the
  * heuristic procedure.
  */
-public class Recommendation<Action> implements Comparable<Recommendation<Action>> {
+public class Recommendation<State, Action> implements Comparable<Recommendation<State, Action>> {
 
     /**
      * The action recommended to explore.
@@ -18,7 +18,7 @@ public class Recommendation<Action> implements Comparable<Recommendation<Action>
      */
     private final HEstimate estimate;
 
-    private final Compostate<State, Action> child;
+    private Compostate<State, Action> child = null;
 
     /**
      * Constructor for a recommendation.
@@ -36,8 +36,9 @@ public class Recommendation<Action> implements Comparable<Recommendation<Action>
         this(action, new NumericEstimate(value));
     }
 
-    public <Action, State> Recommendation(HAction<Action> action, Compostate<State, Action> child, int i) {
-
+    public Recommendation(HAction<Action> action, Integer value, Compostate<State, Action> child) {
+        this(action, value);
+        this.child = child;
     }
 
     /**
@@ -55,12 +56,19 @@ public class Recommendation<Action> implements Comparable<Recommendation<Action>
         return estimate;
     }
 
+    /**
+     * Returns the child compostate of this recommendation, if it was set.
+     */
+    public Compostate<State, Action> getChild() {
+        return child;
+    }
+
 
     /**
      * Compares two recommendations by (<=).
      */
     @Override
-    public int compareTo(Recommendation<Action> o) {
+    public int compareTo(Recommendation<State, Action> o) {
         return estimate.compareTo(o.estimate);
     }
 

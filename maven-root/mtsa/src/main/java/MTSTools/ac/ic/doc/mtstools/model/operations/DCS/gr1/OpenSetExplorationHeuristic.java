@@ -48,7 +48,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public Pair<Compostate<State,Action>, HAction<Action>> getNextStep() {
         Compostate<State,Action> state = getNextState();
-        Recommendation<Action> recommendation = state.nextRecommendation();
+        Recommendation<State, Action> recommendation = state.nextRecommendation();
         return new Pair<>(state, recommendation.getAction());
     }
 

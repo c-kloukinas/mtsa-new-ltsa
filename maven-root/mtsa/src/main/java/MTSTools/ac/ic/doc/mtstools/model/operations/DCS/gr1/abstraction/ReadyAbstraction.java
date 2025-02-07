@@ -97,8 +97,8 @@ public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction
 
         @Override
         public int compare(Compostate<State, Action> c1, Compostate<State, Action> c2) {
-            Recommendation<Action> r1 = c1.peekRecommendation();
-            Recommendation<Action> r2 = c2.peekRecommendation();
+            Recommendation<State, Action> r1 = c1.peekRecommendation();
+            Recommendation<State, Action> r2 = c2.peekRecommendation();
 
             // FIXME: parece que pueden quedar compostates con recom en null. Hay que
             // investigar.

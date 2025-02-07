@@ -33,7 +33,8 @@ public class DCSFeatureCalculator<State, Action> {
             LTSAdapter<State, Action> ltsAdapter;
 
             if(lts instanceof MarkedLTSImpl){
-                Fluent fluent = ((MarkedLTSImpl<State, Action>) lts).getFluent();
+                MarkedLTSImpl<State, Action> markedLTS = (MarkedLTSImpl<State, Action>) lts;
+                Fluent fluent = markedLTS.getFluent();
                 MTS<Long, String> modelFrom = ControllerUtils.getModelFrom(fluent);
                 CompactState automataWithRoles = MTSToAutomataConverter.getInstance()
                         .convert(modelFrom, fluent.getName(), true);

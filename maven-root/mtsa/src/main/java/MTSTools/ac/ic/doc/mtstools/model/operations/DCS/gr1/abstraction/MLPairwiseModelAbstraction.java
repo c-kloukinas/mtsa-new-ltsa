@@ -1,21 +1,11 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import ltsa.control.util.ControllerUtils;
-import ltsa.lts.CompactState;
 
 import java.util.*;
 
@@ -53,7 +43,7 @@ public class MLPairwiseModelAbstraction<State, Action> {
         }
     }
 
-    public int compare(Transition<State, Action> t1, Transition<State, Action> t2){
+    public int isBigger(Transition<State, Action> t1, Transition<State, Action> t2){
         Pair<Transition<State, Action>, Transition<State, Action>> key = new Pair<>(t1, t2);
         if(cache.containsKey(key)){
             return cache.get(key);
