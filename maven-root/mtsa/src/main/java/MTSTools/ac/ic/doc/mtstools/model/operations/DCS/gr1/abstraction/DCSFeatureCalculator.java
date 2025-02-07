@@ -1,13 +1,13 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
@@ -16,9 +16,11 @@ import java.util.*;
 
 public class DCSFeatureCalculator<State, Action> {
     private final DirectedControllerSynthesisGR1<State, Action> dcs;
-    private final List<LTSAdapter<State, Action>> ltssAdapters;
     private final List<String> rolesEncoder;
     private final List<String> actionEncoder;
+
+    private List<Set<Action>> ltsActions;
+    private List<HashMap<Integer, String>> ltsRoles;
 
     private Boolean printFeatures = true;
 
@@ -26,33 +28,42 @@ public class DCSFeatureCalculator<State, Action> {
         this.dcs = dcs;
 
         // Roles
-        ltssAdapters = new ArrayList<>();
+        ltsActions = new ArrayList<>();
+        ltsRoles = new ArrayList<>();
         Set<String> allAbstractRoles = new HashSet<>();
         for (int i = 0; i < dcs.ltss.size(); i++) {
             LTS<State, Action> lts = dcs.ltss.get(i);
             LTSAdapter<State, Action> ltsAdapter;
+            Set<Action> actions;
+            HashMap<Integer, String> stateToSubmachine;
 
             if(lts instanceof MarkedLTSImpl){
                 MarkedLTSImpl<State, Action> markedLTS = (MarkedLTSImpl<State, Action>) lts;
-                Fluent fluent = markedLTS.getFluent();
-                MTS<Long, String> modelFrom = ControllerUtils.getModelFrom(fluent);
-                CompactState automataWithRoles = MTSToAutomataConverter.getInstance()
-                        .convert(modelFrom, fluent.getName(), true);
 
-                LTSAdapter<Long, String> ltsA = new LTSAdapter<>(AutomataToMTSConverter.getInstance()
-                        .convert(automataWithRoles), MTS.TransitionType.REQUIRED);
-                ltsA.stateToSubmachine = automataWithRoles.getStateToSubmachine();
-                ltsAdapter = (LTSAdapter<State, Action>) ltsA;
+                if(markedLTS.getFluent() == null){
+                    throw new IllegalArgumentException("MarkedLTS without fluent not supported");
+                } else {
+                    Fluent fluent = markedLTS.getFluent();
+                    MTS<Long, String> modelFrom = ControllerUtils.getModelFrom(fluent);
+                    CompactState automataWithRoles = MTSToAutomataConverter.getInstance()
+                            .convert(modelFrom, fluent.getName(), true);
+
+                    actions = markedLTS.getActions();
+                    stateToSubmachine = automataWithRoles.getStateToSubmachine();
+                }
 
             } else if (lts instanceof LTSAdapter){
                 ltsAdapter = (LTSAdapter<State, Action>) lts;
+                actions = ltsAdapter.getActions();
+                stateToSubmachine = ltsAdapter.stateToSubmachine;
             } else {
                 throw new IllegalArgumentException("LTS type not supported");
             }
 
-            ltssAdapters.add(ltsAdapter);
+            ltsActions.add(actions);
+            ltsRoles.add(stateToSubmachine);
             // add the abstract version of the role (without index)
-            for (String role : ltsAdapter.stateToSubmachine.values()) {
+            for (String role : stateToSubmachine.values()) {
                 allAbstractRoles.add(removeIndexFrom(role));
             }
         }
@@ -62,8 +73,8 @@ public class DCSFeatureCalculator<State, Action> {
 
         // Abstract actions
         Set<String> allActions = new HashSet<>();
-        for (LTSAdapter<State, Action> lts : ltssAdapters) {
-            for (Action action : lts.getActions()) {
+        for (Set<Action> actions : ltsActions) {
+            for (Action action : actions) {
                 String abstractAction = removeIndexFrom(action.toString());
                 if (abstractAction.equals("tau")) continue; // TODO add tau to the FeatureCalculator so it appears in the train data
                 allActions.add(abstractAction);
@@ -101,13 +112,13 @@ public class DCSFeatureCalculator<State, Action> {
         ArrayList<String> roles_child = new ArrayList<>();
         ArrayList<String> roles_local = new ArrayList<>(); //only machines that changed roles between parent and child
 
-        for (int i = 0; i < ltssAdapters.size(); i++) {
-            LTSAdapter<State, Action> ltsAdapter = ltssAdapters.get(i);
+        for (int i = 0; i < ltsRoles.size(); i++) {
+            HashMap<Integer, String> stateToSubmachine = ltsRoles.get(i);
 
-            String stateRole = ltsAdapter.stateToSubmachine.get(getIntStateOfSubmachine(parent, i));
+            String stateRole = stateToSubmachine.get(getIntStateOfSubmachine(parent, i));
             roles_parent.add(stateRole);
 
-            String childRole = ltsAdapter.stateToSubmachine.get(getIntStateOfSubmachine(child, i));
+            String childRole = stateToSubmachine.get(getIntStateOfSubmachine(child, i));
             roles_child.add(childRole);
 
             if(!stateRole.equals(childRole)){
