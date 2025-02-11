@@ -46,7 +46,7 @@ public class Compostate<State, Action> {
     boolean live;
 
     /** Indicates whether the state is being currently explored. */
-    public boolean inExploration;
+    public boolean inExplorationList;
 
     /** Indicates whether the state is controlled or not. */
     boolean controlled;
@@ -91,7 +91,7 @@ public class Compostate<State, Action> {
         this.distance = DirectedControllerSynthesisGR1.INF;
         this.depth = DirectedControllerSynthesisGR1.INF;
         this.live = false;
-        this.inExploration = false;
+        this.inExplorationList = false;
         this.exploredChildren = new BinaryRelationImpl<>();
         this.childrenExploredThroughUncontrollable = new HashSet<>();
         this.childrenExploredThroughControllable = new HashSet<>();

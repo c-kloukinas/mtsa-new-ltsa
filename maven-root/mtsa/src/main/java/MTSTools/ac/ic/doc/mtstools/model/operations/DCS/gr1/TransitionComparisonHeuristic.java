@@ -20,8 +20,12 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
     public TransitionComparisonHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         this.dcs = dcs;
-//        model = new MLPairwiseModelAbstraction<>(dcs, modelPath);
-        model = new DebugML(dcs);
+        if (modelPath.contains("DebugML")) { // TODO refactor, just to test
+            System.err.println("using DebugML!!");
+            model = new DebugML<>(dcs);
+        } else {
+            model = new MLPairwiseModelAbstraction<>(dcs, modelPath);
+        }
     }
 
     @Override
@@ -30,7 +34,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
     }
 
     private void addStateToExplore(Compostate<State, Action> state) {
-        if (state.inExploration || fullyExplored(state) || dcs.isError(state)) {
+        if (state.inExplorationList || fullyExplored(state) || dcs.isError(state)) {
             return;
         }
 
@@ -44,7 +48,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
             i++;
         }
         statesToExplore.add(i, state);
-        state.inExploration = true;
+        state.inExplorationList = true;
     }
 
     private Transition<State, Action> getBestTransition(Compostate<State, Action> state) {
@@ -68,7 +72,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
     @Override
     public Pair<Compostate<State, Action>, HAction<Action>> getNextStep() {
         Compostate<State, Action> state = statesToExplore.remove(0);
-        state.inExploration = false;
+        state.inExplorationList = false;
         // advance the recommendations of the state
         Recommendation<State, Action> recommendation = state.nextRecommendation();
         return new Pair<>(state, recommendation.getAction());
@@ -86,6 +90,10 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
     @Override
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
+        if(state.inExplorationList){
+            statesToExplore.remove(state);
+            state.inExplorationList = false;
+        }
         state.live = false;
         state.clearRecommendations();
     }
@@ -161,8 +169,10 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
             // Find the minimum element in the remaining unsorted part of the list
             for (int j = i + 1; j < n; j++) {
+                Transition<State, Action> t1 = list.get(minIndex);
+                Transition<State, Action> t2 = list.get(j);
                 // The model returns 1 if t1 > t2, and 0 otherwise
-                if (model.isBigger(list.get(minIndex), list.get(j)) == 0) {
+                if (model.isBigger(t1, t2) == 1) {
                     minIndex = j;
                 }
             }

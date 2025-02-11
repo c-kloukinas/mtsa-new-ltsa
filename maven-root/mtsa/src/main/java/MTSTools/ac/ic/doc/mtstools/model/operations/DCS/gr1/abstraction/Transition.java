@@ -3,9 +3,9 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
 
 public class Transition<State, Action> {
-    Compostate<State, Action> state;
-    HAction<Action> action;
-    Compostate<State, Action> child;
+    private Compostate<State, Action> state;
+    private HAction<Action> action;
+    private Compostate<State, Action> child;
 
     public Transition(Compostate<State, Action> parent, HAction<Action> action, Compostate<State, Action> child) {
         this.state = parent;

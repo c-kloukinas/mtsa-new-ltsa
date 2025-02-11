@@ -10,8 +10,8 @@ import ai.onnxruntime.OrtSession;
 import java.util.*;
 
 public class MLPairwiseModelAbstraction<State, Action> {
-    private final DirectedControllerSynthesisGR1<State, Action> dcs;
-    private final DCSFeatureCalculator<State, Action> featureCalculator;
+    final DirectedControllerSynthesisGR1<State, Action> dcs;
+    final DCSFeatureCalculator<State, Action> featureCalculator;
 
     private OrtEnvironment ortEnv;
     private OrtSession.SessionOptions opts;

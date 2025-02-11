@@ -1,7 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
@@ -22,6 +21,7 @@ public class DCSFeatureCalculator<State, Action> {
     private List<Set<Action>> ltsActions;
     private List<HashMap<Integer, String>> ltsRoles;
 
+    private ArrayList<String> featureNamesForDebug;
     private Boolean printFeatures = true;
 
     public DCSFeatureCalculator(DirectedControllerSynthesisGR1<State, Action> dcs){
@@ -96,21 +96,21 @@ public class DCSFeatureCalculator<State, Action> {
         HAction<Action> action = transition.getAction();
         Compostate<State, Action> child = transition.getChild();
 
-        ArrayList<String> featuresNames = new ArrayList<>();
+        ArrayList<String> featureNames = new ArrayList<>();
         ArrayList<Float> features = new ArrayList<>();
         // Ejemplo para BW
 
         // "usual" features ************
         // is_controllable_action, is_uncontrollable_state, is_uncontrollable_child, child_is_deadlock, action_has_index,
-        featuresNames.add("is_controllable_action");
+        featureNames.add("is_controllable_action");
         features.add((action.isControllable()) ? 1.0f : 0.0f); // is_controllable_action
-        featuresNames.add("is_uncontrollable_state");
+        featureNames.add("is_uncontrollable_state");
         features.add((parent.isControlled()) ? 0.0f : 1.0f); // is_uncontrollable_state
-        featuresNames.add("is_uncontrollable_child");
+        featureNames.add("is_uncontrollable_child");
         features.add((child.isControlled()) ? 0.0f : 1.0f); // is_uncontrollable_child
-        featuresNames.add("child_is_deadlock");
+        featureNames.add("child_is_deadlock");
         features.add((child.isDeadlock()) ? 1.0f : 0.0f); // child_is_deadlock
-        featuresNames.add("action_has_index");
+        featureNames.add("action_has_index");
         features.add((actionHasIndex(action)) ? 1.0f : 0.0f); // action_has_index
 
         // ternary binned abstract roles for parent, child and "local" ************
@@ -142,7 +142,7 @@ public class DCSFeatureCalculator<State, Action> {
         //abstract_state__Document_Rejected,
         //abstract_state__F_s0,
         //abstract_state__F_s1,
-        ArrayList<Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state", featuresNames);
+        ArrayList<Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state", featureNames);
         features.addAll(encodedRoles_parent);
 
         //abstract_child__Crew_Accepted,
@@ -154,7 +154,7 @@ public class DCSFeatureCalculator<State, Action> {
         //abstract_child__Document_Rejected,
         //abstract_child__F_s0,
         //abstract_child__F_s1,
-        ArrayList<Float> encodedRoles_child = binarizeAndEncodeRoles(roles_child, "abstract_child", featuresNames);
+        ArrayList<Float> encodedRoles_child = binarizeAndEncodeRoles(roles_child, "abstract_child", featureNames);
         features.addAll(encodedRoles_child);
 
         //abstract_child_local__Crew_Accepted,
@@ -166,7 +166,7 @@ public class DCSFeatureCalculator<State, Action> {
         //abstract_child_local__Document_Rejected,
         //abstract_child_local__F_s0,
         //abstract_child_local__F_s1,
-        ArrayList<Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local, "abstract_child_local", featuresNames);
+        ArrayList<Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local, "abstract_child_local", featureNames);
         features.addAll(encodedRoles_local);
 
         // one-hot encoded abstract action
@@ -175,15 +175,21 @@ public class DCSFeatureCalculator<State, Action> {
         //abstract_action_assign,
         //abstract_action_refuse,
         //abstract_action_reject
-        ArrayList<Float> encodedAction = encodeAction(action.getAction(), featuresNames);
+        ArrayList<Float> encodedAction = encodeAction(action.getAction(), featureNames);
         features.addAll(encodedAction);
 
+        featureNamesForDebug = featureNames;
+
         if (printFeatures){ // print only once
-            System.out.println("Features: " + featuresNames);
+            System.out.println("Features: " + featureNames);
             printFeatures = false;
         }
 
         return features;
+    }
+
+    public ArrayList<String> getFeatureNamesForDebug(){
+        return featureNamesForDebug;
     }
 
     private Boolean actionHasIndex(HAction<Action> action){

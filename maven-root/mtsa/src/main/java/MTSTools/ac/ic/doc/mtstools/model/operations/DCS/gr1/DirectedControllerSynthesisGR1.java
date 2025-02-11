@@ -138,11 +138,11 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         //Sets the minimum level required for messages to be logged
         // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
         // we use fine/finer/finest to log exploration info
-//        logger.setLevel(Level.WARNING);
-//        handler.setLevel(Level.WARNING);
-//
-        logger.setLevel(Level.FINEST);
-        handler.setLevel(Level.FINEST);
+        logger.setLevel(Level.WARNING);
+        handler.setLevel(Level.WARNING);
+
+//        logger.setLevel(Level.FINEST);
+//        handler.setLevel(Level.FINEST);
 
         //
         this.ltss = ltss;
@@ -212,6 +212,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     private void setupHeuristic() {
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         mode = AbstractionMode.ML_model;
+        ml_modelPath = "DebugML";
         if (mode == AbstractionMode.ML_model){
             heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath);
         } else {
@@ -944,7 +945,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     }
 
     /** Returns whether a given state is an error or not. */
-    boolean isError(Compostate<State, Action> compostate) {
+    public boolean isError(Compostate<State, Action> compostate) {
         return compostate.isStatus(Status.ERROR) || compostate.getStates().contains(-1L) || compostate.isDeadlock();
     }
 

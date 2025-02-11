@@ -54,7 +54,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public Compostate<State,Action> getNextState() {
         Compostate<State,Action> state = open.remove();
-        state.inExploration = false;
+        state.inExplorationList = false;
         return state;
     }
 
@@ -67,7 +67,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         // System.err.println("opening" + state);
         boolean result = false;
         state.live = true;
-        if (!state.inExploration) {
+        if (!state.inExplorationList) {
             if (!state.hasStatusChild(Status.NONE)) {
                 result = addToOpen(state);
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
@@ -85,7 +85,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public boolean addToOpen(Compostate<State, Action> state) {
-        state.inExploration = true;
+        state.inExplorationList = true;
         return open.add(state);
     }
 
