@@ -16,7 +16,7 @@ public class MLPairwiseModelAbstraction<State, Action> {
     private OrtEnvironment ortEnv;
     private OrtSession.SessionOptions opts;
     private OrtSession session;
-    private HashMap<Pair<Transition<State, Action>, Transition<State, Action>>, Integer> cache;
+    private HashMap<Pair<Transition<State, Action>, Transition<State, Action>>, Boolean> cache;
 
     public MLPairwiseModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         ortEnv = null;
@@ -43,12 +43,12 @@ public class MLPairwiseModelAbstraction<State, Action> {
         }
     }
 
-    public int isBigger(Transition<State, Action> t1, Transition<State, Action> t2){
+    public Boolean isSmaller(Transition<State, Action> t1, Transition<State, Action> t2){
         Pair<Transition<State, Action>, Transition<State, Action>> key = new Pair<>(t1, t2);
         if(cache.containsKey(key)){
             return cache.get(key);
         }
-        Integer order = null;
+        Boolean isSmaller = null;
 
         // TODO we could force the order when the child of one of the transitions is an error
         try {
@@ -72,9 +72,7 @@ public class MLPairwiseModelAbstraction<State, Action> {
             OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);
             OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("float_input", inputTensor)).get(0);
             float predictedOrder = ((long[]) tRes.getValue())[0];
-            order = Math.round(predictedOrder); // TODO we should not need to round the result
-
-            // TODO safety check for the model: check if the inverted comparison gives the same result
+            isSmaller = Math.round(predictedOrder) == 1; // 1 means t1 is smaller than t2
 
         } catch (OrtException e) {
             System.err.println("Error: " + e.getMessage() + "\npredicting order between transitions" + t1 + " and " + t2);
@@ -84,9 +82,9 @@ public class MLPairwiseModelAbstraction<State, Action> {
         }
 
 //        System.err.println("Predicted order between " + t1 + " and " + t2 + " is " + order);
-        cache.put(key, order);
+        cache.put(key, isSmaller);
 
-        return order;
+        return isSmaller;
     }
 
 

@@ -11,40 +11,40 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
     }
 
     @Override
-    public int isBigger(Transition<State, Action> t1, Transition<State, Action> t2) {
+    public Boolean isSmaller(Transition<State, Action> t1, Transition<State, Action> t2) {
         // manual implementation for BW
         HashMap<String, Float> features1 = getFeaturesMap(t1);
         HashMap<String, Float> features2 = getFeaturesMap(t2);
 
         // if it's uncontrollable, we want to see it first, so it's smaller
         if(!t1.getAction().isControllable()){
-            return 0;
+            return true;
         } else if(!t2.getAction().isControllable()){
-            return 1;
+            return false;
         }
 
         // if one is an error, it's bigger
         if(dcs.isError(t1.getChild())) {
-            return 1;
+            return false;
         } else if(dcs.isError(t2.getChild())) {
-            return 0;
+            return true;
+        }
+
+        // if at some point we see F_s1 then the child is a goal, we want to explore it first
+        if(features1.get("abstract_child_local__F_s1") == 1){
+            return true;
+        } else if(features2.get("abstract_child_local__F_s1") == 1){
+            return false;
         }
 
         // we always want to "assign" to the crews so
         if(features1.get("abstract_action_assign") == 1){
-            return 0;
+            return true;
         } else if(features2.get("abstract_action_assign") == 1){
-            return 1;
+            return false;
         } // we could also use abstract_child__Crew_Assigned and/or abstract_child_local__Crew_Assigned
 
-        // if at some point we see F_s1 then the child is a goal, we want to explore it first
-        if(features1.get("abstract_child_local__F_s1") == 1){
-            return 0;
-        } else if(features2.get("abstract_child_local__F_s1") == 1){
-            return 1;
-        }
-
-        return 0;
+        return false;
     }
 
     private HashMap<String, Float> getFeaturesMap(Transition<State, Action> t){
