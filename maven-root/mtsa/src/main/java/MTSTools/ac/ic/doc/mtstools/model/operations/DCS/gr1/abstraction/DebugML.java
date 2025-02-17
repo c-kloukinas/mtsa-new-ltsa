@@ -7,7 +7,8 @@ import java.util.HashMap;
 
 public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Action> {
     public DebugML(DirectedControllerSynthesisGR1<State, Action> dcs) {
-        super(dcs, "");
+        super(dcs, "", 0.5f);
+        System.err.println("using DebugML!!");
     }
 
     @Override

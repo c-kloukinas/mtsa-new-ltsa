@@ -231,7 +231,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"*.xml for a Supremica project, *.smv for MBP, and *.py for Party-elli).\n\n" +
 			"-m: Use monotonic abstraction during directed synthesis (ready abstraction by default).\n\n" +
 			"-d: Skips synthesis during compositional translation.\n\n" +
-			"-g: Launches the IDE.\n\n";
+			"-g: Launches the IDE.\n\n" +
+			"-x: Specifies the path to the ML model for the ML heuristic.\n\n" +
+			"-t: Specifies the threshold for the ML heuristic.\n\n" +
+			"-h: Shows this help message.\n\n";
 		System.out.print(usage);
 	}
 
@@ -249,6 +252,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option bfs = cmdParser.addBooleanOption('b', "bfs");
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option ml_model = cmdParser.addStringOption('x', "ml_model");
+		Option thresholdOption = cmdParser.addStringOption('t', "threshold");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
 
@@ -268,6 +272,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean bfsValue = (Boolean)cmdParser.getOptionValue(bfs);
 		Boolean debuggingValue = (Boolean)cmdParser.getOptionValue(debugging);
 		String ml_modelValue = (String)cmdParser.getOptionValue(ml_model);
+		String thresholdValue = (String)cmdParser.getOptionValue(thresholdOption);
 		Boolean guiValue = (Boolean)cmdParser.getOptionValue(gui);
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
@@ -304,6 +309,16 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			if (ml_modelValue != null && !ml_modelValue.isEmpty()) {
 				DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
 				DirectedControllerSynthesisGR1.ml_modelPath = ml_modelValue.toString();
+				float threshold = 0.5f;
+				if (thresholdValue != null && !thresholdValue.isEmpty()) {
+					try {
+						threshold = Float.parseFloat(thresholdValue);
+					} catch (NumberFormatException e) {
+						System.out.println("Invalid threshold value. Using default value: 0.5");
+					}
+				}
+				DirectedControllerSynthesisGR1.threshold = threshold;
+
 				System.out.println("Using ML heuristic with model path: " + DirectedControllerSynthesisGR1.ml_modelPath);
 			}
 

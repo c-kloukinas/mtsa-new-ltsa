@@ -12,13 +12,14 @@ import java.util.*;
 public class MLPairwiseModelAbstraction<State, Action> {
     final DirectedControllerSynthesisGR1<State, Action> dcs;
     final DCSFeatureCalculator<State, Action> featureCalculator;
+    private final float threshold;
 
     private OrtEnvironment ortEnv;
     private OrtSession.SessionOptions opts;
     private OrtSession session;
     private HashMap<Pair<Transition<State, Action>, Transition<State, Action>>, Boolean> cache;
 
-    public MLPairwiseModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
+    public MLPairwiseModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold) {
         ortEnv = null;
         opts = null;
         session = null;
@@ -26,8 +27,10 @@ public class MLPairwiseModelAbstraction<State, Action> {
 
         this.dcs = dcs;
         this.featureCalculator = new DCSFeatureCalculator<>(dcs);
+        this.threshold = threshold;
 
         cache = new HashMap<>();
+        System.err.println("using MLModel " + modelPath + " with threshold " + threshold);
     }
 
     private void loadModelFromPath(String modelPath) {
@@ -71,8 +74,10 @@ public class MLPairwiseModelAbstraction<State, Action> {
             // call the model
             OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);
             OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("float_input", inputTensor)).get(0);
-            float predictedOrder = ((long[]) tRes.getValue())[0];
-            isSmaller = Math.round(predictedOrder) == 1; // 1 means t1 is smaller than t2
+            float predictedProbability = ((long[]) tRes.getValue())[0];
+            // model returns the probability of the first transition being <= the second one
+            System.err.println("Predicted probability of " + t1 + " being <= " + t2 + ": " + predictedProbability);
+            isSmaller = predictedProbability > threshold;
 
         } catch (OrtException e) {
             System.err.println("Error: " + e.getMessage() + "\npredicting order between transitions" + t1 + " and " + t2);
@@ -81,7 +86,6 @@ public class MLPairwiseModelAbstraction<State, Action> {
             System.exit(1);
         }
 
-//        System.err.println("Predicted order between " + t1 + " and " + t2 + " is " + order);
         cache.put(key, isSmaller);
 
         return isSmaller;

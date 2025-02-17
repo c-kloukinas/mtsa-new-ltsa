@@ -18,13 +18,12 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
     // notEvaluatedStates = states that have been created but not expanded yet
     private Boolean openingAState = false;
 
-    public TransitionComparisonHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
+    public TransitionComparisonHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold) {
         this.dcs = dcs;
         if (modelPath.contains("DebugML")) { // TODO refactor, just to test
-            System.err.println("using DebugML!!");
             model = new DebugML<>(dcs);
         } else {
-            model = new MLPairwiseModelAbstraction<>(dcs, modelPath);
+            model = new MLPairwiseModelAbstraction<>(dcs, modelPath, threshold);
         }
     }
 
