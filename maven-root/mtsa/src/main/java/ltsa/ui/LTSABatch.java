@@ -354,8 +354,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			System.exit(1);
 		}
 
-		System.err.println("*** maxStates: " + compositeState.getComposition().maxStates);
-		System.err.println("*** ntransitions: " + compositeState.getComposition().ntransitions());
+		if(compositeState.getComposition() != null){
+			System.err.println("*** maxStates: " + compositeState.getComposition().maxStates);
+			System.err.println("*** ntransitions: " + compositeState.getComposition().ntransitions());
+		}
 
 		if (outputFile == null)
 			return;

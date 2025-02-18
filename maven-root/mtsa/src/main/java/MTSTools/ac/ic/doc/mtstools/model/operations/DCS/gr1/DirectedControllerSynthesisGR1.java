@@ -32,8 +32,8 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     public static AbstractionMode mode = AbstractionMode.Ready;
 
     /** Path to the model used to compute the heuristic if ml_model is selected */
-    public static String ml_modelPath = "src/main/resources/models/BW_model.onnx";
-    public static float threshold;
+    public static String ml_modelPath = "src/main/resources/models/model.onnx";
+    public static float threshold = 0.5f;
 
     /** List of LTS that compose the environment. Note that the marked ltss are a prefix of the list! */
     public List<LTS<State,Action>> ltss;

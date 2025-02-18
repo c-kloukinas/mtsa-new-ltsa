@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Vector;
 
+import java.util.TreeSet;
+
 import static ltsa.lts.CompactStateUtils.convertToProbabilistic;
 import static ltsa.lts.util.MTSUtils.*;
 
@@ -82,11 +84,9 @@ class StateMachine {
         // information for ROLES feature for ML //TODO refactor!
         // TODO maybe move to another place, ex. when the transitions are added, to make it more efficient
         //for each key, value in the explicit states, add the value to the stateToSubmachine map with key as the value
-        for (String key : explicit_states.keySet()) {
+        // iterate over the explicit states in alphabetical order
+        for (String key : new TreeSet<>(explicit_states.keySet())) {
             int value = explicit_states.get(key);
-            // remove index from indexed submachines
-            //String submachineName = spec.name.toString() + "_" + key.split("\\.")[0];
-            // without removing index from submachines (we want the raw data, the index will be removed on processing)
             String submachineName = spec.name.toString() + "_" + key;
             if (stateToSubmachine.containsKey(value)) {
                 // leave a sum of the names if there are aliases
@@ -94,8 +94,6 @@ class StateMachine {
             }
             stateToSubmachine.put(value, submachineName);
         }
-        // add ERROR state (-1)
-        stateToSubmachine.put(Declaration.ERROR, spec.name.toString() + "_" + "ERROR");
         // make a copy of transitions
         Vector<Transition> transitionsCopy = new Vector<>(transitions);
         while(!transitionsCopy.isEmpty()){

@@ -73,8 +73,13 @@ public class MLPairwiseModelAbstraction<State, Action> {
 
             // call the model
             OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);
-            OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("float_input", inputTensor)).get(0);
-            float predictedProbability = ((long[]) tRes.getValue())[0];
+            OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("input", inputTensor)).get(0);
+            float predictedProbability = 0.0f;
+            try{
+                predictedProbability = ((float[][]) tRes.getValue())[0][0];
+            } catch (ClassCastException e){
+                predictedProbability = ((float[]) tRes.getValue())[0];
+            }
             // model returns the probability of the first transition being <= the second one
             System.err.println("Predicted probability of " + t1 + " being <= " + t2 + ": " + predictedProbability);
             isSmaller = predictedProbability > threshold;

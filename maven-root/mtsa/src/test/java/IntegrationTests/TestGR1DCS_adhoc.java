@@ -1,6 +1,7 @@
 package IntegrationTests;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
@@ -34,7 +35,7 @@ public class TestGR1DCS_adhoc {
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = new ArrayList();
 //        allFiles.add(new File("target/BW-3-2.fsp"));
-        allFiles.add(new File("target/BW-1-1.lts"));
+        allFiles.add(new File("target/BW-1-1.fsp"));
 //        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test47.lts"));
 //        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test36.lts"));
         return allFiles;
@@ -49,6 +50,10 @@ public class TestGR1DCS_adhoc {
         compiled.compile();
 
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
+
+        // Set the threshold for the ML model
+        DirectedControllerSynthesisGR1.threshold = 0.3f;
+
         TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 
         boolean isControllable = compositeStateC.composition != null;
