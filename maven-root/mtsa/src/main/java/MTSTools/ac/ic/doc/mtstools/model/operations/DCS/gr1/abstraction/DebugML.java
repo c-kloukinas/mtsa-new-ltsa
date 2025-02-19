@@ -38,12 +38,27 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
             return false;
         }
 
-        // we always want to "assign" to the crews so
-        if(features1.get("abstract_action_assign") == 1){
+        // same if abstract_child_local__Monitor_Done > 0 it means the "current" philosopher ate
+        if(features1.get("abstract_child_local__Monitor_Done") > 0){
             return true;
-        } else if(features2.get("abstract_action_assign") == 1){
+        } else if(features2.get("abstract_child_local__Monitor_Done") > 0){
             return false;
-        } // we could also use abstract_child__Crew_Assigned and/or abstract_child_local__Crew_Assigned
+        }
+
+        // if the philosopher is ready to eat, we want to explore it first
+        // probably missing info:
+            // we want to know if the current philosopher is ready to eat
+        // this tells if there's ANY philosopher ready to eat, not the "current" one
+        // maybe something like abstract local state for the current philosopher?
+        if(features1.get("abstract_state__Philosopher_Ready-Etiquete") > 0){
+            return true;
+        } else if(features2.get("abstract_state__Philosopher_Ready-Etiquete") > 0){
+            return false;
+        }
+
+        //TODO check WHEN it is missing the real best transition
+        // DP 3-1: 1167 states expanded
+        // when CRL is 46
 
         return false;
     }

@@ -213,7 +213,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     private void setupHeuristic() {
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         mode = AbstractionMode.ML_model;
-//        ml_modelPath = "DebugML";
+        ml_modelPath = "DebugML";
         if (mode == AbstractionMode.ML_model){
             heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
         } else {
