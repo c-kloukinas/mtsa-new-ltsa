@@ -35,7 +35,7 @@ public class TestGR1DCS_adhoc {
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = new ArrayList();
 //        allFiles.add(new File("target/BW-3-2.fsp"));
-        allFiles.add(new File("target/BW-1-1.fsp"));
+        allFiles.add(new File("target/DP-2-1.fsp"));
 //        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test47.lts"));
 //        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test36.lts"));
         return allFiles;

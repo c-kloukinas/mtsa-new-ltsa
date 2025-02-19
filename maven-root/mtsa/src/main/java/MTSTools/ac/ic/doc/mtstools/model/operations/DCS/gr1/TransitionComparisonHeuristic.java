@@ -41,9 +41,13 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         Transition<State, Action> stateBestTransition = getBestTransition(state);
 
         int i = 0;
-        while (i < statesToExplore.size() &&
-                model.isSmaller(getBestTransition(statesToExplore.get(i)), stateBestTransition)) {
-            i++;
+        while (i < statesToExplore.size()) {
+            boolean isSmaller = model.isSmaller(getBestTransition(statesToExplore.get(i)), stateBestTransition);
+            if(isSmaller){
+                i++;
+            } else {
+                break;
+            }
         }
         statesToExplore.add(i, state);
         state.inExplorationList = true;
@@ -167,7 +171,8 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
             // Find the minimum element in the remaining unsorted part of the list
             for (int j = i + 1; j < n; j++) {
-                if (model.isSmaller(list.get(j), list.get(minIndex))) {
+                boolean isSmaller = model.isSmaller(list.get(j), list.get(minIndex));
+                if (isSmaller) {
                     minIndex = j;
                 }
             }
