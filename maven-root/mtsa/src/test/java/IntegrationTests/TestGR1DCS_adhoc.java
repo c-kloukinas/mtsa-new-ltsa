@@ -2,6 +2,7 @@ package IntegrationTests;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.AbstractionMode;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
@@ -51,6 +52,11 @@ public class TestGR1DCS_adhoc {
 
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
 
+        // Set the abstraction mode
+        DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
+        // Set the ml model path
+//        DirectedControllerSynthesisGR1.ml_modelPath = "src/main/resources/models/model.onnx";
+        DirectedControllerSynthesisGR1.ml_modelPath = "DebugML";
         // Set the threshold for the ML model
         DirectedControllerSynthesisGR1.threshold = 0.3f;
 

@@ -30,11 +30,11 @@ public class MLPairwiseModelAbstraction<State, Action> {
         this.threshold = threshold;
 
         cache = new HashMap<>();
-        System.err.println("using MLModel " + modelPath + " with threshold " + threshold);
     }
 
     private void loadModelFromPath(String modelPath) {
         if(!modelPath.isEmpty()) {
+            System.err.println("using MLModel " + modelPath + " with threshold " + threshold);
             ortEnv = OrtEnvironment.getEnvironment();
             opts = new OrtSession.SessionOptions();
             try {

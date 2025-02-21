@@ -94,8 +94,8 @@ public class MonolithicFeatureCalculator<S, A> {
         row.add("\""+childRoles+"\""); // abstract_child (ROLES)
 
         // "extra" features:
-        row.add("\""+Arrays.toString(plantStatePlusActionToComponentStates.get(((Long) state).intValue()))+"\""); // state_comp_states
-        row.add("\""+Arrays.toString(plantStatePlusActionToComponentStates.get(((Long) child).intValue()))+"\""); // child_comp_states
+        row.add("\""+Arrays.toString(componentStatesFrom)+"\""); // state_comp_states
+        row.add("\""+Arrays.toString(componentStatesTo)+"\""); // child_comp_states
 
         row.add(goal.getControllableActions().contains(actionName) ? "true" : "false"); // is controllable action
         row.add(actionName.toString().matches(".*\\d.*") ? "true" : "false"); // action has index

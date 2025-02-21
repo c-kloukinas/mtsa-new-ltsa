@@ -7,8 +7,8 @@ import java.util.HashMap;
 
 public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Action> {
     public DebugML(DirectedControllerSynthesisGR1<State, Action> dcs) {
-//        super(dcs, "", 0.5f);
-        super(dcs, "src/main/resources/models/model.onnx", 0.5f);
+        super(dcs, "", 0.5f);
+//        super(dcs, "src/main/resources/models/model.onnx", 0.5f);
         System.err.println("using DebugML!!");
     }
 
@@ -25,13 +25,6 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
             return false;
         }
 
-        // if one is an error, it's bigger
-        if(dcs.isError(t1.getChild())) {
-            return false;
-        } else if(dcs.isError(t2.getChild())) {
-            return true;
-        }
-
         // if a child is known (i.e., it already appeared in the exploration) we want to see it first
         if(t1.getChild().isEvaluated()){
             return true;
@@ -45,6 +38,13 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
         } else if(features2.get("abstract_child_local__F_s1") == 1){
             return false;
         }
+
+        // if abstract_child_local__Philosopher_Eating > 0 it means the "current" philosopher is about to eat
+//        if(features1.get("abstract_child_local__Philosopher_Eating") > 0){
+//            return true;
+//        } else if(features2.get("abstract_child_local__Philosopher_Eating") > 0){
+//            return false;
+//        }
 
         // same if abstract_child_local__Monitor_Done > 0 it means the "current" philosopher ate
         if(features1.get("abstract_child_local__Monitor_Done") > 0){
@@ -64,14 +64,8 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
             return false;
         }
 
-        if(features1.get("abstract_child_local__Philosopher_Eating") > 0){
-            return true;
-        } else if(features2.get("abstract_child_local__Philosopher_Eating") > 0){
-            return false;
-        }
-
 //        return super.isSmaller(t1, t2);
-        return false;
+        return true;
     }
 
     private HashMap<String, Float> getFeaturesMap(Transition<State, Action> t){
