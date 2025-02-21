@@ -9,7 +9,6 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
     public DebugML(DirectedControllerSynthesisGR1<State, Action> dcs) {
         super(dcs, "", 0.5f);
 //        super(dcs, "src/main/resources/models/model.onnx", 0.5f);
-        System.err.println("using DebugML!!");
     }
 
     @Override

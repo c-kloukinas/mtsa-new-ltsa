@@ -7,7 +7,7 @@ import java.util.*;
 
 public class TransitionComparisonHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
     private final DirectedControllerSynthesisGR1<State, Action> dcs;
-    private MLPairwiseModelAbstraction<State, Action> model;
+    private PairwiseAbstraction<State, Action> model;
 
     private ArrayList<Compostate<State, Action>> statesToExplore = new ArrayList<>();
 
@@ -21,8 +21,13 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
     public TransitionComparisonHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold) {
         this.dcs = dcs;
         if (modelPath.contains("DebugML")) { // TODO refactor, just to test
+            System.err.println("using DebugML!!");
             model = new DebugML<>(dcs);
+        } if (modelPath.contains("RankingBased")) {
+            System.err.println("using RankingBased!!");
+            model = new RankingBased<>(dcs);
         } else {
+            System.err.println("using MLModel " + modelPath + " with threshold " + threshold);
             model = new MLPairwiseModelAbstraction<>(dcs, modelPath, threshold);
         }
     }

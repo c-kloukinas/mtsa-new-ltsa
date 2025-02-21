@@ -9,24 +9,21 @@ import ai.onnxruntime.OrtSession;
 
 import java.util.*;
 
-public class MLPairwiseModelAbstraction<State, Action> {
-    final DirectedControllerSynthesisGR1<State, Action> dcs;
-    final DCSFeatureCalculator<State, Action> featureCalculator;
-    private final float threshold;
+public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstraction<State, Action> {
+    final float threshold;
 
-    private OrtEnvironment ortEnv;
-    private OrtSession.SessionOptions opts;
-    private OrtSession session;
-    private HashMap<Pair<Transition<State, Action>, Transition<State, Action>>, Boolean> cache;
+    OrtEnvironment ortEnv;
+    OrtSession.SessionOptions opts;
+    OrtSession session;
+    HashMap<Pair<Transition<State, Action>, Transition<State, Action>>, Boolean> cache;
 
     public MLPairwiseModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold) {
+        super(dcs);
         ortEnv = null;
         opts = null;
         session = null;
         loadModelFromPath(modelPath);
 
-        this.dcs = dcs;
-        this.featureCalculator = new DCSFeatureCalculator<>(dcs);
         this.threshold = threshold;
 
         cache = new HashMap<>();
@@ -34,7 +31,6 @@ public class MLPairwiseModelAbstraction<State, Action> {
 
     private void loadModelFromPath(String modelPath) {
         if(!modelPath.isEmpty()) {
-            System.err.println("using MLModel " + modelPath + " with threshold " + threshold);
             ortEnv = OrtEnvironment.getEnvironment();
             opts = new OrtSession.SessionOptions();
             try {
