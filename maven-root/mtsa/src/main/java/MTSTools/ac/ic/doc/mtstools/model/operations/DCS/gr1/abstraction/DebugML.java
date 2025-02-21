@@ -65,6 +65,7 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
 
 //        return super.isSmaller(t1, t2);
         return true;
+//        return false;
     }
 
     private HashMap<String, Float> getFeaturesMap(Transition<State, Action> t){

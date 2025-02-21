@@ -23,7 +23,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         if (modelPath.contains("DebugML")) { // TODO refactor, just to test
             System.err.println("using DebugML!!");
             model = new DebugML<>(dcs);
-        } if (modelPath.contains("RankingBased")) {
+        } else if (modelPath.contains("RankingBased")) {
             System.err.println("using RankingBased!!");
             model = new RankingBased<>(dcs);
         } else {
