@@ -7,6 +7,7 @@ import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
+import ltsa.ui.EnvConfiguration;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -46,6 +47,7 @@ public class TestGR1DCS_adhoc {
     @Test
     public void testControllability() throws Exception {
         FileInput lts = new FileInput(ltsFile);
+        EnvConfiguration.getInstance().setOpenFileName(ltsFile.getName());
         LTSOutput output = new TestLTSOuput();
         LTSCompiler compiled = new LTSCompiler(lts, output, ".");
         compiled.compile();

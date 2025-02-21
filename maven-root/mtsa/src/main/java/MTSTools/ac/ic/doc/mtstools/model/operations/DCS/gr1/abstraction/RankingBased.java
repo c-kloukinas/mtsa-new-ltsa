@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import ltsa.ui.EnvConfiguration;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,7 +19,9 @@ public class RankingBased<State, Action> extends PairwiseAbstraction<State, Acti
         super(dcs);
 
         // load ranking information from csv
-        String ranking_info_path = "src/main/resources/models/DP-3-1_features.csv";
+        String openFileName = EnvConfiguration.getInstance().getOpenFileName();
+        String instanceName = openFileName.split("\\.")[0];
+        String ranking_info_path = "src/main/resources/models/" + instanceName + "_features.csv";
         componentstatesToRanking = loadCSV(ranking_info_path);
     }
 
