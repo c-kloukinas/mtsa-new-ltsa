@@ -94,8 +94,10 @@ public class MonolithicFeatureCalculator<S, A> {
         row.add("\""+childRoles+"\""); // abstract_child (ROLES)
 
         // "extra" features:
-        row.add("\""+Arrays.toString(componentStatesFrom)+"\""); // state_comp_states
-        row.add("\""+Arrays.toString(componentStatesTo)+"\""); // child_comp_states
+        int[] primitiveStatesFrom = getPrimitiveStatesForTo(null, null, componentStatesFrom);
+        int[] primitiveStatesTo = getPrimitiveStatesForTo(componentStatesFrom, actionName, componentStatesTo);
+        row.add("\""+Arrays.toString(primitiveStatesFrom)+"\""); // state_comp_states
+        row.add("\""+Arrays.toString(primitiveStatesTo)+"\""); // child_comp_states
 
         row.add(goal.getControllableActions().contains(actionName) ? "true" : "false"); // is controllable action
         row.add(actionName.toString().matches(".*\\d.*") ? "true" : "false"); // action has index
@@ -116,8 +118,8 @@ public class MonolithicFeatureCalculator<S, A> {
             Integer componentFromState = componentStatesFrom == null ? null : componentStatesFrom[i];
             int componentToState = componentStatesTo[i];
 
-            ArrayList<String> primitiveStatesForComponent = component.getRoles(componentFromState, actionName, componentToState);
-            roles.addAll(primitiveStatesForComponent);
+            ArrayList<String> componentRoles = component.getRoles(componentFromState, actionName, componentToState);
+            roles.addAll(componentRoles);
         }
 
         return roles;
@@ -125,6 +127,21 @@ public class MonolithicFeatureCalculator<S, A> {
 
     private Integer castStateToInt(S state) {
         return state == null ? null : ((Long) state).intValue();
+    }
+
+    private int[] getPrimitiveStatesForTo(int[] componentStatesFrom, String actionName, int[] componentStatesTo) {
+        ArrayList<Integer> primitiveStates = new ArrayList<>();
+
+        for (int i = 0; i < plantComponents.length; i++) {
+            CompactState component = plantComponents[i];
+            Integer componentFromState = componentStatesFrom == null ? null : componentStatesFrom[i];
+            int componentToState = componentStatesTo[i];
+
+            ArrayList<Integer> primitiveStatesForComponent = component.getPrimitiveStates(componentFromState, actionName, componentToState);
+            primitiveStates.addAll(primitiveStatesForComponent);
+        }
+
+        return primitiveStates.stream().mapToInt(i -> i).toArray();
     }
 
     private int[] getComponentStatesForTo(Integer fromState, String actionName, int toState) {

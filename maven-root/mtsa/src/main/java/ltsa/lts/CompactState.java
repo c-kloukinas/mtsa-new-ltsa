@@ -104,21 +104,25 @@ public class CompactState implements Automata {
                 && stateToComponentStates != null && !stateToComponentStates.isEmpty();
     }
 
-    public ArrayList<Integer> getPrimitiveStates(int fromState, String actionName, int toState) {
+    public ArrayList<Integer> getPrimitiveStates(Integer fromState, String actionName, Integer toState) {
         // Returns the primitive states representation for the given composition state 'toState'
         if(this.isComposition()){
             ArrayList<Integer> primitiveStatesList = new ArrayList<>();
 
+            if (fromState == null){
+                // We are getting the information for the initial state (there's not transitions leading to it)
+                for (int i = 0; i < components.length; i++) {
+                    CompactState component = components[i];
+                    int componentToState = stateToComponentStates.get(toState)[i];
+                    ArrayList<Integer> primitiveStatesForComponent = component.getPrimitiveStates(null, null, componentToState);
+                    primitiveStatesList.addAll(primitiveStatesForComponent);
+                }
+                return primitiveStatesList;
+            }
+
             // fromState should always exist in stateToComponentStates since it's never the deadlock (-1) state
             int[] componentStatesFrom = stateToComponentStates.get(fromState);
             int[] componentStatesTo = getComponentStatesFor(fromState, actionName, toState);
-
-            if(componentStatesFrom.length != componentStatesTo.length){
-                fail("componentStatesFrom and componentStatesTo have different lengths");
-            }
-            if(components.length != componentStatesFrom.length){
-                fail("components and componentStatesFrom/To have different lengths");
-            }
 
             for (int i = 0; i < components.length; i++) {
                 CompactState component = components[i];
@@ -134,6 +138,7 @@ public class CompactState implements Automata {
             primitiveStatesList.add(toState);
             return primitiveStatesList;
         }
+
     }
 
     public ArrayList<String> getRoles(Integer fromState, String actionName, int toState) {
