@@ -34,13 +34,16 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         switch (mode){
             case Monotonic:
                 abstraction = new MonotonicAbstraction<>(dcs);
+                System.err.println("Using MonotonicAbstraction");
                 break;
             case Ready:
                 abstraction = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
                 compostateRanker = new ReadyAbstraction.CompostateRanker<>();
+                System.err.println("Using ReadyAbstraction");
                 break;
             case Debugging:
                 abstraction = new DebuggingAbstraction<>();
+                System.err.println("Using DebuggingAbstraction");
                 break;
         }
         open = new PriorityQueue<>(compostateRanker);
