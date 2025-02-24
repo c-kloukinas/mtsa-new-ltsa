@@ -39,11 +39,11 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
         }
 
         // if abstract_child_local__Philosopher_Eating > 0 it means the "current" philosopher is about to eat
-//        if(features1.get("abstract_child_local__Philosopher_Eating") > 0){
-//            return true;
-//        } else if(features2.get("abstract_child_local__Philosopher_Eating") > 0){
-//            return false;
-//        }
+        if(features1.get("abstract_child_local__Philosopher_Eating") > 0){
+            return true;
+        } else if(features2.get("abstract_child_local__Philosopher_Eating") > 0){
+            return false;
+        }
 
         // same if abstract_child_local__Monitor_Done > 0 it means the "current" philosopher ate
         if(features1.get("abstract_child_local__Monitor_Done") > 0){
@@ -57,11 +57,11 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
             // we want to know if the current philosopher is ready to eat
         // this tells if there's ANY philosopher ready to eat, not the "current" one
         // maybe something like abstract local state for the current philosopher?
-        if(features1.get("abstract_state__Philosopher_Ready-Etiquete") > 0){
-            return true;
-        } else if(features2.get("abstract_state__Philosopher_Ready-Etiquete") > 0){
-            return false;
-        }
+//        if(features1.get("abstract_state__Philosopher_Ready-Etiquete") > 0){
+//            return true;
+//        } else if(features2.get("abstract_state__Philosopher_Ready-Etiquete") > 0){
+//            return false;
+//        }
 
 //        return super.isSmaller(t1, t2);
         return true;

@@ -37,12 +37,23 @@ public class TestGR1DCS_adhoc {
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = new ArrayList();
 //        allFiles.add(new File("target/BW-3-2.fsp"));
-        allFiles.add(new File("target/DP-3-1.fsp"));
-        allFiles.add(new File("target/DP-3-4.fsp"));
-        allFiles.add(new File("target/DP-3-5.fsp"));
-        allFiles.add(new File("target/DP-4-1.fsp"));
-        allFiles.add(new File("target/DP-4-2.fsp"));
-        allFiles.add(new File("target/DP-4-3.fsp"));
+
+        // DP
+//        allFiles.add(new File("target/DP-3-1.fsp"));
+//        allFiles.add(new File("target/DP-3-4.fsp"));
+//        allFiles.add(new File("target/DP-3-5.fsp"));
+//        allFiles.add(new File("target/DP-4-1.fsp"));
+//        allFiles.add(new File("target/DP-4-2.fsp"));
+//        allFiles.add(new File("target/DP-4-3.fsp"));
+
+        // same but with "eating" rol
+        allFiles.add(new File("target/DP-2-1_eating.fsp"));
+//        allFiles.add(new File("target/DP-3-1_eating.fsp"));
+//        allFiles.add(new File("target/DP-3-4_eating.fsp"));
+//        allFiles.add(new File("target/DP-3-5_eating.fsp"));
+//        allFiles.add(new File("target/DP-4-1_eating.fsp"));
+//        allFiles.add(new File("target/DP-4-2_eating.fsp"));
+//        allFiles.add(new File("target/DP-4-3_eating.fsp"));
 
 //        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test47.lts"));
 //        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test36.lts"));
@@ -64,8 +75,8 @@ public class TestGR1DCS_adhoc {
         DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
         // Set the ml model path
 //        DirectedControllerSynthesisGR1.ml_modelPath = "src/main/resources/models/model.onnx";
-//        DirectedControllerSynthesisGR1.ml_modelPath = "DebugML";
-        DirectedControllerSynthesisGR1.ml_modelPath = "RankingBased";
+        DirectedControllerSynthesisGR1.ml_modelPath = "DebugML";
+//        DirectedControllerSynthesisGR1.ml_modelPath = "RankingBased";
         // Set the threshold for the ML model
         DirectedControllerSynthesisGR1.threshold = 0.3f;
 

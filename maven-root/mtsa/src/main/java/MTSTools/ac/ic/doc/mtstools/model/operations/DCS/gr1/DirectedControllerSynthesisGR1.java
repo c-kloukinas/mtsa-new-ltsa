@@ -139,11 +139,11 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         //Sets the minimum level required for messages to be logged
         // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
         // we use fine/finer/finest to log exploration info
-        logger.setLevel(Level.WARNING);
-        handler.setLevel(Level.WARNING);
+//        logger.setLevel(Level.WARNING);
+//        handler.setLevel(Level.WARNING);
 
-//        logger.setLevel(Level.FINEST);
-//        handler.setLevel(Level.FINEST);
+        logger.setLevel(Level.FINEST);
+        handler.setLevel(Level.FINEST);
 
         //
         this.ltss = ltss;
