@@ -91,6 +91,11 @@ public class DCSFeatureCalculator<State, Action> {
         actionEncoder = new ArrayList<>(new TreeSet<>(allActions));
     }
 
+    public String getRoleOfState(int ltsIndex, State state){
+        int stateAsInt = ((Long) state).intValue();
+        return ltsRoles.get(ltsIndex).get(stateAsInt);
+    }
+
     public ArrayList<Float> extractTransitionFeatures(Transition<State, Action> transition){
         Compostate<State, Action> parent = transition.getState();
         HAction<Action> action = transition.getAction();

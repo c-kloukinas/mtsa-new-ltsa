@@ -45,7 +45,32 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
             return false;
         }
 
-        // same if abstract_child_local__Monitor_Done > 0 it means the "current" philosopher ate
+        // TODO MISSING INFO IN FEATURES
+        // if the action is "take"
+        if(t1.getAction().toString().contains("take")){
+            // get the affected philosopher of this transition "take.1.0" -> 1
+            int currentPhil = Integer.parseInt(t1.getAction().toString().split("\\.")[1]);
+            // if the monitor associated with the philosopher is not done, we want to explore it first
+            // get the monitor index, ltss are always: [phil0, fork0, monitor0, phil1, fork1, monitor1, ...]
+            int monitorIndex = 2 + currentPhil * 3;
+            // the get its state and with that info, get the role of the monitor
+            State monitorState = t1.getChild().getStates().get(monitorIndex);
+            String monitorRole = featureCalculator.getRoleOfState(monitorIndex, monitorState);
+            if(!monitorRole.contains("Done")){
+                return true;
+            }
+        }
+        if(t2.getAction().toString().contains("take")){
+            int currentPhil = Integer.parseInt(t2.getAction().toString().split("\\.")[1]);
+            int monitorIndex = 2 + currentPhil * 3;
+            State monitorState = t2.getChild().getStates().get(monitorIndex);
+            String monitorRole = featureCalculator.getRoleOfState(monitorIndex, monitorState);
+            if(!monitorRole.contains("Done")){
+                return false;
+            }
+        }
+
+        // same if abstract_child_local__Monitor_Done > 0 it means the "current" philosopher ate in this step
         if(features1.get("abstract_child_local__Monitor_Done") > 0){
             return true;
         } else if(features2.get("abstract_child_local__Monitor_Done") > 0){
