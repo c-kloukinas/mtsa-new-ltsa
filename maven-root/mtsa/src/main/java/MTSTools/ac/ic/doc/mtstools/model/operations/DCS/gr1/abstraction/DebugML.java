@@ -42,40 +42,20 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
 
         // DINNING PHILOSOPHERS HEURISTICS ----------------------------------------------------------------------
         // monitor||phil composed version:
-        // if there's a philosopher that still hasn't eaten and is about to eat, we want to explore it first
-        if(features1.get("abstract_child_local__MonitoredPhilosopher_FirstTimeEating") > 0){
+        // if the action is "take" and the philosopher is not done, we want to explore it first
+        if(isTakeOfAMonitoredPhilosopherNotDone(features1)){
+            if(isTakeOfAMonitoredPhilosopherNotDone(features2)){
+                // if both are take of a not done philosopher
+                // it is best to explore the one that is closer to eat (FirstTimeEating)
+                return features1.get("abstract_child_local__MonitoredPhilosopher_FirstTimeEating") > 0;
+            }
             return true;
-        } else if(features2.get("abstract_child_local__MonitoredPhilosopher_FirstTimeEating") > 0){
+        }
+        if(isTakeOfAMonitoredPhilosopherNotDone(features2)){
             return false;
         }
 
-        // if the action is "take" and the philosopher is not done, we want to explore it first
-        if(features1.get("abstract_action_take") > 0){
-            // if the action is take the philosopher is changing to a role:
-            // EtiqueteNotAte, FirstTimeEating, EtiqueteAte or EatingMore
-            // if it's EtiqueteNotAte or FirstTimeEating we want to explore it first
-            if(features1.get("abstract_child_local__MonitoredPhilosopher_EtiqueteNotAte") > 0 ||
-                    features1.get("abstract_child_local__MonitoredPhilosopher_FirstTimeEating") > 0){
-                return true;
-            }
-        }
-        if(features2.get("abstract_action_take") > 0){
-            if(features2.get("abstract_child_local__MonitoredPhilosopher_EtiqueteNotAte") > 0 ||
-                    features2.get("abstract_child_local__MonitoredPhilosopher_FirstTimeEating") > 0){
-                return false;
-            }
-        }
-
-
         // Not composed version:
-
-        // if abstract_child_local__Philosopher_Eating > 0 it means the "current" philosopher is about to eat
-//        if(features1.get("abstract_child_local__Philosopher_Eating") > 0){
-//            return true;
-//        } else if(features2.get("abstract_child_local__Philosopher_Eating") > 0){
-//            return false;
-//        }
-
         // TODO MISSING INFO IN FEATURES
         // if the action is "take" and the philosopher is not done, we want to explore it first
 //        if(isTakeOfAPhilosopherNotDone(t1)){
@@ -85,17 +65,22 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
 //            return false;
 //        }
 
-        // same if abstract_child_local__Monitor_Done > 0 it means the "current" philosopher ate in this step
-//        if(features1.get("abstract_child_local__Monitor_Done") > 0){
-//            return true;
-//        } else if(features2.get("abstract_child_local__Monitor_Done") > 0){
-//            return false;
-//        }
-
 //        return super.isSmaller(t1, t2);
         return true;
 //        return false;
     }
+
+    private boolean isTakeOfAMonitoredPhilosopherNotDone(HashMap<String, Float> features) {
+        if(features.get("abstract_action_take") > 0){
+            // if the action is take the philosopher is changing to a role:
+            // EtiqueteNotAte, FirstTimeEating, EtiqueteAte or EatingMore
+            // if its EtiqueteNotAte or FirstTimeEating "the monitor is not done"
+            return features.get("abstract_child_local__MonitoredPhilosopher_EtiqueteNotAte") > 0 ||
+                    features.get("abstract_child_local__MonitoredPhilosopher_FirstTimeEating") > 0;
+        }
+        return false;
+    }
+
 
     private boolean isTakeOfAPhilosopherNotDone(Transition<State, Action> t1) {
         if(t1.getAction().toString().contains("take")){

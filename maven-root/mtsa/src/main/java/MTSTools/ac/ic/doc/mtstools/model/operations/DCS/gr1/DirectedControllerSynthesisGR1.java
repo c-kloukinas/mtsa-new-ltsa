@@ -109,7 +109,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     /** Logger */
     private final Logger logger = Logger.getLogger(DirectedControllerSynthesisGR1.class.getName());
-    public boolean verbose = false;
+    public static boolean verbose = false;
 
 
     /** This method starts the directed synthesis of a controller.

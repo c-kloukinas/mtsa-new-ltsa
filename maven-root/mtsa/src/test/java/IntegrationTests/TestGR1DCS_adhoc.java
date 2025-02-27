@@ -75,6 +75,9 @@ public class TestGR1DCS_adhoc {
 
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
 
+        // Set the verbosity
+//        DirectedControllerSynthesisGR1.verbose = true;
+
         // Set the abstraction mode
         DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
         // Set the ml model path

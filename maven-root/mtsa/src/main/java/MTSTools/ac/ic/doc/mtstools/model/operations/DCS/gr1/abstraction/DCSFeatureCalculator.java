@@ -96,6 +96,18 @@ public class DCSFeatureCalculator<State, Action> {
         return ltsRoles.get(ltsIndex).get(stateAsInt);
     }
 
+    public String getRoleOfState(int ltsIndex, int stateAsInt){
+        return ltsRoles.get(ltsIndex).get(stateAsInt);
+    }
+
+    public ArrayList<String> getRolesOfCompostate(Compostate<State, Action> compostate){
+        ArrayList<String> roles = new ArrayList<>();
+        for (int i = 0; i < ltsRoles.size(); i++) {
+            roles.add(getRoleOfState(i, compostate.getStates().get(i)));
+        }
+        return roles;
+    }
+
     public ArrayList<Float> extractTransitionFeatures(Transition<State, Action> transition){
         Compostate<State, Action> parent = transition.getState();
         HAction<Action> action = transition.getAction();
@@ -236,7 +248,7 @@ public class DCSFeatureCalculator<State, Action> {
     }
 
     private ArrayList<Float> encodeAction(Action action, ArrayList<String> featuresNames){
-        String actionStr = action.toString();
+        String actionStr = removeIndexFrom(action.toString());
 
         ArrayList<Float> encodedAction = new ArrayList<>();
         for (String abstractAction : actionEncoder) {
@@ -247,6 +259,8 @@ public class DCSFeatureCalculator<State, Action> {
                 encodedAction.add(0.0f);
             }
         }
+        long count = encodedAction.stream().filter(f -> f == 1.0f).count();
+        assert count == 1 : "Action encoding has more/less than one 1.0f";
         return encodedAction;
     }
 
