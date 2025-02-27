@@ -47,13 +47,17 @@ public class TestGR1DCS_adhoc {
 //        allFiles.add(new File("target/DP-4-3.fsp"));
 
         // same but with "eating" rol
-        allFiles.add(new File("target/DP-2-1_eating.fsp"));
+//        allFiles.add(new File("target/DP-2-1_eating.fsp"));
 //        allFiles.add(new File("target/DP-3-1_eating.fsp"));
 //        allFiles.add(new File("target/DP-3-4_eating.fsp"));
 //        allFiles.add(new File("target/DP-3-5_eating.fsp"));
 //        allFiles.add(new File("target/DP-4-1_eating.fsp"));
 //        allFiles.add(new File("target/DP-4-2_eating.fsp"));
 //        allFiles.add(new File("target/DP-4-3_eating.fsp"));
+
+//        allFiles.add(new File("target/DP-2-1_monitored.fsp"));
+        allFiles.add(new File("target/DP-4-2_monitored.fsp"));
+
 
 //        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test47.lts"));
 //        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test36.lts"));
@@ -85,54 +89,7 @@ public class TestGR1DCS_adhoc {
         boolean isControllable = compositeStateC.composition != null;
 
         String parent = ltsFile.getParentFile().getName();
-//        if (parent.equals("ControllableFSPs")) {
-            assertTrue("The FSP is controllable", isControllable);
-//        } else {
-//            assertFalse("The FSP is not controllable", isControllable);
-//        }
-
-        // Check ltl property (see TestAssertion.java)
-//        if (isControllable) {
-//            assertTrue("we are returning an empty controller",compositeStateC.composition.ntransitions()>0);
-//
-//            String asserted = "Check";
-//            CompositeState ltlProperty = AssertDefinition.compile(output, asserted);
-//            CompositeState not_ltlProperty = AssertDefinition.compile(new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);
-//
-//            CompositeState sys = compiled.continueCompilation("Sys");
-//
-//            if (ltlProperty != null) {
-//
-//                TransitionSystemDispatcher.checkFLTL(sys, ltlProperty,
-//                    not_ltlProperty, false, output);
-//                String result = output.toString();
-//                if (result.contains("No LTL Property violations detected")) {
-//                    assertTrue(sys.getErrorTrace() == null || sys.getErrorTrace().isEmpty());
-//                }
-//
-//                if (result.contains("Trace to property violation in Check") || result.contains("Violation of LTL property")) {
-//                    fail(sys.getErrorTrace().toString());
-//                }
-//
-//                if (result.contains("check safety")) {
-//                    TransitionSystemDispatcher.checkSafety(sys, output);
-//                    fail(result);
-//                }
-//
-//
-//                Symbol controllerSymbol = new Symbol();
-//                controllerSymbol.setString("Goal");
-//                ControllerGoalDefinition goalDefinition = ControllerGoalDefinition
-//                        .getDefinition(controllerSymbol);
-//
-//                LegalityAnalyser a = new LegalityAnalyser(sys, output, "DirectedController", "Plant", goalDefinition.getControllableActionSet());
-//                a.composeNoHide();
-//                assertTrue(a.isLegal());
-//
-//            } else {
-//                fail("Check not present in lts.");
-//            }
-//        }
+        assertTrue("The FSP is controllable", isControllable);
     }
 }
 
