@@ -7,10 +7,7 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.impl.Transition;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.LogFormatter;
-import com.sun.org.apache.regexp.internal.RE;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -21,14 +18,12 @@ import ltsa.lts.PrintTransitions;
 import org.ejml.data.DMatrixRMaj;
 import org.javatuples.Triplet;
 
-import java.io.PrintWriter;
 import java.util.*;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPathsWithMatrix;
-import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.removeUnusedActions;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
 import static org.junit.Assert.*;
 
@@ -80,7 +75,6 @@ public class CompositionalApproach<State, Action> {
 
         //
 
-        PrintWriter writer = new PrintWriter("/home/hernan/Escritorio/output.txt");
         Statistics statistics = new Statistics();
 
         statistics.start();
@@ -126,7 +120,10 @@ public class CompositionalApproach<State, Action> {
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
             //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2, k);
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "minS");
+            CandidateSelectionHeuristic candidateSelectionHeuristic = new CandidateSelectionHeuristic.HeuristicMaxS();
+            CompositionOrderHeuristic compositionOrderHeuristic = new CompositionOrderHeuristic.HeuristicMaxL();
+
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
 
             /* Statistics */
 
@@ -223,7 +220,6 @@ public class CompositionalApproach<State, Action> {
             if(localController==null){
                 System.out.print("There is no solution for local Controller" + "\n");
                 statistics.end();
-                writer.close();
                 return;
             }
 
@@ -328,7 +324,6 @@ public class CompositionalApproach<State, Action> {
 
         if(checkRealizability){
             statistics.end();
-            writer.close();
             return;
         }else{
             statistics.start();
