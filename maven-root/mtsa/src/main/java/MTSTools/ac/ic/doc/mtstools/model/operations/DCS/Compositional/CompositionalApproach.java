@@ -133,8 +133,8 @@ public class CompositionalApproach<State, Action> {
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
             //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2, k);
-            CandidateSelectionHeuristic candidateSelectionHeuristic = new CandidateSelectionHeuristic.HeuristicMaxS();
-            CompositionOrderHeuristic compositionOrderHeuristic = new CompositionOrderHeuristic.HeuristicMaxL();
+            CandidateSelectionHeuristic candidateSelectionHeuristic = new CandidateSelectionHeuristic.MaxS();
+            CompositionOrderHeuristic compositionOrderHeuristic = new CompositionOrderHeuristic.RandomSelection();
 
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
 

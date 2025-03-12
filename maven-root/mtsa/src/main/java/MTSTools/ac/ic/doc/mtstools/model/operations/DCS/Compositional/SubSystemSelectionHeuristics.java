@@ -2,6 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.lts.CompactState;
+import ltsa.lts.EventState;
 
 import java.util.*;
 import static org.junit.Assert.*;
@@ -110,6 +111,19 @@ class HeuristicsFunctions {
             }
         }
         return localAlphabet.size();
+    }
+
+    public static double getProportionOfCommonEvents(Set<CompactState> candidates) {
+        // Get the union of all alphabets, then get those symbols that are shared by more than one candidate (shared events). Divide the number of shared events by the number of total events
+        Hashtable<String,Long> totalAlphabet = new Hashtable<>();
+        for(CompactState candidate : candidates) {
+            for (String symbol : candidate.getAlphabet()) {
+                totalAlphabet.put(symbol, totalAlphabet.getOrDefault(symbol, 0L)+1L);
+            }
+        }
+        totalAlphabet.replaceAll((key, value) -> value > 1L ? 1L : 0L);
+        long commonEvents = totalAlphabet.values().stream().mapToLong(Long::longValue).sum();
+        return (double) commonEvents / (double) totalAlphabet.size();
     }
 //
 //
