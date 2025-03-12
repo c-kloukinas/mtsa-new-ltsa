@@ -8,67 +8,99 @@ import ltsa.lts.CompactState;
 import java.util.*;
 import static org.junit.Assert.*;
 
-public class SubSystemSelectionHeuristics {
-
-    /** returns < machinesToCompose, <alphabetOfMachines, localAlphabetOfMachines> > */
-    public static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>>
-        selectSubSystemSimple(Vector<CompactState> machines, int i, int k) {
-
-        Vector<CompactState> machinesToCompose = new Vector<>();
-        Set<String> sharedAlphabet = new HashSet<>();
-        Set<String> localAlphabet = new HashSet<>();
-
-        /* if(k>5){
-            machinesToCompose.addAll(machines);
-            for(CompactState machine : machines){
-                sharedAlphabet.addAll(machine.getAlphabetV());
-                localAlphabet.addAll(machine.getAlphabetV());
-            }
-            Vector<String> sharedAlphabetV = new Vector<>(sharedAlphabet);
-            Vector<String> localAlphabetV = new Vector<>(localAlphabet);
-
-            return new Pair<>(machinesToCompose, new Pair<>(sharedAlphabetV, localAlphabetV));
-        } */
+public abstract class CompositionOrderHeuristic {
+    public abstract Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> select(Vector<CompactState> machines);
+}
 
 
-        /** last machines to compose **/
-        if(machines.size()<=i){
-            machinesToCompose.addAll(machines);
-            for(CompactState machine : machines){
-                sharedAlphabet.addAll(machine.getAlphabetV());
-                localAlphabet.addAll(machine.getAlphabetV());
-            }
-        }else{
-            int countMachines = 0;
-            for(CompactState machine : machines){
-                //Set<String> machineAlphabetActive = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
-                Vector<String> machineAlphabetActive = machine.getAlphabetV();
+Set<CompactState> minCandidate=null;
+public class Heuristic
 
-                if(countMachines < i){
-                    machinesToCompose.add(machine);
-                    sharedAlphabet.addAll(machineAlphabetActive);
-                    localAlphabet.addAll(machineAlphabetActive);
-                    countMachines++;
-                }else{
-                    localAlphabet.removeAll(machineAlphabetActive);
+
+public abstract class CandidateSelectionHeuristic {
+    public abstract Set<Set<CompactState>> select(Vector<CompactState> machines);
+}
+
+
+/**
+ *
+ * minT. Candidates are all automata pairs containing the automaton with the fewest transitions.
+ *
+ * **/
+public class HeuristicMinT extends CandidateSelectionHeuristic {
+    public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
+        for(CompactState fstCandidate : getAutomatasWithLessStates(machines)){
+            for(CompactState sndCandidate : machines){
+                if(!fstCandidate.equals(sndCandidate)) {
+                    Set<CompactState> actualPair = new HashSet<>();
+                    actualPair.add(fstCandidate);
+                    actualPair.add(sndCandidate);
+                    candidates.add(actualPair);
                 }
             }
         }
-
-        Vector<String> sharedAlphabetV = new Vector<>(sharedAlphabet);
-        Vector<String> localAlphabetV = new Vector<>(localAlphabet);
-
-        return new Pair<>(machinesToCompose, new Pair<>(sharedAlphabetV, localAlphabetV));
+        return candidates;
     }
+}
 
+/**
+ *
+ * maxS. Candidates are all automata pairs containing the automaton with the most states.
+ *
+ * **/
+
+public class HeuristicMaxS extends CandidateSelectionHeuristic {
+    // * minT. Candidates are all automata pairs containing the automaton with the fewest transitions.
+    public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
+        for(CompactState fstCandidate : getAutomatasWithMostStates(machines)){
+            for(CompactState sndCandidate : machines){
+                if(!fstCandidate.equals(sndCandidate)) {
+                    Set<CompactState> actualPair = new HashSet<>();
+                    actualPair.add(fstCandidate);
+                    actualPair.add(sndCandidate);
+                    candidates.add(actualPair);
+                }
+            }
+        }
+        return candidates;
+    }
+}
+
+/**
+ *
+ * mustL. For each event there is a candidate, which is the set of automata using that particular event.
+ *
+ * **/
+
+public class HeuristicMustL extends CandidateSelectionHeuristic {
+    // * minT. Candidates are all automata pairs containing the automaton with the fewest transitions.
+    public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
+        HashMap<String, Set<CompactState>> automatasWithLabel = new HashMap<>();
+        for(CompactState machine : machines){
+            for(String label : machine.getAlphabetV()){
+                if(!label.equals("tau") && !label.equals("tau?"))
+                    automatasWithLabel.computeIfAbsent(label, k -> new HashSet<>()).add(machine);
+            }
+        }
+        automatasWithLabel.entrySet().removeIf(value -> value.getValue().size() < 2);
+        candidates.addAll(automatasWithLabel.values());
+        return candidates;
+    }
+}
+
+
+public class SubSystemSelectionHeuristics {
     /** returns < machinesToCompose, <alphabetOfMachines, localAlphabetOfMachines> > */
     static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> selectSubSystemWithHeuristic(Vector<CompactState> machines,
-                                                                                            String heuristic){
+                                                                                            CandidateSelectionHeuristic candidateSelection,
+                                                                                            CompositionOrderHeuristic compositionOrder){
 
-        Set<Set<CompactState>> candidates = selectCandidates(machines, "minT");
+        Set<Set<CompactState>> candidates = candidateSelection.select(machines);
         /** minS. Choose the candidate for which the product of the number of states in the automata is smallest **/
-        Set<CompactState> minCandidate=null;
-        if(heuristic=="minS"){
+        if(Objects.equals(heuristic, "minS")){
 
             long minStatesOfCandidate = -1;
 
@@ -87,7 +119,7 @@ public class SubSystemSelectionHeuristics {
                     }
                 }
             }
-        }else if(heuristic=="maxL"){
+        }else if(Objects.equals(heuristic, "maxL")){
             long minStatesOfCandidate = -1;
 
             for(Set<CompactState> candidate : candidates){
@@ -181,63 +213,6 @@ public class SubSystemSelectionHeuristics {
         return result;
     }
 
-    /** returns < machinesToCompose, <alphabetOfMachines, localAlphabetOfMachines> > */
-    /**
-     *
-     * minT. Candidates are all automata pairs containing the automaton with the fewest transitions.
-     * maxS. Candidates are all automata pairs containing the automaton with the most states.
-     * mustL. For each event there is a candidate, which is the set of automata using that particular event.
-     *
-     * **/
-
-    public static Set<Set<CompactState>> selectCandidates(Vector<CompactState> machines, String heuristic) {
-
-        Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
-
-        if(heuristic=="mustL"){
-            HashMap<String, Set<CompactState>> automatasWithLabel = new HashMap<>();
-            for(CompactState machine : machines){
-                for(String label : machine.getAlphabetV()){
-                    if(!label.equals("tau") && !label.equals("tau?"))
-                        automatasWithLabel.computeIfAbsent(label, k -> new HashSet<>()).add(machine);
-                }
-            }
-            automatasWithLabel.entrySet().removeIf(value -> value.getValue().size() < 2);
-            candidates.addAll(automatasWithLabel.values());
-        }
-        else if(heuristic=="maxS"){
-
-            for(CompactState fstCandidate : getAutomatasWithMostStates(machines)){
-                for(CompactState sndCandidate : machines){
-                    if(!fstCandidate.equals(sndCandidate)) {
-                        Set<CompactState> actualPair = new HashSet<>();
-                        actualPair.add(fstCandidate);
-                        actualPair.add(sndCandidate);
-                        candidates.add(actualPair);
-                    }
-                }
-            }
-
-        }
-        else if(heuristic=="minT"){
-            // * minT. Candidates are all automata pairs containing the automaton with the fewest transitions.
-            for(CompactState fstCandidate : getAutomatasWithLessStates(machines)){
-                for(CompactState sndCandidate : machines){
-                    if(!fstCandidate.equals(sndCandidate)) {
-                        Set<CompactState> actualPair = new HashSet<>();
-                        actualPair.add(fstCandidate);
-                        actualPair.add(sndCandidate);
-                        candidates.add(actualPair);
-                    }
-                }
-            }
-
-        }
-
-        return candidates;
-
-
-    }
 
     private static Set<CompactState> getAutomatasWithLessStates(Vector<CompactState> machines) {
         Set<CompactState> result = new HashSet<CompactState>();
