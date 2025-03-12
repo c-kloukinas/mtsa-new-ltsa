@@ -1,6 +1,8 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CandidateSelectionHeuristic;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionOrderHeuristic;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 
 import java.util.HashMap;
@@ -17,4 +19,16 @@ public abstract class DirectedControllerSynthesis<State, Action> {
         HashMap<Integer, Integer> assumptions);
 
     public abstract Statistics getStatistics();
+
+    private CompositionOrderHeuristic compositionOrderHeuristic;
+    private CandidateSelectionHeuristic candidateSelectionHeuristic;
+
+    public void setCompositionOrderHeuristic(String heuristic) {
+        compositionOrderHeuristic = CompositionOrderHeuristic.valueOf(heuristic);
+    }
+
+    public void setCandidateSelectionHeuristic(String heuristic) {
+        candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);
+    }
+
 }

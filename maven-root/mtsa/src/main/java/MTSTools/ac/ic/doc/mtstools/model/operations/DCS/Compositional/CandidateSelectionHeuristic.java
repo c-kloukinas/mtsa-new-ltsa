@@ -4,12 +4,11 @@ import ltsa.lts.CompactState;
 
 import java.util.*;
 
-public abstract class CandidateSelectionHeuristic {
-    public abstract Set<Set<CompactState>> select(Vector<CompactState> machines);
+public enum CandidateSelectionHeuristic {
 
     /** minT. Candidates are all automata pairs containing the automaton with the
      fewest transitions. **/
-    public static class MinT extends CandidateSelectionHeuristic {
+    MinT {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
             for(CompactState fstCandidate : HeuristicsFunctions.getAutomatasWithLessStates(machines)){
@@ -24,10 +23,10 @@ public abstract class CandidateSelectionHeuristic {
             }
             return candidates;
         }
-    }
+    },
 
     /** maxS. Candidates are all automata pairs containing the automaton with the most states. **/
-    public static class MaxS extends CandidateSelectionHeuristic {
+    MaxS {
         // * minT. Candidates are all automata pairs containing the automaton with the fewest transitions.
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
@@ -43,10 +42,10 @@ public abstract class CandidateSelectionHeuristic {
             }
             return candidates;
         }
-    }
+    },
 
     /** mustL. For each event there is a candidate, which is the set of automata using that particular event.**/
-    public static class MustL extends CandidateSelectionHeuristic {
+    MustL {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             HashMap<String, Set<CompactState>> automatasWithLabel = new HashMap<>();
             for(CompactState machine : machines){
@@ -58,10 +57,10 @@ public abstract class CandidateSelectionHeuristic {
             automatasWithLabel.entrySet().removeIf(value -> value.getValue().size() < 2);
             return new HashSet<Set<CompactState>>(automatasWithLabel.values());
         }
-    }
+    },
 
     /** random. It does what you think it does, returns 10 randomly selected subsets. It might break completeness of the algorithm**/
-    public static class RandomSelection extends CandidateSelectionHeuristic {
+    RandomSelection {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             int n = 10;
             Random r = new Random();
@@ -74,6 +73,10 @@ public abstract class CandidateSelectionHeuristic {
             }
             return result;
         }
-    }
+    };
+
+    public abstract Set<Set<CompactState>> select(Vector<CompactState> machines);
+
+
 
 }

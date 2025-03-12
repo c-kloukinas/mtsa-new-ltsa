@@ -1,6 +1,7 @@
 package ltsa.ui;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionalApproach;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
@@ -223,7 +224,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 	private static void showUsage() {
 		String usage= "MTSA usage:\n" +
-			"\tmtsa.jar -i <FSP FILE> -c <CONTROLLER> -o <OUTPUT FILE> [-m|-d|-g] \n\n" +
+			"\tmtsa.jar -i <FSP FILE> -c <CONTROLLER> -o <OUTPUT FILE> [-m|-d|-g|--coh <HEURISTIC>|--csh <HEURISTIC>] \n\n" +
 			"Options:\n\n" +
 			"-c <CONTROLLER>: Specifies the controller goal in use. \n\n" +
 			"-o <OUTPUT FILE>: Specifies the output format (*.aut for Aldebaran, " +
@@ -231,7 +232,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"*.xml for a Supremica project, *.smv for MBP, and *.py for Party-elli).\n\n" +
 			"-m: Use monotonic abstraction during directed synthesis (ready abstraction by default).\n\n" +
 			"-d: Skips synthesis during compositional translation.\n\n" +
-			"-g: Launches the IDE.\n\n";
+			"-g: Launches the IDE.\n\n" +
+			"--coh <HEURISTIC>: Composition order heuristic.\n\n" +
+			"--csh <HEURISTIC>: Candidate selection heuristic.\n\n";
 		System.out.print(usage);
 	}
 
@@ -252,6 +255,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
+		Option compositionOrderHeuristic = cmdParser.addStringOption("coh");
+		Option candidateSelectionHeuristic = cmdParser.addStringOption("csh");
 
 		try {
 			cmdParser.parse(args);
@@ -273,6 +278,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean interactiveValue = (Boolean)cmdParser.getOptionValue(interactive);
 		Boolean randomValue = (Boolean)cmdParser.getOptionValue(random);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
+		String compositionOrderHeuristicValue = (String)cmdParser.getOptionValue(compositionOrderHeuristic);
+		String candidateSelectionValue = (String)cmdParser.getOptionValue(candidateSelectionHeuristic);
 
 		if (helpValue != null && helpValue) {
 			showUsage();
@@ -281,6 +288,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 		if (controllerValue == null || controllerValue.isEmpty())
 			guiValue = true; // if no controller is selected open gui
+
+		DirectedControllerSynthesisNonBlocking.set
 
 		if (guiValue != null && guiValue) {
 			String[] arg = {filenameValue};
