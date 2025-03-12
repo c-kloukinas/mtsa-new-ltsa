@@ -192,35 +192,7 @@ public class CompositionalApproach<State, Action> {
                 statistics.end();
                 System.out.print(statistics.toString() + "\n");
                 break;
-                /*
-                PrintTransitions pt2 = new PrintTransitions(composedSubSys.composition);
-                PrintTransitions ptSynt = new PrintTransitions(synthesised);
-                String fsppt2 = pt2.getFSP(999999);
-                String fspptSynt = ptSynt.getFSP(999999);
 
-
-                Vector<CompactState> newMachines = new Vector<>();
-
-                Vector<CompactState> newSynth = new Vector<CompactState>();
-                removeFakeControllableLoops(new Vector<>(Collections.singleton(synthesised)), newSynth);
-                newMachines.addAll(newSynth);
-
-                Vector<CompactState> modularController = new Vector<CompactState>();
-                removeFakeControllableLoops(controlled, modularController);
-                newMachines.addAll(modularController);
-
-                for(CompactState cs : newMachines){
-                    pt2 = new PrintTransitions(cs);
-                    fsppt2 = pt2.getFSP(999999);
-                    System.currentTimeMillis();
-                }
-
-                compositeState.setMachines(newMachines);
-                compositeState.compose(output);
-
-                pt2 = new PrintTransitions(compositeState.composition);
-                fsppt2 = pt2.getFSP(9999999);
-                return; */
             }
 
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
