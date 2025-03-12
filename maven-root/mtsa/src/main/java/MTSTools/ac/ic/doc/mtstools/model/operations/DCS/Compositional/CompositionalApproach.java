@@ -73,6 +73,7 @@ public class CompositionalApproach<State, Action> {
         logger.setLevel(Level.FINEST);
         handler.setLevel(Level.FINEST);
 
+
         //
 
         Statistics statistics = new Statistics();
@@ -95,12 +96,21 @@ public class CompositionalApproach<State, Action> {
         // Map<Integer, Map<Integer, Integer>> commonAlphabet = Utils.sensePlantArchitecture(compositeState, writer);
         //compositeState.compose(output);
 
-        System.out.print("\n\n");
-        System.out.print("--------" + "\n");
+
 
         /* Statistics */
         Vector<CompactState> machines = new Vector<>(compositeState.getMachines());
+
+        if(machines.size()==1){
+            CompositeState composedSubSys = new CompositeState("LivenesController", machines);
+            composedSubSys.compose(output);
+            CompactState livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, goal, output);
+            compositeState.setComposition(livenessController);
+            return;
+        }
+
         Vector<CompactState> controlled = new Vector<>();
+        CompactState livenessController = null;
 
         HashSet<String> totalAlphabet = new HashSet<>();
         for(CompactState machine : machines){
@@ -108,7 +118,10 @@ public class CompositionalApproach<State, Action> {
         }
 
         int k=0;
-        while(machines.size()>1){
+
+
+
+        while(true){
 
             k++;
             // machines = selfLoopRemoval(machines);
@@ -143,7 +156,6 @@ public class CompositionalApproach<State, Action> {
             /** Composing the selected machines **/
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
 
-
             /* Statistics */
             System.out.print("Composition: " + composedSubSys.composition.maxStates + " states" + "\n");
             /* Statistics */
@@ -163,11 +175,7 @@ public class CompositionalApproach<State, Action> {
             }
             ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator, translatorControllable);
             if(lastIteration) {
-                for(CompactState cs : composedSubSys.machines){
-                    PrintTransitions pt22 = new PrintTransitions(cs);
-                    String fsppt2 = pt22.getFSP(999999);
-                    System.currentTimeMillis();
-                }
+
                 composedSubSys.compose(output);
 
                 HashSet<String> newControllables = new HashSet<>(originalGoal.getControllableActions());
@@ -180,11 +188,10 @@ public class CompositionalApproach<State, Action> {
                 selfLoopUnc.addAll(translatorControllable.keySet());
                 adaptedGoal.setSelfLoopsUncontrollable(selfLoopUnc);
 
-                CompactState synthesised = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
+                livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
                 statistics.end();
                 System.out.print(statistics.toString() + "\n");
-                return;
-
+                break;
                 /*
                 PrintTransitions pt2 = new PrintTransitions(composedSubSys.composition);
                 PrintTransitions ptSynt = new PrintTransitions(synthesised);
@@ -198,9 +205,9 @@ public class CompositionalApproach<State, Action> {
                 removeFakeControllableLoops(new Vector<>(Collections.singleton(synthesised)), newSynth);
                 newMachines.addAll(newSynth);
 
-                Vector<CompactState> newControlled = new Vector<CompactState>();
-                removeFakeControllableLoops(controlled, newControlled);
-                newMachines.addAll(newControlled);
+                Vector<CompactState> modularController = new Vector<CompactState>();
+                removeFakeControllableLoops(controlled, modularController);
+                newMachines.addAll(modularController);
 
                 for(CompactState cs : newMachines){
                     pt2 = new PrintTransitions(cs);
@@ -313,61 +320,29 @@ public class CompositionalApproach<State, Action> {
             total = (endT-init);
         }
 
-
         /** synthesise final composed plant **/
-        assertFalse("Machines vector should have only one element.", machines.size()>1);
-        System.out.print("Realizability checking ended \n");
+        // check translations
+        checkTranslationsOf(controlled);
+
+        Vector<CompactState> modularController = new Vector<CompactState>();
+        removeFakeControllableLoops(controlled, modularController); // modularControler.add(C)
+
+
+        modularController.add(livenessController); // modularController.add(lc) (pseudocódigo)
+
+
+        // compositeState will be new composed controller
+        compositeState.setMachines(modularController); //
+
+        // set controllable goal events
+        prepareNewGoalForFinalController(compositeState, goal, originalGoal, controllableLabels, translatedControllableLabels);
+
+        // synthesis
+        compositeState.compose(output);
+
         statistics.end();
         System.out.print(statistics.toString() + "\n");
-        /** **/
 
-
-        if(checkRealizability){
-            statistics.end();
-            return;
-        }else{
-            statistics.start();
-            // check translations
-            checkTranslationsOf(controlled);
-
-            Vector<CompactState> newControlled = new Vector<CompactState>();
-            removeFakeControllableLoops(controlled, newControlled);
-
-            /*
-            for(CompactState controlledfsp : newControlled){
-                PrintTransitions pt = new PrintTransitions(controlledfsp);
-                String fsppt = pt.getFSP(999999);
-                System.currentTimeMillis();
-            } */
-            // compositeState will be new composed controller
-            compositeState.setMachines(newControlled);
-
-
-
-
-            // set controllable goal events
-            prepareNewGoalForFinalController(compositeState, goal, originalGoal, controllableLabels, translatedControllableLabels);
-           // compositeState.goal = originalGoal;
-
-            // TransitionSystemDispatcher.hcs(compositeState, output);
-
-            // synthesis
-            compositeState.compose(output);
-
-            CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, goal, output);
-            assertNotNull(synthesised);
-            System.out.print("Controller [" + synthesised.states.length + "] generated successfully. \n");
-
-            // compositeState is prepared for testing against Check machine
-            newControlled.clear();
-            newControlled.add(synthesised);
-            compositeState.setMachines(newControlled);
-            compositeState.compose(output);
-            statistics.end();
-            System.out.print(statistics.toString() + "\n");
-
-        }
-        /** **/
 
     }
 
