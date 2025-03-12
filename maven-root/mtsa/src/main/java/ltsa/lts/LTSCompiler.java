@@ -514,6 +514,8 @@ public class LTSCompiler {
                         || current.kind == Symbol.RTC_CONTROLLER
                         || current.kind == Symbol.RTC_ANALYSIS_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
+                        || current.kind == Symbol.COMPOSITIONAL
+
                         || current.kind == Symbol.MONOLITHIC_DIRECTOR
                         ) {
                     // TODO: refactor needed. Some of the operations can be combined, however
@@ -540,6 +542,7 @@ public class LTSCompiler {
                     boolean makePlant = false;
                     boolean makeControlledDet = false;
                     boolean isHeuristic = false;
+                    boolean isCompositional = false;
                     boolean isMonolithicDirector = false;
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
@@ -620,6 +623,10 @@ public class LTSCompiler {
     					isHeuristic = true;
     					next_symbol();
     				}
+                    if (current.kind == Symbol.COMPOSITIONAL) {
+                        isCompositional = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.MONOLITHIC_DIRECTOR) {
                         isMonolithicDirector = true;
                         next_symbol();
@@ -695,6 +702,7 @@ public class LTSCompiler {
                         c.isPlant = makePlant;
                         c.isControlledDet = makeControlledDet;
                         c.isHeuristic = isHeuristic;
+                        c.isCompositional = isCompositional;
                         c.isMonolithicDirector = isMonolithicDirector;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;

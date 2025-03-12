@@ -270,6 +270,8 @@ public class Symbol {
 			return "foreach";
 		case HEURISTIC:
 			return "heuristic";
+		case COMPOSITIONAL:
+			return "compositional";
 		case MARKING:
 			return "marking";
 		case BOOLEAN_TYPE:
@@ -564,6 +566,8 @@ public class Symbol {
 	public static final int MARKING = 3401;
 	public static final int MONOLITHIC_DIRECTOR = 3402;
 	public static final int DISTURBANCE = 3403;
+	public static final int COMPOSITIONAL = 3404;
+
 	
 	// _______________________________________________________________________________________
 	// Expression symbols
@@ -697,6 +701,7 @@ public class Symbol {
 		blueSymbols.add(GRAPH_TRANSITIONS);
 		blueSymbols.add(FOREACH);
 		blueSymbols.add(HEURISTIC);
+		blueSymbols.add(COMPOSITIONAL);
 		blueSymbols.add(MONOLITHIC_DIRECTOR);
 		blueSymbols.add(MARKING);
 		blueSymbols.add(DISTURBANCE);

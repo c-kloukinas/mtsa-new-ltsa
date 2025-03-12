@@ -43,6 +43,7 @@ public class CompositeState{
 	public boolean makeEnactment = false;
 	public boolean makeControlStack = false;
 	public boolean isHeuristic = false;
+	public boolean isCompositional = false;
 	public boolean isMonolithicDirector = false;
 	public Vector<String> actionsToErrorSet;
 	
@@ -215,14 +216,20 @@ public class CompositeState{
         }
         if (isHeuristic) {
 			try {
-				TransitionSystemDispatcher.CompositionalApproach(this, output, stats);
+				TransitionSystemDispatcher.hcs(this, output, stats);
+				applyHiding();
 			} catch (Exception e) {
 				throw new RuntimeException(e);
 			}
-
-			// TransitionSystemDispatcher.hcs(this, output, stats);
-        	applyHiding();
         }
+		if(isCompositional){
+			try{
+				TransitionSystemDispatcher.CompositionalApproach(this, output, stats);
+				applyHiding();
+			}catch (Exception e) {
+				throw new RuntimeException(e);
+			}
+		}
 		if (isMonolithicDirector) {
 			TransitionSystemDispatcher.monolithicDirectorSynthesis(this, output, stats);
 			applyHiding();
