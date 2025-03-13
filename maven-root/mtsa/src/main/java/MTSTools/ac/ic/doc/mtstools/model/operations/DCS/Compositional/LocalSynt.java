@@ -58,7 +58,14 @@ public class LocalSynt {
         if (winningStatesFromEnv == null)
             return null;
 
-        return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, "machineComposed", false);
+        StringBuilder partialControllerName = new StringBuilder(" (");
+        for(CompactState machine : composedSubSys.getMachines()){
+            partialControllerName.append(machine.getName());
+            partialControllerName.append("||");
+        }
+        partialControllerName.append(")^C) ");
+
+        return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, partialControllerName.toString(), false);
     }
 
 

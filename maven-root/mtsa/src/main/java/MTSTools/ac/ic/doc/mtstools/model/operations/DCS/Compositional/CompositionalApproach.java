@@ -136,7 +136,8 @@ public class CompositionalApproach<State, Action> {
             CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.MaxS;
             CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.RandomSelection;
 
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys
+                    = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
 
             /* Statistics */
 
@@ -168,29 +169,21 @@ public class CompositionalApproach<State, Action> {
 
             // translatorControllable is the uncontrollable self-loop renaming
             translatedControllableLabels.addAll(translatorControllable.keySet());
-            for(CompactState cs : composedSubSys.machines){
-                PrintTransitions pt22 = new PrintTransitions(cs);
-                String fsppt2 = pt22.getFSP(999999);
-                System.currentTimeMillis();
-            }
             ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator, translatorControllable);
+
             if(lastIteration) {
 
                 composedSubSys.compose(output);
-
                 HashSet<String> newControllables = new HashSet<>(originalGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
                 newControllables.addAll(translatedControllableLabels);
                 adaptedGoal.setControllableActions(newControllables);
-
 
                 Set<String> selfLoopUnc = new HashSet<>();
                 selfLoopUnc.addAll(translatorControllable.keySet());
                 adaptedGoal.setSelfLoopsUncontrollable(selfLoopUnc);
 
                 livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
-                statistics.end();
-                System.out.print(statistics.toString() + "\n");
                 break;
 
             }
@@ -248,11 +241,6 @@ public class CompositionalApproach<State, Action> {
             MTS<Long, String> minimizationResult
                     = syntEq.minimiseWithPartition(partition, localControllerMTS, subsys.getSecond().getSecond(), translatedControllableLabels, translatorControllable);
 
-            if(minimizationResult==null){
-                minimizationResult = localControllerMTS;
-            }else{
-                System.currentTimeMillis();
-            }
             MTS<Long, String> minimisedEnv = minimizationResult;
             minimisedEnv.removeUnreachableStates();
             statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimisedEnv, translatorControllable);
@@ -285,7 +273,7 @@ public class CompositionalApproach<State, Action> {
             }else{
                 //deterministic reduction
                 // machines.add(localController);
-                machines.add(0, MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
+                machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
                 controlled.add(localController);
             }
             endT = System.currentTimeMillis();

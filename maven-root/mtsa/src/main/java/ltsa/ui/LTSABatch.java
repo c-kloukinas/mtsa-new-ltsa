@@ -289,7 +289,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		if (controllerValue == null || controllerValue.isEmpty())
 			guiValue = true; // if no controller is selected open gui
 
-		DirectedControllerSynthesisNonBlocking.set
+		// DirectedControllerSynthesisNonBlocking.set
 
 		if (guiValue != null && guiValue) {
 			String[] arg = {filenameValue};
