@@ -30,6 +30,7 @@ import static org.junit.Assert.*;
 
 public class CompositionalApproach<State, Action> {
 
+    public static Boolean justCSV = false;
     private  Map<Long, Set<Long>> sourcesOf = new HashMap<>();
     private  HashSet<Long> alreadyCheckedSource = new HashSet<>();
     private final Map<Long, List<List<String>>> labelTraces = new HashMap<>();
@@ -56,8 +57,8 @@ public class CompositionalApproach<State, Action> {
     private Map<String, String> translatorControllable = new HashMap<>();
     private boolean checkRealizability = false;
 
-    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.RandomSelection;
-    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.RandomSelection;
+    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.MaxS;
+    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.MinS;
 
     public static void setCandidateSelectionHeuristic(String heuristic) {
         candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);
@@ -99,7 +100,7 @@ public class CompositionalApproach<State, Action> {
         HashSet<String> translatedControllableLabels = new HashSet<String>(controllableLabels);
 
         if (Utils.checkCorrectGoal(goal)) {
-            System.out.print("Not correct goal." + "\n");
+            System.err.print("Not correct goal." + "\n");
             return;
         };
 
@@ -149,12 +150,17 @@ public class CompositionalApproach<State, Action> {
                     = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
 
             /* Statistics */
-
-            System.out.print("\n\n");
-            System.out.print("--------" + "\n");
-            System.out.print(k + " composition:\n");
+            if (!justCSV){
+                System.out.print("\n\n");
+                System.out.print("--------" + "\n");
+                System.out.print(k + " composition:\n");
+            }
+            statistics.startNewIteration(k);
             for(CompactState machine : subsys.getFirst()){
-                System.out.print(machine.getName() + " - " + machine.maxStates + "\n");
+                if (!justCSV){
+                    System.out.print(machine.getName() + " - " + machine.maxStates + "\n");
+                }
+                statistics.registerMachineStates(machine.maxStates);
             }
             /* Statistics */
 
@@ -167,7 +173,10 @@ public class CompositionalApproach<State, Action> {
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
 
             /* Statistics */
-            System.out.print("Composition: " + composedSubSys.composition.maxStates + " states" + "\n");
+            if (!justCSV) {
+                System.out.print("Composition: " + composedSubSys.composition.maxStates + " states" + "\n");
+            }
+            statistics.registerCompositionStates(composedSubSys.composition.maxStates);
             /* Statistics */
 
 
@@ -211,13 +220,17 @@ public class CompositionalApproach<State, Action> {
 
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
             if(localController==null){
-                System.out.print("There is no solution for local Controller" + "\n");
+                System.err.print("There is no solution for local Controller" + "\n");
                 statistics.end();
+                System.out.println(statistics.toCSV());
                 return;
             }
 
             /* Statistics */
-            System.out.print("Local Controller: " + localController.maxStates + " states" + "\n");
+            if (!justCSV) {
+                System.out.print("Local Controller: " + localController.maxStates + " states" + "\n");
+            }
+            statistics.registerLocalControllerStates(localController.maxStates);
             /* Statistics */
 
             goal = (ControllerGoal<String>) originalGoal.clone();
@@ -227,7 +240,12 @@ public class CompositionalApproach<State, Action> {
             localControllerMTS.removeAction("tau");
 
             statistics.startTransitiveClosure();
-            System.out.print("controllable path paths method with " + localControllerMTS.getStates().size() + " states and "+ countTransitions + " transitions."+ "\n");
+            int t = localControllerMTS.getStates().size();
+            if (!justCSV) {
+                System.out.print("controllable path paths method with " + t + " states and " + countTransitions + " transitions." + "\n");
+            }
+            statistics.registerControlablePathStates(t);
+            statistics.registerCountTransitions(countTransitions);
             long started = System.currentTimeMillis();
             Set<String> relevantLabelsFromFormula = FormulaUtils.getRelevantLabelsFrom(adaptedGoal);
 
@@ -235,10 +253,14 @@ public class CompositionalApproach<State, Action> {
             // if one state has not predecessor, it will have an empty hashmap as value
             sourceWithLabel = TransitiveClosureUtils.getPredecessors(localControllerMTS);
             long end = System.currentTimeMillis();
-            System.out.print("controllable path method finishes in " + (end-started) + "ms"+ "\n");
+            if (!justCSV) {
+                System.out.print("controllable path method finishes in " + (end - started) + "ms" + "\n");
+            }
+            statistics.registerControllablePathms(end-started);
 
-
-            System.out.print("Starting uncontrollable paths method with " + localControllerMTS.getStates().size() + " states."+ "\n");
+            if (!justCSV) {
+                System.out.print("Starting uncontrollable paths method with " + localControllerMTS.getStates().size() + " states." + "\n");
+            }
             started = System.currentTimeMillis();
 
             // i want to check uncontrollable and local paths between states
@@ -248,8 +270,11 @@ public class CompositionalApproach<State, Action> {
             allowedLabels.removeAll(relevantLabelsFromFormula);
             existUncontrollableLocalPathMatrix = searchPathsWithMatrix(localControllerMTS, allowedLabels, output);
             end = System.currentTimeMillis();
-            System.out.print("findPaths method finishes in " + (end-started) + "ms" + "\n");
+            if (!justCSV) {
+                System.out.print("findPaths method finishes in " + (end - started) + "ms" + "\n");
+            }
             statistics.endTransitiveClosure();
+            statistics.registerFindPathMS(end-started);
 
             long init = System.currentTimeMillis();
 
@@ -266,7 +291,10 @@ public class CompositionalApproach<State, Action> {
             minimisedEnv.removeUnreachableStates();
             statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimisedEnv, translatorControllable);
 
-            System.out.print("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
+            if (!justCSV) {
+                System.out.print("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
+            }
+            statistics.registerMinimizedStates(minimisedEnv.getStates().size());
             long endT = System.currentTimeMillis();
             long total = (endT-init);
 
@@ -319,7 +347,10 @@ public class CompositionalApproach<State, Action> {
         compositeState.compose(output);
 
         statistics.end();
-        System.out.print(statistics.toString() + "\n");
+        if (!justCSV) {
+            System.out.print(statistics.toString() + "\n");
+        }
+        System.out.println(statistics.toCSV());
 
 
     }

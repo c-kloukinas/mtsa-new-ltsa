@@ -237,6 +237,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"--coh <HEURISTIC>: Composition order heuristic.\n\n" +
 			"--csh <HEURISTIC>: Candidate selection heuristic.\n\n" +
 			"--listcoh: List all available options for coh.\n\n" +
+			"--justCSV: Prints the performance information only as csv on stdout" +
 			"--listcsh: List all available options for csh.\n\n";
 
 		System.out.print(usage);
@@ -263,6 +264,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option candidateSelectionHeuristic = cmdParser.addStringOption("csh");
 		Option listCandidateSelectionHeuristic = cmdParser.addBooleanOption("listcoh");
 		Option listCompositionOrderHeuristic = cmdParser.addBooleanOption("listcsh");
+		Option justCSV = cmdParser.addBooleanOption("justCSV");
 
 
 		try {
@@ -289,6 +291,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		String candidateSelectionHeuristicValue = (String)cmdParser.getOptionValue(candidateSelectionHeuristic);
 		Boolean listCandidateSelectionHeuristicValue = (Boolean)cmdParser.getOptionValue(listCandidateSelectionHeuristic);
 		Boolean listCompositionOrderHeuristicValue = (Boolean)cmdParser.getOptionValue(listCompositionOrderHeuristic);
+		Boolean justCSVValue = (Boolean)cmdParser.getOptionValue(justCSV);
 
 		if (listCandidateSelectionHeuristicValue != null && listCandidateSelectionHeuristicValue) {
 			for(CandidateSelectionHeuristic c : CandidateSelectionHeuristic.values())
@@ -299,6 +302,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 				System.out.println(c);
 			System.exit(0);
 		}
+
+		justCSVValue = justCSVValue != null && justCSVValue;
+
+		CompositionalApproach.justCSV = justCSVValue;
 
 		if (helpValue != null && helpValue) {
 			showUsage();

@@ -4,6 +4,8 @@ import ltsa.lts.CompositeState;
 import ltsa.lts.EmptyLTSOuput;
 
 import java.io.PrintWriter;
+import java.lang.reflect.Field;
+import java.util.Vector;
 
 /** This class holds statistic information about the heuristic procedure. */
 public class Statistics {
@@ -30,6 +32,42 @@ public class Statistics {
     private long endedTransitiveClosure;
     private long startedTransitiveClosure;
     private long accumTransitiveClosure = 0;
+
+    private final Vector<Iteration> iterations_history = new Vector<>();
+    private Iteration current_iteration = null;
+
+    public void registerControlablePathStates(int controlablePathStates) {
+        current_iteration.controlablePathStates = controlablePathStates;
+    }
+
+    public void registerCountTransitions(int countTransitions) {
+        current_iteration.countTransitions = countTransitions;
+    }
+
+    public void registerControllablePathms(long duration) {
+        current_iteration.controllablePathms = duration;
+    }
+
+    public void registerFindPathMS(long duration) {
+        current_iteration.findPathMS = duration;
+    }
+
+    public void registerMinimizedStates(int nStates) {
+        current_iteration.minimizedStates = nStates;
+    }
+
+
+    class Iteration {
+        public long iteration = -1;
+        public Vector<Integer> machineStates = new Vector<>();
+        public long compositionStates = -1;
+        public long localControllerStates = -1;
+        public int controlablePathStates = -1;
+        public int countTransitions = -1;
+        public long controllablePathms = -1;
+        public long findPathMS = -1;
+        public int minimizedStates = -1;
+    }
 
     public void copyValues(Statistics other) {
         controllerUsedStates = other.controllerUsedStates;
@@ -68,6 +106,8 @@ public class Statistics {
     public void end() {
         isRunning = false;
         ended = System.currentTimeMillis();
+        iterations_history.add(current_iteration);
+        current_iteration = null;
     }
 
     /** Marks the start of the procedure to measure elapsed time. */
@@ -189,5 +229,63 @@ public class Statistics {
         System.out.print("--------");
         System.out.print("Total composition: " + compositeState.getComposition().maxStates + "\n");
     }
+
+    public void startNewIteration(long k) {
+        if (current_iteration == null) {
+            current_iteration = new Iteration();
+            current_iteration.iteration = k;
+            return;
+        }
+        iterations_history.add(current_iteration);
+        current_iteration = new Iteration();
+        current_iteration.iteration = k;
+    }
+
+    public void registerMachineStates(int machineStates) {
+        current_iteration.machineStates.add(machineStates);
+    }
+
+    public void registerCompositionStates(long compositionStates) {
+        current_iteration.compositionStates = compositionStates;
+    }
+
+    public void registerLocalControllerStates(long localControllerStates) {
+        current_iteration.localControllerStates = localControllerStates;
+    }
+
+    public String toCSV() {
+
+        StringBuilder sb = new StringBuilder();
+        Class<?> clazz = Iteration.class;
+        Field[] fields = clazz.getDeclaredFields();
+        fields = java.util.Arrays.stream(fields)
+                .filter(f -> !f.getName().startsWith("this$"))
+                .toArray(Field[]::new);
+
+
+        // Write headline
+        for (int i = 0; i < fields.length; i++) {
+            sb.append(fields[i].getName());
+            if (i < fields.length - 1) sb.append(",");
+        }
+        sb.append("\n");
+        if (iterations_history.isEmpty()) return sb.toString(); // If empty return empty csv
+
+        //  Write Values
+        for (Object obj : iterations_history) {
+            for (int i = 0; i < fields.length; i++) {
+                fields[i].setAccessible(true); // Allow access to private fields
+                try {
+                    sb.append(fields[i].get(obj));
+                } catch (IllegalAccessException ignored) {
+                }
+                if (i < fields.length - 1) sb.append(",");
+            }
+            sb.append("\n");
+        }
+
+        return sb.toString();
+    }
+
 
 }
