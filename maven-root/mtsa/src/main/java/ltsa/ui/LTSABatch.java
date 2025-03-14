@@ -262,8 +262,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option help = cmdParser.addBooleanOption('h', "help");
 		Option compositionOrderHeuristic = cmdParser.addStringOption("coh");
 		Option candidateSelectionHeuristic = cmdParser.addStringOption("csh");
-		Option listCandidateSelectionHeuristic = cmdParser.addBooleanOption("listcoh");
-		Option listCompositionOrderHeuristic = cmdParser.addBooleanOption("listcsh");
+		Option listCompositionOrderHeuristic = cmdParser.addBooleanOption("listcoh");
+		Option listCandidateSelectionHeuristic = cmdParser.addBooleanOption("listcsh");
 		Option justCSV = cmdParser.addBooleanOption("justCSV");
 
 
