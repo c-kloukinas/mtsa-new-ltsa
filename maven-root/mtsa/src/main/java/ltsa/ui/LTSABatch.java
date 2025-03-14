@@ -1,5 +1,7 @@
 package ltsa.ui;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CandidateSelectionHeuristic;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionOrderHeuristic;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionalApproach;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import jargs.gnu.CmdLineParser;
@@ -233,7 +235,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"-d: Skips synthesis during compositional translation.\n\n" +
 			"-g: Launches the IDE.\n\n" +
 			"--coh <HEURISTIC>: Composition order heuristic.\n\n" +
-			"--csh <HEURISTIC>: Candidate selection heuristic.\n\n";
+			"--csh <HEURISTIC>: Candidate selection heuristic.\n\n" +
+			"--listcoh: List all available options for coh.\n\n" +
+			"--listcsh: List all available options for csh.\n\n";
+
 		System.out.print(usage);
 	}
 
@@ -256,6 +261,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option help = cmdParser.addBooleanOption('h', "help");
 		Option compositionOrderHeuristic = cmdParser.addStringOption("coh");
 		Option candidateSelectionHeuristic = cmdParser.addStringOption("csh");
+		Option listCandidateSelectionHeuristic = cmdParser.addBooleanOption("listcoh");
+		Option listCompositionOrderHeuristic = cmdParser.addBooleanOption("listcsh");
+
 
 		try {
 			cmdParser.parse(args);
@@ -279,6 +287,18 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
 		String compositionOrderHeuristicValue = (String)cmdParser.getOptionValue(compositionOrderHeuristic);
 		String candidateSelectionHeuristicValue = (String)cmdParser.getOptionValue(candidateSelectionHeuristic);
+		Boolean listCandidateSelectionHeuristicValue = (Boolean)cmdParser.getOptionValue(listCandidateSelectionHeuristic);
+		Boolean listCompositionOrderHeuristicValue = (Boolean)cmdParser.getOptionValue(listCompositionOrderHeuristic);
+
+		if (listCandidateSelectionHeuristicValue != null && listCandidateSelectionHeuristicValue) {
+			for(CandidateSelectionHeuristic c : CandidateSelectionHeuristic.values())
+				System.out.println(c);
+			System.exit(0);
+		}else if (listCompositionOrderHeuristicValue != null && listCompositionOrderHeuristicValue) {
+			for(CompositionOrderHeuristic c : CompositionOrderHeuristic.values())
+				System.out.println(c);
+			System.exit(0);
+		}
 
 		if (helpValue != null && helpValue) {
 			showUsage();
@@ -420,6 +440,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 		String currentDirectory = (new File(".")).getCanonicalPath();
 		LTSCompiler compiler = new LTSCompiler( input , ignoreOutput , currentDirectory );
+
 		//lts.SymbolTable.init();
 		compiler.compile();
 		CompositeState c = compiler.continueCompilation(modelName);

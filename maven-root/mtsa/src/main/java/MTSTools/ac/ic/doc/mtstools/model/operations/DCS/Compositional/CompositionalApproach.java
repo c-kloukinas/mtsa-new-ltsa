@@ -145,8 +145,6 @@ public class CompositionalApproach<State, Action> {
              **/
             //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2, k);
 
-            System.out.println(candidateSelectionHeuristic.name());
-            System.out.println(compositionOrderHeuristic.name());
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys
                     = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
 
