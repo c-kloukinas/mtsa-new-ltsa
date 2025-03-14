@@ -195,6 +195,18 @@ public class CompositionalApproach<State, Action> {
                 livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
                 break;
 
+                /*
+                ESTO QUE ESTÁ ACÁ SIRVE PARA IMPRIMIR LAS DOS LINEAS FINALES DEL LOG.
+                BÁSICAMENTE EL .END() CALCULA LOS MILISEGUNDOS Y GUARDA EL TIEMPO TOTAL DESDE EL .START
+                statistics.end();
+                statistics.toString();
+                return;
+
+                ESTE RETURN ES PORQUE CUANDO QUEREMOS HACER EXPERIMENTACIÓN PODEMOS CORTAR EL FLUJO Y NO HACEMOS MODEL CHECKING QUE ES EL TESTEO
+                DEL FINAL.
+
+                */
+
             }
 
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
