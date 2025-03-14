@@ -56,6 +56,17 @@ public class CompositionalApproach<State, Action> {
     private Map<String, String> translatorControllable = new HashMap<>();
     private boolean checkRealizability = false;
 
+    private static CandidateSelectionHeuristic candidateSelectionHeuristic;
+    private static CompositionOrderHeuristic compositionOrderHeuristic;
+
+    public static void setCandidateSelectionHeuristic(String heuristic) {
+        candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);
+    }
+
+    public static void setCompositionOrderHeuristic(String heuristic) {
+        compositionOrderHeuristic = CompositionOrderHeuristic.valueOf(heuristic);
+    }
+
     /** Logger */
     private final Logger logger = Logger.getLogger(CompositionalApproach.class.getName());
 
@@ -133,9 +144,9 @@ public class CompositionalApproach<State, Action> {
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
             //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2, k);
-            CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.MaxS;
-            CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.RandomSelection;
 
+            System.out.println(candidateSelectionHeuristic.name());
+            System.out.println(compositionOrderHeuristic.name());
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys
                     = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
 

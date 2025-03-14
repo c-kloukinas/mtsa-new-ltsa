@@ -27,7 +27,6 @@ public enum CandidateSelectionHeuristic {
 
     /** maxS. Candidates are all automata pairs containing the automaton with the most states. **/
     MaxS {
-        // * minT. Candidates are all automata pairs containing the automaton with the fewest transitions.
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
             for(CompactState fstCandidate : HeuristicsFunctions.getAutomatasWithMostStates(machines)){

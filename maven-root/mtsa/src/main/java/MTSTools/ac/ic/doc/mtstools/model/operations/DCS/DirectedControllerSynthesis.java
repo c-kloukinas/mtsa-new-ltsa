@@ -20,15 +20,4 @@ public abstract class DirectedControllerSynthesis<State, Action> {
 
     public abstract Statistics getStatistics();
 
-    private CompositionOrderHeuristic compositionOrderHeuristic;
-    private CandidateSelectionHeuristic candidateSelectionHeuristic;
-
-    public void setCompositionOrderHeuristic(String heuristic) {
-        compositionOrderHeuristic = CompositionOrderHeuristic.valueOf(heuristic);
-    }
-
-    public void setCandidateSelectionHeuristic(String heuristic) {
-        candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);
-    }
-
 }

@@ -1,7 +1,6 @@
 package ltsa.ui;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionalApproach;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
@@ -279,7 +278,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean randomValue = (Boolean)cmdParser.getOptionValue(random);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
 		String compositionOrderHeuristicValue = (String)cmdParser.getOptionValue(compositionOrderHeuristic);
-		String candidateSelectionValue = (String)cmdParser.getOptionValue(candidateSelectionHeuristic);
+		String candidateSelectionHeuristicValue = (String)cmdParser.getOptionValue(candidateSelectionHeuristic);
 
 		if (helpValue != null && helpValue) {
 			showUsage();
@@ -289,7 +288,13 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		if (controllerValue == null || controllerValue.isEmpty())
 			guiValue = true; // if no controller is selected open gui
 
-		// DirectedControllerSynthesisNonBlocking.set
+		if (compositionOrderHeuristicValue == null || compositionOrderHeuristicValue.isEmpty())
+			compositionOrderHeuristicValue = "MaxL";
+		if (candidateSelectionHeuristicValue == null || candidateSelectionHeuristicValue.isEmpty())
+			candidateSelectionHeuristicValue = "MaxS";
+
+		CompositionalApproach.setCompositionOrderHeuristic(compositionOrderHeuristicValue);
+		CompositionalApproach.setCandidateSelectionHeuristic(candidateSelectionHeuristicValue);
 
 		if (guiValue != null && guiValue) {
 			String[] arg = {filenameValue};
