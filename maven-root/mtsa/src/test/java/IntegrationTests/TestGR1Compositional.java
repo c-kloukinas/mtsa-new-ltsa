@@ -50,6 +50,7 @@ public class TestGR1Compositional {
         compiled.compile();
 
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
+        String fileLTS = lts.getSource();
         TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 
         boolean isControllable = compositeStateC.composition != null;

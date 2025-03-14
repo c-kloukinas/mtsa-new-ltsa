@@ -102,7 +102,6 @@ public class LocalSynt {
         /*
         totalAlphabet.retainAll(machineToControl.getAlphabetV());
 
-
         Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
         Set<String> uncontrollableLocalAlphabet = new HashSet<>(localAlphabet);
         uncontrollableLocalAlphabet.removeAll(translatedControllableLabels);

@@ -56,8 +56,8 @@ public class CompositionalApproach<State, Action> {
     private Map<String, String> translatorControllable = new HashMap<>();
     private boolean checkRealizability = false;
 
-    private static CandidateSelectionHeuristic candidateSelectionHeuristic;
-    private static CompositionOrderHeuristic compositionOrderHeuristic;
+    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.RandomSelection;
+    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.RandomSelection;
 
     public static void setCandidateSelectionHeuristic(String heuristic) {
         candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);
@@ -295,10 +295,7 @@ public class CompositionalApproach<State, Action> {
 
         Vector<CompactState> modularController = new Vector<CompactState>();
         removeFakeControllableLoops(controlled, modularController); // modularControler.add(C)
-
-
         modularController.add(livenessController); // modularController.add(lc) (pseudocódigo)
-
 
         // compositeState will be new composed controller
         compositeState.setMachines(modularController); //

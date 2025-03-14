@@ -4,6 +4,8 @@ import ltsa.lts.CompactState;
 
 import java.util.*;
 
+import static org.junit.Assert.assertTrue;
+
 public enum CandidateSelectionHeuristic {
 
     /** minT. Candidates are all automata pairs containing the automaton with the
@@ -65,10 +67,11 @@ public enum CandidateSelectionHeuristic {
             Random r = new Random();
             Set<Set<CompactState>> result = new HashSet<>();
             for (int i = 0; i < n; i++) {
-                int m = r.nextInt(machines.size());
+                int m = 2 + r.nextInt(machines.size() - 1);
                 Collections.shuffle(machines);
                 HashSet<CompactState> selection = new HashSet<>(machines.subList(0, m));
                 result.add(selection);
+                assertTrue("Random selection must return candidates with size >1", selection.size()>1);
             }
             return result;
         }
