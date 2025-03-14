@@ -266,7 +266,7 @@ public class Statistics {
         // Write headline
         for (int i = 0; i < fields.length; i++) {
             sb.append(fields[i].getName());
-            if (i < fields.length - 1) sb.append(",");
+            if (i < fields.length - 1) sb.append(";");
         }
         sb.append("\n");
         if (iterations_history.isEmpty()) return sb.toString(); // If empty return empty csv
@@ -279,7 +279,7 @@ public class Statistics {
                     sb.append(fields[i].get(obj));
                 } catch (IllegalAccessException ignored) {
                 }
-                if (i < fields.length - 1) sb.append(",");
+                if (i < fields.length - 1) sb.append(";");
             }
             sb.append("\n");
         }
