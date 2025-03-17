@@ -118,7 +118,7 @@ public class MonolithicFeatureCalculator<S, A> {
             Integer componentFromState = componentStatesFrom == null ? null : componentStatesFrom[i];
             int componentToState = componentStatesTo[i];
 
-            ArrayList<String> componentRoles = component.getRoles(componentFromState, actionName, componentToState);
+            ArrayList<String> componentRoles = component.getComponentRoles(componentFromState, actionName, componentToState);
             roles.addAll(componentRoles);
         }
 

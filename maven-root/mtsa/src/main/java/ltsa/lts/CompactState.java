@@ -141,22 +141,21 @@ public class CompactState implements Automata {
 
     }
 
-    public ArrayList<String> getRoles(Integer fromState, String actionName, int toState) {
+    public ArrayList<String> getComponentRoles(Integer fromState, String actionName, int toState) {
         // Returns the roles representation for the given composition state 'toState'
-        if(this.isComposition()){
-            ArrayList<String> roles = new ArrayList<>();
+        // this is used to get the plant roles, it should be called with a composition
+        assert this.isComposition();
+        ArrayList<String> roles = new ArrayList<>();
 
-            if (fromState == null){
-                // We are getting the information for the initial state (there's not transitions leading to it)
-                for (int i = 0; i < components.length; i++) {
-                    CompactState component = components[i];
-                    int componentToState = stateToComponentStates.get(toState)[i];
-                    ArrayList<String> primitiveStatesForComponent = component.getRoles(null, null, componentToState);
-                    roles.addAll(primitiveStatesForComponent);
-                }
-                return roles;
+        if (fromState == null){
+            // We are getting the information for the initial state (there's not transitions leading to it)
+            for (int i = 0; i < components.length; i++) {
+                CompactState component = components[i];
+                int componentToState = stateToComponentStates.get(toState)[i];
+                String componentRole = component.getRole(null, null, componentToState);
+                roles.add(componentRole);
             }
-
+        } else {
             // fromState should always exist in stateToComponentStates since it's never the deadlock (-1) state
             int[] componentStatesFrom = stateToComponentStates.get(fromState);
             int[] componentStatesTo = getComponentStatesFor(fromState, actionName, toState);
@@ -166,16 +165,45 @@ public class CompactState implements Automata {
                 int componentFromState = componentStatesFrom[i];
                 int componentToState = componentStatesTo[i];
 
-                ArrayList<String> primitiveStatesForComponent = component.getRoles(componentFromState, actionName, componentToState);
-                roles.addAll(primitiveStatesForComponent);
+                String componentRole = component.getRole(componentFromState, actionName, componentToState);
+                roles.add(componentRole);
             }
-            return roles;
-        } else {
-            ArrayList<String> roles = new ArrayList<>();
-            roles.add(stateToSubmachine.get(toState));
-            return roles;
         }
+        return roles;
+    }
 
+    public String getRole(Integer fromState, String actionName, int toState) {
+        // Returns the role for 'toState'
+        String delimiter = "-";
+
+        StringBuilder role = new StringBuilder();
+        if(this.isComposition()){
+            if (fromState == null){
+                // We are getting the information for the initial state (there's not transitions leading to it)
+                for (int i = 0; i < components.length; i++) {
+                    CompactState component = components[i];
+                    int componentToState = stateToComponentStates.get(toState)[i];
+                    String componentRole = component.getRole(null, null, componentToState);
+                    role.append(componentRole).append(delimiter);
+                }
+            } else {
+                // fromState should always exist in stateToComponentStates since it's never the deadlock (-1) state
+                int[] componentStatesFrom = stateToComponentStates.get(fromState);
+                int[] componentStatesTo = getComponentStatesFor(fromState, actionName, toState);
+
+                for (int i = 0; i < components.length; i++) {
+                    CompactState component = components[i];
+                    int componentFromState = componentStatesFrom[i];
+                    int componentToState = componentStatesTo[i];
+
+                    String componentRole = component.getRole(componentFromState, actionName, componentToState);
+                    role.append(componentRole).append(delimiter);
+                }
+            }
+        } else {
+            role = new StringBuilder(stateToSubmachine.get(toState));
+        }
+        return role.toString();
     }
 
     private int[] getComponentStatesFor(Integer fromState, String actionName, int toState) {

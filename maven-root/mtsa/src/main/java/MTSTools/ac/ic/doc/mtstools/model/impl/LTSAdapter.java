@@ -26,30 +26,39 @@ public class LTSAdapter<State, Action> implements LTS<State, Action> {
 	public Set<State> getStates() {
 		return this.mts.getStates();
 	}
+
 	public Set<Action> getActions() {
 		return this.mts.getActions();
 	}
+
 	public State getInitialState() {
 		return this.mts.getInitialState();
 	}
+
 	public Map<State, BinaryRelation<Action, State>> getTransitions() {
 		return this.mts.getTransitions(this.exposedBehaviour);
 	}
+
 	public BinaryRelation<Action, State> getTransitions(State state) {
 		return this.mts.getTransitions(state, this.exposedBehaviour);
 	}
+
 	public boolean addState(State state) {
 		return this.mts.addState(state);
 	}
+
 	public boolean addStates(Collection<? extends State> states) {
 		return this.mts.addStates(states);
 	}
+
 	public boolean addAction(Action action) {
 		return this.mts.addAction(action);
 	}
+
 	public boolean addActions(Collection<? extends Action> actions) {
 		return this.mts.addActions(actions);
 	}
+
 	public boolean addTransition(State from, Action label, State to) {
 		return this.mts.addTransition(from, label, to, this.exposedBehaviour);
 	}
