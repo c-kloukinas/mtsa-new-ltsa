@@ -2,6 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.impl;
 
 import java.util.*;
 
+import MTSSynthesis.controller.MonolithicFeatureCalculator;
 import ltsa.lts.CompactState;
 import org.apache.commons.lang.Validate;
 
@@ -14,17 +15,17 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 	private CompactState[] components;
 	private HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates;
 	private HashMap<Integer, int[]> stateToComponentStates;
+	private HashMap<Integer, String> stateToRole;
 	//---------------------------------------------------------------------------------------
 
 	private EnumMap<TransitionType, Map<State, BinaryRelation<Action, State>>> transitionsByType;
 
-	public MTSImpl(State initialState, CompactState[] components,
-				   HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates,
-				   HashMap<Integer, int[]> stateToComponentStates) {
+	public MTSImpl(State initialState, CompactState automata) {
 		super(initialState);
-		this.components = components;
-		this.statePlusActionToComponentStates = statePlusActionToComponentStates;
-		this.stateToComponentStates = stateToComponentStates;
+		this.components = automata.components;
+		this.statePlusActionToComponentStates = automata.statePlusActionToComponentStates;
+		this.stateToComponentStates = automata.stateToComponentStates;
+		this.stateToRole = automata.getStateToRoleMap();
 	}
 
 	public MTSImpl(State initialState) {
@@ -223,16 +224,45 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 		return statePlusActionToComponentStates;
 	}
 
-	public void setStatePlusActionToComponentStates(HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates) {
-		this.statePlusActionToComponentStates = statePlusActionToComponentStates;
+	public HashMap<Integer, String> buildStateToRoleMap() {
+		if(!this.isComposition()){
+			return stateToRole;
+		}
+
+		HashMap<Integer, String> buildedStateToRoleMap = new HashMap<>();
+		// for each state, get the component states and build the submachine name
+		for (Map.Entry<Integer, int[]> entry : stateToComponentStates.entrySet()) {
+			int state = entry.getKey();
+			int[] componentStatesTo = entry.getValue();
+
+			String role = CompactState.buildRole(components, null, null, componentStatesTo);
+			buildedStateToRoleMap.put(state, role);
+		}
+
+		// do the same for the trap states (deadlocks) for this we need the fromState and action
+		for (AbstractMap.SimpleEntry<Integer, String> mapKey : statePlusActionToComponentStates.keySet()) {
+			int fromState = mapKey.getKey();
+			int[] componentStatesFrom = stateToComponentStates.get(fromState);
+			String action = mapKey.getValue();
+			int[] componentStatesTo = statePlusActionToComponentStates.get(mapKey);
+
+			String role = CompactState.buildRole(components, componentStatesFrom, action, componentStatesTo);
+
+			if(buildedStateToRoleMap.containsKey(fromState)){
+				//check if the role is the same
+				if(!buildedStateToRoleMap.get(fromState).equals(role)){
+					System.out.println("ERROR: the role of the trap state is different from the role of the state");
+				}
+			}
+			buildedStateToRoleMap.put(fromState, role);
+			// TODO: all the fromState that match will have the same role?
+		}
+
+		return buildedStateToRoleMap;
 	}
 
 	public HashMap<Integer, int[]> getStateToComponentStates() {
 		return stateToComponentStates;
-	}
-
-	public void setStateToComponentStates(HashMap<Integer, int[]> stateToComponentStates) {
-		this.stateToComponentStates = stateToComponentStates;
 	}
 
 	public CompactState[] getComponents() {

@@ -15,6 +15,7 @@ import java.util.*;
 import java.util.AbstractMap.SimpleEntry;
 
 public class MonolithicFeatureCalculator<S, A> {
+    public static String delimiterForComponentsRole = "--";
 
     private final MTSImpl<S, A> plant;
     private final ControllerGoal<A> goal;
@@ -118,7 +119,7 @@ public class MonolithicFeatureCalculator<S, A> {
             Integer componentFromState = componentStatesFrom == null ? null : componentStatesFrom[i];
             int componentToState = componentStatesTo[i];
 
-            ArrayList<String> componentRoles = component.getComponentRoles(componentFromState, actionName, componentToState);
+            ArrayList<String> componentRoles = component.getComponentsRole(componentFromState, actionName, componentToState);
             roles.addAll(componentRoles);
         }
 

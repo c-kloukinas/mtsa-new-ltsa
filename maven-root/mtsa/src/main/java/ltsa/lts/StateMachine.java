@@ -2,7 +2,6 @@ package ltsa.lts;
 
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
-import java.math.BigDecimal;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Hashtable;
@@ -10,12 +9,11 @@ import java.util.Vector;
 
 import java.util.TreeSet;
 
-import static ltsa.lts.CompactStateUtils.convertToProbabilistic;
 import static ltsa.lts.util.MTSUtils.*;
 
 class StateMachine {
 
-    public HashMap<Integer, String> stateToSubmachine = new HashMap<>();
+    public HashMap<Integer, String> stateToRole = new HashMap<>();
     String name;
     String kludgeName;
     Hashtable<String, Integer> alphabet = new Hashtable<String, Integer>();
@@ -83,26 +81,26 @@ class StateMachine {
         // states to submachine map
         // information for ROLES feature for ML //TODO refactor!
         // TODO maybe move to another place, ex. when the transitions are added, to make it more efficient
-        //for each key, value in the explicit states, add the value to the stateToSubmachine map with key as the value
+        //for each key, value in the explicit states, add the value to the stateToRole map with key as the value
         // iterate over the explicit states in alphabetical order
         for (String key : new TreeSet<>(explicit_states.keySet())) {
             int value = explicit_states.get(key);
             String submachineName = spec.name.toString() + "_" + key;
-            if (stateToSubmachine.containsKey(value)) {
+            if (stateToRole.containsKey(value)) {
                 // leave a sum of the names if there are aliases
-                submachineName += "-" + stateToSubmachine.get(value).split("_")[1]; //remove spec.name
+                submachineName += "-" + stateToRole.get(value).split("_")[1]; //remove spec.name
             }
-            stateToSubmachine.put(value, submachineName);
+            stateToRole.put(value, submachineName);
         }
         // make a copy of transitions
         Vector<Transition> transitionsCopy = new Vector<>(transitions);
         while(!transitionsCopy.isEmpty()){
             Vector<Transition> transitionsAdded = new Vector<>();
             for(Transition t : transitionsCopy){
-                if(stateToSubmachine.containsKey(t.from)) {
-                    if(!stateToSubmachine.containsKey(t.to)) {
-                        String submachineName = stateToSubmachine.get(t.from);
-                        stateToSubmachine.put(t.to, submachineName);
+                if(stateToRole.containsKey(t.from)) {
+                    if(!stateToRole.containsKey(t.to)) {
+                        String submachineName = stateToRole.get(t.from);
+                        stateToRole.put(t.to, submachineName);
                     }
                     transitionsAdded.add(t);
                 }
@@ -136,7 +134,7 @@ class StateMachine {
 
     public CompactState makeCompactState() {
         // state to submachine map for ROLES feature definitions for ML
-        CompactState c = new CompactState(kludgeName, stateToSubmachine);
+        CompactState c = new CompactState(kludgeName, stateToRole);
 
         c.maxStates = stateLabel.lastLabel().intValue();
         Integer ii = (Integer) explicit_states.get("END");

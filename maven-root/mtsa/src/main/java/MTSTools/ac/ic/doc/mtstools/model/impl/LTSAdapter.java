@@ -16,7 +16,10 @@ public class LTSAdapter<State, Action> implements LTS<State, Action> {
 	private TransitionType exposedBehaviour;
 
 	// information for ROLES feature for ML //TODO refactor ------------------
-	public HashMap<Integer, String> stateToSubmachine;
+	public HashMap<Integer, String> buildStateToRoleMap() {
+		MTSImpl<State, Action> mtsImpl = (MTSImpl<State, Action>) mts;
+		return mtsImpl.buildStateToRoleMap();
+	}
 
 	public LTSAdapter(MTS<State, Action> mts, TransitionType exposedBehaviour) {
 		this.mts = mts;

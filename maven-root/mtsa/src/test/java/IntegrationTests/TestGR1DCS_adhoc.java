@@ -36,31 +36,9 @@ public class TestGR1DCS_adhoc {
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = new ArrayList();
-//        allFiles.add(new File("target/BW-3-2.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP-2-1_monitored.fsp"));
+        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP-4-2_monitored.fsp"));
 
-        // DP
-//        allFiles.add(new File("target/DP-3-1.fsp"));
-//        allFiles.add(new File("target/DP-3-4.fsp"));
-//        allFiles.add(new File("target/DP-3-5.fsp"));
-//        allFiles.add(new File("target/DP-4-1.fsp"));
-//        allFiles.add(new File("target/DP-4-2.fsp"));
-//        allFiles.add(new File("target/DP-4-3.fsp"));
-
-        // same but with "eating" rol
-//        allFiles.add(new File("target/DP-2-1_eating.fsp"));
-//        allFiles.add(new File("target/DP-3-1_eating.fsp"));
-//        allFiles.add(new File("target/DP-3-4_eating.fsp"));
-//        allFiles.add(new File("target/DP-3-5_eating.fsp"));
-//        allFiles.add(new File("target/DP-4-1_eating.fsp"));
-//        allFiles.add(new File("target/DP-4-2_eating.fsp"));
-//        allFiles.add(new File("target/DP-4-3_eating.fsp"));
-
-//        allFiles.add(new File("target/DP-2-1_monitored.fsp"));
-        allFiles.add(new File("target/DP-4-2_monitored.fsp"));
-
-
-//        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test47.lts"));
-//        allFiles.add(new File("src/test/resources/DCSGR1/ControllableFSPs/GR1Test36.lts"));
         return allFiles;
     }
 

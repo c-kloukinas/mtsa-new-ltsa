@@ -36,15 +36,13 @@ public class AutomataToMTSConverter {
 
 	public MTS<Long, String> convert(CompactState automata) {
 		// TODO this isn't converting anything about the probabilistic transitions yet. 
-		this.mts = new MTSImpl<>(modelConverterUtils.rank(automata.START()),
-				automata.components, automata.statePlusActionToComponentStates, automata.stateToComponentStates);
+		this.mts = new MTSImpl<>(modelConverterUtils.rank(automata.START()), automata);
 
 		indexToAction = new String[automata.getTransitionsLabels().length];
 		indexToTransitionType = new TransitionType[automata.getTransitionsLabels().length];
 		
 		this.addActions(automata);
 		this.addTransitions(automata);
-
 
 		return mts;
 	}

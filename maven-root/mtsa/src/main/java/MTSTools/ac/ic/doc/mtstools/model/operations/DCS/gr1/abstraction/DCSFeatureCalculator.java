@@ -35,18 +35,18 @@ public class DCSFeatureCalculator<State, Action> {
             LTS<State, Action> lts = dcs.ltss.get(i);
             LTSAdapter<State, Action> ltsAdapter;
             Set<Action> actions;
-            HashMap<Integer, String> stateToSubmachine;
+            HashMap<Integer, String> stateToRole;
 
             if(lts instanceof MarkedLTSImpl){
                 MarkedLTSImpl<State, Action> markedLTS = (MarkedLTSImpl<State, Action>) lts;
 
                 if(markedLTS.getFluent() == null){
                     actions = markedLTS.getActions();
-                    stateToSubmachine = new HashMap<>();
+                    stateToRole = new HashMap<>();
                     // add all marked states as the submachine "marked" and the rest as "not-marked"
                     for (State state : markedLTS.getStates()) {
                         Integer stateAsInt = ((Long) state).intValue();
-                        stateToSubmachine.put(stateAsInt, markedLTS.getMarkedStates().contains(state) ? "marked" : "not-marked");
+                        stateToRole.put(stateAsInt, markedLTS.getMarkedStates().contains(state) ? "marked" : "not-marked");
                     }
 
                 } else {
@@ -56,21 +56,21 @@ public class DCSFeatureCalculator<State, Action> {
                             .convert(modelFrom, fluent.getName(), true);
 
                     actions = markedLTS.getActions();
-                    stateToSubmachine = automataWithRoles.getStateToSubmachine();
+                    stateToRole = automataWithRoles.getStateToRoleMap();
                 }
 
             } else if (lts instanceof LTSAdapter){
                 ltsAdapter = (LTSAdapter<State, Action>) lts;
                 actions = ltsAdapter.getActions();
-                stateToSubmachine = ltsAdapter.stateToSubmachine;
+                stateToRole = ltsAdapter.buildStateToRoleMap();
             } else {
                 throw new IllegalArgumentException("LTS type not supported");
             }
 
             ltsActions.add(actions);
-            ltsRoles.add(stateToSubmachine);
+            ltsRoles.add(stateToRole);
             // add the abstract version of the role (without index)
-            for (String role : stateToSubmachine.values()) {
+            for (String role : stateToRole.values()) {
                 allAbstractRoles.add(removeIndexFrom(role));
             }
         }
@@ -137,12 +137,12 @@ public class DCSFeatureCalculator<State, Action> {
         ArrayList<String> roles_local = new ArrayList<>(); //only machines that changed roles between parent and child
 
         for (int i = 0; i < ltsRoles.size(); i++) {
-            HashMap<Integer, String> stateToSubmachine = ltsRoles.get(i);
+            HashMap<Integer, String> stateToRole = ltsRoles.get(i);
 
-            String stateRole = stateToSubmachine.get(getIntStateOfSubmachine(parent, i));
+            String stateRole = stateToRole.get(getIntStateOfSubmachine(parent, i));
             roles_parent.add(stateRole);
 
-            String childRole = stateToSubmachine.get(getIntStateOfSubmachine(child, i));
+            String childRole = stateToRole.get(getIntStateOfSubmachine(child, i));
             roles_child.add(childRole);
 
             if(!stateRole.equals(childRole)){
@@ -150,48 +150,15 @@ public class DCSFeatureCalculator<State, Action> {
             }
         }
 
-        //abstract_state__Crew_Accepted,
-        //abstract_state__Crew_Assigned,
-        //abstract_state__Crew_Crew-Pending,
-        //abstract_state__Crew_Rejected,
-        //abstract_state__Document_Count,
-        //abstract_state__Document_Count-Document,
-        //abstract_state__Document_Rejected,
-        //abstract_state__F_s0,
-        //abstract_state__F_s1,
         ArrayList<Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state", featureNames);
         features.addAll(encodedRoles_parent);
 
-        //abstract_child__Crew_Accepted,
-        //abstract_child__Crew_Assigned,
-        //abstract_child__Crew_Crew-Pending,
-        //abstract_child__Crew_Rejected,
-        //abstract_child__Document_Count,
-        //abstract_child__Document_Count-Document,
-        //abstract_child__Document_Rejected,
-        //abstract_child__F_s0,
-        //abstract_child__F_s1,
         ArrayList<Float> encodedRoles_child = binarizeAndEncodeRoles(roles_child, "abstract_child", featureNames);
         features.addAll(encodedRoles_child);
 
-        //abstract_child_local__Crew_Accepted,
-        //abstract_child_local__Crew_Assigned,
-        //abstract_child_local__Crew_Crew-Pending,
-        //abstract_child_local__Crew_Rejected,
-        //abstract_child_local__Document_Count,
-        //abstract_child_local__Document_Count-Document,
-        //abstract_child_local__Document_Rejected,
-        //abstract_child_local__F_s0,
-        //abstract_child_local__F_s1,
         ArrayList<Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local, "abstract_child_local", featureNames);
         features.addAll(encodedRoles_local);
 
-        // one-hot encoded abstract action
-        //abstract_action_accept,
-        //abstract_action_approve,
-        //abstract_action_assign,
-        //abstract_action_refuse,
-        //abstract_action_reject
         ArrayList<Float> encodedAction = encodeAction(action.getAction(), featureNames);
         features.addAll(encodedAction);
 
@@ -214,8 +181,8 @@ public class DCSFeatureCalculator<State, Action> {
     }
 
     private Integer getIntStateOfSubmachine(Compostate<State, Action> compostate, int i) {
-        Long state_of_submachine = (Long) compostate.getStates().get(i);
-        return state_of_submachine.intValue();
+        Long stateOfSubmachine = (Long) compostate.getStates().get(i);
+        return stateOfSubmachine.intValue();
     }
 
     private ArrayList<Float> binarizeAndEncodeRoles(ArrayList<String> roles, String namePrefix, ArrayList<String> featuresNames){
