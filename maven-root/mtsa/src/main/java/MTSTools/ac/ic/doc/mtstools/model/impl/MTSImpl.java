@@ -251,7 +251,8 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 			if(buildedStateToRoleMap.containsKey(fromState)){
 				//check if the role is the same
 				if(!buildedStateToRoleMap.get(fromState).equals(role)){
-					System.out.println("ERROR: the role of the trap state is different from the role of the state");
+//					System.out.println("ERROR: the role of the trap state is different from the role of the state");
+					// this is reached TODO check out
 				}
 			}
 			buildedStateToRoleMap.put(fromState, role);

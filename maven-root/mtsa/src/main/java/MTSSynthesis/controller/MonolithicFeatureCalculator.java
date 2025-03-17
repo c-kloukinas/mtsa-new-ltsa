@@ -95,8 +95,8 @@ public class MonolithicFeatureCalculator<S, A> {
         row.add("\""+childRoles+"\""); // abstract_child (ROLES)
 
         // "extra" features:
-        int[] primitiveStatesFrom = getPrimitiveStatesForTo(null, null, componentStatesFrom);
-        int[] primitiveStatesTo = getPrimitiveStatesForTo(componentStatesFrom, actionName, componentStatesTo);
+        int[] primitiveStatesFrom = getPrimitiveStates(null, null, componentStatesFrom);
+        int[] primitiveStatesTo = getPrimitiveStates(componentStatesFrom, actionName, componentStatesTo);
         row.add("\""+Arrays.toString(primitiveStatesFrom)+"\""); // state_comp_states
         row.add("\""+Arrays.toString(primitiveStatesTo)+"\""); // child_comp_states
 
@@ -130,16 +130,23 @@ public class MonolithicFeatureCalculator<S, A> {
         return state == null ? null : ((Long) state).intValue();
     }
 
-    private int[] getPrimitiveStatesForTo(int[] componentStatesFrom, String actionName, int[] componentStatesTo) {
+    private int[] getPrimitiveStates(int[] componentStatesFrom, String actionName, int[] componentStatesTo) {
         ArrayList<Integer> primitiveStates = new ArrayList<>();
 
-        for (int i = 0; i < plantComponents.length; i++) {
-            CompactState component = plantComponents[i];
-            Integer componentFromState = componentStatesFrom == null ? null : componentStatesFrom[i];
-            int componentToState = componentStatesTo[i];
+        // we need to "decompose" the "plant" (without the fluent) state into the states of each component
+        CompactState fspComposition = plantComponents[0]; // Is it always the first one?
 
-            ArrayList<Integer> primitiveStatesForComponent = component.getPrimitiveStates(componentFromState, actionName, componentToState);
-            primitiveStates.addAll(primitiveStatesForComponent);
+        Integer fspStateFrom = componentStatesFrom == null ? null : componentStatesFrom[0];
+        int fspStateTo = componentStatesTo[0];
+        int[] fspCompositionComponentStates = fspComposition.getComponentStates(fspStateFrom, actionName, fspStateTo);
+
+        for (int fspCompositionComponentState : fspCompositionComponentStates) {
+            primitiveStates.add(fspCompositionComponentState);
+        }
+
+        // add the rest as is
+        for (int i = 1; i < plantComponents.length; i++) {
+            primitiveStates.add(componentStatesTo[i]);
         }
 
         return primitiveStates.stream().mapToInt(i -> i).toArray();

@@ -42,47 +42,20 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
 
         // DINNING PHILOSOPHERS HEURISTICS ----------------------------------------------------------------------
         // monitor||phil composed version:
-        // if the action is "take" and the philosopher is not done, we want to explore it first
-        if(isTakeOfAMonitoredPhilosopherNotDone(features1)){
+        // if the action is "take" and the philosopher is about to eat, we want to explore it first
+        if(isATakeActionThatMakesSomeoneEat(features1)){
             return true;
-        } else if(isTakeOfAMonitoredPhilosopherNotDone(features2)){
+        } else if(isATakeActionThatMakesSomeoneEat(features2)){
             return false;
         }
 
-        // Not composed version:
-        // TODO MISSING INFO IN FEATURES
-        // if the action is "take" and the philosopher is not done, we want to explore it first
-//        if(isTakeOfAPhilosopherNotDone(t1)){
-//            return true;
-//        }
-//        if(isTakeOfAPhilosopherNotDone(t2)){
-//            return false;
-//        }
-
 //        return super.isSmaller(t1, t2);
         return true;
-//        return false;
     }
 
-    private boolean isTakeOfAMonitoredPhilosopherNotDone(HashMap<String, Float> features) {
+    private boolean isATakeActionThatMakesSomeoneEat(HashMap<String, Float> features) {
         if(features.get("abstract_action_take") > 0){
-            return features.get("abstract_child__Philosopher_Etiquete--Monitor_Monitor--") > 0;
-        }
-        return false;
-    }
-
-
-    private boolean isTakeOfAPhilosopherNotDone(Transition<State, Action> t1) {
-        if(t1.getAction().toString().contains("take")){
-            // get the affected philosopher of this transition "take.1.0" -> 1
-            int currentPhil = Integer.parseInt(t1.getAction().toString().split("\\.")[1]);
-            // if the monitor associated with the philosopher is not done, we want to explore it first
-            // get the monitor index, ltss are always: [phil0, fork0, monitor0, phil1, fork1, monitor1, ...]
-            int monitorIndex = 2 + currentPhil * 3;
-            // the get its state and with that info, get the role of the monitor
-            State monitorState = t1.getChild().getStates().get(monitorIndex);
-            String monitorRole = featureCalculator.getRoleOfState(monitorIndex, monitorState);
-            return !monitorRole.contains("Done");
+            return features.get("abstract_child_local__Philosopher_Eating--Monitor_Monitor--") > 0;
         }
         return false;
     }
