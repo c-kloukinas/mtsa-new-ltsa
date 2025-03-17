@@ -331,11 +331,11 @@ public class CompositionalApproach<State, Action> {
 
         /** synthesise final composed plant **/
         // check translations
+        controlled.add(livenessController);  // modularController.add(lc) (pseudocódigo)
         checkTranslationsOf(controlled);
 
         Vector<CompactState> modularController = new Vector<CompactState>();
         removeFakeControllableLoops(controlled, modularController); // modularControler.add(C)
-        modularController.add(livenessController); // modularController.add(lc) (pseudocódigo)
 
         // compositeState will be new composed controller
         compositeState.setMachines(modularController); //
