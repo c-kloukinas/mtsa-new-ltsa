@@ -49,8 +49,23 @@ public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Ac
             return false;
         }
 
+        // if it's a take action that is not done, we want to explore it first (even if it's not about to eat)
+        // explanation: it's better to advance 'some' that is not done, even if it's not about to eat
+        if(isATakeActionThatMakesSomeoneFinishEtiquette(features1)){
+            return true;
+        } else if(isATakeActionThatMakesSomeoneFinishEtiquette(features2)){
+            return false;
+        }
+
 //        return super.isSmaller(t1, t2);
         return true;
+    }
+
+    private boolean isATakeActionThatMakesSomeoneFinishEtiquette(HashMap<String, Float> features) {
+        if(features.get("abstract_action_take") > 0){
+            return features.get("abstract_child_local__Philosopher_Ready-Etiquete--Monitor_Monitor--") > 0;
+        }
+        return false;
     }
 
     private boolean isATakeActionThatMakesSomeoneEat(HashMap<String, Float> features) {

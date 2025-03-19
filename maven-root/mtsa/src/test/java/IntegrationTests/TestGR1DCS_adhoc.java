@@ -36,8 +36,8 @@ public class TestGR1DCS_adhoc {
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = new ArrayList();
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP-2-1_monitored.fsp"));
-//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP-4-2_monitored.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP-2-1_monitored.fsp"));
+        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP-4-2_monitored.fsp"));
 
         return allFiles;
     }
