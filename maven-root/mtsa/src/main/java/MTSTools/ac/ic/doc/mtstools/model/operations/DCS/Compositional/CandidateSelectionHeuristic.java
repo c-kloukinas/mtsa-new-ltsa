@@ -75,6 +75,23 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
+    Simple {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+            Set<Set<CompactState>> result = new HashSet<>();
+            if (machines.size() >= 2) {
+                Set<CompactState> subset = new HashSet<>();
+                subset.add(machines.get(0));
+                subset.add(machines.get(1));
+                result.add(subset);
+            } else {
+                return null;
+            }
+
+            return result;
+
+        }
+    },
+
     /** random. It does what you think it does, returns 10 randomly selected subsets. It might break completeness of the algorithm**/
     RandomSelection {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {

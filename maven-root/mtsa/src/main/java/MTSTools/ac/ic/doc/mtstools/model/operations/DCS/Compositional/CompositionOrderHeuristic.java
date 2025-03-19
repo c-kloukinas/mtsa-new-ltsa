@@ -113,6 +113,12 @@ public enum CompositionOrderHeuristic {
         }
     },
 
+    Simple {
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+            return candidates.iterator().next();
+        }
+    },
+
     /** random. It does what you think it does. **/
     RandomSelection {
         public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
