@@ -203,7 +203,13 @@ public class CompositionalApproach<State, Action> {
                 adaptedGoal.setSelfLoopsUncontrollable(selfLoopUnc);
 
                 livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
-                break;
+                statistics.end();
+                if (!justCSV) {
+                    System.out.print(statistics.toString() + "\n");
+                }
+                statistics.saveCSV();
+                statistics.saveGraph();
+                return;
 
                 /*
                 ESTO QUE ESTÁ ACÁ SIRVE PARA IMPRIMIR LAS DOS LINEAS FINALES DEL LOG.
@@ -333,6 +339,8 @@ public class CompositionalApproach<State, Action> {
 
         /** synthesise final composed plant **/
         // check translations
+
+        /*
         controlled.add(livenessController);  // modularController.add(lc) (pseudocódigo)
         checkTranslationsOf(controlled);
 
@@ -354,6 +362,9 @@ public class CompositionalApproach<State, Action> {
         }
         statistics.saveCSV();
         statistics.saveGraph();
+
+
+         */
 
 
     }
