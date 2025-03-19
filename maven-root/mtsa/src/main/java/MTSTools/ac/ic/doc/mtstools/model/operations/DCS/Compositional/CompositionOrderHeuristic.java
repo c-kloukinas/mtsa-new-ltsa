@@ -2,10 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
 import ltsa.lts.CompactState;
 
-import java.util.Iterator;
-import java.util.Random;
-import java.util.Set;
-import java.util.Vector;
+import java.util.*;
 
 public enum CompositionOrderHeuristic {
 
@@ -54,6 +51,63 @@ public enum CompositionOrderHeuristic {
                         commonEventsOfCandidate = possibleMax;
                         maxCandidate = candidate;
                     }
+            }
+            return maxCandidate;
+        }
+    },
+
+    /** Uses MaxL, MaxC, MinS in that order, uses the first one capable of distinguishing a top candidate **/
+    Flordal_Malik {
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+            Set<CompactState> result = MaxLFaillable(candidates, machines);
+            if (result != null) {
+                return result;
+            }
+            result = MaxCFaillable(candidates);
+            if(result != null) {
+                return result;
+            }
+            return MinS.select(candidates, machines);
+        }
+        private Set<CompactState> MaxLFaillable(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+            Set<CompactState> minCandidate = candidates.iterator().next();
+            ArrayList<Long> minStatesOfCandidateList = new ArrayList<>();
+            long minStatesOfCandidate = HeuristicsFunctions.getLocalEventsNumberOfCompositionCandidate(minCandidate, machines);
+            minStatesOfCandidateList.add(minStatesOfCandidate);
+
+            for(Set<CompactState> candidate : candidates){
+                long possibleMin = HeuristicsFunctions.getLocalEventsNumberOfCompositionCandidate(candidate, machines);
+                if(minStatesOfCandidate<possibleMin){
+                    minStatesOfCandidateList.add(possibleMin);
+                    minStatesOfCandidate = possibleMin;
+                    minCandidate = candidate;
+                }
+            }
+            long max = Collections.max(minStatesOfCandidateList);
+            long count = minStatesOfCandidateList.stream().filter(n -> n == max).count();
+            if (count > 1) {
+                return null;
+            }
+            return minCandidate;
+        }
+        private Set<CompactState> MaxCFaillable(Set<Set<CompactState>> candidates){
+            Set<CompactState> maxCandidate = candidates.iterator().next();
+            ArrayList<Double> commonEventsOfCandidateList = new ArrayList<>();
+            double commonEventsOfCandidate = HeuristicsFunctions.getProportionOfCommonEvents(maxCandidate);
+            commonEventsOfCandidateList.add(commonEventsOfCandidate);
+
+            for(Set<CompactState> candidate : candidates){
+                double possibleMax = HeuristicsFunctions.getProportionOfCommonEvents(candidate);
+                if(commonEventsOfCandidate<possibleMax){
+                    commonEventsOfCandidateList.add(possibleMax);
+                    commonEventsOfCandidate = possibleMax;
+                    maxCandidate = candidate;
+                }
+            }
+            double max = Collections.max(commonEventsOfCandidateList);
+            long count = commonEventsOfCandidateList.stream().filter(n -> n == max).count();
+            if (count > 1) {
+                return null;
             }
             return maxCandidate;
         }
