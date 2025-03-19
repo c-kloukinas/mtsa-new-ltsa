@@ -1,10 +1,13 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
-import ltsa.lts.EmptyLTSOuput;
 
-import java.io.PrintWriter;
+import java.io.*;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Vector;
 
 /** This class holds statistic information about the heuristic procedure. */
@@ -32,9 +35,13 @@ public class Statistics {
     private long endedTransitiveClosure;
     private long startedTransitiveClosure;
     private long accumTransitiveClosure = 0;
+    private ArrayList<Pair<Integer,Integer>> compositionGraph = new ArrayList<>();
+    private HashMap<Integer, String> compositionGraphLabels = new HashMap<>();
 
     private final Vector<Iteration> iterations_history = new Vector<>();
     private Iteration current_iteration = null;
+    public static String graphFile = null;
+    public static String csvFile = null;
 
     public void registerControlablePathStates(int controlablePathStates) {
         current_iteration.controlablePathStates = controlablePathStates;
@@ -56,6 +63,14 @@ public class Statistics {
         current_iteration.minimizedStates = nStates;
     }
 
+    public void registerComposition(Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys, CompositeState composedSubSys) {
+        compositionGraphLabels.put(composedSubSys.hashCode(),composedSubSys.name);
+        for (CompactState machine : subsys.getFirst()) {
+            compositionGraphLabels.put(machine.hashCode(),machine.getName());
+            compositionGraph.add(new Pair<>(machine.hashCode(),composedSubSys.hashCode()));
+        }
+    }
+
 
     class Iteration {
         public long iteration = -1;
@@ -67,18 +82,6 @@ public class Statistics {
         public long controllablePathms = -1;
         public long findPathMS = -1;
         public int minimizedStates = -1;
-    }
-
-    public void copyValues(Statistics other) {
-        controllerUsedStates = other.controllerUsedStates;
-        expandedTransitions = other.getExpandedTransitions();
-        controllerUsedTransitions = other.controllerUsedTransitions;
-        started = other.started;
-        ended = other.ended;
-        startedTransitiveClosure = other.startedTransitiveClosure;
-        endedTransitiveClosure=other.endedTransitiveClosure;
-        isRunning = other.isRunning;
-        maxMemoryUsed = other.maxMemoryUsed;
     }
 
     /** Increments the number of expended transitions. */
@@ -174,13 +177,6 @@ public class Statistics {
                         "Elapsed in Transitive Closure: " + accumTransitiveClosure + " ms\n";
     }
 
-
-    /** Returns tab separated values with statistic data (expanded, evaluated, revisited, used, elapsed).*/
-    public String toTSV() {
-        return controllerUsedStates + "\t" + (ended - started) + "\n";
-    }
-
-
     /** Returns time in human readable format. */
     private String formatTime(long time) {
         long sec = 1000;
@@ -223,13 +219,6 @@ public class Statistics {
         return result;
     }
 
-    public void getCompositeStates(CompositeState compositeState) {
-        compositeState.compose(new EmptyLTSOuput());
-        System.out.print("\n");
-        System.out.print("--------");
-        System.out.print("Total composition: " + compositeState.getComposition().maxStates + "\n");
-    }
-
     public void startNewIteration(long k) {
         if (current_iteration == null) {
             current_iteration = new Iteration();
@@ -253,7 +242,31 @@ public class Statistics {
         current_iteration.localControllerStates = localControllerStates;
     }
 
-    public String toCSV() {
+    public void saveGraph() {
+        if (graphFile == null) {
+            return;
+        }
+        try (OutputStream outputStream = new BufferedOutputStream(new FileOutputStream(graphFile)); Writer writer = new PrintWriter(outputStream)) {
+            writer.write(compositionGraph.toString());
+            writer.append('\n');
+            writer.write(compositionGraphLabels.toString());
+        } catch (IOException e) {
+            System.err.println("Could not save graph");
+        }
+    }
+
+    public void saveCSV() {
+        if (csvFile == null) {
+            return;
+        }
+        try (OutputStream outputStream = new BufferedOutputStream(new FileOutputStream(csvFile)); Writer writer = new PrintWriter(outputStream)) {
+            writer.write(this.toCSV());
+        } catch (IOException e) {
+            System.err.println("Could not save graph");
+        }
+    }
+
+    private String toCSV() {
 
         StringBuilder sb = new StringBuilder();
         Class<?> clazz = Iteration.class;

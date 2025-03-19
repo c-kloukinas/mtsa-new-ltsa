@@ -236,8 +236,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"-g: Launches the IDE.\n\n" +
 			"--coh <HEURISTIC>: Composition order heuristic.\n\n" +
 			"--csh <HEURISTIC>: Candidate selection heuristic.\n\n" +
+			"--CSVfile: Saves performance information to specified CSV file.\n\n" +
+			"--graphfile: Saves composition graph to specified file as a list of edges.\n\n" +
 			"--listcoh: List all available options for coh.\n\n" +
-			"--justCSV: Prints the performance information only as csv on stdout" +
 			"--listcsh: List all available options for csh.\n\n";
 
 		System.out.print(usage);
@@ -264,7 +265,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option candidateSelectionHeuristic = cmdParser.addStringOption("csh");
 		Option listCompositionOrderHeuristic = cmdParser.addBooleanOption("listcoh");
 		Option listCandidateSelectionHeuristic = cmdParser.addBooleanOption("listcsh");
-		Option justCSV = cmdParser.addBooleanOption("justCSV");
+		Option fileCSV = cmdParser.addStringOption("CSVfile");
+		Option fileGraph = cmdParser.addStringOption("graphfile");
+
 
 
 		try {
@@ -291,7 +294,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		String candidateSelectionHeuristicValue = (String)cmdParser.getOptionValue(candidateSelectionHeuristic);
 		Boolean listCandidateSelectionHeuristicValue = (Boolean)cmdParser.getOptionValue(listCandidateSelectionHeuristic);
 		Boolean listCompositionOrderHeuristicValue = (Boolean)cmdParser.getOptionValue(listCompositionOrderHeuristic);
-		Boolean justCSVValue = (Boolean)cmdParser.getOptionValue(justCSV);
+		String fileCSVValue = (String)cmdParser.getOptionValue(fileCSV);
+		String fileGraphValue = (String)cmdParser.getOptionValue(fileGraph);
 
 		if (listCandidateSelectionHeuristicValue != null && listCandidateSelectionHeuristicValue) {
 			for(CandidateSelectionHeuristic c : CandidateSelectionHeuristic.values())
@@ -303,9 +307,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			System.exit(0);
 		}
 
-		justCSVValue = justCSVValue != null && justCSVValue;
+		CompositionalApproach.justCSV = false;
 
-		CompositionalApproach.justCSV = justCSVValue;
+		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.graphFile = fileGraphValue;
+		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.csvFile = fileCSVValue;
 
 		if (helpValue != null && helpValue) {
 			showUsage();

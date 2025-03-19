@@ -171,6 +171,7 @@ public class CompositionalApproach<State, Action> {
 
             /** Composing the selected machines **/
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
+            statistics.registerComposition(subsys,composedSubSys);
 
             /* Statistics */
             if (!justCSV) {
@@ -222,7 +223,8 @@ public class CompositionalApproach<State, Action> {
             if(localController==null){
                 System.err.print("There is no solution for local Controller" + "\n");
                 statistics.end();
-                System.out.println(statistics.toCSV());
+                statistics.saveCSV();
+                statistics.saveGraph();
                 return;
             }
 
@@ -350,7 +352,8 @@ public class CompositionalApproach<State, Action> {
         if (!justCSV) {
             System.out.print(statistics.toString() + "\n");
         }
-        System.out.println(statistics.toCSV());
+        statistics.saveCSV();
+        statistics.saveGraph();
 
 
     }
