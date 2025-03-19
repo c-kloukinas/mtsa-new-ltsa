@@ -240,23 +240,25 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 		}
 
 		// do the same for the trap states (deadlocks) for this we need the fromState and action
+
+		// first define a hashmap that is the inverse of stateToComponentStates to quickly retrieve toState
+		HashMap<String, Integer> componentStatesToState = new HashMap<>();
+		for (Integer state : stateToComponentStates.keySet()) {
+			int[] componentStates = stateToComponentStates.get(state);
+			componentStatesToState.put(Arrays.toString(componentStates), state);
+		}
+
+		// now we can build the role for the trap states
 		for (AbstractMap.SimpleEntry<Integer, String> mapKey : statePlusActionToComponentStates.keySet()) {
 			int fromState = mapKey.getKey();
 			int[] componentStatesFrom = stateToComponentStates.get(fromState);
 			String action = mapKey.getValue();
 			int[] componentStatesTo = statePlusActionToComponentStates.get(mapKey);
+			int toState = componentStatesToState.get(Arrays.toString(componentStatesTo));
 
 			String role = CompactState.buildRole(components, componentStatesFrom, action, componentStatesTo);
-
-			if(buildedStateToRoleMap.containsKey(fromState)){
-				//check if the role is the same
-				if(!buildedStateToRoleMap.get(fromState).equals(role)){
-//					System.out.println("ERROR: the role of the trap state is different from the role of the state");
-					// this is reached TODO check out
-				}
-			}
-			buildedStateToRoleMap.put(fromState, role);
-			// TODO: all the fromState that match will have the same role?
+			buildedStateToRoleMap.put(toState, role);
+			// TODO toState always exists on componentStatesToState?
 		}
 
 		return buildedStateToRoleMap;

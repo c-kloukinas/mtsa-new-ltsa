@@ -386,11 +386,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		}
 
 		try {
-			PrintStream outStream = new PrintStream(new FileOutputStream(new File(outputFile)));
-			if (translator != null)
-				translator.translate(compositeState, outStream);
-			else
-				compositeState.composition.printAUT(outStream);
+			PrintStream outStream = new PrintStream(new FileOutputStream(outputFile));
+            translator.translate(compositeState, outStream);
 			outStream.close();
 			if (translator instanceof PDDLTranslator) {
 				String problemFilePath = outputFile.replace(".pddl", "-p.pddl");
@@ -399,7 +396,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 				outStream.close();
 			}
 		} catch (Exception e) {
-			System.err.print("Error while exporting to file " + outputFile);
+			System.err.println("Error while exporting to file " + outputFile + ": " + e.getMessage());
+			System.err.println("Stack trace: " + Arrays.toString(e.getStackTrace()));
 			System.exit(1);
 		}
 	}

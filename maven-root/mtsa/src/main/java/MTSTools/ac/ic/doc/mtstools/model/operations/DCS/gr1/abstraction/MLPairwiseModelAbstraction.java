@@ -77,7 +77,7 @@ public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstracti
                 predictedProbability = ((float[]) tRes.getValue())[0];
             }
             // model returns the probability of the first transition being <= the second one
-            System.err.println("Predicted probability of " + t1 + " being <= " + t2 + ": " + predictedProbability);
+//            System.err.println("Predicted probability of " + t1 + " being <= " + t2 + ": " + predictedProbability);
             isSmaller = predictedProbability > threshold;
 
         } catch (OrtException e) {
