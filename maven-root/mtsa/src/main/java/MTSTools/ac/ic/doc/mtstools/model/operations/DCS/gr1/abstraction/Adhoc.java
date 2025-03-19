@@ -5,8 +5,8 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSy
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class DebugML<State, Action> extends MLPairwiseModelAbstraction<State, Action> {
-    public DebugML(DirectedControllerSynthesisGR1<State, Action> dcs) {
+public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Action> {
+    public Adhoc(DirectedControllerSynthesisGR1<State, Action> dcs) {
         super(dcs, "", 0.5f);
 //        super(dcs, "src/main/resources/models/model.onnx", 0.5f);
     }

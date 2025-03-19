@@ -20,9 +20,9 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
     public TransitionComparisonHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold) {
         this.dcs = dcs;
-        if (modelPath.contains("DebugML")) { // TODO refactor, just to test
-            System.err.println("using DebugML!!");
-            model = new DebugML<>(dcs);
+        if (modelPath.contains("Adhoc")) { // TODO refactor, just to test
+            System.err.println("using Adhoc!!");
+            model = new Adhoc<>(dcs);
         } else if (modelPath.contains("RankingBased")) {
             System.err.println("using RankingBased!!");
             model = new RankingBased<>(dcs);
