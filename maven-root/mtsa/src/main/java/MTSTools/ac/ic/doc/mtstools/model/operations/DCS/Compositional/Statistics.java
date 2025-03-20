@@ -83,6 +83,7 @@ public class Statistics {
         public long controllablePathms = -1;
         public long findPathMS = -1;
         public int minimizedStates = -1;
+        public long totalTimeMS = -1;
     }
 
     /** Increments the number of expended transitions. */
@@ -110,6 +111,7 @@ public class Statistics {
     public void end() {
         isRunning = false;
         ended = System.currentTimeMillis();
+        current_iteration.totalTimeMS = ended-started;
         iterations_history.add(current_iteration);
         current_iteration = null;
     }
