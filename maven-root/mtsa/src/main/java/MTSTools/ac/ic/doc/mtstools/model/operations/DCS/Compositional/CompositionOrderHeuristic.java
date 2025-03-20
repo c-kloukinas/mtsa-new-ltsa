@@ -57,7 +57,7 @@ public enum CompositionOrderHeuristic {
     },
 
     /** Uses MaxL, MaxC, MinS in that order, uses the first one capable of distinguishing a top candidate **/
-    Flordal_Malik {
+    FlordalMalik {
         public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
             Set<CompactState> result = MaxLFaillable(candidates, machines);
             if (result != null) {

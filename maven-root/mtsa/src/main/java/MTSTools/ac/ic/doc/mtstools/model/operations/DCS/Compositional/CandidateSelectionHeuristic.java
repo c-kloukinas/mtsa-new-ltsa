@@ -62,7 +62,7 @@ public enum CandidateSelectionHeuristic {
 
     /** Uses MinT, MaxS, MustL in that order, uses the first one capable of distinguishing a top candidate **/
     @DontCombine
-    Flordal_Malik {
+    FlordalMalik {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             Set<CompactState> set = HeuristicsFunctions.getAutomatasWithLessStates(machines);
             if (set.size() < 2) {
