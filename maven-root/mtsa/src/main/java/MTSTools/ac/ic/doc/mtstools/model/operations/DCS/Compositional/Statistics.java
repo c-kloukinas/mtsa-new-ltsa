@@ -8,6 +8,7 @@ import java.io.*;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Vector;
 
 /** This class holds statistic information about the heuristic procedure. */
@@ -248,8 +249,22 @@ public class Statistics {
         }
         try (OutputStream outputStream = new BufferedOutputStream(new FileOutputStream(graphFile)); Writer writer = new PrintWriter(outputStream)) {
             writer.write(compositionGraph.toString());
-            writer.append('\n');
-            writer.write(compositionGraphLabels.toString());
+            writer.write('\n');
+            writer.write('{');
+            for (Map.Entry<Integer, String> entry : compositionGraphLabels.entrySet()) {
+                writer.write('"');
+                writer.write(entry.getKey().toString());
+                writer.write("\":\"");
+                String val = entry.getValue();
+                if (val != null) {
+                    writer.write(val);
+                } else {
+                    writer.write("null");
+                }
+                writer.write("\",");
+            }
+            writer.write('}');
+            writer.flush();
         } catch (IOException e) {
             System.err.println("Could not save graph");
         }
@@ -262,7 +277,7 @@ public class Statistics {
         try (OutputStream outputStream = new BufferedOutputStream(new FileOutputStream(csvFile)); Writer writer = new PrintWriter(outputStream)) {
             writer.write(this.toCSV());
         } catch (IOException e) {
-            System.err.println("Could not save graph");
+            System.err.println("Could not save csv");
         }
     }
 
