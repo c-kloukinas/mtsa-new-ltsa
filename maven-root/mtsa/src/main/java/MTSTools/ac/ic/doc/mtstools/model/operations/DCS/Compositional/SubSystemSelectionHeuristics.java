@@ -2,7 +2,6 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.lts.CompactState;
-import ltsa.lts.EventState;
 
 import java.util.*;
 import static org.junit.Assert.*;

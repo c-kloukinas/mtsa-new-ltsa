@@ -113,6 +113,7 @@ public enum CompositionOrderHeuristic {
         }
     },
 
+    /** Take two by two **/
     Simple {
         public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
             return candidates.iterator().next();

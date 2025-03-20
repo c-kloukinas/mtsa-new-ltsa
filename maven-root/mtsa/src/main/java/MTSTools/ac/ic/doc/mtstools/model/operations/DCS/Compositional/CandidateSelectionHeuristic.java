@@ -59,7 +59,9 @@ public enum CandidateSelectionHeuristic {
             return new HashSet<Set<CompactState>>(automatasWithLabel.values());
         }
     },
+
     /** Uses MinT, MaxS, MustL in that order, uses the first one capable of distinguishing a top candidate **/
+    @DontCombine
     Flordal_Malik {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             Set<CompactState> set = HeuristicsFunctions.getAutomatasWithLessStates(machines);
@@ -75,6 +77,8 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
+    /** Take two by two **/
+    @DontCombine
     Simple {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             Set<Set<CompactState>> result = new HashSet<>();
@@ -93,6 +97,7 @@ public enum CandidateSelectionHeuristic {
     },
 
     /** random. It does what you think it does, returns 10 randomly selected subsets. It might break completeness of the algorithm**/
+    @DontCombine
     RandomSelection {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             int n = 10;

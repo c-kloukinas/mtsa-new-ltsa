@@ -3,6 +3,7 @@ package ltsa.ui;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CandidateSelectionHeuristic;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionOrderHeuristic;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionalApproach;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.DontCombine;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
@@ -13,6 +14,7 @@ import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.lang.reflect.Field;
 import java.util.*;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
@@ -238,6 +240,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"--csh <HEURISTIC>: Candidate selection heuristic.\n\n" +
 			"--CSVfile: Saves performance information to specified CSV file.\n\n" +
 			"--graphfile: Saves composition graph to specified file as a list of edges.\n\n" +
+			"--listdontcombineh: List heuristics marked as dont combine, those are intended to be run only in combination with themselves (ie both heuristics should have the same name).\n\n" +
 			"--listcoh: List all available options for coh.\n\n" +
 			"--listcsh: List all available options for csh.\n\n";
 
@@ -265,6 +268,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option candidateSelectionHeuristic = cmdParser.addStringOption("csh");
 		Option listCompositionOrderHeuristic = cmdParser.addBooleanOption("listcoh");
 		Option listCandidateSelectionHeuristic = cmdParser.addBooleanOption("listcsh");
+		Option listDontCombineHeuristics = cmdParser.addBooleanOption("listdontcombineh");
 		Option fileCSV = cmdParser.addStringOption("CSVfile");
 		Option fileGraph = cmdParser.addStringOption("graphfile");
 
@@ -296,6 +300,17 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean listCompositionOrderHeuristicValue = (Boolean)cmdParser.getOptionValue(listCompositionOrderHeuristic);
 		String fileCSVValue = (String)cmdParser.getOptionValue(fileCSV);
 		String fileGraphValue = (String)cmdParser.getOptionValue(fileGraph);
+		Boolean listDontCombineHeuristicsValue = (Boolean)cmdParser.getOptionValue(listDontCombineHeuristics);
+
+		if (listDontCombineHeuristicsValue != null && listDontCombineHeuristicsValue) {
+			for (Field field : CandidateSelectionHeuristic.class.getDeclaredFields()) {
+				if (field.isAnnotationPresent(DontCombine.class)) {
+						System.out.println(field.getName());
+				}
+			}
+
+			System.exit(0);
+		}
 
 		if (listCandidateSelectionHeuristicValue != null && listCandidateSelectionHeuristicValue) {
 			for(CandidateSelectionHeuristic c : CandidateSelectionHeuristic.values())
