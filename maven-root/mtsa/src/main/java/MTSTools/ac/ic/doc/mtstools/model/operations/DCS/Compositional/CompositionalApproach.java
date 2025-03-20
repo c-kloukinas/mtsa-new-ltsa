@@ -171,7 +171,7 @@ public class CompositionalApproach<State, Action> {
 
             /** Composing the selected machines **/
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
-            statistics.registerComposition(subsys,composedSubSys);
+            statistics.registerComposition(subsys,composedSubSys,k);
 
             /* Statistics */
             if (!justCSV) {

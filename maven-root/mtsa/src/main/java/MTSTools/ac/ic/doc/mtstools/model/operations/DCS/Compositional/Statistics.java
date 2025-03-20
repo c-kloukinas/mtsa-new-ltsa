@@ -36,7 +36,7 @@ public class Statistics {
     private long endedTransitiveClosure;
     private long startedTransitiveClosure;
     private long accumTransitiveClosure = 0;
-    private ArrayList<Pair<Integer,Integer>> compositionGraph = new ArrayList<>();
+    private ArrayList<Pair<Integer,Pair<Integer,Integer>>> compositionGraph = new ArrayList<>();
     private HashMap<Integer, String> compositionGraphLabels = new HashMap<>();
 
     private final Vector<Iteration> iterations_history = new Vector<>();
@@ -64,11 +64,11 @@ public class Statistics {
         current_iteration.minimizedStates = nStates;
     }
 
-    public void registerComposition(Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys, CompositeState composedSubSys) {
+    public void registerComposition(Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys, CompositeState composedSubSys,Integer iteration) {
         compositionGraphLabels.put(composedSubSys.hashCode(),composedSubSys.name);
         for (CompactState machine : subsys.getFirst()) {
             compositionGraphLabels.put(machine.hashCode(),machine.getName());
-            compositionGraph.add(new Pair<>(machine.hashCode(),composedSubSys.hashCode()));
+            compositionGraph.add(new Pair<>(iteration,new Pair<>(machine.hashCode(),composedSubSys.hashCode())));
         }
     }
 
