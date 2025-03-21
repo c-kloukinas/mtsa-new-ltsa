@@ -4,6 +4,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSy
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Objects;
 
 public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Action> {
     public Adhoc(DirectedControllerSynthesisGR1<State, Action> dcs) {
@@ -16,6 +17,14 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
         // manual implementation for BW -------------------------------------------------------------------------
         HashMap<String, Float> features1 = getFeaturesMap(t1);
         HashMap<String, Float> features2 = getFeaturesMap(t2);
+
+        // get the features that differ in value, with a tuple (feature, value1, value2)
+        HashMap<String, String> diffFeatures = new HashMap<>();
+        for(String feature : features1.keySet()){
+            if(!(features1.get(feature).equals(features2.get(feature)))){
+                diffFeatures.put(feature, features1.get(feature) + " - " + features2.get(feature));
+            }
+        }
 
         // META HEURISTICS
         // if it's uncontrollable, we want to see it first, so it's smaller
@@ -42,6 +51,15 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
 
         // DINNING PHILOSOPHERS HEURISTICS ----------------------------------------------------------------------
         // monitor||phil composed version:
+        // if the child has "more people eating" we want to explore it first
+        if(features1.get("abstract_child__Philosopher_Eating--Monitor_Monitor--") >
+                features2.get("abstract_child__Philosopher_Eating--Monitor_Monitor--")){
+            return true;
+        } else if(features1.get("abstract_child__Philosopher_Eating--Monitor_Monitor--") <
+                features2.get("abstract_child__Philosopher_Eating--Monitor_Monitor--")){
+            return false;
+        }
+
         // if the action is "take" and the philosopher is about to eat, we want to explore it first
         if(isATakeActionThatMakesSomeoneEat(features1)){
             return true;
@@ -57,6 +75,12 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
             return false;
         }
 
+        if(isATakeActionOfSomeoneNotDone(features1)){
+            return true;
+        } else if(isATakeActionOfSomeoneNotDone(features2)){
+            return false;
+        }
+
 //        return super.isSmaller(t1, t2);
         return true;
     }
@@ -64,6 +88,13 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
     private boolean isATakeActionThatMakesSomeoneFinishEtiquette(HashMap<String, Float> features) {
         if(features.get("abstract_action_take") > 0){
             return features.get("abstract_child_local__Philosopher_Ready-Etiquete--Monitor_Monitor--") > 0;
+        }
+        return false;
+    }
+
+    private boolean isATakeActionOfSomeoneNotDone(HashMap<String, Float> features) {
+        if(features.get("abstract_action_take") > 0){
+            return features.get("abstract_child_local__Philosopher_Hungry--Monitor_Monitor--") > 0;
         }
         return false;
     }
