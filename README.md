@@ -14,7 +14,7 @@ MTSA also supports modelling, analysis and synthesis partial behaviour models in
 MTSA is an evolution of the LTSA tool developed at Imperial College and is a currently a joint research effort of the Distributed Software Engineering (DSE) group at Imperial College London and the Laboratory on Foundations and Tools for Software Engineering (LaFHIS) at University of Buenos Aires.
 
 ## How to install ##
-You can run MTSA using JAVA. Just download the [JAR](http://mtsa.dc.uba.ar/download/MTSA_latest.zip) and run it.
+You can run MTSA using JAVA. Just download the lastes jar file from the [downloads](https://bitbucket.org/lnahabedian/mtsa/downloads/) section and run it.
 
 ## Getting started ##
 To learn how to use MTSA or get involved in contributing to its code, refer to our [wiki](https://bitbucket.org/lnahabedian/mtsa/wiki/).
