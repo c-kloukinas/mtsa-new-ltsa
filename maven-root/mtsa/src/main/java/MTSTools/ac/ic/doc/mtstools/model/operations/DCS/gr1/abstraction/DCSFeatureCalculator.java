@@ -148,7 +148,8 @@ public class DCSFeatureCalculator<State, Action> {
         featureNamesForDebug = featureNames;
 
         if (printFeatures){ // print only once
-            System.out.println("Features: " + featureNames);
+            System.out.println("Transition Features: " + featureNames);
+            System.out.println("#Features (per transition): " + featureNames.size());
             printFeatures = false;
         }
 
