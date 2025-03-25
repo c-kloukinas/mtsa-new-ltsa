@@ -36,8 +36,7 @@ public class Statistics {
     private long endedTransitiveClosure;
     private long startedTransitiveClosure;
     private long accumTransitiveClosure = 0;
-    private ArrayList<Pair<Integer,Pair<Integer,Integer>>> compositionGraph = new ArrayList<>();
-    private HashMap<Integer, String> compositionGraphLabels = new HashMap<>();
+    private ArrayList<Pair<Integer,Pair<String,String>>> compositionGraph = new ArrayList<>();
 
     private final Vector<Iteration> iterations_history = new Vector<>();
     private Iteration current_iteration = null;
@@ -64,11 +63,9 @@ public class Statistics {
         current_iteration.minimizedStates = nStates;
     }
 
-    public void registerComposition(Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys, CompositeState composedSubSys,Integer iteration) {
-        compositionGraphLabels.put(composedSubSys.hashCode(),composedSubSys.name);
-        for (CompactState machine : subsys.getFirst()) {
-            compositionGraphLabels.put(machine.hashCode(),machine.getName());
-            compositionGraph.add(new Pair<>(iteration,new Pair<>(machine.hashCode(),composedSubSys.hashCode())));
+    public void registerComposition(CompositeState composedSubSys,Integer iteration) {
+        for (CompactState machine : composedSubSys.machines) {
+            compositionGraph.add(new Pair<>(iteration,new Pair<>(machine.getName(),composedSubSys.composition.name)));
         }
     }
 
@@ -250,22 +247,34 @@ public class Statistics {
             return;
         }
         try (OutputStream outputStream = new BufferedOutputStream(new FileOutputStream(graphFile)); Writer writer = new PrintWriter(outputStream)) {
-            writer.write(compositionGraph.toString());
-            writer.write('\n');
-            writer.write('{');
-            for (Map.Entry<Integer, String> entry : compositionGraphLabels.entrySet()) {
-                writer.write('"');
-                writer.write(entry.getKey().toString());
-                writer.write("\":\"");
-                String val = entry.getValue();
-                if (val != null) {
-                    writer.write(val);
-                } else {
-                    writer.write("null");
-                }
-                writer.write("\",");
+            writer.write('[');
+            for (Pair<Integer, Pair<String, String>> line : compositionGraph) {
+                writer.write('(');
+                writer.write(line.getFirst().toString());
+                writer.write(",(\"");
+                writer.write(line.getSecond().getFirst());
+                writer.write("\",\"");
+                writer.write(line.getSecond().getSecond());
+                writer.write("\")),");
+
             }
-            writer.write('}');
+            writer.write(']');
+            //writer.write(compositionGraph.toString());
+//            writer.write('\n');
+//            writer.write('{');
+//            for (Map.Entry<Integer, String> entry : compositionGraphLabels.entrySet()) {
+//                writer.write('"');
+//                writer.write(entry.getKey().toString());
+//                writer.write("\":\"");
+//                String val = entry.getValue();
+//                if (val != null) {
+//                    writer.write(val);
+//                } else {
+//                    writer.write("null");
+//                }
+//                writer.write("\",");
+//            }
+//            writer.write('}');
             writer.flush();
         } catch (IOException e) {
             System.err.println("Could not save graph");

@@ -171,7 +171,9 @@ public class CompositionalApproach<State, Action> {
 
             /** Composing the selected machines **/
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
-            statistics.registerComposition(subsys,composedSubSys,k);
+            String CompositionName = "CompositionIteration" + k;
+            composedSubSys.composition.name = CompositionName;
+            statistics.registerComposition(composedSubSys,k);
 
             /* Statistics */
             if (!justCSV) {
@@ -284,8 +286,6 @@ public class CompositionalApproach<State, Action> {
             statistics.endTransitiveClosure();
             statistics.registerFindPathMS(end-started);
 
-            long init = System.currentTimeMillis();
-
             SyntEquivalence syntEq = new SyntEquivalence(totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix, existUncontrollableLocalPath, output);
             List<Pair<Set<Long>, Set<Long>>> partition = syntEq.WSOE(localControllerMTS, subsys.getSecond(), translatedControllableLabels, goal.getFluents(), output);
             referenceStateToClass = syntEq.getReferenceStateToClass();
@@ -303,8 +303,6 @@ public class CompositionalApproach<State, Action> {
                 System.out.print("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
             }
             statistics.registerMinimizedStates(minimisedEnv.getStates().size());
-            long endT = System.currentTimeMillis();
-            long total = (endT-init);
 
             if(!statesToBeFixed.isEmpty()){
 
@@ -317,7 +315,7 @@ public class CompositionalApproach<State, Action> {
                 machines = inverseRenaming(machines, distinguisher.getValue0(), output);
                 controlled = inverseRenaming(controlled, distinguisher.getValue0(), output);
 
-                machines.add(0, MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
+                machines.add(0, MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), CompositionName, false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
                 for(Set<String> renamedLabels : statesToBeFixed.values()){
@@ -330,11 +328,9 @@ public class CompositionalApproach<State, Action> {
             }else{
                 //deterministic reduction
                 // machines.add(localController);
-                machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
+                machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, CompositionName, false));
                 controlled.add(localController);
             }
-            endT = System.currentTimeMillis();
-            total = (endT-init);
         }
 
         /** synthesise final composed plant **/
@@ -384,53 +380,53 @@ public class CompositionalApproach<State, Action> {
         renameGoal(goal, originalGoal, alphabet);
     }
 
-    private void removeFakeControllableLoops(Vector<CompactState> controlled, Vector<CompactState> newControlled) {
-        HashMap<Long, Set<String>> specialSelfLoop = new HashMap<Long, Set<String>>();
-
-        for(CompactState controlledAutomata : controlled){
-            specialSelfLoop.clear();
-            MTS<Long, String> toRemoveTransitions = AutomataToMTSConverter.getInstance().convert(controlledAutomata);
-            for(String actionToRename : translatorControllable.keySet()){
-                if(toRemoveTransitions.getActions().contains(actionToRename)){ // if lts has a renamed self-loop
-                    String renamedAction = translatorControllable.get(actionToRename);
-                    Set<String> renamedActions = translateFromOriginal(renamedAction, totalTranslator);
-                    if(renamedActions.size()>1){
-                        renamedActions.remove(renamedAction);
-                    }
-                    toRemoveTransitions.addActions(renamedActions);
-                    Map<Long, BinaryRelation<String, Long>> transitions = toRemoveTransitions.getTransitions(MTS.TransitionType.REQUIRED);
-                    for(Map.Entry<Long, BinaryRelation<String, Long>> transition : transitions.entrySet()){
-                        Long stateFrom = transition.getKey();
-                        Iterator<Pair<String, Long>> transitionsFromState = transition.getValue().iterator();
-                        while(transitionsFromState.hasNext()){
-                            Pair<String, Long> transitionFromState = transitionsFromState.next();
-                            Long stateDst = transitionFromState.getSecond();
-                            if(transitionFromState.getFirst().equals(actionToRename)){ // we have to rename to original label
-                                for(String actionToAdd : renamedActions){
-                                    if(!ltsHasOutgoingTransition(stateFrom, actionToAdd, toRemoveTransitions)){
-                                        toRemoveTransitions.addTransition(stateFrom, actionToAdd, stateDst, MTS.TransitionType.REQUIRED);
-                                    }else{
-                                        specialSelfLoop.putIfAbsent(stateFrom, new HashSet<>());
-                                        specialSelfLoop.get(stateFrom).add(actionToRename);
-                                        System.currentTimeMillis();
-                                    }
-                                }
-
-                                    //toRemoveTransitions.addTransition(stateFrom, renamedAction, stateDst, MTS.TransitionType.REQUIRED);
-
-                                transitionsFromState.remove();
-                            }
-                        }
-                    }
-                    toRemoveTransitions.removeAction(actionToRename);
-                }
-                assertFalse("There are remaining self loop "+actionToRename+" transitions", toRemoveTransitions.getActions().contains(actionToRename));
-            }
-            
-            fixLoopOfNonControllableWithOutgoingTransition(toRemoveTransitions);
-            newControlled.add(MTSToAutomataConverter.getInstance().convert(toRemoveTransitions, "machineComposed", false));
-        }
-    }
+//    private void removeFakeControllableLoops(Vector<CompactState> controlled, Vector<CompactState> newControlled) {
+//        HashMap<Long, Set<String>> specialSelfLoop = new HashMap<Long, Set<String>>();
+//
+//        for(CompactState controlledAutomata : controlled){
+//            specialSelfLoop.clear();
+//            MTS<Long, String> toRemoveTransitions = AutomataToMTSConverter.getInstance().convert(controlledAutomata);
+//            for(String actionToRename : translatorControllable.keySet()){
+//                if(toRemoveTransitions.getActions().contains(actionToRename)){ // if lts has a renamed self-loop
+//                    String renamedAction = translatorControllable.get(actionToRename);
+//                    Set<String> renamedActions = translateFromOriginal(renamedAction, totalTranslator);
+//                    if(renamedActions.size()>1){
+//                        renamedActions.remove(renamedAction);
+//                    }
+//                    toRemoveTransitions.addActions(renamedActions);
+//                    Map<Long, BinaryRelation<String, Long>> transitions = toRemoveTransitions.getTransitions(MTS.TransitionType.REQUIRED);
+//                    for(Map.Entry<Long, BinaryRelation<String, Long>> transition : transitions.entrySet()){
+//                        Long stateFrom = transition.getKey();
+//                        Iterator<Pair<String, Long>> transitionsFromState = transition.getValue().iterator();
+//                        while(transitionsFromState.hasNext()){
+//                            Pair<String, Long> transitionFromState = transitionsFromState.next();
+//                            Long stateDst = transitionFromState.getSecond();
+//                            if(transitionFromState.getFirst().equals(actionToRename)){ // we have to rename to original label
+//                                for(String actionToAdd : renamedActions){
+//                                    if(!ltsHasOutgoingTransition(stateFrom, actionToAdd, toRemoveTransitions)){
+//                                        toRemoveTransitions.addTransition(stateFrom, actionToAdd, stateDst, MTS.TransitionType.REQUIRED);
+//                                    }else{
+//                                        specialSelfLoop.putIfAbsent(stateFrom, new HashSet<>());
+//                                        specialSelfLoop.get(stateFrom).add(actionToRename);
+//                                        System.currentTimeMillis();
+//                                    }
+//                                }
+//
+//                                    //toRemoveTransitions.addTransition(stateFrom, renamedAction, stateDst, MTS.TransitionType.REQUIRED);
+//
+//                                transitionsFromState.remove();
+//                            }
+//                        }
+//                    }
+//                    toRemoveTransitions.removeAction(actionToRename);
+//                }
+//                assertFalse("There are remaining self loop "+actionToRename+" transitions", toRemoveTransitions.getActions().contains(actionToRename));
+//            }
+//
+//            fixLoopOfNonControllableWithOutgoingTransition(toRemoveTransitions);
+//            newControlled.add(MTSToAutomataConverter.getInstance().convert(toRemoveTransitions, "machineComposed", false));
+//        }
+//    }
 
     private void fixLoopOfNonControllableWithOutgoingTransition(MTS<Long, String> toRemoveTransitions) {
     }
