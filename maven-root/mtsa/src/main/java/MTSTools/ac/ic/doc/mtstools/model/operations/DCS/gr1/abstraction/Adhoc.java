@@ -2,9 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Objects;
 
 public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Action> {
     public Adhoc(DirectedControllerSynthesisGR1<State, Action> dcs) {
@@ -14,7 +12,6 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
 
     @Override
     public Boolean isSmaller(Transition<State, Action> t1, Transition<State, Action> t2) {
-        // manual implementation for BW -------------------------------------------------------------------------
         HashMap<String, Float> features1 = getFeaturesMap(t1);
         HashMap<String, Float> features2 = getFeaturesMap(t2);
 
@@ -104,16 +101,5 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
             return features.get("abstract_child_local__Philosopher_Eating--Monitor_Monitor--") > 0;
         }
         return false;
-    }
-
-    private HashMap<String, Float> getFeaturesMap(Transition<State, Action> t){
-        ArrayList<Float> features = featureCalculator.extractTransitionFeatures(t);
-        ArrayList<String> featureNames = featureCalculator.getFeatureNamesForDebug();
-
-        HashMap<String, Float> featuresMap = new HashMap<>();
-        for(int i = 0; i < features.size(); i++){
-            featuresMap.put(featureNames.get(i), features.get(i));
-        }
-        return featuresMap;
     }
 }

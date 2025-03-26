@@ -91,6 +91,4 @@ public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstracti
 
         return isSmaller;
     }
-
-
 }

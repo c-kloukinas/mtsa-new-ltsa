@@ -79,7 +79,7 @@ public class RankingBased<State, Action> extends PairwiseAbstraction<State, Acti
         return Integer.parseInt(ranking);
     }
 
-    private static List<String> parseLine(String line) {
+    public static List<String> parseLine(String line) {
         List<String> result = new ArrayList<>();
         String regex = "\"([^\"]*)\"|([^,]+)";
         Pattern pattern = Pattern.compile(regex);

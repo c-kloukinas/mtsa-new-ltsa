@@ -2,7 +2,10 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.*;
+import ltsa.ui.EnvConfiguration;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.*;
 
 public class TransitionComparisonHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
@@ -26,6 +29,9 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         } else if (modelPath.contains("RankingBased")) {
             System.err.println("using RankingBased!!");
             model = new RankingBased<>(dcs);
+        } else if (modelPath.contains("TableBased")) { // TODO refactor, just to test
+            System.err.println("using TableBased!!");
+            model = new TableBased<>(dcs);
         } else {
             System.err.println("using MLModel " + modelPath + " with threshold " + threshold);
             model = new MLPairwiseModelAbstraction<>(dcs, modelPath, threshold);
@@ -62,6 +68,31 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         // best transition from UNEXPLORED ones
         Recommendation<State, Action> recommendation = state.peekRecommendation();
         return new Transition<>(state, recommendation.getAction(), recommendation.getChild());
+    }
+
+    public void printMissingFeaturePairs() {
+        // TODO remove this function ****
+        // if its table based, print the size of missing features and the features
+        if (model instanceof TableBased) {
+            int missingFeaturesSize = ((TableBased<State, Action>) model).missingFeatures.size();
+            int existingFeaturesSize = ((TableBased<State, Action>) model).existingFeatures.size();
+            System.out.println("missing features: " + missingFeaturesSize + " out of " + (missingFeaturesSize + existingFeaturesSize));
+            System.out.println("( aka. existing features: " + existingFeaturesSize + " )");
+
+            // save the missing features to a file, with instance name and one feature per line
+            String openFileName = EnvConfiguration.getInstance().getOpenFileName();
+            String instanceName = openFileName.split("\\.")[0];
+            String filepath = "src/main/resources/models/" + instanceName + "_missing_features_output.csv";
+            try {
+                FileWriter writer = new FileWriter(filepath);
+                for (String feature : ((TableBased<State, Action>) model).missingFeatures) {
+                    writer.write(feature + "\n");
+                }
+                writer.close();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     @Override
