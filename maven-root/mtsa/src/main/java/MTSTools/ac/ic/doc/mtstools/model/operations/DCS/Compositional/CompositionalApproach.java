@@ -136,6 +136,14 @@ public class CompositionalApproach<State, Action> {
         while(true){
 
             k++;
+            /* Statistics */
+            if (!justCSV){
+                System.out.print("\n\n");
+                System.out.print("--------" + "\n");
+                System.out.print(k + " composition:\n");
+            }
+            statistics.startNewIteration(k);
+            /* Statistics  */
             // machines = selfLoopRemoval(machines);
 
             /** Selecting sybsystem
@@ -144,18 +152,13 @@ public class CompositionalApproach<State, Action> {
              // alphabetOfMachines is the total alphabet of the LTS list
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
-            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2, k);
-
+            long startHeuristic = System.currentTimeMillis();
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys
                     = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
+            long endHeuristic = System.currentTimeMillis();
+            statistics.registerHeuristicRunningMS(endHeuristic-startHeuristic);
 
             /* Statistics */
-            if (!justCSV){
-                System.out.print("\n\n");
-                System.out.print("--------" + "\n");
-                System.out.print(k + " composition:\n");
-            }
-            statistics.startNewIteration(k);
             for(CompactState machine : subsys.getFirst()){
                 if (!justCSV){
                     System.out.print(machine.getName() + " - " + machine.maxStates + "\n");

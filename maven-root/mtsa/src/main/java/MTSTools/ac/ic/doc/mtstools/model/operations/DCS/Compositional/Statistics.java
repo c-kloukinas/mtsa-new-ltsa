@@ -69,6 +69,10 @@ public class Statistics {
         }
     }
 
+    public void registerHeuristicRunningMS(long duration) {
+        current_iteration.heuristicRunningTimeMS = duration;
+    }
+
 
     class Iteration {
         public long iteration = -1;
@@ -81,6 +85,7 @@ public class Statistics {
         public long findPathMS = -1;
         public int minimizedStates = -1;
         public long totalTimeMS = -1;
+        public long heuristicRunningTimeMS;
     }
 
     /** Increments the number of expended transitions. */
