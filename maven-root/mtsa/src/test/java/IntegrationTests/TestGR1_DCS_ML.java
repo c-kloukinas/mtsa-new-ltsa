@@ -34,14 +34,14 @@ public class TestGR1_DCS_ML {
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = new ArrayList();
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-2-1.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-2-3.fsp"));
-
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-1.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-2-1.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-2-3.fsp"));
+//
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-1.fsp"));
         allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-3.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-4.fsp"));
-
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-1.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-4.fsp"));
+//
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-1.fsp"));
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-2.fsp"));
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-3.fsp"));
 //

@@ -129,7 +129,7 @@ public class DCSFeatureCalculator<State, Action> {
             roles_child.add(childRole);
 
             if(!stateRole.equals(childRole)){
-                roles_local.add(stateRole);
+                roles_local.add(childRole);
             }
         }
 

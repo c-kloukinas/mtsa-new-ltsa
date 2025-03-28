@@ -17,8 +17,6 @@ public class TableBased<State, Action> extends PairwiseAbstraction<State, Action
     public HashSet<String> missingFeatures;
     public HashSet<String> existingFeatures;
 
-    String oneOfMissingThatShouldNot = "0.0,1.0,1.0,0.0,1.0,1.0,0.0,0.0,2.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,1.0,0.0,0.0,2.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,2.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0";
-
     public TableBased(DirectedControllerSynthesisGR1<State, Action> dcs) {
         super(dcs);
 
@@ -86,13 +84,6 @@ public class TableBased<State, Action> extends PairwiseAbstraction<State, Action
             featuresToRanking.put(features, ranking);
         }
 
-        // save the keys to a file
-        String filename = "testing_keys.txt";
-        try {
-            Files.write(Paths.get(filename), featuresToRanking.keySet());
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
         return featuresToRanking;
     }
 }
