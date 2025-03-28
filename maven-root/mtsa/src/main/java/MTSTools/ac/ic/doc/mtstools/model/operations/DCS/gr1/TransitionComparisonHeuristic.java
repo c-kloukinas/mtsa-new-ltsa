@@ -85,9 +85,14 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
             String filepath = "src/main/resources/models/" + instanceName + "_missing_features_output.csv";
             try {
                 FileWriter writer = new FileWriter(filepath);
-                for (String feature : ((TableBased<State, Action>) model).missingFeatures) {
-                    writer.write(feature + "\n");
+                // print the above message first
+                writer.write("missing features: " + missingFeaturesSize + " out of " + (missingFeaturesSize + existingFeaturesSize) + "\n");
+                writer.write("( aka. existing features: " + existingFeaturesSize + " )\n");
+                writer.write("dcs_key;transition\n");
+                for (Map.Entry<String, String> entry : ((TableBased<State, Action>) model).missingFeatures.entrySet()) {
+                    writer.write(entry.getKey() + ";" + entry.getValue() + "\n");
                 }
+
                 writer.close();
             } catch (IOException e) {
                 e.printStackTrace();

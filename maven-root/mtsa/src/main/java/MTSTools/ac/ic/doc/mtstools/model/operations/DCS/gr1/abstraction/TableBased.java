@@ -12,9 +12,9 @@ import java.util.List;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.RankingBased.parseLine;
 
-public class TableBased<State, Action> extends PairwiseAbstraction<State, Action> {
+public class TableBased<State, Action> extends Adhoc<State, Action> {
     HashMap<String, Float> featuresToRanking;
-    public HashSet<String> missingFeatures;
+    public HashMap<String, String> missingFeatures;
     public HashSet<String> existingFeatures;
 
     public TableBased(DirectedControllerSynthesisGR1<State, Action> dcs) {
@@ -22,7 +22,7 @@ public class TableBased<State, Action> extends PairwiseAbstraction<State, Action
 
         String allPairsPath = "src/main/resources/models/DP_monitored_features_to_ranking.csv"; // features to ranking of 3-3
         featuresToRanking = loadCSV(allPairsPath);
-        missingFeatures = new HashSet<>();
+        missingFeatures = new HashMap<>();
         existingFeatures = new HashSet<>();
     }
 
@@ -45,6 +45,20 @@ public class TableBased<State, Action> extends PairwiseAbstraction<State, Action
         Float ranking1 = getRanking(t1);
         Float ranking2 = getRanking(t2);
 
+        // if both are missing (i.e., are Float.MAX_VALUE), use the adhoc heuristic
+        // (to be able to eventually solve the instance)
+//        if(ranking1.equals(Float.MAX_VALUE) && ranking2.equals(Float.MAX_VALUE)){
+//            return super.isSmaller(t1, t2);
+//        }
+
+        // return random if both are missing
+//        if(ranking1.equals(Float.MAX_VALUE) && ranking2.equals(Float.MAX_VALUE)){
+//            return Math.random() < 0.5;
+//        }
+
+        // both of the above decrease the number of missing features, obviously
+        // but they do it by a lot, we should not use them
+
         return ranking1 < ranking2;
     }
 
@@ -58,7 +72,7 @@ public class TableBased<State, Action> extends PairwiseAbstraction<State, Action
             ranking = featuresToRanking.get(key);
             existingFeatures.add(key);
         } else {
-            missingFeatures.add(key);
+            missingFeatures.put(key, t.toString());
         }
         return ranking;
     }
