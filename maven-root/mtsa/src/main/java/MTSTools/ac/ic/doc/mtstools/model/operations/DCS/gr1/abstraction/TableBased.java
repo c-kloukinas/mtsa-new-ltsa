@@ -16,11 +16,16 @@ public class TableBased<State, Action> extends Adhoc<State, Action> {
     HashMap<String, Float> featuresToRanking;
     public HashMap<String, String> missingFeatures;
     public HashSet<String> existingFeatures;
+    int[] features_to_use_as_key;
 
     public TableBased(DirectedControllerSynthesisGR1<State, Action> dcs) {
         super(dcs);
 
-        String allPairsPath = "src/main/resources/models/DP_monitored_features_to_ranking.csv"; // features to ranking of 3-3
+//        String allPairsPath = "src/main/resources/models/DP_monitored_features_to_ranking.csv"; // features to ranking of 3-3
+        String allPairsPath = "src/main/resources/models/DP_monitored_less_features_to_ranking.csv"; // features to ranking of 3-3
+        features_to_use_as_key = new int[]{26, 38, 42, 48, 52, 57};
+
+
         featuresToRanking = loadCSV(allPairsPath);
         missingFeatures = new HashMap<>();
         existingFeatures = new HashSet<>();
@@ -64,9 +69,16 @@ public class TableBased<State, Action> extends Adhoc<State, Action> {
 
     private Float getRanking(Transition<State, Action> t) {
         ArrayList<Float> features = featureCalculator.extractTransitionFeatures(t);
-        String key = features.toString();
+
+        // get only the feature indexes in features_to_use_as_key
+        ArrayList<Float> features_for_key = new ArrayList<>();
+        for(int i : features_to_use_as_key){
+            features_for_key.add(features.get(i));
+        }
+        String key = features_for_key.toString();
         // remove brackets and spaces
         key = key.substring(1, key.length() - 1).replace(" ", "");
+
         Float ranking = Float.MAX_VALUE;
         if(featuresToRanking.containsKey(key)){
             ranking = featuresToRanking.get(key);
