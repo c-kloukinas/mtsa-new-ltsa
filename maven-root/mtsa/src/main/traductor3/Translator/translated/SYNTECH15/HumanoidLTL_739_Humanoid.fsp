@@ -1,0 +1,348 @@
+//HumanoidLTL_739_Humanoid automatically_translated 
+
+set ControlledActions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd, rightmotor.fwd, rightmotor.bwd, rightmotor.stop, rightmotor.turn_fwd, rightmotor.turn_bwd, rightmotor.calib_turn, rightmotor.calib_fwd, headmotor.fwd, headmotor.bwd, headmotor.stop, spec_nextmovemode.fwd, spec_nextmovemode.bwd, spec_nextmovemode.turn_left_1, spec_nextmovemode.turn_left_2, spec_state.q0, spec_state.q1, spec_state.q2, spec_state.q3, search.m0, search.m1, next_head.n, next_head.nw, next_head.w, next_head.sw, next_head.so, next_head.se, next_head.ea, next_head.ne, tick, env_constraint_813_respondsto_responded, not_env_constraint_813_respondsto_responded, env_constraint_822_respondsto_responded, not_env_constraint_822_respondsto_responded, prev_797_63, not_prev_797_63, prev_798_64, not_prev_798_64, prev_802_65, not_prev_802_65}
+set UncontrolledActions = {obstacle.clear, obstacle.blocked, noise.quiet, noise.noise, heading.n, heading.nw, heading.w, heading.sw, heading.so, heading.se, heading.ea, heading.ne, button.free, button.pressed, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set LeftMotor_Actions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd}
+fluent LEFTMOTOR_FWD = <leftmotor.fwd, LeftMotor_Actions\{leftmotor.fwd}>
+fluent LEFTMOTOR_BWD = <leftmotor.bwd, LeftMotor_Actions\{leftmotor.bwd}>
+fluent LEFTMOTOR_STOP = <leftmotor.stop, LeftMotor_Actions\{leftmotor.stop}>
+fluent LEFTMOTOR_TURN_FWD = <leftmotor.turn_fwd, LeftMotor_Actions\{leftmotor.turn_fwd}>
+fluent LEFTMOTOR_TURN_BWD = <leftmotor.turn_bwd, LeftMotor_Actions\{leftmotor.turn_bwd}>
+fluent LEFTMOTOR_CALIB_TURN = <leftmotor.calib_turn, LeftMotor_Actions\{leftmotor.calib_turn}>
+fluent LEFTMOTOR_CALIB_FWD = <leftmotor.calib_fwd, LeftMotor_Actions\{leftmotor.calib_fwd}>
+
+set RightMotor_Actions = {rightmotor.fwd, rightmotor.bwd, rightmotor.stop, rightmotor.turn_fwd, rightmotor.turn_bwd, rightmotor.calib_turn, rightmotor.calib_fwd}
+fluent RIGHTMOTOR_FWD = <rightmotor.fwd, RightMotor_Actions\{rightmotor.fwd}>
+fluent RIGHTMOTOR_BWD = <rightmotor.bwd, RightMotor_Actions\{rightmotor.bwd}>
+fluent RIGHTMOTOR_STOP = <rightmotor.stop, RightMotor_Actions\{rightmotor.stop}>
+fluent RIGHTMOTOR_TURN_FWD = <rightmotor.turn_fwd, RightMotor_Actions\{rightmotor.turn_fwd}>
+fluent RIGHTMOTOR_TURN_BWD = <rightmotor.turn_bwd, RightMotor_Actions\{rightmotor.turn_bwd}>
+fluent RIGHTMOTOR_CALIB_TURN = <rightmotor.calib_turn, RightMotor_Actions\{rightmotor.calib_turn}>
+fluent RIGHTMOTOR_CALIB_FWD = <rightmotor.calib_fwd, RightMotor_Actions\{rightmotor.calib_fwd}>
+
+set HeadMotor_Actions = {headmotor.fwd, headmotor.bwd, headmotor.stop}
+fluent HEADMOTOR_FWD = <headmotor.fwd, HeadMotor_Actions\{headmotor.fwd}>
+fluent HEADMOTOR_BWD = <headmotor.bwd, HeadMotor_Actions\{headmotor.bwd}>
+fluent HEADMOTOR_STOP = <headmotor.stop, HeadMotor_Actions\{headmotor.stop}>
+
+set Spec_nextMoveMode_Actions = {spec_nextmovemode.fwd, spec_nextmovemode.bwd, spec_nextmovemode.turn_left_1, spec_nextmovemode.turn_left_2}
+fluent SPEC_NEXTMOVEMODE_FWD = <spec_nextmovemode.fwd, Spec_nextMoveMode_Actions\{spec_nextmovemode.fwd}>
+fluent SPEC_NEXTMOVEMODE_BWD = <spec_nextmovemode.bwd, Spec_nextMoveMode_Actions\{spec_nextmovemode.bwd}>
+fluent SPEC_NEXTMOVEMODE_TURN_LEFT_1 = <spec_nextmovemode.turn_left_1, Spec_nextMoveMode_Actions\{spec_nextmovemode.turn_left_1}>
+fluent SPEC_NEXTMOVEMODE_TURN_LEFT_2 = <spec_nextmovemode.turn_left_2, Spec_nextMoveMode_Actions\{spec_nextmovemode.turn_left_2}>
+
+set Spec_state_Actions = {spec_state.q0, spec_state.q1, spec_state.q2, spec_state.q3}
+fluent SPEC_STATE_Q0 = <spec_state.q0, Spec_state_Actions\{spec_state.q0}>
+fluent SPEC_STATE_Q1 = <spec_state.q1, Spec_state_Actions\{spec_state.q1}>
+fluent SPEC_STATE_Q2 = <spec_state.q2, Spec_state_Actions\{spec_state.q2}>
+fluent SPEC_STATE_Q3 = <spec_state.q3, Spec_state_Actions\{spec_state.q3}>
+
+set Search_Actions = {search.m0, search.m1}
+fluent SEARCH_M0 = <search.m0, Search_Actions\{search.m0}>
+fluent SEARCH_M1 = <search.m1, Search_Actions\{search.m1}>
+
+set Next_head_Actions = {next_head.n, next_head.nw, next_head.w, next_head.sw, next_head.so, next_head.se, next_head.ea, next_head.ne}
+fluent NEXT_HEAD_N = <next_head.n, Next_head_Actions\{next_head.n}>
+fluent NEXT_HEAD_NW = <next_head.nw, Next_head_Actions\{next_head.nw}>
+fluent NEXT_HEAD_W = <next_head.w, Next_head_Actions\{next_head.w}>
+fluent NEXT_HEAD_SW = <next_head.sw, Next_head_Actions\{next_head.sw}>
+fluent NEXT_HEAD_SO = <next_head.so, Next_head_Actions\{next_head.so}>
+fluent NEXT_HEAD_SE = <next_head.se, Next_head_Actions\{next_head.se}>
+fluent NEXT_HEAD_EA = <next_head.ea, Next_head_Actions\{next_head.ea}>
+fluent NEXT_HEAD_NE = <next_head.ne, Next_head_Actions\{next_head.ne}>
+
+set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
+fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
+
+set Noise_Actions = {noise.quiet, noise.noise}
+fluent NOISE_QUIET = <noise.quiet, Noise_Actions\{noise.quiet}>
+fluent NOISE_NOISE = <noise.noise, Noise_Actions\{noise.noise}>
+
+set Heading_Actions = {heading.n, heading.nw, heading.w, heading.sw, heading.so, heading.se, heading.ea, heading.ne}
+fluent HEADING_N = <heading.n, Heading_Actions\{heading.n}>
+fluent HEADING_NW = <heading.nw, Heading_Actions\{heading.nw}>
+fluent HEADING_W = <heading.w, Heading_Actions\{heading.w}>
+fluent HEADING_SW = <heading.sw, Heading_Actions\{heading.sw}>
+fluent HEADING_SO = <heading.so, Heading_Actions\{heading.so}>
+fluent HEADING_SE = <heading.se, Heading_Actions\{heading.se}>
+fluent HEADING_EA = <heading.ea, Heading_Actions\{heading.ea}>
+fluent HEADING_NE = <heading.ne, Heading_Actions\{heading.ne}>
+
+set Button_Actions = {button.free, button.pressed}
+fluent BUTTON_FREE = <button.free, Button_Actions\{button.free}>
+fluent BUTTON_PRESSED = <button.pressed, Button_Actions\{button.pressed}>
+
+set ENV_CONSTRAINT_813_respondsTo_responded_Actions = {env_constraint_813_respondsto_responded, not_env_constraint_813_respondsto_responded}
+fluent ENV_CONSTRAINT_813_RESPONDSTO_RESPONDED = <env_constraint_813_respondsto_responded, ENV_CONSTRAINT_813_respondsTo_responded_Actions\{env_constraint_813_respondsto_responded}>
+
+set ENV_CONSTRAINT_822_respondsTo_responded_Actions = {env_constraint_822_respondsto_responded, not_env_constraint_822_respondsto_responded}
+fluent ENV_CONSTRAINT_822_RESPONDSTO_RESPONDED = <env_constraint_822_respondsto_responded, ENV_CONSTRAINT_822_respondsTo_responded_Actions\{env_constraint_822_respondsto_responded}>
+
+set PREV_797_63_Actions = {prev_797_63, not_prev_797_63}
+fluent PREV_797_63 = <prev_797_63, PREV_797_63_Actions\{prev_797_63}>
+
+set PREV_798_64_Actions = {prev_798_64, not_prev_798_64}
+fluent PREV_798_64 = <prev_798_64, PREV_798_64_Actions\{prev_798_64}>
+
+set PREV_802_65_Actions = {prev_802_65, not_prev_802_65}
+fluent PREV_802_65 = <prev_802_65, PREV_802_65_Actions\{prev_802_65}>
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
+
+Turns = Controller[12],
+Controller[12] = (PREV_802_65_Actions -> Controller[11] | tick -> Controller[12]),
+Controller[11] = (PREV_798_64_Actions -> Controller[10] | tick -> Controller[12]),
+Controller[10] = (PREV_797_63_Actions -> Controller[9] | tick -> Controller[12]),
+Controller[9] = (ENV_CONSTRAINT_822_respondsTo_responded_Actions -> Controller[8] | tick -> Controller[12]),
+Controller[8] = (ENV_CONSTRAINT_813_respondsTo_responded_Actions -> Controller[7] | tick -> Controller[12]),
+Controller[7] = (Next_head_Actions -> Controller[6] | tick -> Controller[12]),
+Controller[6] = (Search_Actions -> Controller[5] | tick -> Controller[12]),
+Controller[5] = (Spec_state_Actions -> Controller[4] | tick -> Controller[12]),
+Controller[4] = (Spec_nextMoveMode_Actions -> Controller[3] | tick -> Controller[12]),
+Controller[3] = (HeadMotor_Actions -> Controller[2] | tick -> Controller[12]),
+Controller[2] = (RightMotor_Actions -> Controller[1] | tick -> Controller[12]),
+Controller[1] = (LeftMotor_Actions -> Controller[0] | tick -> Controller[12]),
+Controller[0] = (tick -> Controller[12]).
+
+||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).
+
+fluent TICK = <tick, {AllActions}\{tick}>
+
+//assumption, env eventually gives control to sys
+fluent TOCK = <tock, tick>
+assert A_clock = (TOCK)
+
+//==================LTL Properties=============================
+
+//property divided into 1 subproperties.
+ltl_property Initial_0 = (!TICK W (TICK && (SEARCH_M0 && SPEC_STATE_Q0)))
+minimal || Initial_0_min =  Initial_0.
+//property divided into 1 subproperties.
+ltl_property Initial_1 = (!TICK W (TICK && ENV_CONSTRAINT_813_RESPONDSTO_RESPONDED))
+minimal || Initial_1_min =  Initial_1.
+//property divided into 1 subproperties.
+ltl_property Initial_2 = (!TICK W (TICK && ENV_CONSTRAINT_822_RESPONDSTO_RESPONDED))
+minimal || Initial_2_min =  Initial_2.
+//property divided into 1 subproperties.
+ltl_property Initial_3 = (!TICK W (TICK && !PREV_797_63))
+minimal || Initial_3_min =  Initial_3.
+//property divided into 1 subproperties.
+ltl_property Initial_4 = (!TICK W (TICK && !PREV_798_64))
+minimal || Initial_4_min =  Initial_4.
+//property divided into 1 subproperties.
+ltl_property Initial_5 = (!TICK W (TICK && !PREV_802_65))
+minimal || Initial_5_min =  Initial_5.
+//=======Starting values=======
+||Initial_Values = ( Initial_0_min ||  Initial_1_min ||  Initial_2_min ||  Initial_3_min ||  Initial_4_min ||  Initial_5_min).
+
+
+
+//property name:null
+//property divided into 1 subproperties.
+assert G_l0 = (TICK && SPEC_NEXTMOVEMODE_FWD)
+
+//property name:null
+//property divided into 1 subproperties.
+assert G_l1 = (TICK && SEARCH_M0)
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G0 = [](TICK -> (((!SPEC_STATE_Q0 || !SPEC_NEXTMOVEMODE_FWD) || X(!TICK W (TICK && !SPEC_NEXTMOVEMODE_BWD))) || X(!TICK W (TICK && SPEC_STATE_Q1))))
+minimal ||G0_min = G0.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G1 = [](TICK -> (((!SPEC_STATE_Q1 || !SPEC_NEXTMOVEMODE_BWD) || X(!TICK W (TICK && !SPEC_NEXTMOVEMODE_FWD))) || X(!TICK W (TICK && SPEC_STATE_Q2))))
+minimal ||G1_min = G1.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G2 = [](TICK -> ((!SPEC_STATE_Q2 || !SPEC_NEXTMOVEMODE_FWD) || X(!TICK W (TICK && !SPEC_NEXTMOVEMODE_BWD))))
+minimal ||G2_min = G2.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G3 = [](TICK -> ((SPEC_NEXTMOVEMODE_TURN_LEFT_1 || SPEC_NEXTMOVEMODE_TURN_LEFT_2) -> X(!TICK W (TICK && SPEC_STATE_Q0))))
+minimal ||G3_min = G3.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G4 = [](TICK -> ((((PREV_797_63 && NOISE_NOISE) && (!(HEADING_EA <-> NEXT_HEAD_EA) || !(HEADING_N <-> NEXT_HEAD_N) || !(HEADING_NE <-> NEXT_HEAD_NE) || !(HEADING_NW <-> NEXT_HEAD_NW) || !(HEADING_SE <-> NEXT_HEAD_SE) || !(HEADING_SO <-> NEXT_HEAD_SO) || !(HEADING_SW <-> NEXT_HEAD_SW) || !(HEADING_W <-> NEXT_HEAD_W))) && !BUTTON_PRESSED) -> SEARCH_M1))
+minimal ||G4_min = G4.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G5 = [](TICK -> ((PREV_798_64 && ((HEADING_EA <-> NEXT_HEAD_EA) && (HEADING_N <-> NEXT_HEAD_N) && (HEADING_NE <-> NEXT_HEAD_NE) && (HEADING_NW <-> NEXT_HEAD_NW) && (HEADING_SE <-> NEXT_HEAD_SE) && (HEADING_SO <-> NEXT_HEAD_SO) && (HEADING_SW <-> NEXT_HEAD_SW) && (HEADING_W <-> NEXT_HEAD_W))) -> SEARCH_M0))
+minimal ||G5_min = G5.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G6 = [](TICK -> ((PREV_798_64 && (!(HEADING_EA <-> NEXT_HEAD_EA) || !(HEADING_N <-> NEXT_HEAD_N) || !(HEADING_NE <-> NEXT_HEAD_NE) || !(HEADING_NW <-> NEXT_HEAD_NW) || !(HEADING_SE <-> NEXT_HEAD_SE) || !(HEADING_SO <-> NEXT_HEAD_SO) || !(HEADING_SW <-> NEXT_HEAD_SW) || !(HEADING_W <-> NEXT_HEAD_W))) -> SEARCH_M1))
+minimal ||G6_min = G6.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G7 = [](TICK -> ((!BUTTON_PRESSED || !PREV_797_63) || (((X(!TICK W (TICK && (!NEXT_HEAD_EA))) || HEADING_EA) && (!HEADING_EA || X(!TICK W (TICK && (NEXT_HEAD_EA))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_N))) || HEADING_N) && (!HEADING_N || X(!TICK W (TICK && (NEXT_HEAD_N))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_NE))) || HEADING_NE) && (!HEADING_NE || X(!TICK W (TICK && (NEXT_HEAD_NE))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_NW))) || HEADING_NW) && (!HEADING_NW || X(!TICK W (TICK && (NEXT_HEAD_NW))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_SE))) || HEADING_SE) && (!HEADING_SE || X(!TICK W (TICK && (NEXT_HEAD_SE))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_SO))) || HEADING_SO) && (!HEADING_SO || X(!TICK W (TICK && (NEXT_HEAD_SO))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_SW))) || HEADING_SW) && (!HEADING_SW || X(!TICK W (TICK && (NEXT_HEAD_SW))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_W))) || HEADING_W) && (!HEADING_W || X(!TICK W (TICK && (NEXT_HEAD_W))))))))
+minimal ||G7_min = G7.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G8 = [](TICK -> ((!BUTTON_FREE && !PREV_798_64) || (((X(!TICK W (TICK && (!NEXT_HEAD_EA))) || NEXT_HEAD_EA) && (!NEXT_HEAD_EA || X(!TICK W (TICK && (NEXT_HEAD_EA))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_N))) || NEXT_HEAD_N) && (!NEXT_HEAD_N || X(!TICK W (TICK && (NEXT_HEAD_N))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_NE))) || NEXT_HEAD_NE) && (!NEXT_HEAD_NE || X(!TICK W (TICK && (NEXT_HEAD_NE))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_NW))) || NEXT_HEAD_NW) && (!NEXT_HEAD_NW || X(!TICK W (TICK && (NEXT_HEAD_NW))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_SE))) || NEXT_HEAD_SE) && (!NEXT_HEAD_SE || X(!TICK W (TICK && (NEXT_HEAD_SE))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_SO))) || NEXT_HEAD_SO) && (!NEXT_HEAD_SO || X(!TICK W (TICK && (NEXT_HEAD_SO))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_SW))) || NEXT_HEAD_SW) && (!NEXT_HEAD_SW || X(!TICK W (TICK && (NEXT_HEAD_SW))))) && ((X(!TICK W (TICK && (!NEXT_HEAD_W))) || NEXT_HEAD_W) && (!NEXT_HEAD_W || X(!TICK W (TICK && (NEXT_HEAD_W))))))))
+minimal ||G8_min = G8.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G9 = [](TICK -> ((X(!TICK W (TICK && !OBSTACLE_BLOCKED)) || PREV_802_65) || X(!TICK W (TICK && !SPEC_NEXTMOVEMODE_FWD))))
+minimal ||G9_min = G9.
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G10 = [](TICK -> ((!SPEC_NEXTMOVEMODE_BWD || X(!TICK W (TICK && !SPEC_NEXTMOVEMODE_FWD))) || X(!TICK W (TICK && (LEFTMOTOR_FWD && RIGHTMOTOR_BWD)))))
+minimal ||G10_min = G10.
+ltl_property G11 = [](TICK -> (X(!TICK W (TICK && (!LEFTMOTOR_FWD || !RIGHTMOTOR_BWD))) || (SPEC_NEXTMOVEMODE_BWD && X(!TICK W (TICK && SPEC_NEXTMOVEMODE_FWD)))))
+minimal ||G11_min = G11.
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G12 = [](TICK -> ((!SPEC_NEXTMOVEMODE_FWD || X(!TICK W (TICK && !SPEC_NEXTMOVEMODE_BWD))) || X(!TICK W (TICK && (LEFTMOTOR_BWD && RIGHTMOTOR_FWD)))))
+minimal ||G12_min = G12.
+ltl_property G13 = [](TICK -> (X(!TICK W (TICK && (!LEFTMOTOR_BWD || !RIGHTMOTOR_FWD))) || (SPEC_NEXTMOVEMODE_FWD && X(!TICK W (TICK && SPEC_NEXTMOVEMODE_BWD)))))
+minimal ||G13_min = G13.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G14 = [](TICK -> (X(!TICK W (TICK && !SPEC_NEXTMOVEMODE_BWD)) || (SPEC_NEXTMOVEMODE_FWD || SPEC_NEXTMOVEMODE_BWD)))
+minimal ||G14_min = G14.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G15 = [](TICK -> (SPEC_NEXTMOVEMODE_TURN_LEFT_1 -> X(!TICK W (TICK && (LEFTMOTOR_FWD && RIGHTMOTOR_TURN_FWD)))))
+minimal ||G15_min = G15.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G16 = [](TICK -> (SPEC_NEXTMOVEMODE_TURN_LEFT_2 -> X(!TICK W (TICK && (LEFTMOTOR_BWD && RIGHTMOTOR_TURN_BWD)))))
+minimal ||G16_min = G16.
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G17 = [](TICK -> (!SPEC_NEXTMOVEMODE_TURN_LEFT_1 || X(!TICK W (TICK && SPEC_NEXTMOVEMODE_TURN_LEFT_2))))
+minimal ||G17_min = G17.
+ltl_property G18 = [](TICK -> (X(!TICK W (TICK && !SPEC_NEXTMOVEMODE_TURN_LEFT_2)) || SPEC_NEXTMOVEMODE_TURN_LEFT_1))
+minimal ||G18_min = G18.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G19 = [](TICK -> (!(SPEC_NEXTMOVEMODE_TURN_LEFT_1 || SPEC_NEXTMOVEMODE_TURN_LEFT_2) -> X(!TICK W (TICK && !(((LEFTMOTOR_TURN_BWD || RIGHTMOTOR_TURN_BWD) || LEFTMOTOR_TURN_FWD) || RIGHTMOTOR_TURN_FWD)))))
+minimal ||G19_min = G19.
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G20 = [](TICK -> ((!SPEC_NEXTMOVEMODE_FWD || X(!TICK W (TICK && !SPEC_NEXTMOVEMODE_TURN_LEFT_1))) || X(!TICK W (TICK && (LEFTMOTOR_CALIB_TURN && RIGHTMOTOR_CALIB_TURN)))))
+minimal ||G20_min = G20.
+ltl_property G21 = [](TICK -> (X(!TICK W (TICK && (!LEFTMOTOR_CALIB_TURN || !RIGHTMOTOR_CALIB_TURN))) || (SPEC_NEXTMOVEMODE_FWD && X(!TICK W (TICK && SPEC_NEXTMOVEMODE_TURN_LEFT_1)))))
+minimal ||G21_min = G21.
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G22 = [](TICK -> ((!SPEC_NEXTMOVEMODE_FWD || !PREV_802_65) || X(!TICK W (TICK && (LEFTMOTOR_CALIB_FWD && RIGHTMOTOR_CALIB_FWD)))))
+minimal ||G22_min = G22.
+ltl_property G23 = [](TICK -> (X(!TICK W (TICK && (!LEFTMOTOR_CALIB_FWD || !RIGHTMOTOR_CALIB_FWD))) || (SPEC_NEXTMOVEMODE_FWD && PREV_802_65)))
+minimal ||G23_min = G23.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G24 = [](TICK -> (SPEC_NEXTMOVEMODE_BWD -> X(!TICK W (TICK && !SPEC_NEXTMOVEMODE_TURN_LEFT_1))))
+minimal ||G24_min = G24.
+
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G25 = [](TICK -> (X(!TICK W (TICK && !ENV_CONSTRAINT_813_RESPONDSTO_RESPONDED)) || (((HEADING_EA <-> NEXT_HEAD_EA) && (HEADING_N <-> NEXT_HEAD_N) && (HEADING_NE <-> NEXT_HEAD_NE) && (HEADING_NW <-> NEXT_HEAD_NW) && (HEADING_SE <-> NEXT_HEAD_SE) && (HEADING_SO <-> NEXT_HEAD_SO) && (HEADING_SW <-> NEXT_HEAD_SW) && (HEADING_W <-> NEXT_HEAD_W)) || (ENV_CONSTRAINT_813_RESPONDSTO_RESPONDED && !SEARCH_M1))))
+minimal ||G25_min = G25.
+ltl_property G26 = [](TICK -> (((!(HEADING_EA <-> NEXT_HEAD_EA) || !(HEADING_N <-> NEXT_HEAD_N) || !(HEADING_NE <-> NEXT_HEAD_NE) || !(HEADING_NW <-> NEXT_HEAD_NW) || !(HEADING_SE <-> NEXT_HEAD_SE) || !(HEADING_SO <-> NEXT_HEAD_SO) || !(HEADING_SW <-> NEXT_HEAD_SW) || !(HEADING_W <-> NEXT_HEAD_W)) && (!ENV_CONSTRAINT_813_RESPONDSTO_RESPONDED || SEARCH_M1)) || X(!TICK W (TICK && ENV_CONSTRAINT_813_RESPONDSTO_RESPONDED))))
+minimal ||G26_min = G26.
+
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G27 = [](TICK -> (X(!TICK W (TICK && !ENV_CONSTRAINT_822_RESPONDSTO_RESPONDED)) || (OBSTACLE_CLEAR || (ENV_CONSTRAINT_822_RESPONDSTO_RESPONDED && SPEC_NEXTMOVEMODE_FWD))))
+minimal ||G27_min = G27.
+ltl_property G28 = [](TICK -> ((!OBSTACLE_CLEAR && (!ENV_CONSTRAINT_822_RESPONDSTO_RESPONDED || !SPEC_NEXTMOVEMODE_FWD)) || X(!TICK W (TICK && ENV_CONSTRAINT_822_RESPONDSTO_RESPONDED))))
+minimal ||G28_min = G28.
+
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G29 = [](TICK -> (X(!TICK W (TICK && !PREV_797_63)) || SEARCH_M0))
+minimal ||G29_min = G29.
+ltl_property G30 = [](TICK -> (!SEARCH_M0 || X(!TICK W (TICK && PREV_797_63))))
+minimal ||G30_min = G30.
+
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G31 = [](TICK -> (X(!TICK W (TICK && !PREV_798_64)) || SEARCH_M1))
+minimal ||G31_min = G31.
+ltl_property G32 = [](TICK -> (!SEARCH_M1 || X(!TICK W (TICK && PREV_798_64))))
+minimal ||G32_min = G32.
+
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G33 = [](TICK -> (X(!TICK W (TICK && !PREV_802_65)) || SPEC_NEXTMOVEMODE_TURN_LEFT_2))
+minimal ||G33_min = G33.
+ltl_property G34 = [](TICK -> (!SPEC_NEXTMOVEMODE_TURN_LEFT_2 || X(!TICK W (TICK && PREV_802_65))))
+minimal ||G34_min = G34.
+
+//property name:null
+//property divided into 1 subproperties.
+constraint A0 = [](TOCK -> (((!SPEC_NEXTMOVEMODE_FWD && !SPEC_NEXTMOVEMODE_BWD) || ((HEADING_EA <-> NEXT_HEAD_EA) && (HEADING_N <-> NEXT_HEAD_N) && (HEADING_NE <-> NEXT_HEAD_NE) && (HEADING_NW <-> NEXT_HEAD_NW) && (HEADING_SE <-> NEXT_HEAD_SE) && (HEADING_SO <-> NEXT_HEAD_SO) && (HEADING_SW <-> NEXT_HEAD_SW) && (HEADING_W <-> NEXT_HEAD_W))) || (((X(!TOCK W (TOCK && (HEADING_EA))) && !NEXT_HEAD_EA) || (NEXT_HEAD_EA && X(!TOCK W (TOCK && (!HEADING_EA))))) || ((X(!TOCK W (TOCK && (HEADING_N))) && !NEXT_HEAD_N) || (NEXT_HEAD_N && X(!TOCK W (TOCK && (!HEADING_N))))) || ((X(!TOCK W (TOCK && (HEADING_NE))) && !NEXT_HEAD_NE) || (NEXT_HEAD_NE && X(!TOCK W (TOCK && (!HEADING_NE))))) || ((X(!TOCK W (TOCK && (HEADING_NW))) && !NEXT_HEAD_NW) || (NEXT_HEAD_NW && X(!TOCK W (TOCK && (!HEADING_NW))))) || ((X(!TOCK W (TOCK && (HEADING_SE))) && !NEXT_HEAD_SE) || (NEXT_HEAD_SE && X(!TOCK W (TOCK && (!HEADING_SE))))) || ((X(!TOCK W (TOCK && (HEADING_SO))) && !NEXT_HEAD_SO) || (NEXT_HEAD_SO && X(!TOCK W (TOCK && (!HEADING_SO))))) || ((X(!TOCK W (TOCK && (HEADING_SW))) && !NEXT_HEAD_SW) || (NEXT_HEAD_SW && X(!TOCK W (TOCK && (!HEADING_SW))))) || ((X(!TOCK W (TOCK && (HEADING_W))) && !NEXT_HEAD_W) || (NEXT_HEAD_W && X(!TOCK W (TOCK && (!HEADING_W))))))))
+minimal ||A0_min = A0.
+
+//property name:null
+//property divided into 1 subproperties.
+constraint A1 = [](TOCK -> ((SPEC_NEXTMOVEMODE_BWD && OBSTACLE_CLEAR) -> X(!TOCK W (TOCK && !OBSTACLE_BLOCKED))))
+minimal ||A1_min = A1.
+
+//property name:null
+//property divided into 1 subproperties.
+assert A_l0 = (TOCK && (PREV_802_65 && OBSTACLE_CLEAR))
+
+//property name:null
+//property divided into 1 subproperties.
+assert A_l1 = (TOCK && ENV_CONSTRAINT_813_RESPONDSTO_RESPONDED)
+
+//property name:null
+//property divided into 1 subproperties.
+assert A_l2 = (TOCK && ENV_CONSTRAINT_822_RESPONDSTO_RESPONDED)
+
+
+
+||Domain_independent = (Full_Clock).
+||Env = (Domain_independent || Initial_Values ||
+		A0_min || A1_min || G0_min || G1_min || G2_min || G3_min || G4_min || G5_min || G6_min || G7_min || G8_min || G9_min || G10_min || G11_min || G12_min || G13_min || G14_min || G15_min || G16_min || G17_min || G18_min || G19_min || G20_min || G21_min || G22_min || G23_min || G24_min || G25_min || G26_min || G27_min || G28_min || G29_min || G30_min || G31_min || G32_min || G33_min || G34_min). //safety assumptions and guarantees
+
+controllerSpec Goal = {
+       assumption = {A_l0, A_l1, A_l2, A_clock}  //user liveness assumptions + A_clock
+       liveness = {G_l0, G_l1}  //user liveeness guarantees
+       controllable = {ControlledActions}
+}
+
+controller ||Control = (Env)~{Goal}.
+checkCompatibility ||CheckControl = (Env)~{Goal}.
+
+||System = (Control || Env).
+
+assert Check = (([]<>A_l0 && []<>A_l1 && []<>A_l2 && A_clock) -> ([]<>G_l0 && []<>G_l1))
+assert ASM =   ([]<>A_l0 && []<>A_l1 && []<>A_l2 && A_clock)
+assert GNT = ([]<>G_l0 && []<>G_l1)
+progress Time  = {tick}

@@ -1,0 +1,131 @@
+//GyroLTL_390_GyroAspect automatically_translated 
+
+set ControlledActions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right, tick, env_constraint_310_respondsto_responded, not_env_constraint_310_respondsto_responded}
+set UncontrolledActions = {distsense.clear, distsense.blocked, isready, not_isready, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set Balancer_Actions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right}
+fluent BALANCER_STP = <balancer.stp, Balancer_Actions\{balancer.stp}>
+fluent BALANCER_FWD = <balancer.fwd, Balancer_Actions\{balancer.fwd}>
+fluent BALANCER_BWD = <balancer.bwd, Balancer_Actions\{balancer.bwd}>
+fluent BALANCER_TURN_LEFT = <balancer.turn_left, Balancer_Actions\{balancer.turn_left}>
+fluent BALANCER_TURN_RIGHT = <balancer.turn_right, Balancer_Actions\{balancer.turn_right}>
+
+set DistSense_Actions = {distsense.clear, distsense.blocked}
+fluent DISTSENSE_CLEAR = <distsense.clear, DistSense_Actions\{distsense.clear}>
+fluent DISTSENSE_BLOCKED = <distsense.blocked, DistSense_Actions\{distsense.blocked}>
+
+set IsReady_Actions = {isready, not_isready}
+fluent ISREADY = <isready, IsReady_Actions\{isready}>
+
+set ENV_CONSTRAINT_310_respondsTo_responded_Actions = {env_constraint_310_respondsto_responded, not_env_constraint_310_respondsto_responded}
+fluent ENV_CONSTRAINT_310_RESPONDSTO_RESPONDED = <env_constraint_310_respondsto_responded, ENV_CONSTRAINT_310_respondsTo_responded_Actions\{env_constraint_310_respondsto_responded}>
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
+
+Turns = Controller[2],
+Controller[2] = (ENV_CONSTRAINT_310_respondsTo_responded_Actions -> Controller[1] | tick -> Controller[2]),
+Controller[1] = (Balancer_Actions -> Controller[0] | tick -> Controller[2]),
+Controller[0] = (tick -> Controller[2]).
+
+||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).
+
+fluent TICK = <tick, {AllActions}\{tick}>
+
+//assumption, env eventually gives control to sys
+fluent TOCK = <tock, tick>
+assert A_clock = (TOCK)
+
+//==================LTL Properties=============================
+
+//property divided into 1 subproperties.
+ltl_property Initial_0 = (!TICK W (TICK && BALANCER_STP))
+minimal || Initial_0_min =  Initial_0.
+//property divided into 1 subproperties.
+ltl_property Initial_1 = (!TICK W (TICK && ENV_CONSTRAINT_310_RESPONDSTO_RESPONDED))
+minimal || Initial_1_min =  Initial_1.
+//property divided into 1 subproperties.
+constraint Initial_2 = (!TOCK W (TOCK && !ISREADY))
+minimal || Initial_2_min =  Initial_2.
+//=======Starting values=======
+||Initial_Values = ( Initial_0_min ||  Initial_1_min ||  Initial_2_min).
+
+
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G0 = [](TICK -> (!ISREADY -> BALANCER_STP))
+minimal ||G0_min = G0.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G1 = [](TICK -> ((DISTSENSE_BLOCKED && ISREADY) -> !BALANCER_FWD))
+minimal ||G1_min = G1.
+
+//property name:null
+//property divided into 1 subproperties.
+assert G_l0 = (TICK && BALANCER_FWD)
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G2 = [](TICK -> ((DISTSENSE_CLEAR && ISREADY) -> BALANCER_FWD))
+minimal ||G2_min = G2.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G3 = [](TICK -> (BALANCER_FWD -> X(!TICK W (TICK && !(BALANCER_TURN_RIGHT || BALANCER_TURN_LEFT)))))
+minimal ||G3_min = G3.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G4 = [](TICK -> (((DISTSENSE_BLOCKED && BALANCER_STP) && ISREADY) -> X(!TICK W (TICK && !BALANCER_STP))))
+minimal ||G4_min = G4.
+
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G5 = [](TICK -> (X(!TICK W (TICK && !ENV_CONSTRAINT_310_RESPONDSTO_RESPONDED)) || (DISTSENSE_CLEAR || (ENV_CONSTRAINT_310_RESPONDSTO_RESPONDED && (BALANCER_FWD || BALANCER_STP)))))
+minimal ||G5_min = G5.
+ltl_property G6 = [](TICK -> ((!DISTSENSE_CLEAR && (!ENV_CONSTRAINT_310_RESPONDSTO_RESPONDED || (!BALANCER_FWD && !BALANCER_STP))) || X(!TICK W (TICK && ENV_CONSTRAINT_310_RESPONDSTO_RESPONDED))))
+minimal ||G6_min = G6.
+
+//property name:null
+//property divided into 1 subproperties.
+assert A_l0 = (TOCK && ISREADY)
+
+//property name:null
+//property divided into 1 subproperties.
+constraint A0 = [](TOCK -> (ISREADY -> X(!TOCK W (TOCK && ISREADY))))
+minimal ||A0_min = A0.
+
+
+//property name:null
+//property divided into 1 subproperties.
+assert A_l1 = (TOCK && ENV_CONSTRAINT_310_RESPONDSTO_RESPONDED)
+
+
+
+||Domain_independent = (Full_Clock).
+||Env = (Domain_independent || Initial_Values ||
+		A0_min || G0_min || G1_min || G2_min || G3_min || G4_min || G5_min || G6_min). //safety assumptions and guarantees
+
+controllerSpec Goal = {
+       assumption = {A_l0, A_l1, A_clock}  //user liveness assumptions + A_clock
+       liveness = {G_l0}  //user liveeness guarantees
+       controllable = {ControlledActions}
+}
+
+controller ||Control = (Env)~{Goal}.
+checkCompatibility ||CheckControl = (Env)~{Goal}.
+
+||System = (Control || Env).
+
+assert Check = (([]<>A_l0 && []<>A_l1 && A_clock) -> ([]<>G_l0))
+assert ASM =   ([]<>A_l0 && []<>A_l1 && A_clock)
+assert GNT = ([]<>G_l0)
+progress Time  = {tick}

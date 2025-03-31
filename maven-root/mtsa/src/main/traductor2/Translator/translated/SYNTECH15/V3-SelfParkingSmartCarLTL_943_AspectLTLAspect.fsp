@@ -1,0 +1,74 @@
+//V3-SelfParkingSmartCarLTL_943_AspectLTLAspect automatically_translated 
+
+set ControlledActions = {steeringmot.max_right, steeringmot.max_left, steeringmot.center, steeringmot.align_right, steeringmot.align_left, sensormot.fwd, sensormot.bwd, enginemot.fwd, enginemot.bwd, enginemot.stop, enginemot.parking_bwd, enginemot.parking_fwd, enginemot.prepare_perpendicular_bwd, enginemot.perpendicular_bwd, enginemot.bypass_fwd, carstatus.seeking_for_ps, carstatus.measure_parking, carstatus.bypassing, carstatus.prepare_for_parallel_parking, carstatus.parallel, carstatus.perpendicular, carstatus.parked, spec_counter0, spec_counter1, spec_counter2, spec_counter3, spec_counter4, spec_counter5, spec_counter6, spec_counter7, spec_counter8, spec_counter9, spec_counter10, spec_counter11, spec_counter12, spec_counter13, spec_counter14, spec_obstaclecounter0, spec_obstaclecounter1, spec_obstaclecounter2, spec_obstaclecounter3, spec_obstaclecounter4, spec_obstaclecounter5, spec_obstaclecounter6, tick, sys_constraint_391_respondsto_responded, not_sys_constraint_391_respondsto_responded, sys_constraint_403_respondsto_responded, not_sys_constraint_403_respondsto_responded, sys_constraint_432_respondsto_responded, not_sys_constraint_432_respondsto_responded, env_constraint_433_respondsto_responded, not_env_constraint_433_respondsto_responded, env_constraint_434_respondsto_responded, not_env_constraint_434_respondsto_responded, env_constraint_435_respondsto_responded, not_env_constraint_435_respondsto_responded, env_constraint_436_respondsto_responded, not_env_constraint_436_respondsto_responded, prev_373_25, not_prev_373_25, prev_374_26, not_prev_374_26, prev_413_27, not_prev_413_27}
+set UncontrolledActions = {obstacle.clear, obstacle.blocked, sidesensor.too_close, sidesensor.too_far, sidesensor.centered, sidesensor.ps_too_far, sidesensor.ps_too_close, sidesensor.ps_centered, rearsidesensor.too_close, rearsidesensor.too_far, rearsidesensor.centered, rearsidesensor.ps_too_far, rearsidesensor.ps_too_close, rearsidesensor.ps_centered, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set SteeringMot_Actions = {steeringmot.max_right, steeringmot.max_left, steeringmot.center, steeringmot.align_right, steeringmot.align_left}
+fluent STEERINGMOT_MAX_RIGHT = <steeringmot.max_right, SteeringMot_Actions\{steeringmot.max_right}>
+fluent STEERINGMOT_MAX_LEFT = <steeringmot.max_left, SteeringMot_Actions\{steeringmot.max_left}>
+fluent STEERINGMOT_CENTER = <steeringmot.center, SteeringMot_Actions\{steeringmot.center}>
+fluent STEERINGMOT_ALIGN_RIGHT = <steeringmot.align_right, SteeringMot_Actions\{steeringmot.align_right}>
+fluent STEERINGMOT_ALIGN_LEFT = <steeringmot.align_left, SteeringMot_Actions\{steeringmot.align_left}>
+
+set SensorMot_Actions = {sensormot.fwd, sensormot.bwd}
+fluent SENSORMOT_FWD = <sensormot.fwd, SensorMot_Actions\{sensormot.fwd}>
+fluent SENSORMOT_BWD = <sensormot.bwd, SensorMot_Actions\{sensormot.bwd}>
+
+set EngineMot_Actions = {enginemot.fwd, enginemot.bwd, enginemot.stop, enginemot.parking_bwd, enginemot.parking_fwd, enginemot.prepare_perpendicular_bwd, enginemot.perpendicular_bwd, enginemot.bypass_fwd}
+fluent ENGINEMOT_FWD = <enginemot.fwd, EngineMot_Actions\{enginemot.fwd}>
+fluent ENGINEMOT_BWD = <enginemot.bwd, EngineMot_Actions\{enginemot.bwd}>
+fluent ENGINEMOT_STOP = <enginemot.stop, EngineMot_Actions\{enginemot.stop}>
+fluent ENGINEMOT_PARKING_BWD = <enginemot.parking_bwd, EngineMot_Actions\{enginemot.parking_bwd}>
+fluent ENGINEMOT_PARKING_FWD = <enginemot.parking_fwd, EngineMot_Actions\{enginemot.parking_fwd}>
+fluent ENGINEMOT_PREPARE_PERPENDICULAR_BWD = <enginemot.prepare_perpendicular_bwd, EngineMot_Actions\{enginemot.prepare_perpendicular_bwd}>
+fluent ENGINEMOT_PERPENDICULAR_BWD = <enginemot.perpendicular_bwd, EngineMot_Actions\{enginemot.perpendicular_bwd}>
+fluent ENGINEMOT_BYPASS_FWD = <enginemot.bypass_fwd, EngineMot_Actions\{enginemot.bypass_fwd}>
+
+set CarStatus_Actions = {carstatus.seeking_for_ps, carstatus.measure_parking, carstatus.bypassing, carstatus.prepare_for_parallel_parking, carstatus.parallel, carstatus.perpendicular, carstatus.parked}
+fluent CARSTATUS_SEEKING_FOR_PS = <carstatus.seeking_for_ps, CarStatus_Actions\{carstatus.seeking_for_ps}>
+fluent CARSTATUS_MEASURE_PARKING = <carstatus.measure_parking, CarStatus_Actions\{carstatus.measure_parking}>
+fluent CARSTATUS_BYPASSING = <carstatus.bypassing, CarStatus_Actions\{carstatus.bypassing}>
+fluent CARSTATUS_PREPARE_FOR_PARALLEL_PARKING = <carstatus.prepare_for_parallel_parking, CarStatus_Actions\{carstatus.prepare_for_parallel_parking}>
+fluent CARSTATUS_PARALLEL = <carstatus.parallel, CarStatus_Actions\{carstatus.parallel}>
+fluent CARSTATUS_PERPENDICULAR = <carstatus.perpendicular, CarStatus_Actions\{carstatus.perpendicular}>
+fluent CARSTATUS_PARKED = <carstatus.parked, CarStatus_Actions\{carstatus.parked}>
+
+set Spec_counter_Actions = {spec_counter0, spec_counter1, spec_counter2, spec_counter3, spec_counter4, spec_counter5, spec_counter6, spec_counter7, spec_counter8, spec_counter9, spec_counter10, spec_counter11, spec_counter12, spec_counter13, spec_counter14}
+fluent SPEC_COUNTER0 = <spec_counter0, Spec_counter_Actions\{spec_counter0}>
+fluent SPEC_COUNTER1 = <spec_counter1, Spec_counter_Actions\{spec_counter1}>
+fluent SPEC_COUNTER2 = <spec_counter2, Spec_counter_Actions\{spec_counter2}>
+fluent SPEC_COUNTER3 = <spec_counter3, Spec_counter_Actions\{spec_counter3}>
+fluent SPEC_COUNTER4 = <spec_counter4, Spec_counter_Actions\{spec_counter4}>
+fluent SPEC_COUNTER5 = <spec_counter5, Spec_counter_Actions\{spec_counter5}>
+fluent SPEC_COUNTER6 = <spec_counter6, Spec_counter_Actions\{spec_counter6}>
+fluent SPEC_COUNTER7 = <spec_counter7, Spec_counter_Actions\{spec_counter7}>
+fluent SPEC_COUNTER8 = <spec_counter8, Spec_counter_Actions\{spec_counter8}>
+fluent SPEC_COUNTER9 = <spec_counter9, Spec_counter_Actions\{spec_counter9}>
+fluent SPEC_COUNTER10 = <spec_counter10, Spec_counter_Actions\{spec_counter10}>
+fluent SPEC_COUNTER11 = <spec_counter11, Spec_counter_Actions\{spec_counter11}>
+fluent SPEC_COUNTER12 = <spec_counter12, Spec_counter_Actions\{spec_counter12}>
+fluent SPEC_COUNTER13 = <spec_counter13, Spec_counter_Actions\{spec_counter13}>
+fluent SPEC_COUNTER14 = <spec_counter14, Spec_counter_Actions\{spec_counter14}>
+
+set Spec_obstacleCounter_Actions = {spec_obstaclecounter0, spec_obstaclecounter1, spec_obstaclecounter2, spec_obstaclecounter3, spec_obstaclecounter4, spec_obstaclecounter5, spec_obstaclecounter6}
+fluent SPEC_OBSTACLECOUNTER0 = <spec_obstaclecounter0, Spec_obstacleCounter_Actions\{spec_obstaclecounter0}>
+fluent SPEC_OBSTACLECOUNTER1 = <spec_obstaclecounter1, Spec_obstacleCounter_Actions\{spec_obstaclecounter1}>
+fluent SPEC_OBSTACLECOUNTER2 = <spec_obstaclecounter2, Spec_obstacleCounter_Actions\{spec_obstaclecounter2}>
+fluent SPEC_OBSTACLECOUNTER3 = <spec_obstaclecounter3, Spec_obstacleCounter_Actions\{spec_obstaclecounter3}>
+fluent SPEC_OBSTACLECOUNTER4 = <spec_obstaclecounter4, Spec_obstacleCounter_Actions\{spec_obstaclecounter4}>
+fluent SPEC_OBSTACLECOUNTER5 = <spec_obstaclecounter5, Spec_obstacleCounter_Actions\{spec_obstaclecounter5}>
+fluent SPEC_OBSTACLECOUNTER6 = <spec_obstaclecounter6, Spec_obstacleCounter_Actions\{spec_obstaclecounter6}>
+
+set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
+fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
+
+set SideSensor_Actions = {sidesensor.too_close, sidesensor.too_far, sidesensor.centered, sidesensor.ps_too_far, sidesensor.ps_too_close, sidesensor.ps_centered}
+fluent SIDESENSOR_TOO_CLOSE = <sidesensor.too_close, SideSensor_Actions\{sidesensor.too_close}>
+fluent SIDESENSOR_TOO_FAR = <sidesensor.too_far, SideSensor_Actions\{sidesensor.too_far}>
+fluent SIDESENSOR_CENTERED = <sidesensor.centered, SideSensor_Actions\{sidesensor.centered}>
+fluent SIDESENSOR_PS_TOO_FAR = <sidesensor.ps_too_far, SideSensor_Actions\{sidesensor.ps_too_far}>
+fluent SIDESENSOR_PS_TOO_CLOSE = <sidesensor.ps_too_close, SideSensor_Actions\{sidesensor.ps_too_close}>
+fluent SIDESENSOR_PS_CENTERED = <sidesensor.ps_centered, SideSensor_Acti

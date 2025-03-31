@@ -39,6 +39,7 @@ import org.eclipse.xtext.formatting2.regionaccess.ISemanticRegion;
 import org.eclipse.xtext.resource.XtextResource;
 import org.eclipse.xtext.xbase.lib.Extension;
 import org.eclipse.xtext.xbase.lib.Procedures.Procedure1;
+import org.eclipse.xtext.xbase.lib.XbaseGenerated;
 import tau.smlab.syntech.services.SpectraGrammarAccess;
 import tau.smlab.syntech.spectra.Decl;
 import tau.smlab.syntech.spectra.Define;
@@ -567,6 +568,7 @@ public class SpectraFormatter extends AbstractFormatter2 {
     document.<TemporalExpression>format(ltlAsm.getTemporalExpr());
   }
 
+  @XbaseGenerated
   public void format(final Object define, final IFormattableDocument document) {
     if (define instanceof XtextResource) {
       _format((XtextResource)define, document);

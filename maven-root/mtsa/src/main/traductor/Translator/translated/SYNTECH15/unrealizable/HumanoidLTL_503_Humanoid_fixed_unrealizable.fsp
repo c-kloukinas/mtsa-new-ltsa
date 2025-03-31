@@ -1,28 +1,9 @@
 //unrealizable/HumanoidLTL_503_Humanoid_fixed_unrealizable automatically_translated 
 
-set ControlledActions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd, leftmotor.dance, rightmotor.fwd, rightmotor.bwd, rightmotor.stop, rightmotor.turn_fwd, rightmotor.turn_bwd, rightmotor.calib_turn, rightmotor.calib_fwd, rightmotor.dance, headmotor.fwd, headmotor.bwd, headmotor.stop, headmotor.dance, spec_outputmovemode.fwd, spec_outputmovemode.bwd, spec_outputmovemode.turn_left_1, spec_outputmovemode.turn_left_2, spec_outputmovemode.dance, tick, prev_295_15, not_prev_295_15, prev_296_16, not_prev_296_16}
-set UncontrolledActions = {obstacle.clear, obstacle.blocked, inputmovemode.fwd, inputmovemode.bwd, inputmovemode.turn_left_1, inputmovemode.turn_left_2, inputmovemode.dance, button.free, button.pressed, noise.quiet, noise.noise, tock}
+set ControlledActions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd, leftmotor.dance, rightmotor.fwd, rightmotor.bwd, rightmotor.stop, rightmotor.turn_fwd, rightmotor.turn_bwd, rightmotor.calib_turn, rightmotor.calib_fwd, rightmotor.dance, headmotor.fwd, headmotor.bwd, headmotor.stop, headmotor.dance, spec_outputmovemode.fwd, spec_outputmovemode.bwd, spec_outputmovemode.turn_left_1, spec_outputmovemode.turn_left_2, spec_outputmovemode.dance, tick}
+set UncontrolledActions = {obstacle.clear, obstacle.blocked, inputmovemode.fwd, inputmovemode.bwd, inputmovemode.turn_left_1, inputmovemode.turn_left_2, inputmovemode.dance, button.free, button.pressed, noise.quiet, noise.noise, prev_3066_246, not_prev_3066_246, prev_3067_247, not_prev_3067_247, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
-
-set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
-fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
-fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
-
-set InputMoveMode_Actions = {inputmovemode.fwd, inputmovemode.bwd, inputmovemode.turn_left_1, inputmovemode.turn_left_2, inputmovemode.dance}
-fluent INPUTMOVEMODE_FWD = <inputmovemode.fwd, InputMoveMode_Actions\{inputmovemode.fwd}>
-fluent INPUTMOVEMODE_BWD = <inputmovemode.bwd, InputMoveMode_Actions\{inputmovemode.bwd}>
-fluent INPUTMOVEMODE_TURN_LEFT_1 = <inputmovemode.turn_left_1, InputMoveMode_Actions\{inputmovemode.turn_left_1}>
-fluent INPUTMOVEMODE_TURN_LEFT_2 = <inputmovemode.turn_left_2, InputMoveMode_Actions\{inputmovemode.turn_left_2}>
-fluent INPUTMOVEMODE_DANCE = <inputmovemode.dance, InputMoveMode_Actions\{inputmovemode.dance}>
-
-set Button_Actions = {button.free, button.pressed}
-fluent BUTTON_FREE = <button.free, Button_Actions\{button.free}>
-fluent BUTTON_PRESSED = <button.pressed, Button_Actions\{button.pressed}>
-
-set Noise_Actions = {noise.quiet, noise.noise}
-fluent NOISE_QUIET = <noise.quiet, Noise_Actions\{noise.quiet}>
-fluent NOISE_NOISE = <noise.noise, Noise_Actions\{noise.noise}>
 
 set LeftMotor_Actions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd, leftmotor.dance}
 fluent LEFTMOTOR_FWD = <leftmotor.fwd, LeftMotor_Actions\{leftmotor.fwd}>
@@ -57,11 +38,30 @@ fluent SPEC_OUTPUTMOVEMODE_TURN_LEFT_1 = <spec_outputmovemode.turn_left_1, Spec_
 fluent SPEC_OUTPUTMOVEMODE_TURN_LEFT_2 = <spec_outputmovemode.turn_left_2, Spec_OutputMoveMode_Actions\{spec_outputmovemode.turn_left_2}>
 fluent SPEC_OUTPUTMOVEMODE_DANCE = <spec_outputmovemode.dance, Spec_OutputMoveMode_Actions\{spec_outputmovemode.dance}>
 
-set PREV_295_15_Actions = {prev_295_15, not_prev_295_15}
-fluent PREV_295_15 = <prev_295_15, PREV_295_15_Actions\{prev_295_15}>
+set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
+fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
 
-set PREV_296_16_Actions = {prev_296_16, not_prev_296_16}
-fluent PREV_296_16 = <prev_296_16, PREV_296_16_Actions\{prev_296_16}>
+set InputMoveMode_Actions = {inputmovemode.fwd, inputmovemode.bwd, inputmovemode.turn_left_1, inputmovemode.turn_left_2, inputmovemode.dance}
+fluent INPUTMOVEMODE_FWD = <inputmovemode.fwd, InputMoveMode_Actions\{inputmovemode.fwd}>
+fluent INPUTMOVEMODE_BWD = <inputmovemode.bwd, InputMoveMode_Actions\{inputmovemode.bwd}>
+fluent INPUTMOVEMODE_TURN_LEFT_1 = <inputmovemode.turn_left_1, InputMoveMode_Actions\{inputmovemode.turn_left_1}>
+fluent INPUTMOVEMODE_TURN_LEFT_2 = <inputmovemode.turn_left_2, InputMoveMode_Actions\{inputmovemode.turn_left_2}>
+fluent INPUTMOVEMODE_DANCE = <inputmovemode.dance, InputMoveMode_Actions\{inputmovemode.dance}>
+
+set Button_Actions = {button.free, button.pressed}
+fluent BUTTON_FREE = <button.free, Button_Actions\{button.free}>
+fluent BUTTON_PRESSED = <button.pressed, Button_Actions\{button.pressed}>
+
+set Noise_Actions = {noise.quiet, noise.noise}
+fluent NOISE_QUIET = <noise.quiet, Noise_Actions\{noise.quiet}>
+fluent NOISE_NOISE = <noise.noise, Noise_Actions\{noise.noise}>
+
+set PREV_3066_246_Actions = {prev_3066_246, not_prev_3066_246}
+fluent PREV_3066_246 = <prev_3066_246, PREV_3066_246_Actions\{prev_3066_246}>
+
+set PREV_3067_247_Actions = {prev_3067_247, not_prev_3067_247}
+fluent PREV_3067_247 = <prev_3067_247, PREV_3067_247_Actions\{prev_3067_247}>
 
 
 // move from synchronous play to asynchronous representation
@@ -69,120 +69,143 @@ Clock = Env_turn,
 Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
 Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
 
-Turns(N=1) = Controller[N],
-Controller[i:1..N] = ({ControlledActions}\{tick} -> Controller[i-1] | tick -> Controller[N]),
-Controller[0] = (tick -> Controller[N]).
+Turns = Controller[4],
+Controller[4] = (Spec_OutputMoveMode_Actions -> Controller[3] | tick -> Controller[4]),
+Controller[3] = (HeadMotor_Actions -> Controller[2] | tick -> Controller[4]),
+Controller[2] = (RightMotor_Actions -> Controller[1] | tick -> Controller[4]),
+Controller[1] = (LeftMotor_Actions -> Controller[0] | tick -> Controller[4]),
+Controller[0] = (tick -> Controller[4]).
 
-||Full_Clock = (Clock || Turns(#ControlledActions)).//|| UTurns(#UncontrolledActions+2)).
+||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).
 
-//fluent Tick = <tick, AllActions\{tick}>
+fluent TICK = <tick, {AllActions}\{tick}>
 
 //assumption, env eventually gives control to sys
-fluent Tock = <tock, tick>
-assert A_clock = (Tock)
+fluent TOCK = <tock, tick>
+assert A_clock = (TOCK)
 
 //==================LTL Properties=============================
 
 //property divided into 1 subproperties.
-ltl_property Initial_0 = (!tick W (tick && !PREV_295_15))
+constraint Initial_0 = (!TOCK W (TOCK && !PREV_3066_246))
 minimal || Initial_0_min =  Initial_0.
 //property divided into 1 subproperties.
-ltl_property Initial_1 = (!tick W (tick && !PREV_296_16))
+constraint Initial_1 = (!TOCK W (TOCK && !PREV_3067_247))
 minimal || Initial_1_min =  Initial_1.
 //=======Starting values=======
 ||Initial_Values = ( Initial_0_min ||  Initial_1_min).
 
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G0 = [](tick -> ((INPUTMOVEMODE_FWD && OBSTACLE_BLOCKED) -> ((SPEC_OUTPUTMOVEMODE_TURN_LEFT_1 && LEFTMOTOR_CALIB_TURN) && RIGHTMOTOR_CALIB_TURN)))
+ltl_property G0 = [](TICK -> ((INPUTMOVEMODE_FWD && OBSTACLE_BLOCKED) -> ((SPEC_OUTPUTMOVEMODE_TURN_LEFT_1 && LEFTMOTOR_CALIB_TURN) && RIGHTMOTOR_CALIB_TURN)))
 minimal ||G0_min = G0.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G1 = [](tick -> ((INPUTMOVEMODE_BWD && OBSTACLE_CLEAR) -> ((SPEC_OUTPUTMOVEMODE_FWD && LEFTMOTOR_FWD) && RIGHTMOTOR_BWD)))
+ltl_property G1 = [](TICK -> ((INPUTMOVEMODE_BWD && OBSTACLE_CLEAR) -> ((SPEC_OUTPUTMOVEMODE_FWD && LEFTMOTOR_FWD) && RIGHTMOTOR_BWD)))
 minimal ||G1_min = G1.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G2 = [](tick -> (((INPUTMOVEMODE_FWD && BUTTON_FREE) && PREV_295_15) -> (LEFTMOTOR_CALIB_FWD && RIGHTMOTOR_CALIB_FWD)))
+ltl_property G2 = [](TICK -> (((INPUTMOVEMODE_FWD && BUTTON_FREE) && PREV_3066_246) -> (LEFTMOTOR_CALIB_FWD && RIGHTMOTOR_CALIB_FWD)))
 minimal ||G2_min = G2.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G3 = [](tick -> ((((INPUTMOVEMODE_FWD && OBSTACLE_CLEAR) && BUTTON_FREE) && PREV_296_16) -> (LEFTMOTOR_FWD && RIGHTMOTOR_FWD)))
+ltl_property G3 = [](TICK -> ((((INPUTMOVEMODE_FWD && OBSTACLE_CLEAR) && BUTTON_FREE) && PREV_3067_247) -> (LEFTMOTOR_FWD && RIGHTMOTOR_FWD)))
 minimal ||G3_min = G3.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G4 = [](tick -> (OBSTACLE_BLOCKED -> !SPEC_OUTPUTMOVEMODE_FWD))
+ltl_property G4 = [](TICK -> (OBSTACLE_BLOCKED -> !SPEC_OUTPUTMOVEMODE_FWD))
 minimal ||G4_min = G4.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G5 = [](tick -> (INPUTMOVEMODE_TURN_LEFT_1 <-> SPEC_OUTPUTMOVEMODE_TURN_LEFT_2))
+ltl_property G5 = [](TICK -> (INPUTMOVEMODE_TURN_LEFT_1 <-> SPEC_OUTPUTMOVEMODE_TURN_LEFT_2))
 minimal ||G5_min = G5.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G6 = [](tick -> (INPUTMOVEMODE_TURN_LEFT_1 -> (LEFTMOTOR_FWD && RIGHTMOTOR_TURN_FWD)))
+ltl_property G6 = [](TICK -> (INPUTMOVEMODE_TURN_LEFT_1 -> (LEFTMOTOR_FWD && RIGHTMOTOR_TURN_FWD)))
 minimal ||G6_min = G6.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G7 = [](tick -> (INPUTMOVEMODE_TURN_LEFT_2 -> (LEFTMOTOR_BWD && RIGHTMOTOR_TURN_BWD)))
+ltl_property G7 = [](TICK -> (INPUTMOVEMODE_TURN_LEFT_2 -> (LEFTMOTOR_BWD && RIGHTMOTOR_TURN_BWD)))
 minimal ||G7_min = G7.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G8 = [](tick -> (!(INPUTMOVEMODE_TURN_LEFT_1 || INPUTMOVEMODE_TURN_LEFT_2) -> !((LEFTMOTOR_TURN_BWD || RIGHTMOTOR_TURN_BWD) || (LEFTMOTOR_TURN_FWD && RIGHTMOTOR_TURN_FWD))))
+ltl_property G8 = [](TICK -> (!(INPUTMOVEMODE_TURN_LEFT_1 || INPUTMOVEMODE_TURN_LEFT_2) -> !((LEFTMOTOR_TURN_BWD || RIGHTMOTOR_TURN_BWD) || (LEFTMOTOR_TURN_FWD && RIGHTMOTOR_TURN_FWD))))
 minimal ||G8_min = G8.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G9 = [](tick -> ((INPUTMOVEMODE_TURN_LEFT_1 || INPUTMOVEMODE_TURN_LEFT_2) -> HEADMOTOR_STOP))
+ltl_property G9 = [](TICK -> ((INPUTMOVEMODE_TURN_LEFT_1 || INPUTMOVEMODE_TURN_LEFT_2) -> HEADMOTOR_STOP))
 minimal ||G9_min = G9.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G10 = [](tick -> ((INPUTMOVEMODE_TURN_LEFT_2 && OBSTACLE_CLEAR) -> SPEC_OUTPUTMOVEMODE_FWD))
+ltl_property G10 = [](TICK -> ((INPUTMOVEMODE_TURN_LEFT_2 && OBSTACLE_CLEAR) -> SPEC_OUTPUTMOVEMODE_FWD))
 minimal ||G10_min = G10.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G11 = [](tick -> ((INPUTMOVEMODE_DANCE && SPEC_OUTPUTMOVEMODE_DANCE) -> (((RIGHTMOTOR_STOP && LEFTMOTOR_DANCE) && HEADMOTOR_DANCE) || ((RIGHTMOTOR_STOP && LEFTMOTOR_STOP) && HEADMOTOR_STOP))))
+ltl_property G11 = [](TICK -> ((INPUTMOVEMODE_DANCE && SPEC_OUTPUTMOVEMODE_DANCE) -> (((RIGHTMOTOR_STOP && LEFTMOTOR_DANCE) && HEADMOTOR_DANCE) || ((RIGHTMOTOR_STOP && LEFTMOTOR_STOP) && HEADMOTOR_STOP))))
 minimal ||G11_min = G11.
 
+//property name:null
 //property divided into 1 subproperties.
-assert G_l0 = (tick && LEFTMOTOR_DANCE)
+assert G_l0 = (TICK && LEFTMOTOR_DANCE)
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G12 = [](tick -> (BUTTON_FREE -> (((SPEC_OUTPUTMOVEMODE_BWD <-> INPUTMOVEMODE_BWD) && (SPEC_OUTPUTMOVEMODE_DANCE <-> INPUTMOVEMODE_DANCE) && (SPEC_OUTPUTMOVEMODE_FWD <-> INPUTMOVEMODE_FWD) && (SPEC_OUTPUTMOVEMODE_TURN_LEFT_1 <-> INPUTMOVEMODE_TURN_LEFT_1) && (SPEC_OUTPUTMOVEMODE_TURN_LEFT_2 <-> INPUTMOVEMODE_TURN_LEFT_2)) || !INPUTMOVEMODE_DANCE)))
+ltl_property G12 = [](TICK -> (BUTTON_FREE -> (((SPEC_OUTPUTMOVEMODE_BWD <-> INPUTMOVEMODE_BWD) && (SPEC_OUTPUTMOVEMODE_DANCE <-> INPUTMOVEMODE_DANCE) && (SPEC_OUTPUTMOVEMODE_FWD <-> INPUTMOVEMODE_FWD) && (SPEC_OUTPUTMOVEMODE_TURN_LEFT_1 <-> INPUTMOVEMODE_TURN_LEFT_1) && (SPEC_OUTPUTMOVEMODE_TURN_LEFT_2 <-> INPUTMOVEMODE_TURN_LEFT_2)) || !INPUTMOVEMODE_DANCE)))
 minimal ||G12_min = G12.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G13 = [](tick -> (((BUTTON_PRESSED && INPUTMOVEMODE_FWD) && OBSTACLE_CLEAR) -> ((SPEC_OUTPUTMOVEMODE_DANCE && LEFTMOTOR_CALIB_TURN) && RIGHTMOTOR_CALIB_TURN)))
+ltl_property G13 = [](TICK -> (((BUTTON_PRESSED && INPUTMOVEMODE_FWD) && OBSTACLE_CLEAR) -> ((SPEC_OUTPUTMOVEMODE_DANCE && LEFTMOTOR_CALIB_TURN) && RIGHTMOTOR_CALIB_TURN)))
 minimal ||G13_min = G13.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G14 = [](tick -> (((BUTTON_PRESSED && INPUTMOVEMODE_DANCE) && OBSTACLE_CLEAR) -> ((SPEC_OUTPUTMOVEMODE_FWD && LEFTMOTOR_CALIB_FWD) && RIGHTMOTOR_CALIB_FWD)))
+ltl_property G14 = [](TICK -> (((BUTTON_PRESSED && INPUTMOVEMODE_DANCE) && OBSTACLE_CLEAR) -> ((SPEC_OUTPUTMOVEMODE_FWD && LEFTMOTOR_CALIB_FWD) && RIGHTMOTOR_CALIB_FWD)))
 minimal ||G14_min = G14.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G15 = [](tick -> (!(BUTTON_PRESSED || INPUTMOVEMODE_DANCE) -> !SPEC_OUTPUTMOVEMODE_DANCE))
+ltl_property G15 = [](TICK -> (!(BUTTON_PRESSED || INPUTMOVEMODE_DANCE) -> !SPEC_OUTPUTMOVEMODE_DANCE))
 minimal ||G15_min = G15.
 
-
-//property divided into 2 subproperties.
-ltl_property G16 = [](tick -> (X(!tick W (tick && !PREV_295_15)) || INPUTMOVEMODE_TURN_LEFT_2))
-minimal ||G16_min = G16.
-ltl_property G17 = [](tick -> (!INPUTMOVEMODE_TURN_LEFT_2 || X(!tick W (tick && PREV_295_15))))
-minimal ||G17_min = G17.
-
-
-//property divided into 2 subproperties.
-ltl_property G18 = [](tick -> (X(!tick W (tick && !PREV_296_16)) || !INPUTMOVEMODE_TURN_LEFT_2))
-minimal ||G18_min = G18.
-ltl_property G19 = [](tick -> (INPUTMOVEMODE_TURN_LEFT_2 || X(!tick W (tick && PREV_296_16))))
-minimal ||G19_min = G19.
-
+//property name:null
 //property divided into 1 subproperties.
-constraint A0 = [](tock -> ((INPUTMOVEMODE_FWD && PREV_295_15) -> OBSTACLE_CLEAR))
+constraint A0 = [](TOCK -> ((INPUTMOVEMODE_FWD && PREV_3066_246) -> OBSTACLE_CLEAR))
 minimal ||A0_min = A0.
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A1 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_3066_246)) || INPUTMOVEMODE_TURN_LEFT_2))
+minimal ||A1_min = A1.
+constraint A2 = [](TOCK -> (!INPUTMOVEMODE_TURN_LEFT_2 || X(!TOCK W (TOCK && PREV_3066_246))))
+minimal ||A2_min = A2.
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A3 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_3067_247)) || !INPUTMOVEMODE_TURN_LEFT_2))
+minimal ||A3_min = A3.
+constraint A4 = [](TOCK -> (INPUTMOVEMODE_TURN_LEFT_2 || X(!TOCK W (TOCK && PREV_3067_247))))
+minimal ||A4_min = A4.
 
 
 
 ||Domain_independent = (Full_Clock).
 ||Env = (Domain_independent || Initial_Values ||
-		A0_min || G0_min || G1_min || G2_min || G3_min || G4_min || G5_min || G6_min || G7_min || G8_min || G9_min || G10_min || G11_min || G12_min || G13_min || G14_min || G15_min || G16_min || G17_min || G18_min || G19_min). //safety assumptions and guarantees
+		A0_min || A1_min || A2_min || A3_min || A4_min || G0_min || G1_min || G2_min || G3_min || G4_min || G5_min || G6_min || G7_min || G8_min || G9_min || G10_min || G11_min || G12_min || G13_min || G14_min || G15_min). //safety assumptions and guarantees
 
 controllerSpec Goal = {
        assumption = {A_clock}  //user liveness assumptions + A_clock
@@ -190,12 +213,5 @@ controllerSpec Goal = {
        controllable = {ControlledActions}
 }
 
-heuristic ||Control = (Env)~{Goal}.
-checkCompatibility ||CheckControl = (Env)~{Goal}.
+compositional || CompositionalController = (Env)~{Goal}. 
 
-||System = (Control || Env).
-
-assert Check = ((A_clock) -> ([]<>G_l0))
-assert ASM =   (A_clock)
-assert GNT = ([]<>G_l0)
-progress Time  = {tick}

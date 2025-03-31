@@ -1,0 +1,90 @@
+//semaforo1sdasdsadsadasds automatically_translated 
+
+set ControlledActions = {greena, not_greena, greenb, not_greenb, tick}
+set UncontrolledActions = {cara, not_cara, carb, not_carb, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set GreenA_Actions = {greena, not_greena}
+fluent GREENA = <greena, GreenA_Actions\{greena}>
+
+set GreenB_Actions = {greenb, not_greenb}
+fluent GREENB = <greenb, GreenB_Actions\{greenb}>
+
+set CarA_Actions = {cara, not_cara}
+fluent CARA = <cara, CarA_Actions\{cara}>
+
+set CarB_Actions = {carb, not_carb}
+fluent CARB = <carb, CarB_Actions\{carb}>
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
+
+Turns = Controller[2],
+Controller[2] = (GreenB_Actions -> Controller[1] | tick -> Controller[2]),
+Controller[1] = (GreenA_Actions -> Controller[0] | tick -> Controller[2]),
+Controller[0] = (tick -> Controller[2]).
+
+||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).
+
+fluent TICK = <tick, {AllActions}\{tick}>
+
+//assumption, env eventually gives control to sys
+fluent TOCK = <tock, tick>
+assert A_clock = (TOCK)
+
+//==================LTL Properties=============================
+
+//property divided into 1 subproperties.
+ltl_property Initial_0 = (!TICK W (TICK && !(GREENA && GREENB)))
+minimal || Initial_0_min =  Initial_0.
+//=======Starting values=======
+||Initial_Values = ( Initial_0_min).
+
+
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G0 = [](TICK -> X(!TICK W (TICK && !(GREENA && GREENB))))
+minimal ||G0_min = G0.
+
+fluent True = <tick, tock>
+assert G_l0 = (True || !True)
+//property name:null
+//property divided into 1 subproperties.
+assert A_l0 = (TOCK && (!(CARA && CARB) || (!GREENA && !GREENB)))
+
+//property name:null
+//property divided into 1 subproperties.
+constraint A0 = [](TOCK -> ((CARA && !GREENA) -> X(!TOCK W (TOCK && CARA))))
+minimal ||A0_min = A0.
+
+//property name:null
+//property divided into 1 subproperties.
+constraint A1 = [](TOCK -> ((CARB && !GREENB) -> X(!TOCK W (TOCK && CARB))))
+minimal ||A1_min = A1.
+
+
+
+||Domain_independent = (Full_Clock).
+||Env = (Domain_independent || Initial_Values ||
+		A0_min || A1_min || G0_min). //safety assumptions and guarantees
+
+controllerSpec Goal = {
+       assumption = {A_l0, A_clock}  //user liveness assumptions + A_clock
+       liveness = {G_l0}  //user liveeness guarantees
+       controllable = {ControlledActions}
+}
+
+controller ||Control = (Env)~{Goal}.
+checkCompatibility ||CheckControl = (Env)~{Goal}.
+
+||System = (Control || Env).
+
+assert Check = (([]<>A_l0 && A_clock) -> ([]<>G_l0))
+assert ASM =   ([]<>A_l0 && A_clock)
+assert GNT = ([]<>G_l0)
+progress Time  = {tick}

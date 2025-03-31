@@ -1,0 +1,10 @@
+spec Pruebaprev
+
+env boolean dockRequest;
+env boolean ready;
+
+
+// ready stays true after dockRequest occurs and should stay true afterward
+asm alw dockRequest -> next(ready);
+
+

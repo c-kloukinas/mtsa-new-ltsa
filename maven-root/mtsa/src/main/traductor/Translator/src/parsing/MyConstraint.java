@@ -39,7 +39,7 @@ public class MyConstraint {
 		} else if  (type.equals("justice")) {
 			buildJustice(spec, clockKind, propertyNumber);
 		} else {
-			throw new Error("bas constraint type");
+			throw new Error("bad constraint type");
 		}
 	}
 	
@@ -98,6 +98,14 @@ public class MyConstraint {
 				return " || ";
 			case IFF:
 				return " <-> ";
+			case LEFT_BIGGER:
+				return (" ");
+			case RIGHT_BIGGER:
+				return " ";
+			case LEFT_BIGGER_OR_EQUALS:
+				return " ";
+			case RIGHT_BIGGER_OR_EQUALS:
+				return " ";
 			default:
 				throw new Error("new kind of SpecExp: " + op.toString());
 		}

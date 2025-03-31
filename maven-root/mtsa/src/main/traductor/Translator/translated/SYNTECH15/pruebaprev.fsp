@@ -1,0 +1,82 @@
+//pruebaprev automatically_translated 
+
+set ControlledActions = {ready, not_ready, docking, not_docking, tick, once_389_25, not_once_389_25}
+set UncontrolledActions = {dockrequest, not_dockrequest, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set Ready_Actions = {ready, not_ready}
+fluent READY = <ready, Ready_Actions\{ready}>
+
+set Docking_Actions = {docking, not_docking}
+fluent DOCKING = <docking, Docking_Actions\{docking}>
+
+set DockRequest_Actions = {dockrequest, not_dockrequest}
+fluent DOCKREQUEST = <dockrequest, DockRequest_Actions\{dockrequest}>
+
+set ONCE_389_25_Actions = {once_389_25, not_once_389_25}
+fluent ONCE_389_25 = <once_389_25, ONCE_389_25_Actions\{once_389_25}>
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
+
+Turns = Controller[3],
+Controller[3] = (ONCE_389_25_Actions -> Controller[2] | tick -> Controller[3]),
+Controller[2] = (Docking_Actions -> Controller[1] | tick -> Controller[3]),
+Controller[1] = (Ready_Actions -> Controller[0] | tick -> Controller[3]),
+Controller[0] = (tick -> Controller[3]).
+
+||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).
+
+fluent TICK = <tick, {AllActions}\{tick}>
+
+//assumption, env eventually gives control to sys
+fluent TOCK = <tock, tick>
+assert A_clock = (TOCK)
+
+//==================LTL Properties=============================
+
+//property divided into 1 subproperties.
+ltl_property Initial_0 = (!TICK W (TICK && (ONCE_389_25 <-> READY)))
+minimal || Initial_0_min =  Initial_0.
+//=======Starting values=======
+||Initial_Values = ( Initial_0_min).
+
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G0 = [](TICK -> (DOCKREQUEST -> X(!TICK W (TICK && READY))))
+minimal ||G0_min = G0.
+
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G1 = [](TICK -> (X(!TICK W (TICK && !ONCE_389_25)) || (ONCE_389_25 || X(!TICK W (TICK && READY)))))
+minimal ||G1_min = G1.
+ltl_property G2 = [](TICK -> ((!ONCE_389_25 && X(!TICK W (TICK && !READY))) || X(!TICK W (TICK && ONCE_389_25))))
+minimal ||G2_min = G2.
+
+fluent True = <tick, tock>
+assert G_l0 = (True || !True)
+//property name:null
+//property divided into 1 subproperties.
+constraint A0 = [](TOCK -> (X(!TOCK W (TOCK && !DOCKREQUEST)) || ONCE_389_25))
+minimal ||A0_min = A0.
+
+
+
+||Domain_independent = (Full_Clock).
+||Env = (Domain_independent || Initial_Values ||
+		A0_min || G0_min || G1_min || G2_min). //safety assumptions and guarantees
+
+controllerSpec Goal = {
+       assumption = {A_clock}  //user liveness assumptions + A_clock
+       liveness = {G_l0}  //user liveeness guarantees
+       controllable = {ControlledActions}
+}
+
+compositional || CompositionalController = (Env)~{Goal}. 
+

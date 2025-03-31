@@ -1,0 +1,70 @@
+//pruebaprev automatically_translated 
+
+set ControlledActions = {ready, not_ready, tick}
+set UncontrolledActions = {dockrequest, not_dockrequest, once_4_0, not_once_4_0, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set Ready_Actions = {ready, not_ready}
+fluent READY = <ready, Ready_Actions\{ready}>
+
+set Docking_Actions = {docking, not_docking}
+fluent DOCKING = <docking, Docking_Actions\{docking}>
+
+set DockRequest_Actions = {dockrequest, not_dockrequest}
+fluent DOCKREQUEST = <dockrequest, DockRequest_Actions\{dockrequest}>
+
+set ONCE_4_0_Actions = {once_4_0, not_once_4_0}
+fluent ONCE_4_0 = <once_4_0, ONCE_4_0_Actions\{once_4_0}>
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
+
+Turns = Controller[1],
+Controller[1] = (Ready_Actions -> Controller[0] | tick -> Controller[1]),
+Controller[0] = (tick -> Controller[1]).
+
+||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).
+
+fluent TICK = <tick, {AllActions}\{tick}>
+
+//assumption, env eventually gives control to sys
+fluent TOCK = <tock, tick>
+assert A_clock = (TOCK)
+
+//==================LTL Properties=============================
+
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G0 = [](TICK -> (DOCKREQUEST -> X(!TICK W (TICK && READY))))
+minimal ||G0_min = G0.
+
+fluent True = <tick, tock>
+assert G_l0 = (True || !True)
+
+
+
+
+||Domain_independent = (Full_Clock).
+||Env = (Domain_independent  ||
+		G0_min). //safety assumptions and guarantees
+
+controllerSpec Goal = {
+       assumption = {A_clock}  //user liveness assumptions + A_clock
+       liveness = {G_l0}  //user liveeness guarantees
+       controllable = {ControlledActions}
+}
+
+controller ||Control = (Env)~{Goal}.
+checkCompatibility ||CheckControl = (Env)~{Goal}.
+
+||System = (Control || Env).
+
+assert Check = ((A_clock) -> ([]<>G_l0))
+assert ASM =   (A_clock)
+assert GNT = ([]<>G_l0)
+progress Time  = {tick}

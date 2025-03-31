@@ -16,12 +16,12 @@ pattern notP_globally(p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!p) & next(state=S0)) |
+  G ((state=S0 & (!p) & next(state=S0)) |
   (state=S0 & (p) & next(state=S1)) |
   (state=S1 & TRUE & next(state=S1)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0);
+  GF (state=S0);
 }
 
 /**
@@ -38,7 +38,7 @@ pattern notP_beforeR(p, r) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!r & !p) & next(state=S0)) |
+  G ((state=S0 & (!r & !p) & next(state=S0)) |
   (state=S0 & (r) & next(state=S1)) |
   (state=S0 & (!r & p) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -47,7 +47,7 @@ pattern notP_beforeR(p, r) {
   (state=S3 & TRUE & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2);
+  GF (state=S0 | state=S1 | state=S2);
 }
 
 pattern pattern03(q, p) {
@@ -57,7 +57,7 @@ pattern pattern03(q, p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!q) & next(state=S0)) |
+  G ((state=S0 & (!q) & next(state=S0)) |
   (state=S0 & (q & !p) & next(state=S1)) |
   (state=S0 & (q & p) & next(state=S2)) |
   (state=S1 & (!p) & next(state=S1)) |
@@ -65,7 +65,7 @@ pattern pattern03(q, p) {
   (state=S2 & TRUE & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1);
+  GF (state=S0 | state=S1);
 }
 
 pattern pattern04(r, p, q) {
@@ -75,7 +75,7 @@ pattern pattern04(r, p, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
   (state=S0 & (!r & !p & q) & next(state=S1)) |
   (state=S0 & (!r & p & q) & next(state=S3)) |
   (state=S1 & (r) & next(state=S0)) |
@@ -86,7 +86,7 @@ pattern pattern04(r, p, q) {
   (state=S3 & (!r) & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3);
+  GF (state=S0 | state=S1 | state=S3);
 }
 
 pattern pattern05(q, p, r) {
@@ -96,7 +96,7 @@ pattern pattern05(q, p, r) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q & !r) | (r)) & next(state=S0)) |
+  G ((state=S0 & ((!q & !r) | (r)) & next(state=S0)) |
   (state=S0 & (q & !p & !r) & next(state=S1)) |
   (state=S0 & (q & p & !r) & next(state=S2)) |
   (state=S1 & (r) & next(state=S0)) |
@@ -105,7 +105,7 @@ pattern pattern05(q, p, r) {
   (state=S2 & TRUE & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1);
+  GF (state=S0 | state=S1);
 }
 
 pattern pattern06(p) {
@@ -115,12 +115,12 @@ pattern pattern06(p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!p) & next(state=S0)) |
+  G ((state=S0 & (!p) & next(state=S0)) |
   (state=S0 & (p) & next(state=S1)) |
   (state=S1 & TRUE & next(state=S1)));
 
   -- equivalence of satisfaction
-  alwEv (state=S1);
+  GF (state=S1);
 }
 
 pattern pattern07(r, p) {
@@ -130,14 +130,14 @@ pattern pattern07(r, p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!r & !p) & next(state=S0)) |
+  G ((state=S0 & (!r & !p) & next(state=S0)) |
   (state=S0 & (r) & next(state=S1)) |
   (state=S0 & (!r & p) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
   (state=S2 & TRUE & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S2);
+  GF (state=S0 | state=S2);
 }
 
 pattern pattern08(q, p) {
@@ -147,7 +147,7 @@ pattern pattern08(q, p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!q) & next(state=S0)) |
+  G ((state=S0 & (!q) & next(state=S0)) |
   (state=S0 & (q & !p) & next(state=S1)) |
   (state=S0 & (q & p) & next(state=S2)) |
   (state=S1 & (!p) & next(state=S1)) |
@@ -155,7 +155,7 @@ pattern pattern08(q, p) {
   (state=S2 & TRUE & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S2);
+  GF (state=S0 | state=S2);
 }
 
 /**
@@ -172,7 +172,7 @@ pattern pBecomesTrue_betweenQandR(p, q, r) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q & !p) | (q & r) | (!r & p) | (!q & r & p)) & next(state=S0)) |
+  G ((state=S0 & ((!q & !p) | (q & r) | (!r & p) | (!q & r & p)) & next(state=S0)) |
   (state=S0 & (q & !r & !p) & next(state=S1)) |
   (state=S1 & (!r & p) & next(state=S0)) |
   (state=S1 & (!r & !p) & next(state=S1)) |
@@ -180,7 +180,7 @@ pattern pBecomesTrue_betweenQandR(p, q, r) {
   (state=S2 & TRUE & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1);
+  GF (state=S0 | state=S1);
 }
 
 pattern pattern10(q, r, p) {
@@ -190,7 +190,7 @@ pattern pattern10(q, r, p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q & !p) | (q & r) | (!r & p) | (!q & r & p)) & next(state=S0)) |
+  G ((state=S0 & ((!q & !p) | (q & r) | (!r & p) | (!q & r & p)) & next(state=S0)) |
   (state=S0 & (q & !r & !p) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
   (state=S2 & (!r & p) & next(state=S0)) |
@@ -198,7 +198,7 @@ pattern pattern10(q, r, p) {
   (state=S2 & (!r & !p) & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0);
+  GF (state=S0);
 }
 
 pattern pattern11(p) {
@@ -208,7 +208,7 @@ pattern pattern11(p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!p) & next(state=S0)) |
+  G ((state=S0 & (!p) & next(state=S0)) |
   (state=S0 & (p) & next(state=S1)) |
   (state=S1 & (p) & next(state=S1)) |
   (state=S1 & (!p) & next(state=S2)) |
@@ -221,7 +221,7 @@ pattern pattern11(p) {
   (state=S5 & TRUE & next(state=S5)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S3 | state=S4);
+  GF (state=S0 | state=S1 | state=S2 | state=S3 | state=S4);
 }
 
 pattern pattern12(r, p) {
@@ -231,7 +231,7 @@ pattern pattern12(r, p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!r & !p) & next(state=S0)) |
+  G ((state=S0 & (!r & !p) & next(state=S0)) |
   (state=S0 & (r) & next(state=S1)) |
   (state=S0 & (!r & p) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -252,7 +252,7 @@ pattern pattern12(r, p) {
   (state=S7 & TRUE & next(state=S7)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S3 | state=S4 | state=S5 | state=S6);
+  GF (state=S0 | state=S1 | state=S2 | state=S3 | state=S4 | state=S5 | state=S6);
 }
 
 pattern pattern13(q, p) {
@@ -262,7 +262,7 @@ pattern pattern13(q, p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!q) & next(state=S0)) |
+  G ((state=S0 & (!q) & next(state=S0)) |
   (state=S0 & (q & !p) & next(state=S1)) |
   (state=S0 & (q & p) & next(state=S2)) |
   (state=S1 & (!p) & next(state=S1)) |
@@ -278,7 +278,7 @@ pattern pattern13(q, p) {
   (state=S6 & TRUE & next(state=S6)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S3 | state=S4 | state=S5);
+  GF (state=S0 | state=S1 | state=S2 | state=S3 | state=S4 | state=S5);
 }
 
 pattern pattern14(r, p, q) {
@@ -288,7 +288,7 @@ pattern pattern14(r, p, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
   (state=S0 & (!r & !p & q) & next(state=S5)) |
   (state=S0 & (!r & p & q) & next(state=S7)) |
   (state=S1 & (r) & next(state=S0)) |
@@ -311,7 +311,7 @@ pattern pattern14(r, p, q) {
   (state=S7 & (!r & p) & next(state=S7)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3 | state=S4 | state=S5 | state=S6 | state=S7);
+  GF (state=S0 | state=S1 | state=S3 | state=S4 | state=S5 | state=S6 | state=S7);
 }
 
 pattern pattern16(p) {
@@ -321,12 +321,12 @@ pattern pattern16(p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (p) & next(state=S0)) |
+  G ((state=S0 & (p) & next(state=S0)) |
   (state=S0 & (!p) & next(state=S1)) |
   (state=S1 & TRUE & next(state=S1)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0);
+  GF (state=S0);
 }
 
 pattern pattern17(r, p) {
@@ -336,7 +336,7 @@ pattern pattern17(r, p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!r & p) & next(state=S0)) |
+  G ((state=S0 & (!r & p) & next(state=S0)) |
   (state=S0 & (!r & !p) & next(state=S1)) |
   (state=S0 & (r) & next(state=S2)) |
   (state=S1 & (!r) & next(state=S1)) |
@@ -345,7 +345,7 @@ pattern pattern17(r, p) {
   (state=S3 & TRUE & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2);
+  GF (state=S0 | state=S1 | state=S2);
 }
 
 pattern pattern18(q, p) {
@@ -355,7 +355,7 @@ pattern pattern18(q, p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!q) & next(state=S0)) |
+  G ((state=S0 & (!q) & next(state=S0)) |
   (state=S0 & (q & !p) & next(state=S1)) |
   (state=S0 & (q & p) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -363,7 +363,7 @@ pattern pattern18(q, p) {
   (state=S2 & (p) & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S2);
+  GF (state=S0 | state=S2);
 }
 
 pattern pattern19(r, p, q) {
@@ -373,7 +373,7 @@ pattern pattern19(r, p, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
   (state=S0 & (!r & p & q) & next(state=S1)) |
   (state=S0 & (!r & !p & q) & next(state=S3)) |
   (state=S1 & (r) & next(state=S0)) |
@@ -384,7 +384,7 @@ pattern pattern19(r, p, q) {
   (state=S3 & (!r) & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3);
+  GF (state=S0 | state=S1 | state=S3);
 }
 
 /**
@@ -401,7 +401,7 @@ pattern pHolds_afterQuntilR(p, q, r) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q & !r) | (r)) & next(state=S0)) |
+  G ((state=S0 & ((!q & !r) | (r)) & next(state=S0)) |
   (state=S0 & (q & !p & !r) & next(state=S1)) |
   (state=S0 & (q & p & !r) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -410,7 +410,7 @@ pattern pHolds_afterQuntilR(p, q, r) {
   (state=S2 & (p & !r) & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S2);
+  GF (state=S0 | state=S2);
 }
 
 pattern pattern21(p, s) {
@@ -420,14 +420,14 @@ pattern pattern21(p, s) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!p & !s) & next(state=S0)) |
+  G ((state=S0 & (!p & !s) & next(state=S0)) |
   (state=S0 & (p & !s) & next(state=S1)) |
   (state=S0 & (s) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
   (state=S2 & TRUE & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S2);
+  GF (state=S0 | state=S2);
 }
 
 pattern pattern22(r, s, p) {
@@ -437,7 +437,7 @@ pattern pattern22(r, s, p) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!r & !s & !p) & next(state=S0)) |
+  G ((state=S0 & (!r & !s & !p) & next(state=S0)) |
   (state=S0 & ((r) | (!r & s)) & next(state=S1)) |
   (state=S0 & (!r & !s & p) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -446,7 +446,7 @@ pattern pattern22(r, s, p) {
   (state=S3 & TRUE & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2);
+  GF (state=S0 | state=S1 | state=S2);
 }
 
 pattern pattern24(r, s, p, q) {
@@ -456,7 +456,7 @@ pattern pattern24(r, s, p, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (r & q) | (!r & s & q)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (r & q) | (!r & s & q)) & next(state=S0)) |
   (state=S0 & (!r & !s & !p & q) & next(state=S1)) |
   (state=S0 & (!r & !s & p & q) & next(state=S3)) |
   (state=S1 & ((r) | (!r & s)) & next(state=S0)) |
@@ -467,7 +467,7 @@ pattern pattern24(r, s, p, q) {
   (state=S3 & (!r) & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3);
+  GF (state=S0 | state=S1 | state=S3);
 }
 
 pattern pattern25(q, p, r, s) {
@@ -477,7 +477,7 @@ pattern pattern25(q, p, r, s) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q & !r & !s) | (r) | (!r & s)) & next(state=S0)) |
+  G ((state=S0 & ((!q & !r & !s) | (r) | (!r & s)) & next(state=S0)) |
   (state=S0 & (q & !p & !r & !s) & next(state=S1)) |
   (state=S0 & (q & p & !r & !s) & next(state=S2)) |
   (state=S1 & ((r) | (!r & s)) & next(state=S0)) |
@@ -486,35 +486,54 @@ pattern pattern25(q, p, r, s) {
   (state=S2 & TRUE & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1);
+  GF (state=S0 | state=S1);
 }
 
 
 /**
- *<p>
- * <b>Kind:</b> Response: p responds to s<br>
+ *<p> 
+ * <b>Kind:</b> Response: s responds to p<br>
  * <b>Scope:</b> Globally<br>
- * <b>LTL:</b> alw (s -> F p)
+ * <b>LTL:</b> G (p -> F s)
  * </p>
- * @param s triggers the response
- * @param p (is the response)
+ * @param p triggers the response
+ * @param s (is the response)
  */
-pattern pRespondsToS(s, p) {
+pattern pRespondsToS(p, s) {
   var { S0, S1} state;
-  
-  // initial assignments: initial state
-  ini state=S0;
-  
-  // safety this and next state
-  alw ((state=S0 & ((!s) | (s & p)) & next(state=S0)) |
-  (state=S0 & (s & !p) & next(state=S1)) |
-  (state=S1 & (p) & next(state=S0)) |
-  (state=S1 & (!p) & next(state=S1)));
-  
-  // equivalence of satisfaction
-  alwEv (state=S0);
+
+  -- initial assignments: initial state
+  state=S0;
+
+  -- safety this and next state
+  G ((state=S0 & ((!p) | (p & s)) & next(state=S0)) |
+  (state=S0 & (p & !s) & next(state=S1)) |
+  (state=S1 & (s) & next(state=S0)) |
+  (state=S1 & (!s) & next(state=S1)));
+
+  -- equivalence of satisfaction
+  GF (state=S0);
 }
 
+/**
+*<p>
+* <b>Kind:</b> Response: s responds to p <br>
+* <b>Scope:</b> Globally<br>
+* <b>LTL:</b> G (!p || F s) (also G(p -> Fs))
+* </p>
+*/
+pattern S_responds_to_P_globally(s, p) {
+var { S0, S1} state;
+// initial assignments: initial state
+ini state=S0;
+// safety this and next state
+alw ((state=S0 & ((!p) | (p & s)) & next(state=S0)) |
+(state=S0 & (p & !s) & next(state=S1)) |
+(state=S1 & (s) & next(state=S0)) |
+(state=S1 & (!s) & next(state=S1)));
+// equivalence of satisfaction
+alwEv (state=S0);
+}
 
 pattern pattern27(r, p, s) {
   var { S0, S1, S2, S3} state;
@@ -523,7 +542,7 @@ pattern pattern27(r, p, s) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!r & !p) | (!r & p & s)) & next(state=S0)) |
+  G ((state=S0 & ((!r & !p) | (!r & p & s)) & next(state=S0)) |
   (state=S0 & (r) & next(state=S1)) |
   (state=S0 & (!r & p & !s) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -533,7 +552,7 @@ pattern pattern27(r, p, s) {
   (state=S3 & TRUE & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2);
+  GF (state=S0 | state=S1 | state=S2);
 }
 
 pattern pattern28(q, p, s) {
@@ -543,7 +562,7 @@ pattern pattern28(q, p, s) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!q) & next(state=S0)) |
+  G ((state=S0 & (!q) & next(state=S0)) |
   (state=S0 & ((q & !p) | (q & p & s)) & next(state=S1)) |
   (state=S0 & (q & p & !s) & next(state=S2)) |
   (state=S1 & ((!p) | (p & s)) & next(state=S1)) |
@@ -552,7 +571,7 @@ pattern pattern28(q, p, s) {
   (state=S2 & (!s) & next(state=S2)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1);
+  GF (state=S0 | state=S1);
 }
 
 pattern pattern29(r, p, s, q) {
@@ -562,7 +581,7 @@ pattern pattern29(r, p, s, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
   (state=S0 & ((!r & !p & q) | (!r & p & s & q)) & next(state=S2)) |
   (state=S0 & (!r & p & !s & q) & next(state=S3)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -574,7 +593,7 @@ pattern pattern29(r, p, s, q) {
   (state=S3 & (!r & !s) & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S2 | state=S3);
+  GF (state=S0 | state=S2 | state=S3);
 }
 
 pattern pattern30(q, p, r, s) {
@@ -584,7 +603,7 @@ pattern pattern30(q, p, r, s) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q & !r) | (r)) & next(state=S0)) |
+  G ((state=S0 & ((!q & !r) | (r)) & next(state=S0)) |
   (state=S0 & ((q & !p & !r) | (q & p & !r & s)) & next(state=S1)) |
   (state=S0 & (q & p & !r & !s) & next(state=S2)) |
   (state=S1 & (r) & next(state=S0)) |
@@ -596,7 +615,7 @@ pattern pattern30(q, p, r, s) {
   (state=S3 & TRUE & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1);
+  GF (state=S0 | state=S1);
 }
 
 pattern pattern31(p, s, t) {
@@ -606,7 +625,7 @@ pattern pattern31(p, s, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!p & !s) & next(state=S0)) |
+  G ((state=S0 & (!p & !s) & next(state=S0)) |
   (state=S0 & (p) & next(state=S1)) |
   (state=S0 & (!p & s) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -616,7 +635,7 @@ pattern pattern31(p, s, t) {
   (state=S3 & TRUE & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S2 | state=S3);
+  GF (state=S0 | state=S2 | state=S3);
 }
 
 pattern pattern32(r, p, s, t) {
@@ -626,7 +645,7 @@ pattern pattern32(r, p, s, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!r & !p & !s) & next(state=S0)) |
+  G ((state=S0 & (!r & !p & !s) & next(state=S0)) |
   (state=S0 & (r) & next(state=S1)) |
   (state=S0 & (!r & p) & next(state=S2)) |
   (state=S0 & (!r & !p & s) & next(state=S3)) |
@@ -639,7 +658,7 @@ pattern pattern32(r, p, s, t) {
   (state=S4 & TRUE & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S3);
+  GF (state=S0 | state=S1 | state=S2 | state=S3);
 }
 
 pattern pattern33(p, s, t, q) {
@@ -649,7 +668,7 @@ pattern pattern33(p, s, t, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!q) & next(state=S1)) |
+  G ((state=S0 & (!q) & next(state=S1)) |
   (state=S0 & (!p & !s & q) & next(state=S2)) |
   (state=S0 & (p & q) & next(state=S3)) |
   (state=S0 & (!p & s & q) & next(state=S4)) |
@@ -663,7 +682,7 @@ pattern pattern33(p, s, t, q) {
   (state=S4 & (!p & !t) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S4);
+  GF (state=S0 | state=S1 | state=S2 | state=S4);
 }
 
 pattern pattern34(r, p, s, t, q) {
@@ -673,7 +692,7 @@ pattern pattern34(r, p, s, t, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
   (state=S0 & (!r & !p & !s & q) & next(state=S1)) |
   (state=S0 & (!r & p & q) & next(state=S3)) |
   (state=S0 & (!r & !p & s & q) & next(state=S4)) |
@@ -690,7 +709,7 @@ pattern pattern34(r, p, s, t, q) {
   (state=S4 & ((!r & !p & !t & !q) | (!r & !p & s & q)) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3 | state=S4);
+  GF (state=S0 | state=S1 | state=S3 | state=S4);
 }
 
 pattern pattern35(q, r, p, s, t) {
@@ -700,7 +719,7 @@ pattern pattern35(q, r, p, s, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (q & r)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (q & r)) & next(state=S0)) |
   (state=S0 & (q & !r & !p & s) & next(state=S1)) |
   (state=S0 & (q & !r & !p & !s) & next(state=S2)) |
   (state=S0 & (q & !r & p) & next(state=S3)) |
@@ -715,7 +734,7 @@ pattern pattern35(q, r, p, s, t) {
   (state=S3 & TRUE & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2);
+  GF (state=S0 | state=S1 | state=S2);
 }
 
 pattern pattern36(p, s, t) {
@@ -725,7 +744,7 @@ pattern pattern36(p, s, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!p & !s) & next(state=S0)) |
+  G ((state=S0 & (!p & !s) & next(state=S0)) |
   (state=S0 & (p) & next(state=S1)) |
   (state=S0 & (!p & s) & next(state=S3)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -734,7 +753,7 @@ pattern pattern36(p, s, t) {
   (state=S3 & (!t) & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3);
+  GF (state=S0 | state=S1 | state=S3);
 }
 
 pattern pattern37(p, r, s, t) {
@@ -744,7 +763,7 @@ pattern pattern37(p, r, s, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!p & !r & !s) & next(state=S0)) |
+  G ((state=S0 & (!p & !r & !s) & next(state=S0)) |
   (state=S0 & ((p) | (!p & r)) & next(state=S1)) |
   (state=S0 & (!p & !r & s) & next(state=S2)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -756,7 +775,7 @@ pattern pattern37(p, r, s, t) {
   (state=S4 & TRUE & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S3);
+  GF (state=S0 | state=S1 | state=S2 | state=S3);
 }
 
 pattern pattern38(q, p, s, t) {
@@ -766,7 +785,7 @@ pattern pattern38(q, p, s, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!q) & next(state=S0)) |
+  G ((state=S0 & (!q) & next(state=S0)) |
   (state=S0 & (q & p) & next(state=S1)) |
   (state=S0 & (q & !p & !s) & next(state=S2)) |
   (state=S0 & (q & !p & s) & next(state=S4)) |
@@ -779,7 +798,7 @@ pattern pattern38(q, p, s, t) {
   (state=S4 & (!t) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S4);
+  GF (state=S0 | state=S1 | state=S2 | state=S4);
 }
 
 pattern pattern39(p, r, s, t, q) {
@@ -789,7 +808,7 @@ pattern pattern39(p, r, s, t, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (p & q) | (!p & r & q)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (p & q) | (!p & r & q)) & next(state=S0)) |
   (state=S0 & (!p & !r & !s & q) & next(state=S2)) |
   (state=S0 & (!p & !r & s & q) & next(state=S3)) |
   (state=S1 & TRUE & next(state=S1)) |
@@ -803,7 +822,7 @@ pattern pattern39(p, r, s, t, q) {
   (state=S4 & (!r) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S2 | state=S3 | state=S4);
+  GF (state=S0 | state=S2 | state=S3 | state=S4);
 }
 
 pattern pattern40(q, p, r, s, t) {
@@ -813,7 +832,7 @@ pattern pattern40(q, p, r, s, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q & !r) | (q & p) | (!p & r) | (!q & p & r)) & next(state=S0)) |
+  G ((state=S0 & ((!q & !r) | (q & p) | (!p & r) | (!q & p & r)) & next(state=S0)) |
   (state=S0 & (q & !p & !r & s) & next(state=S1)) |
   (state=S0 & (q & !p & !r & !s) & next(state=S2)) |
   (state=S1 & (r) & next(state=S0)) |
@@ -825,7 +844,7 @@ pattern pattern40(q, p, r, s, t) {
   (state=S3 & TRUE & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2);
+  GF (state=S0 | state=S1 | state=S2);
 }
 
 pattern pattern41(t, p, s) {
@@ -835,7 +854,7 @@ pattern pattern41(t, p, s) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!s) & next(state=S0)) |
+  G ((state=S0 & (!s) & next(state=S0)) |
   (state=S0 & (s) & next(state=S2)) |
   (state=S1 & (p & !s) & next(state=S0)) |
   (state=S1 & (!p & !s) & next(state=S1)) |
@@ -851,7 +870,7 @@ pattern pattern41(t, p, s) {
   (state=S3 & ((!t & !p) | (t & !p & s)) & next(state=S3)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S2);
+  GF (state=S0 | state=S2);
 }
 
 pattern pattern42(r, t, p, s) {
@@ -861,7 +880,7 @@ pattern pattern42(r, t, p, s) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!r & !s) & next(state=S0)) |
+  G ((state=S0 & (!r & !s) & next(state=S0)) |
   (state=S0 & (r) & next(state=S2)) |
   (state=S0 & (!r & s) & next(state=S3)) |
   (state=S1 & (!r & t & p & !s) & next(state=S0)) |
@@ -887,7 +906,7 @@ pattern pattern42(r, t, p, s) {
   (state=S5 & (!p) & next(state=S5)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S3 | state=S4);
+  GF (state=S0 | state=S1 | state=S2 | state=S3 | state=S4);
 }
 
 pattern pattern43(q, t, p, s) {
@@ -897,7 +916,7 @@ pattern pattern43(q, t, p, s) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!q) & next(state=S0)) |
+  G ((state=S0 & (!q) & next(state=S0)) |
   (state=S0 & (q & !s) & next(state=S1)) |
   (state=S0 & (q & s) & next(state=S3)) |
   (state=S1 & (!s) & next(state=S1)) |
@@ -916,7 +935,7 @@ pattern pattern43(q, t, p, s) {
   (state=S4 & ((!t & !p) | (t & !p & s)) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3);
+  GF (state=S0 | state=S1 | state=S3);
 }
 
 pattern pattern44(r, t, p, s, q) {
@@ -926,7 +945,7 @@ pattern pattern44(r, t, p, s, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
   (state=S0 & (!r & !s & q) & next(state=S2)) |
   (state=S0 & (!r & s & q) & next(state=S4)) |
   (state=S1 & (r & p) & next(state=S0)) |
@@ -970,7 +989,7 @@ pattern pattern44(r, t, p, s, q) {
   (state=S7 & ((!p & !q) | (r & !p & q)) & next(state=S7)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S4 | state=S5);
+  GF (state=S0 | state=S1 | state=S2 | state=S4 | state=S5);
 }
 
 pattern pattern45(q, r, t, p, s) {
@@ -980,7 +999,7 @@ pattern pattern45(q, r, t, p, s) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (q & r)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (q & r)) & next(state=S0)) |
   (state=S0 & (q & !r & !s) & next(state=S1)) |
   (state=S0 & (q & !r & s) & next(state=S3)) |
   (state=S1 & (r) & next(state=S0)) |
@@ -1012,7 +1031,7 @@ pattern pattern45(q, r, t, p, s) {
   (state=S5 & ((!r & !t & !p) | (!r & t & !p & s)) & next(state=S5)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3);
+  GF (state=S0 | state=S1 | state=S3);
 }
 
 pattern pattern46(p, s, t) {
@@ -1022,7 +1041,7 @@ pattern pattern46(p, s, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!p) & next(state=S0)) |
+  G ((state=S0 & (!p) & next(state=S0)) |
   (state=S0 & (p & !s) & next(state=S1)) |
   (state=S0 & (p & s) & next(state=S4)) |
   (state=S1 & (!s) & next(state=S1)) |
@@ -1043,7 +1062,7 @@ pattern pattern46(p, s, t) {
   (state=S4 & ((!p & !t) | (p & s & !t)) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S3);
+  GF (state=S0 | state=S3);
 }
 
 pattern pattern47(r, p, s, t) {
@@ -1053,7 +1072,7 @@ pattern pattern47(r, p, s, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!r & !p) & next(state=S0)) |
+  G ((state=S0 & (!r & !p) & next(state=S0)) |
   (state=S0 & (r) & next(state=S1)) |
   (state=S0 & (!r & p & !s) & next(state=S2)) |
   (state=S0 & (!r & p & s) & next(state=S3)) |
@@ -1069,7 +1088,7 @@ pattern pattern47(r, p, s, t) {
   (state=S4 & TRUE & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S3);
+  GF (state=S0 | state=S1 | state=S2 | state=S3);
 }
 
 pattern pattern48(q, p, s, t) {
@@ -1079,7 +1098,7 @@ pattern pattern48(q, p, s, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!q) & next(state=S0)) |
+  G ((state=S0 & (!q) & next(state=S0)) |
   (state=S0 & (q & !p) & next(state=S1)) |
   (state=S0 & (q & p & !s) & next(state=S2)) |
   (state=S0 & (q & p & s) & next(state=S3)) |
@@ -1096,7 +1115,7 @@ pattern pattern48(q, p, s, t) {
   (state=S4 & ((!p & !t) | (p & s & !t)) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3);
+  GF (state=S0 | state=S1 | state=S3);
 }
 
 pattern pattern49(r, p, s, t, q) {
@@ -1106,7 +1125,7 @@ pattern pattern49(r, p, s, t, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
   (state=S0 & (!r & p & s & q) & next(state=S1)) |
   (state=S0 & (!r & p & !s & q) & next(state=S2)) |
   (state=S0 & (!r & !p & q) & next(state=S4)) |
@@ -1125,7 +1144,7 @@ pattern pattern49(r, p, s, t, q) {
   (state=S4 & (!r & !p) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S2 | state=S4);
+  GF (state=S0 | state=S1 | state=S2 | state=S4);
 }
 
 pattern pattern51(p, s, z, t) {
@@ -1135,7 +1154,7 @@ pattern pattern51(p, s, z, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!p) & next(state=S0)) |
+  G ((state=S0 & (!p) & next(state=S0)) |
   (state=S0 & ((p & !s) | (p & s & z)) & next(state=S2)) |
   (state=S0 & (p & s & !z) & next(state=S3)) |
   (state=S1 & (!p & t) & next(state=S0)) |
@@ -1159,7 +1178,7 @@ pattern pattern51(p, s, z, t) {
   (state=S5 & ((!s) | (s & z)) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S5);
+  GF (state=S0 | state=S1 | state=S5);
 }
 
 pattern pattern52(r, p, s, z, t) {
@@ -1169,7 +1188,7 @@ pattern pattern52(r, p, s, z, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!r & !p) & next(state=S0)) |
+  G ((state=S0 & (!r & !p) & next(state=S0)) |
   (state=S0 & (r) & next(state=S1)) |
   (state=S0 & ((!r & p & !s) | (!r & p & s & z)) & next(state=S3)) |
   (state=S0 & (!r & p & s & !z) & next(state=S4)) |
@@ -1185,7 +1204,7 @@ pattern pattern52(r, p, s, z, t) {
   (state=S4 & ((!r & !p & !z & !t) | (!r & p & s & !z)) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3 | state=S4);
+  GF (state=S0 | state=S1 | state=S3 | state=S4);
 }
 
 pattern pattern53(q, p, s, z, t) {
@@ -1195,7 +1214,7 @@ pattern pattern53(q, p, s, z, t) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & (!q) & next(state=S0)) |
+  G ((state=S0 & (!q) & next(state=S0)) |
   (state=S0 & (q & !p) & next(state=S1)) |
   (state=S0 & (q & p & s & !z) & next(state=S2)) |
   (state=S0 & ((q & p & !s) | (q & p & s & z)) & next(state=S4)) |
@@ -1212,7 +1231,7 @@ pattern pattern53(q, p, s, z, t) {
   (state=S4 & TRUE & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3);
+  GF (state=S0 | state=S1 | state=S3);
 }
 
 pattern pattern54(r, p, s, z, t, q) {
@@ -1222,7 +1241,7 @@ pattern pattern54(r, p, s, z, t, q) {
   state=S0;
 
   -- safety this and next state
-  alw ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
+  G ((state=S0 & ((!q) | (r & q)) & next(state=S0)) |
   (state=S0 & ((!r & p & !s & q) | (!r & p & s & z & q)) & next(state=S1)) |
   (state=S0 & (!r & !p & q) & next(state=S3)) |
   (state=S0 & (!r & p & s & !z & q) & next(state=S4)) |
@@ -1241,6 +1260,6 @@ pattern pattern54(r, p, s, z, t, q) {
   (state=S4 & ((!r & !p & !z & !t) | (!r & p & s & !z)) & next(state=S4)));
 
   -- equivalence of satisfaction
-  alwEv (state=S0 | state=S1 | state=S3 | state=S4);
+  GF (state=S0 | state=S1 | state=S3 | state=S4);
 }
 

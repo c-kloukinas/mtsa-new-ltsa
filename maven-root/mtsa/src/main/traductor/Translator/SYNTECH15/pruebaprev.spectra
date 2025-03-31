@@ -1,0 +1,12 @@
+spec Pruebaprev
+
+env boolean dockRequest;
+sys boolean ready;
+sys boolean docking;
+
+asm alw next(dockRequest) -> ONCE(ready); // ready becomes true once dockRequest occurs
+
+// ready stays true after dockRequest occurs and should stay true afterward
+gar alw dockRequest -> next(ready);
+
+

@@ -31,7 +31,7 @@ import tau.smlab.syntech.spectragameinput.SpectraTranslationException;
  */
 public class SpectraToMTSATtranslator {
 
-	private static List<String> playerNames = Arrays.asList("sys","aux","env");
+	private static List<String> playerNames = Arrays.asList("sys","env", "aux");
 	private static int safetyAssumptions = 0;
 	private static int justiceAssumptions = 0;
 	private static int safetyGuarantees = 0;
@@ -40,25 +40,26 @@ public class SpectraToMTSATtranslator {
 	private static String folder = "SYNTECH15";
 	
 	public static void main(String[] args) throws ErrorsInSpectraException, SpectraTranslationException {
-
 	    String currentPath = new File("").getAbsolutePath();
 		File benchmark = new File(currentPath.concat("/"+folder));
 		List<String> namesList = new ArrayList<String>(Arrays.asList(benchmark.list()));
-		
 		for (String auxName : namesList) {
-			if (auxName.equals("unrealizable") || auxName.equals(".DS_Store")) {
-				
+			if (auxName.equals(".DS_Store")){continue;}
+			if (auxName.equals("unrealizable")) {
 				File benchmarkUnrealizable = new File(currentPath.concat("/"+folder+"/unrealizable"));
 				namesList.remove(auxName);
 				namesList.addAll(Arrays.asList(benchmarkUnrealizable.list()).stream().map(s -> "unrealizable/"+s).collect(Collectors.toList()));
 				break;
-				
 			}
 		}
 		
 		for (String name : namesList) {
-			if(name.equals("unrealizable") || name.equals("DwyerPatterns.spectra")|| name.equals("spectra-logs") ) {continue;}
-			
+			if(	name.equals("unrealizable") || 
+				name.equals("DwyerPatterns.spectra")|| 
+				name.equals("spectra-logs")  || 
+				name.equals("non_translatable") || 
+				name.equals(".DS_Store")) {continue;}
+			//if(!name.equals("pruebaprev.spectra")){continue;} //just for testing purposes; HumanoidLTL_460_Humanoid
 			name = name.substring(0, name.length() - 8);//remove .spectra
 			
 			//for debugging
@@ -73,8 +74,7 @@ public class SpectraToMTSATtranslator {
 			
 			//we need to use gi.setEnv() but first we must test. 
 			getPlayerReadyForTranslation(gi.getEnv());
-			getPlayerReadyForTranslation(gi.getSys());
-			
+			getPlayerReadyForTranslation(gi.getSys());			
 			
 			System.out.println("\nTranslating " +name+ " to Spectra Kernel.");
 			// important step to reduce language features to the Spectra Kernel
@@ -84,7 +84,6 @@ public class SpectraToMTSATtranslator {
 		}
 	}
 
-	
 	private static void getPlayerReadyForTranslation(Player p) {
 		Player newPlayer = p;
 
@@ -107,13 +106,14 @@ public class SpectraToMTSATtranslator {
 			        
 			        TypeDef nuevoTipo = v.getType();
 			        nuevoTipo.setDimensions(nuevasDims);
-			        
-			        nuevasVariables.add(new Variable(v.getName() + "" + i, nuevoTipo ,v.isDomainVar()));
+			        Variable var = new Variable(v.getName() + "" + i, nuevoTipo ,v.isDomainVar());
+			        nuevasVariables.add(var);
 				}
 			}
 		}
 		
 		newPlayer.setVars(nuevasVariables);
+			
 	}
 
 	private static void translateToFSP(String name, GameInput gi) {
@@ -136,11 +136,12 @@ public class SpectraToMTSATtranslator {
 		try {			
 			Map<String, List<MyVar>> playersMyVars = new HashMap<String, List<MyVar>>(Map.of(
 					"sys",new ArrayList<MyVar>(),
-					"aux",new ArrayList<MyVar>(),
-					"env",new ArrayList<MyVar>()));			
+					"env",new ArrayList<MyVar>(),
+					"aux",new ArrayList<MyVar>()));			
 			List<String> sysActions = getActions(gi.getSys().getVars(), playersMyVars.get("sys"));
-			List<String> auxActions = getActions(gi.getAux().getVars(), playersMyVars.get("aux"));
 			List<String> envActions = getActions(gi.getEnv().getVars(), playersMyVars.get("env"));
+			List<String> auxActions = getActions(gi.getAux().getVars(), playersMyVars.get("aux"));
+			//getAuxiliarActions(gi.getAux().getVars(),playersMyVars.get("sys"), playersMyVars.get("env"), sysActions, envActions);
 			sysActions.add("tick");
 			envActions.add("tock");
 			List<String> controllableActions = new ArrayList<String>(sysActions);
@@ -151,8 +152,6 @@ public class SpectraToMTSATtranslator {
 			printActions(out, controllableActions, "ControlledActions");
 			printActions(out, envActions, "UncontrolledActions");
 			out.println("set AllActions = {ControlledActions, UncontrolledActions}\n");
-			
-			
 			
 			printVars(out, playersMyVars);
 			
@@ -199,8 +198,10 @@ public class SpectraToMTSATtranslator {
 				+ "       liveness = {"+getLivenessGar(false)+"}  //user liveeness guarantees\n"
 				+ "       controllable = {ControlledActions}\n"
 				+ "}\n\n"
+				+ "compositional || CompositionalController = (Env)~{Goal}. \n");
+				/*
 				+ "controller ||Control = (Env)~{Goal}.\n"
-				+ "checkCompatibility ||CheckControl = (Env)~{Goal}.\n"
+				+ "checkCompatibility ||CheckControsl = (Env)~{Goal}.\n"
 				+ "\n"
 				+ "||System = (Control || Env).\n"
 				+ "\n"
@@ -208,6 +209,7 @@ public class SpectraToMTSATtranslator {
 				+ "assert ASM =   ("+getLivenessAsm(true)+")\n"
 				+ "assert GNT = ("+getLivenessGar(true)+")\n"
 				+ "progress Time  = {tick}");
+				*/
 	}
 	
 	private static String getLivenessGar(boolean isForAssert) {
@@ -313,12 +315,8 @@ public class SpectraToMTSATtranslator {
 		for (String pName : playerNames) {
 			
 			Player p = gi.getPlayer(pName);
-			String typeOfProp = "ltl_property";
-			String clock = "TICK";
-			if (pName == "env") {
-				typeOfProp = "constraint";
-				clock = "TOCK";
-			}
+			String typeOfProp = pName.equals("env") ? "constraint" : "ltl_property";
+			String clock = pName.equals("env") ? "TOCK" : "TICK";
 			for (Constraint cons : p.getConstraints()) {
 				if (cons.isInitial()) {
 					MyConstraint myCons = new MyConstraint(cons, clock, initialConstraints);
@@ -341,10 +339,10 @@ public class SpectraToMTSATtranslator {
 	
 	private static String getController(PrintWriter out, Map<String, List<MyVar>> playersMyVars) {
 		List<String> sysAndAuxActionsNames = Stream.concat(
-				playersMyVars.get("sys").stream().map( act -> act.getName()), 
+				playersMyVars.get("sys").stream().map( act -> act.getName()),
 				playersMyVars.get("aux").stream().map( act -> act.getName())
 				).toList();
-		
+
 		int size = sysAndAuxActionsNames.size();
 		int max = sysAndAuxActionsNames.stream().map(String::length).max(Integer::compareTo).get();
 		StringBuilder sb = new StringBuilder(size * (max*2 + 256) + 256); //128 es el largo +- de los arrays fuera del ciclo.
@@ -401,6 +399,25 @@ public class SpectraToMTSATtranslator {
 			playersMyVars.add(new MyVar(var.getName(), current, var.getType()));
 		}
 		return answer;
+	}
+	
+	private static void getAuxiliarActions(List<Variable> vars, List<MyVar> controller, List<MyVar> enviroment, List<String> sysActions, List<String> envActions){
+		for (Variable var : vars) {
+			List<String> current = var.getTranslatableActions();
+			String accion = current.getFirst();
+		    String regex = "prev";
+		    Pattern pattern = Pattern.compile(regex);		        
+		    Matcher matcher = pattern.matcher(accion);
+		    if (matcher.find()) {
+				enviroment.add(new MyVar(var.getName(), current, var.getType()));
+				envActions.addAll(current);
+
+		    } else {
+		        controller.add(new MyVar(var.getName(), current, var.getType()));
+				sysActions.add(accion);
+				sysActions.addAll(current);
+		        }	
+		}
 	}
 	
 	private static void printActions(PrintWriter out, List<String> actions, String name) {

@@ -61,23 +61,24 @@ import tau.smlab.syntech.gameinputtrans.TranslationException;
 public class PastLTLTranslator implements Translator {
 
 	private static int runningNumber = 0;
-	private Player auxPlayer;
 	private Map<Integer, VariableReference> pasLTLSpecsHashMap;
 	private List<Constraint> auxPastConstraints;
+	private List<Constraint> envPastConstraints;
 	private Map<VariableReference, List<Constraint>> varRefToConstraints;
 	@Override
 	public void translate(GameInput input) {
 
-		auxPlayer = input.getAux();
+		 
 		pasLTLSpecsHashMap = new HashMap<>();
 		auxPastConstraints = new ArrayList<Constraint>();
+		envPastConstraints = new ArrayList<Constraint>();
 		varRefToConstraints = new HashMap<>();
 
 		// sys constraints
 		for (Constraint c : input.getSys().getConstraints()) {
 			if (c.getSpec().isPastLTLSpec()) {
 				try {
-					c.setSpec(replacePastOperators(c.getSpec(), c.getTraceId()));
+					c.setSpec(replacePastOperators(c.getSpec(), c.getTraceId(), input));
 				} catch (CloneNotSupportedException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -93,7 +94,7 @@ public class PastLTLTranslator implements Translator {
 					currSpec = exC.getSpec(i);
 					if (currSpec.isPastLTLSpec()) {
 						try {
-							exC.replaceSpec(i, replacePastOperators(currSpec, exC.getTraceId()));
+							exC.replaceSpec(i, replacePastOperators(currSpec, exC.getTraceId(), input));
 						} catch (CloneNotSupportedException e) {
 							// TODO Auto-generated catch block
 							e.printStackTrace();
@@ -107,7 +108,7 @@ public class PastLTLTranslator implements Translator {
 		for (Constraint c : input.getEnv().getConstraints()) {
 			if (c.getSpec().isPastLTLSpec()) {
 				try {
-					c.setSpec(replacePastOperators(c.getSpec(), c.getTraceId()));
+					c.setSpec(replacePastOperators(c.getSpec(), c.getTraceId(), input));
 				} catch (CloneNotSupportedException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -119,7 +120,7 @@ public class PastLTLTranslator implements Translator {
 		for (Constraint c : input.getAux().getConstraints()) {
 			if (c.getSpec().isPastLTLSpec()) {
 				try {
-					c.setSpec(replacePastOperators(c.getSpec(), c.getTraceId()));
+					c.setSpec(replacePastOperators(c.getSpec(), c.getTraceId(), input));
 				} catch (CloneNotSupportedException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -131,7 +132,7 @@ public class PastLTLTranslator implements Translator {
 		for (WeightDefinition w : input.getWeightDefs()) {
 			if (w.getDefinition().getSpec().isPastLTLSpec()) {
 				try {
-					w.getDefinition().setSpec(replacePastOperators(w.getDefinition().getSpec(), w.getDefinition().getTraceId()));
+					w.getDefinition().setSpec(replacePastOperators(w.getDefinition().getSpec(), w.getDefinition().getTraceId(), input));
 				} catch (CloneNotSupportedException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -140,9 +141,10 @@ public class PastLTLTranslator implements Translator {
 		}
 
 		input.getAux().getConstraints().addAll(auxPastConstraints);
+		input.getEnv().getConstraints().addAll(envPastConstraints);
 	}
 
-	private Spec replacePastOperators(Spec spec, int traceId) throws CloneNotSupportedException {
+	private Spec replacePastOperators(Spec spec, int traceId, GameInput input) throws CloneNotSupportedException {
 
 		if (spec instanceof SpecExp) {
 			int specHash = -1;
@@ -156,40 +158,69 @@ public class PastLTLTranslator implements Translator {
 			}
 
 			for (int i = 0; i < se.getChildren().length; i++) {
-				se.getChildren()[i] = replacePastOperators(se.getChildren()[i], traceId);
+				se.getChildren()[i] = replacePastOperators(se.getChildren()[i], traceId, input);
 			}
 			if (se.getOperator().isPastLTLOp()) {        
 				// prepare common variables
-				Variable aux = addFreshAuxVariable(se.getOperator(), traceId);
-				Spec p_aux = new SpecExp(Operator.PRIME, new VariableReference(aux));
+				Variable aux;
+				Spec p_aux;
 				Spec safetySpec;
+				VariableReference variableReference;
 				switch (se.getOperator()) {
 				case PREV:
+					aux = addFreshEnvVariable(se.getOperator(), traceId, input);
+					p_aux = new SpecExp(Operator.PRIME, new VariableReference(aux));
 					// negation of aux var
 					Spec iniSpec = new SpecExp(Operator.NOT, new VariableReference(aux));
-					auxPastConstraints.add(new Constraint(Kind.INI, iniSpec, null, traceId));
+					Constraint tmp1 = new Constraint(Kind.INI, iniSpec, null, traceId);
+					envPastConstraints.add(tmp1);
 
 					// update of aux var
 					safetySpec = new SpecExp(Operator.IFF, p_aux, se.getChildren()[0]);
-					auxPastConstraints.add(new Constraint(Kind.SAFETY, safetySpec, null, traceId));
+					Constraint tmp2 = new Constraint(Kind.SAFETY, safetySpec, null, traceId);
+					envPastConstraints.add(tmp2);
+					
+					variableReference = new VariableReference(aux);
+					pasLTLSpecsHashMap.put(specHash, variableReference);
+					varRefToConstraints.put(variableReference, new ArrayList<>(envPastConstraints.subList
+							(envPastConstraints.size()-2, envPastConstraints.size())));
+					
 					break;
 				case ONCE:
+					aux = addFreshAuxVariable(se.getOperator(), traceId, input);
+					p_aux = new SpecExp(Operator.PRIME, new VariableReference(aux));
 					iniSpec = new SpecExp(Operator.IFF, new VariableReference(aux), se.getChildren()[0]);
 					auxPastConstraints.add(new Constraint(Kind.INI, iniSpec, null, traceId));
 
 					Spec auxOrPChild = new SpecExp(Operator.OR, new VariableReference(aux), new SpecExp(Operator.PRIME, se.getChildren()[0].clone()));
 					safetySpec = new SpecExp(Operator.IFF, p_aux, auxOrPChild);
 					auxPastConstraints.add(new Constraint(Kind.SAFETY, safetySpec, null, traceId));
+					
+					variableReference = new VariableReference(aux);
+					pasLTLSpecsHashMap.put(specHash, variableReference);
+					varRefToConstraints.put(variableReference, new ArrayList<>(auxPastConstraints.subList
+							(auxPastConstraints.size()-2, auxPastConstraints.size())));
+					
 					break;
 				case HISTORICALLY:
+					aux = addFreshAuxVariable(se.getOperator(), traceId, input);
+					p_aux = new SpecExp(Operator.PRIME, new VariableReference(aux));
 					iniSpec = new SpecExp(Operator.IFF, new VariableReference(aux), se.getChildren()[0]);
 					auxPastConstraints.add(new Constraint(Kind.INI, iniSpec, null, traceId));
 
 					Spec auxAndPChild = new SpecExp(Operator.OR, new VariableReference(aux), new SpecExp(Operator.PRIME, se.getChildren()[0].clone()));
 					safetySpec = new SpecExp(Operator.IFF, p_aux, auxAndPChild);
 					auxPastConstraints.add(new Constraint(Kind.SAFETY, safetySpec, null, traceId));
+					
+					variableReference = new VariableReference(aux);
+					pasLTLSpecsHashMap.put(specHash, variableReference);
+					varRefToConstraints.put(variableReference, new ArrayList<>(auxPastConstraints.subList
+							(auxPastConstraints.size()-2, auxPastConstraints.size())));
+					
 					break;          
 				case SINCE:
+					aux = addFreshAuxVariable(se.getOperator(), traceId, input);
+					p_aux = new SpecExp(Operator.PRIME, new VariableReference(aux));
 					// aux initially set by second child
 					iniSpec = new SpecExp(Operator.IFF, new VariableReference(aux), se.getChildren()[1]);
 					auxPastConstraints.add(new Constraint(Kind.INI, iniSpec, null, traceId));
@@ -200,8 +231,16 @@ public class PastLTLTranslator implements Translator {
 					Spec child2_Or_Child1AndAux = new SpecExp(Operator.OR,primedChild2, child1AndAux);
 					safetySpec = new SpecExp(Operator.IFF, p_aux, child2_Or_Child1AndAux);
 					auxPastConstraints.add(new Constraint(Kind.SAFETY, safetySpec, null, traceId));
+					
+					variableReference = new VariableReference(aux);
+					pasLTLSpecsHashMap.put(specHash, variableReference);
+					varRefToConstraints.put(variableReference, new ArrayList<>(auxPastConstraints.subList
+							(auxPastConstraints.size()-2, auxPastConstraints.size())));
+					
 					break;
 				case TRIGGERED:
+					aux = addFreshAuxVariable(se.getOperator(), traceId, input);
+					p_aux = new SpecExp(Operator.PRIME, new VariableReference(aux));
 					Spec child1OrChild2 = new SpecExp(Operator.OR, se.getChildren()[0], se.getChildren()[1]);
 					iniSpec = new SpecExp(Operator.IFF, new VariableReference(aux), child1OrChild2);
 					auxPastConstraints.add(new Constraint(Kind.INI, iniSpec, null, traceId));
@@ -212,21 +251,23 @@ public class PastLTLTranslator implements Translator {
 					child2_Or_Child1AndAux = new SpecExp(Operator.OR,primedChild2, child1AndAux);
 					safetySpec = new SpecExp(Operator.IFF, p_aux, child2_Or_Child1AndAux);
 					auxPastConstraints.add(new Constraint(Kind.SAFETY, safetySpec, null, traceId));
+					
+					variableReference = new VariableReference(aux);
+					pasLTLSpecsHashMap.put(specHash, variableReference);
+					varRefToConstraints.put(variableReference, new ArrayList<>(auxPastConstraints.subList
+							(auxPastConstraints.size()-2, auxPastConstraints.size())));
+					
 					break;
 
 				default:
 					throw new TranslationException("Unsupported PastLTL operator " + se.getOperator(), traceId);
 				}
-				VariableReference variableReference = new VariableReference(aux);
-				pasLTLSpecsHashMap.put(specHash, variableReference);
-				varRefToConstraints.put(variableReference, new ArrayList<>(auxPastConstraints.subList
-						(auxPastConstraints.size()-2, auxPastConstraints.size())));
 				return variableReference;
 			}
 		}
-
 		return spec;
 	}
+
 
 	private int getHashCode(Spec spec, int traceId) {
 		if (spec instanceof VariableReference)
@@ -251,15 +292,22 @@ public class PastLTLTranslator implements Translator {
 			hashCode *= 31;
 			hashCode += getHashCode(child, traceId);
 		}
-
+ 
 		return hashCode;
 	}
 
-	private Variable addFreshAuxVariable(Operator operator, int traceId) {
+	private Variable addFreshAuxVariable(Operator operator, int traceId, GameInput input) {
 		String varName = operator.toString() + "_" + traceId + "_" + runningNumber++;
-		Variable aux = new Variable(varName, new TypeDef());
-		auxPlayer.addVar(aux);
-		return aux;
+		Variable pastVar = new Variable(varName, new TypeDef());
+		input.getAux().addVar(pastVar);
+		return pastVar;
+	}
+	
+	private Variable addFreshEnvVariable(Operator operator, int traceId, GameInput input) {
+		String varName = operator.toString() + "_" + traceId + "_" + runningNumber++;
+		Variable pastVar = new Variable(varName, new TypeDef());
+		input.getEnv().addVar(pastVar);
+		return pastVar;
 	}
 
 	public List<Constraint> getConstraintsOfVarRef(VariableReference varRef) {

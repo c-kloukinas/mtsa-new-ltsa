@@ -1,0 +1,81 @@
+//colorsorttest automatically_translated 
+
+set ControlledActions = {spec_haltbuttonvalidpressed, not_spec_haltbuttonvalidpressed, tick, prev_2709_229, not_prev_2709_229}
+set UncontrolledActions = {haltbutton.press, haltbutton.release, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set Spec_haltButtonValidPressed_Actions = {spec_haltbuttonvalidpressed, not_spec_haltbuttonvalidpressed}
+fluent SPEC_HALTBUTTONVALIDPRESSED = <spec_haltbuttonvalidpressed, Spec_haltButtonValidPressed_Actions\{spec_haltbuttonvalidpressed}>
+
+set HaltButton_Actions = {haltbutton.press, haltbutton.release}
+fluent HALTBUTTON_PRESS = <haltbutton.press, HaltButton_Actions\{haltbutton.press}>
+fluent HALTBUTTON_RELEASE = <haltbutton.release, HaltButton_Actions\{haltbutton.release}>
+
+set PREV_2709_229_Actions = {prev_2709_229, not_prev_2709_229}
+fluent PREV_2709_229 = <prev_2709_229, PREV_2709_229_Actions\{prev_2709_229}>
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
+
+Turns = Controller[2],
+Controller[2] = (PREV_2709_229_Actions -> Controller[1] | tick -> Controller[2]),
+Controller[1] = (Spec_haltButtonValidPressed_Actions -> Controller[0] | tick -> Controller[2]),
+Controller[0] = (tick -> Controller[2]).
+
+||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).
+
+fluent TICK = <tick, {AllActions}\{tick}>
+
+//assumption, env eventually gives control to sys
+fluent TOCK = <tock, tick>
+assert A_clock = (TOCK)
+
+//==================LTL Properties=============================
+
+//property divided into 1 subproperties.
+ltl_property Initial_0 = (!TICK W (TICK && !PREV_2709_229))
+minimal || Initial_0_min =  Initial_0.
+//=======Starting values=======
+||Initial_Values = ( Initial_0_min).
+
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G0 = [](TICK -> ((HALTBUTTON_PRESS && PREV_2709_229) <-> SPEC_HALTBUTTONVALIDPRESSED))
+minimal ||G0_min = G0.
+
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G1 = [](TICK -> (X(!TICK W (TICK && !PREV_2709_229)) || HALTBUTTON_RELEASE))
+minimal ||G1_min = G1.
+ltl_property G2 = [](TICK -> (!HALTBUTTON_RELEASE || X(!TICK W (TICK && PREV_2709_229))))
+minimal ||G2_min = (G1_min || G2).
+
+fluent True = <tick, tock>
+assert G_l0 = (True || !True)
+
+
+||Domain_independent = (Full_Clock).
+||Env = (Domain_independent || Initial_Values ||
+		G0_min || G1_min || G2_min). //safety assumptions and guarantees
+
+controllerSpec Goal = {
+       assumption = {A_clock}  //user liveness assumptions + A_clock
+       liveness = {G_l0}  //user liveeness guarantees
+       controllable = {ControlledActions}
+}
+
+controller ||Control = (Env)~{Goal}.
+checkCompatibility ||CheckControl = (Env)~{Goal}.
+
+||System = (Control || Env).
+
+assert Check = ((A_clock) -> ([]<>G_l0))
+assert ASM =   (A_clock)
+assert GNT = ([]<>G_l0)
+progress Time  = {tick}

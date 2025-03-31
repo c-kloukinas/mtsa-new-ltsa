@@ -1,0 +1,16 @@
+module ColorSort
+		env {PRESS, RELEASE} haltButton;
+		sys boolean spec_haltButtonValidPressed ;
+
+
+guarantee
+	G (haltButton = PRESS & PREV(haltButton = RELEASE) <-> spec_haltButtonValidPressed = true);
+
+
+
+pattern respondsTo(trigger, response) {
+  var boolean responded;
+  responded;
+  G (next(responded) iff (response or responded and !trigger));
+  GF (responded);
+}

@@ -1,0 +1,89 @@
+//SimpleVehicle_VehicleSpec_212 automatically_translated 
+
+set ControlledActions = {drivemotor.fwd, drivemotor.stop, drivemotor.bwd, drivemotor.straight, drivemotor.hard_left, drivemotor.light_left, drivemotor.light_right, drivemotor.hard_right, steeringmotor.fwd, steeringmotor.stop, steeringmotor.bwd, steeringmotor.straight, steeringmotor.hard_left, steeringmotor.light_left, steeringmotor.light_right, steeringmotor.hard_right, velocity0, velocity1, velocity2, velocity3, velocity4, velocity5, mode.searching, mode.scanning, mode.parking, mode.parked, mode.exit, tick, sys_constraint_81_prespondstos_state.s0, sys_constraint_81_prespondstos_state.s1, sys_constraint_89_prespondstos_state.s0, sys_constraint_89_prespondstos_state.s1, env_constraint_134_prespondstos_state.s0, env_constraint_134_prespondstos_state.s1, env_constraint_135_prespondstos_state.s0, env_constraint_135_prespondstos_state.s1, env_constraint_136_prespondstos_state.s0, env_constraint_136_prespondstos_state.s1, env_constraint_137_prespondstos_state.s0, env_constraint_137_prespondstos_state.s1, env_constraint_138_prespondstos_state.s0, env_constraint_138_prespondstos_state.s1, env_constraint_139_prespondstos_state.s0, env_constraint_139_prespondstos_state.s1, env_constraint_144_prespondstos_state.s0, env_constraint_144_prespondstos_state.s1, env_constraint_145_prespondstos_state.s0, env_constraint_145_prespondstos_state.s1, env_constraint_146_prespondstos_state.s0, env_constraint_146_prespondstos_state.s1, env_constraint_152_prespondstos_state.s0, env_constraint_152_prespondstos_state.s1, env_constraint_153_prespondstos_state.s0, env_constraint_153_prespondstos_state.s1, env_constraint_154_prespondstos_state.s0, env_constraint_154_prespondstos_state.s1, prev_90_8, not_prev_90_8, prev_91_9, not_prev_91_9, prev_106_10, not_prev_106_10, prev_108_11, not_prev_108_11, prev_117_12, not_prev_117_12}
+set UncontrolledActions = {frontsense0, frontsense1, frontsense2, frontsense3, frontsense4, frontsense5, sidesense0, sidesense1, sidesense2, sidesense3, sidesense4, sidesense5, status.parallel, status.reverse, status.none, sidestatus.min_parallel, sidestatus.min_reverse, sidestatus.none, color.black, color.green, color.blue, align, not_align, done, not_done, button, not_button, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set FrontSense_Actions = {frontsense0, frontsense1, frontsense2, frontsense3, frontsense4, frontsense5}
+fluent FRONTSENSE0 = <frontsense0, FrontSense_Actions\{frontsense0}>
+fluent FRONTSENSE1 = <frontsense1, FrontSense_Actions\{frontsense1}>
+fluent FRONTSENSE2 = <frontsense2, FrontSense_Actions\{frontsense2}>
+fluent FRONTSENSE3 = <frontsense3, FrontSense_Actions\{frontsense3}>
+fluent FRONTSENSE4 = <frontsense4, FrontSense_Actions\{frontsense4}>
+fluent FRONTSENSE5 = <frontsense5, FrontSense_Actions\{frontsense5}>
+
+set SideSense_Actions = {sidesense0, sidesense1, sidesense2, sidesense3, sidesense4, sidesense5}
+fluent SIDESENSE0 = <sidesense0, SideSense_Actions\{sidesense0}>
+fluent SIDESENSE1 = <sidesense1, SideSense_Actions\{sidesense1}>
+fluent SIDESENSE2 = <sidesense2, SideSense_Actions\{sidesense2}>
+fluent SIDESENSE3 = <sidesense3, SideSense_Actions\{sidesense3}>
+fluent SIDESENSE4 = <sidesense4, SideSense_Actions\{sidesense4}>
+fluent SIDESENSE5 = <sidesense5, SideSense_Actions\{sidesense5}>
+
+set Status_Actions = {status.parallel, status.reverse, status.none}
+fluent STATUS_PARALLEL = <status.parallel, Status_Actions\{status.parallel}>
+fluent STATUS_REVERSE = <status.reverse, Status_Actions\{status.reverse}>
+fluent STATUS_NONE = <status.none, Status_Actions\{status.none}>
+
+set SideStatus_Actions = {sidestatus.min_parallel, sidestatus.min_reverse, sidestatus.none}
+fluent SIDESTATUS_MIN_PARALLEL = <sidestatus.min_parallel, SideStatus_Actions\{sidestatus.min_parallel}>
+fluent SIDESTATUS_MIN_REVERSE = <sidestatus.min_reverse, SideStatus_Actions\{sidestatus.min_reverse}>
+fluent SIDESTATUS_NONE = <sidestatus.none, SideStatus_Actions\{sidestatus.none}>
+
+set Color_Actions = {color.black, color.green, color.blue}
+fluent COLOR_BLACK = <color.black, Color_Actions\{color.black}>
+fluent COLOR_GREEN = <color.green, Color_Actions\{color.green}>
+fluent COLOR_BLUE = <color.blue, Color_Actions\{color.blue}>
+
+set Align_Actions = {align, not_align}
+fluent ALIGN = <align, Align_Actions\{align}>
+
+set Done_Actions = {done, not_done}
+fluent DONE = <done, Done_Actions\{done}>
+
+set Button_Actions = {button, not_button}
+fluent BUTTON = <button, Button_Actions\{button}>
+
+set DriveMotor_Actions = {drivemotor.fwd, drivemotor.stop, drivemotor.bwd, drivemotor.straight, drivemotor.hard_left, drivemotor.light_left, drivemotor.light_right, drivemotor.hard_right}
+fluent DRIVEMOTOR_FWD = <drivemotor.fwd, DriveMotor_Actions\{drivemotor.fwd}>
+fluent DRIVEMOTOR_STOP = <drivemotor.stop, DriveMotor_Actions\{drivemotor.stop}>
+fluent DRIVEMOTOR_BWD = <drivemotor.bwd, DriveMotor_Actions\{drivemotor.bwd}>
+fluent DRIVEMOTOR_STRAIGHT = <drivemotor.straight, DriveMotor_Actions\{drivemotor.straight}>
+fluent DRIVEMOTOR_HARD_LEFT = <drivemotor.hard_left, DriveMotor_Actions\{drivemotor.hard_left}>
+fluent DRIVEMOTOR_LIGHT_LEFT = <drivemotor.light_left, DriveMotor_Actions\{drivemotor.light_left}>
+fluent DRIVEMOTOR_LIGHT_RIGHT = <drivemotor.light_right, DriveMotor_Actions\{drivemotor.light_right}>
+fluent DRIVEMOTOR_HARD_RIGHT = <drivemotor.hard_right, DriveMotor_Actions\{drivemotor.hard_right}>
+
+set SteeringMotor_Actions = {steeringmotor.fwd, steeringmotor.stop, steeringmotor.bwd, steeringmotor.straight, steeringmotor.hard_left, steeringmotor.light_left, steeringmotor.light_right, steeringmotor.hard_right}
+fluent STEERINGMOTOR_FWD = <steeringmotor.fwd, SteeringMotor_Actions\{steeringmotor.fwd}>
+fluent STEERINGMOTOR_STOP = <steeringmotor.stop, SteeringMotor_Actions\{steeringmotor.stop}>
+fluent STEERINGMOTOR_BWD = <steeringmotor.bwd, SteeringMotor_Actions\{steeringmotor.bwd}>
+fluent STEERINGMOTOR_STRAIGHT = <steeringmotor.straight, SteeringMotor_Actions\{steeringmotor.straight}>
+fluent STEERINGMOTOR_HARD_LEFT = <steeringmotor.hard_left, SteeringMotor_Actions\{steeringmotor.hard_left}>
+fluent STEERINGMOTOR_LIGHT_LEFT = <steeringmotor.light_left, SteeringMotor_Actions\{steeringmotor.light_left}>
+fluent STEERINGMOTOR_LIGHT_RIGHT = <steeringmotor.light_right, SteeringMotor_Actions\{steeringmotor.light_right}>
+fluent STEERINGMOTOR_HARD_RIGHT = <steeringmotor.hard_right, SteeringMotor_Actions\{steeringmotor.hard_right}>
+
+set Velocity_Actions = {velocity0, velocity1, velocity2, velocity3, velocity4, velocity5}
+fluent VELOCITY0 = <velocity0, Velocity_Actions\{velocity0}>
+fluent VELOCITY1 = <velocity1, Velocity_Actions\{velocity1}>
+fluent VELOCITY2 = <velocity2, Velocity_Actions\{velocity2}>
+fluent VELOCITY3 = <velocity3, Velocity_Actions\{velocity3}>
+fluent VELOCITY4 = <velocity4, Velocity_Actions\{velocity4}>
+fluent VELOCITY5 = <velocity5, Velocity_Actions\{velocity5}>
+
+set Mode_Actions = {mode.searching, mode.scanning, mode.parking, mode.parked, mode.exit}
+fluent MODE_SEARCHING = <mode.searching, Mode_Actions\{mode.searching}>
+fluent MODE_SCANNING = <mode.scanning, Mode_Actions\{mode.scanning}>
+fluent MODE_PARKING = <mode.parking, Mode_Actions\{mode.parking}>
+fluent MODE_PARKED = <mode.parked, Mode_Actions\{mode.parked}>
+fluent MODE_EXIT = <mode.exit, Mode_Actions\{mode.exit}>
+
+set SYS_CONSTRAINT_81_pRespondsToS_state_Actions = {sys_constraint_81_prespondstos_state.s0, sys_constraint_81_prespondstos_state.s1}
+fluent SYS_CONSTRAINT_81_PRESPONDSTOS_STATE_S0 = <sys_constraint_81_prespondstos_state.s0, SYS_CONSTRAINT_81_pRespondsToS_state_Actions\{sys_constraint_81_prespondstos_state.s0}>
+fluent SYS_CONSTRAINT_81_PRESPONDSTOS_STATE_S1 = <sys_constraint_81_prespondstos_state.s1, SYS_CONSTRAINT_81_pRespondsToS_state_Actions\{sys_constraint_81_prespondstos_state.s1}>
+
+set SYS_CONSTRAINT_89_pRespondsToS_state_Actions = {sys_constraint_89_prespondstos_state.s0, sys_constraint_89_prespondstos_state.s1}
+fluent SYS_CONSTRAINT_89_PRESPONDSTOS_STATE_S0 = <sys_constraint_89_prespondstos_state.s0, SYS_CONSTRAINT_89_pRespondsToS_state_Actions\{sys_constraint_89_prespondstos_state.s0}>
+fluent SYS_CONSTRAINT_89_PRESPONDSTOS_STATE_S

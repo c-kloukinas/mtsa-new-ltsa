@@ -1,0 +1,120 @@
+//Elevator_cmp_EqualFloorsNoGF_321 automatically_translated 
+
+set ControlledActions = {liftm_c.up, liftm_c.stop, liftm_c.down, doorsm_c.close, doorsm_c.stop, doorsm_c.open, sound_c, not_sound_c, counttime_c, not_counttime_c, tick, env_constraint_237_prespondstos_state.s0, env_constraint_237_prespondstos_state.s1, env_constraint_245_prespondstos_state.s0, env_constraint_245_prespondstos_state.s1, env_constraint_250_prespondstos_state.s0, env_constraint_250_prespondstos_state.s1, env_constraint_251_prespondstos_state.s0, env_constraint_251_prespondstos_state.s1, env_constraint_256_prespondstos_state.s0, env_constraint_256_prespondstos_state.s1, mememergency, not_mememergency, memcall3, not_memcall3, returnto0, not_returnto0, sabbathmode, not_sabbathmode, doorswerefullyopened, not_doorswerefullyopened, memcall2, not_memcall2, memcall1, not_memcall1, memcall0, not_memcall0, prev_226_14, not_prev_226_14, prev_254_15, not_prev_254_15, prev_255_16, not_prev_255_16}
+set UncontrolledActions = {calls0_c, not_calls0_c, calls1_c, not_calls1_c, calls2_c, not_calls2_c, calls3_c, not_calls3_c, emergency_c, not_emergency_c, sabbath_c, not_sabbath_c, secondsstate_c0, secondsstate_c1, secondsstate_c2, secondsstate_c3, secondsstate_c4, floor_c0, floor_c1, floor_c2, floor_c3, floor_c4, floor_c5, floor_c6, doors_c0, doors_c1, doors_c2, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set Calls0_c_Actions = {calls0_c, not_calls0_c}
+fluent CALLS0_C = <calls0_c, Calls0_c_Actions\{calls0_c}>
+
+set Calls1_c_Actions = {calls1_c, not_calls1_c}
+fluent CALLS1_C = <calls1_c, Calls1_c_Actions\{calls1_c}>
+
+set Calls2_c_Actions = {calls2_c, not_calls2_c}
+fluent CALLS2_C = <calls2_c, Calls2_c_Actions\{calls2_c}>
+
+set Calls3_c_Actions = {calls3_c, not_calls3_c}
+fluent CALLS3_C = <calls3_c, Calls3_c_Actions\{calls3_c}>
+
+set Emergency_c_Actions = {emergency_c, not_emergency_c}
+fluent EMERGENCY_C = <emergency_c, Emergency_c_Actions\{emergency_c}>
+
+set Sabbath_c_Actions = {sabbath_c, not_sabbath_c}
+fluent SABBATH_C = <sabbath_c, Sabbath_c_Actions\{sabbath_c}>
+
+set SecondsState_c_Actions = {secondsstate_c0, secondsstate_c1, secondsstate_c2, secondsstate_c3, secondsstate_c4}
+fluent SECONDSSTATE_C0 = <secondsstate_c0, SecondsState_c_Actions\{secondsstate_c0}>
+fluent SECONDSSTATE_C1 = <secondsstate_c1, SecondsState_c_Actions\{secondsstate_c1}>
+fluent SECONDSSTATE_C2 = <secondsstate_c2, SecondsState_c_Actions\{secondsstate_c2}>
+fluent SECONDSSTATE_C3 = <secondsstate_c3, SecondsState_c_Actions\{secondsstate_c3}>
+fluent SECONDSSTATE_C4 = <secondsstate_c4, SecondsState_c_Actions\{secondsstate_c4}>
+
+set Floor_c_Actions = {floor_c0, floor_c1, floor_c2, floor_c3, floor_c4, floor_c5, floor_c6}
+fluent FLOOR_C0 = <floor_c0, Floor_c_Actions\{floor_c0}>
+fluent FLOOR_C1 = <floor_c1, Floor_c_Actions\{floor_c1}>
+fluent FLOOR_C2 = <floor_c2, Floor_c_Actions\{floor_c2}>
+fluent FLOOR_C3 = <floor_c3, Floor_c_Actions\{floor_c3}>
+fluent FLOOR_C4 = <floor_c4, Floor_c_Actions\{floor_c4}>
+fluent FLOOR_C5 = <floor_c5, Floor_c_Actions\{floor_c5}>
+fluent FLOOR_C6 = <floor_c6, Floor_c_Actions\{floor_c6}>
+
+set Doors_c_Actions = {doors_c0, doors_c1, doors_c2}
+fluent DOORS_C0 = <doors_c0, Doors_c_Actions\{doors_c0}>
+fluent DOORS_C1 = <doors_c1, Doors_c_Actions\{doors_c1}>
+fluent DOORS_C2 = <doors_c2, Doors_c_Actions\{doors_c2}>
+
+set LiftM_c_Actions = {liftm_c.up, liftm_c.stop, liftm_c.down}
+fluent LIFTM_C_UP = <liftm_c.up, LiftM_c_Actions\{liftm_c.up}>
+fluent LIFTM_C_STOP = <liftm_c.stop, LiftM_c_Actions\{liftm_c.stop}>
+fluent LIFTM_C_DOWN = <liftm_c.down, LiftM_c_Actions\{liftm_c.down}>
+
+set DoorsM_c_Actions = {doorsm_c.close, doorsm_c.stop, doorsm_c.open}
+fluent DOORSM_C_CLOSE = <doorsm_c.close, DoorsM_c_Actions\{doorsm_c.close}>
+fluent DOORSM_C_STOP = <doorsm_c.stop, DoorsM_c_Actions\{doorsm_c.stop}>
+fluent DOORSM_C_OPEN = <doorsm_c.open, DoorsM_c_Actions\{doorsm_c.open}>
+
+set Sound_c_Actions = {sound_c, not_sound_c}
+fluent SOUND_C = <sound_c, Sound_c_Actions\{sound_c}>
+
+set CountTime_c_Actions = {counttime_c, not_counttime_c}
+fluent COUNTTIME_C = <counttime_c, CountTime_c_Actions\{counttime_c}>
+
+set ENV_CONSTRAINT_237_pRespondsToS_state_Actions = {env_constraint_237_prespondstos_state.s0, env_constraint_237_prespondstos_state.s1}
+fluent ENV_CONSTRAINT_237_PRESPONDSTOS_STATE_S0 = <env_constraint_237_prespondstos_state.s0, ENV_CONSTRAINT_237_pRespondsToS_state_Actions\{env_constraint_237_prespondstos_state.s0}>
+fluent ENV_CONSTRAINT_237_PRESPONDSTOS_STATE_S1 = <env_constraint_237_prespondstos_state.s1, ENV_CONSTRAINT_237_pRespondsToS_state_Actions\{env_constraint_237_prespondstos_state.s1}>
+
+set ENV_CONSTRAINT_245_pRespondsToS_state_Actions = {env_constraint_245_prespondstos_state.s0, env_constraint_245_prespondstos_state.s1}
+fluent ENV_CONSTRAINT_245_PRESPONDSTOS_STATE_S0 = <env_constraint_245_prespondstos_state.s0, ENV_CONSTRAINT_245_pRespondsToS_state_Actions\{env_constraint_245_prespondstos_state.s0}>
+fluent ENV_CONSTRAINT_245_PRESPONDSTOS_STATE_S1 = <env_constraint_245_prespondstos_state.s1, ENV_CONSTRAINT_245_pRespondsToS_state_Actions\{env_constraint_245_prespondstos_state.s1}>
+
+set ENV_CONSTRAINT_250_pRespondsToS_state_Actions = {env_constraint_250_prespondstos_state.s0, env_constraint_250_prespondstos_state.s1}
+fluent ENV_CONSTRAINT_250_PRESPONDSTOS_STATE_S0 = <env_constraint_250_prespondstos_state.s0, ENV_CONSTRAINT_250_pRespondsToS_state_Actions\{env_constraint_250_prespondstos_state.s0}>
+fluent ENV_CONSTRAINT_250_PRESPONDSTOS_STATE_S1 = <env_constraint_250_prespondstos_state.s1, ENV_CONSTRAINT_250_pRespondsToS_state_Actions\{env_constraint_250_prespondstos_state.s1}>
+
+set ENV_CONSTRAINT_251_pRespondsToS_state_Actions = {env_constraint_251_prespondstos_state.s0, env_constraint_251_prespondstos_state.s1}
+fluent ENV_CONSTRAINT_251_PRESPONDSTOS_STATE_S0 = <env_constraint_251_prespondstos_state.s0, ENV_CONSTRAINT_251_pRespondsToS_state_Actions\{env_constraint_251_prespondstos_state.s0}>
+fluent ENV_CONSTRAINT_251_PRESPONDSTOS_STATE_S1 = <env_constraint_251_prespondstos_state.s1, ENV_CONSTRAINT_251_pRespondsToS_state_Actions\{env_constraint_251_prespondstos_state.s1}>
+
+set ENV_CONSTRAINT_256_pRespondsToS_state_Actions = {env_constraint_256_prespondstos_state.s0, env_constraint_256_prespondstos_state.s1}
+fluent ENV_CONSTRAINT_256_PRESPONDSTOS_STATE_S0 = <env_constraint_256_prespondstos_state.s0, ENV_CONSTRAINT_256_pRespondsToS_state_Actions\{env_constraint_256_prespondstos_state.s0}>
+fluent ENV_CONSTRAINT_256_PRESPONDSTOS_STATE_S1 = <env_constraint_256_prespondstos_state.s1, ENV_CONSTRAINT_256_pRespondsToS_state_Actions\{env_constraint_256_prespondstos_state.s1}>
+
+set MemEmergency_Actions = {mememergency, not_mememergency}
+fluent MEMEMERGENCY = <mememergency, MemEmergency_Actions\{mememergency}>
+
+set MemCall3_Actions = {memcall3, not_memcall3}
+fluent MEMCALL3 = <memcall3, MemCall3_Actions\{memcall3}>
+
+set ReturnTo0_Actions = {returnto0, not_returnto0}
+fluent RETURNTO0 = <returnto0, ReturnTo0_Actions\{returnto0}>
+
+set SabbathMode_Actions = {sabbathmode, not_sabbathmode}
+fluent SABBATHMODE = <sabbathmode, SabbathMode_Actions\{sabbathmode}>
+
+set DoorsWereFullyOpened_Actions = {doorswerefullyopened, not_doorswerefullyopened}
+fluent DOORSWEREFULLYOPENED = <doorswerefullyopened, DoorsWereFullyOpened_Actions\{doorswerefullyopened}>
+
+set MemCall2_Actions = {memcall2, not_memcall2}
+fluent MEMCALL2 = <memcall2, MemCall2_Actions\{memcall2}>
+
+set MemCall1_Actions = {memcall1, not_memcall1}
+fluent MEMCALL1 = <memcall1, MemCall1_Actions\{memcall1}>
+
+set MemCall0_Actions = {memcall0, not_memcall0}
+fluent MEMCALL0 = <memcall0, MemCall0_Actions\{memcall0}>
+
+set PREV_226_14_Actions = {prev_226_14, not_prev_226_14}
+fluent PREV_226_14 = <prev_226_14, PREV_226_14_Actions\{prev_226_14}>
+
+set PREV_254_15_Actions = {prev_254_15, not_prev_254_15}
+fluent PREV_254_15 = <prev_254_15, PREV_254_15_Actions\{prev_254_15}>
+
+set PREV_255_16_Actions = {prev_255_16, not_prev_255_16}
+fluent PREV_255_16 = <prev_255_16, PREV_255_16_Actions\{prev_255_16}>
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> 

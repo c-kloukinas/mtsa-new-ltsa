@@ -1,13 +1,9 @@
 //unrealizable/HumanoidLTL_531_Humanoid_unrealizable automatically_translated 
 
-set ControlledActions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd, rightmotor.fwd, rightmotor.bwd, rightmotor.stop, rightmotor.turn_fwd, rightmotor.turn_bwd, rightmotor.calib_turn, rightmotor.calib_fwd, headmotor.fwd, headmotor.bwd, headmotor.stop, movemode.fwd, movemode.bwd, movemode.turn_left_1, movemode.turn_left_2, state.q0, state.q1, state.q2, state.q3, tick, env_constraint[224].respondsto.responded, not_env_constraint[224].respondsto.responded, prev_219_10, not_prev_219_10}
-set UncontrolledActions = {obstacle.clear, obstacle.blocked, tock}
+set ControlledActions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd, rightmotor.fwd, rightmotor.bwd, rightmotor.stop, rightmotor.turn_fwd, rightmotor.turn_bwd, rightmotor.calib_turn, rightmotor.calib_fwd, headmotor.fwd, headmotor.bwd, headmotor.stop, movemode.fwd, movemode.bwd, movemode.turn_left_1, movemode.turn_left_2, state.q0, state.q1, state.q2, state.q3, tick, env_constraint_2995_respondsto_responded, not_env_constraint_2995_respondsto_responded}
+set UncontrolledActions = {obstacle.clear, obstacle.blocked, prev_2990_241, not_prev_2990_241, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
-
-set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
-fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
-fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
 
 set LeftMotor_Actions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd}
 fluent LEFTMOTOR_FWD = <leftmotor.fwd, LeftMotor_Actions\{leftmotor.fwd}>
@@ -44,11 +40,15 @@ fluent STATE_Q1 = <state.q1, State_Actions\{state.q1}>
 fluent STATE_Q2 = <state.q2, State_Actions\{state.q2}>
 fluent STATE_Q3 = <state.q3, State_Actions\{state.q3}>
 
-set ENV_CONSTRAINT_224_respondsTo_responded_Actions = {env_constraint[224].respondsto.responded, not_env_constraint[224].respondsto.responded}
-fluent ENV_CONSTRAINT_224_RESPONDSTO_RESPONDED = <env_constraint[224].respondsto.responded, ENV_CONSTRAINT_224_respondsTo_responded_Actions\{env_constraint[224].respondsto.responded}>
+set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
+fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
 
-set PREV_219_10_Actions = {prev_219_10, not_prev_219_10}
-fluent PREV_219_10 = <prev_219_10, PREV_219_10_Actions\{prev_219_10}>
+set PREV_2990_241_Actions = {prev_2990_241, not_prev_2990_241}
+fluent PREV_2990_241 = <prev_2990_241, PREV_2990_241_Actions\{prev_2990_241}>
+
+set ENV_CONSTRAINT_2995_respondsTo_responded_Actions = {env_constraint_2995_respondsto_responded, not_env_constraint_2995_respondsto_responded}
+fluent ENV_CONSTRAINT_2995_RESPONDSTO_RESPONDED = <env_constraint_2995_respondsto_responded, ENV_CONSTRAINT_2995_respondsTo_responded_Actions\{env_constraint_2995_respondsto_responded}>
 
 
 // move from synchronous play to asynchronous representation
@@ -56,124 +56,149 @@ Clock = Env_turn,
 Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
 Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
 
-Turns(N=1) = Controller[N],
-Controller[i:1..N] = ({ControlledActions}\{tick} -> Controller[i-1] | tick -> Controller[N]),
-Controller[0] = (tick -> Controller[N]).
+Turns = Controller[6],
+Controller[6] = (ENV_CONSTRAINT_2995_respondsTo_responded_Actions -> Controller[5] | tick -> Controller[6]),
+Controller[5] = (State_Actions -> Controller[4] | tick -> Controller[6]),
+Controller[4] = (MoveMode_Actions -> Controller[3] | tick -> Controller[6]),
+Controller[3] = (HeadMotor_Actions -> Controller[2] | tick -> Controller[6]),
+Controller[2] = (RightMotor_Actions -> Controller[1] | tick -> Controller[6]),
+Controller[1] = (LeftMotor_Actions -> Controller[0] | tick -> Controller[6]),
+Controller[0] = (tick -> Controller[6]).
 
-||Full_Clock = (Clock || Turns(#ControlledActions)).//|| UTurns(#UncontrolledActions+2)).
+||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).
 
-//fluent Tick = <tick, AllActions\{tick}>
+fluent TICK = <tick, {AllActions}\{tick}>
 
 //assumption, env eventually gives control to sys
-fluent Tock = <tock, tick>
-assert A_clock = (Tock)
+fluent TOCK = <tock, tick>
+assert A_clock = (TOCK)
 
 //==================LTL Properties=============================
 
 //property divided into 1 subproperties.
-ltl_property Initial_0 = (!tick W (tick && ENV_CONSTRAINT_224_RESPONDSTO_RESPONDED))
+constraint Initial_0 = (!TOCK W (TOCK && !PREV_2990_241))
 minimal || Initial_0_min =  Initial_0.
 //property divided into 1 subproperties.
-ltl_property Initial_1 = (!tick W (tick && !PREV_219_10))
+ltl_property Initial_1 = (!TICK W (TICK && ENV_CONSTRAINT_2995_RESPONDSTO_RESPONDED))
 minimal || Initial_1_min =  Initial_1.
 //=======Starting values=======
 ||Initial_Values = ( Initial_0_min ||  Initial_1_min).
 
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G0 = [](tick -> (((!STATE_Q0 || !MOVEMODE_FWD) || X(!tick W (tick && !MOVEMODE_BWD))) || X(!tick W (tick && STATE_Q1))))
+ltl_property G0 = [](TICK -> (((!STATE_Q0 || !MOVEMODE_FWD) || X(!TICK W (TICK && !MOVEMODE_BWD))) || X(!TICK W (TICK && STATE_Q1))))
 minimal ||G0_min = G0.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G1 = [](tick -> (((!STATE_Q1 || !MOVEMODE_BWD) || X(!tick W (tick && !MOVEMODE_FWD))) || X(!tick W (tick && STATE_Q2))))
+ltl_property G1 = [](TICK -> (((!STATE_Q1 || !MOVEMODE_BWD) || X(!TICK W (TICK && !MOVEMODE_FWD))) || X(!TICK W (TICK && STATE_Q2))))
 minimal ||G1_min = G1.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G2 = [](tick -> (((!STATE_Q2 || !MOVEMODE_FWD) || X(!tick W (tick && !MOVEMODE_BWD))) || X(!tick W (tick && STATE_Q3))))
+ltl_property G2 = [](TICK -> (((!STATE_Q2 || !MOVEMODE_FWD) || X(!TICK W (TICK && !MOVEMODE_BWD))) || X(!TICK W (TICK && STATE_Q3))))
 minimal ||G2_min = G2.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G3 = [](tick -> ((!STATE_Q1 || X(!tick W (tick && !MOVEMODE_BWD))) || X(!tick W (tick && STATE_Q1))))
+ltl_property G3 = [](TICK -> ((!STATE_Q1 || X(!TICK W (TICK && !MOVEMODE_BWD))) || X(!TICK W (TICK && STATE_Q1))))
 minimal ||G3_min = G3.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G4 = [](tick -> ((!STATE_Q2 || X(!tick W (tick && !MOVEMODE_FWD))) || X(!tick W (tick && STATE_Q2))))
+ltl_property G4 = [](TICK -> ((!STATE_Q2 || X(!TICK W (TICK && !MOVEMODE_FWD))) || X(!TICK W (TICK && STATE_Q2))))
 minimal ||G4_min = G4.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G5 = [](tick -> !STATE_Q3)
+ltl_property G5 = [](TICK -> !STATE_Q3)
 minimal ||G5_min = G5.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G6 = [](tick -> ((!MOVEMODE_FWD || !OBSTACLE_BLOCKED) || X(!tick W (tick && !MOVEMODE_FWD))))
+ltl_property G6 = [](TICK -> ((!MOVEMODE_FWD || !OBSTACLE_BLOCKED) || X(!TICK W (TICK && !MOVEMODE_FWD))))
 minimal ||G6_min = G6.
 
+//property name:null
 //property divided into 2 subproperties.
-ltl_property G7 = [](tick -> (((!MOVEMODE_FWD || X(!tick W (tick && !MOVEMODE_BWD))) && (!MOVEMODE_BWD || X(!tick W (tick && !MOVEMODE_FWD)))) || ((LEFTMOTOR_FWD && RIGHTMOTOR_BWD) || (LEFTMOTOR_BWD && RIGHTMOTOR_FWD))))
+ltl_property G7 = [](TICK -> (((!MOVEMODE_FWD || X(!TICK W (TICK && !MOVEMODE_BWD))) && (!MOVEMODE_BWD || X(!TICK W (TICK && !MOVEMODE_FWD)))) || ((LEFTMOTOR_FWD && RIGHTMOTOR_BWD) || (LEFTMOTOR_BWD && RIGHTMOTOR_FWD))))
 minimal ||G7_min = G7.
-ltl_property G8 = [](tick -> (((!LEFTMOTOR_FWD || !RIGHTMOTOR_BWD) && (!LEFTMOTOR_BWD || !RIGHTMOTOR_FWD)) || ((MOVEMODE_FWD && X(!tick W (tick && MOVEMODE_BWD))) || (MOVEMODE_BWD && X(!tick W (tick && MOVEMODE_FWD))))))
+ltl_property G8 = [](TICK -> (((!LEFTMOTOR_FWD || !RIGHTMOTOR_BWD) && (!LEFTMOTOR_BWD || !RIGHTMOTOR_FWD)) || ((MOVEMODE_FWD && X(!TICK W (TICK && MOVEMODE_BWD))) || (MOVEMODE_BWD && X(!TICK W (TICK && MOVEMODE_FWD))))))
 minimal ||G8_min = G8.
 
+//property name:null
 //property divided into 1 subproperties.
-assert G_l0 = (tick && MOVEMODE_FWD)
+assert G_l0 = (TICK && MOVEMODE_FWD)
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G9 = [](tick -> (!MOVEMODE_TURN_LEFT_2 || X(!tick W (tick && !MOVEMODE_BWD))))
+ltl_property G9 = [](TICK -> (!MOVEMODE_TURN_LEFT_2 || X(!TICK W (TICK && !MOVEMODE_BWD))))
 minimal ||G9_min = G9.
 
+//property name:null
 //property divided into 2 subproperties.
-ltl_property G10 = [](tick -> ((!MOVEMODE_FWD || X(!tick W (tick && !MOVEMODE_TURN_LEFT_1))) || (LEFTMOTOR_CALIB_TURN && RIGHTMOTOR_CALIB_TURN)))
+ltl_property G10 = [](TICK -> ((!MOVEMODE_FWD || X(!TICK W (TICK && !MOVEMODE_TURN_LEFT_1))) || (LEFTMOTOR_CALIB_TURN && RIGHTMOTOR_CALIB_TURN)))
 minimal ||G10_min = G10.
-ltl_property G11 = [](tick -> ((!LEFTMOTOR_CALIB_TURN || !RIGHTMOTOR_CALIB_TURN) || (MOVEMODE_FWD && X(!tick W (tick && MOVEMODE_TURN_LEFT_1)))))
+ltl_property G11 = [](TICK -> ((!LEFTMOTOR_CALIB_TURN || !RIGHTMOTOR_CALIB_TURN) || (MOVEMODE_FWD && X(!TICK W (TICK && MOVEMODE_TURN_LEFT_1)))))
 minimal ||G11_min = G11.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G12 = [](tick -> ((MOVEMODE_FWD && PREV_219_10) <-> (LEFTMOTOR_CALIB_FWD && RIGHTMOTOR_CALIB_FWD)))
+ltl_property G12 = [](TICK -> ((MOVEMODE_FWD && PREV_2990_241) <-> (LEFTMOTOR_CALIB_FWD && RIGHTMOTOR_CALIB_FWD)))
 minimal ||G12_min = G12.
 
+//property name:null
 //property divided into 2 subproperties.
-ltl_property G13 = [](tick -> (!MOVEMODE_TURN_LEFT_1 || X(!tick W (tick && MOVEMODE_TURN_LEFT_2))))
+ltl_property G13 = [](TICK -> (!MOVEMODE_TURN_LEFT_1 || X(!TICK W (TICK && MOVEMODE_TURN_LEFT_2))))
 minimal ||G13_min = G13.
-ltl_property G14 = [](tick -> (X(!tick W (tick && !MOVEMODE_TURN_LEFT_2)) || MOVEMODE_TURN_LEFT_1))
+ltl_property G14 = [](TICK -> (X(!TICK W (TICK && !MOVEMODE_TURN_LEFT_2)) || MOVEMODE_TURN_LEFT_1))
 minimal ||G14_min = G14.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G15 = [](tick -> (MOVEMODE_TURN_LEFT_1 -> (LEFTMOTOR_FWD && RIGHTMOTOR_TURN_FWD)))
+ltl_property G15 = [](TICK -> (MOVEMODE_TURN_LEFT_1 -> (LEFTMOTOR_FWD && RIGHTMOTOR_TURN_FWD)))
 minimal ||G15_min = G15.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G16 = [](tick -> (MOVEMODE_TURN_LEFT_2 -> (LEFTMOTOR_BWD && RIGHTMOTOR_TURN_BWD)))
+ltl_property G16 = [](TICK -> (MOVEMODE_TURN_LEFT_2 -> (LEFTMOTOR_BWD && RIGHTMOTOR_TURN_BWD)))
 minimal ||G16_min = G16.
 
+//property name:null
 //property divided into 1 subproperties.
-ltl_property G17 = [](tick -> (!(MOVEMODE_TURN_LEFT_1 || MOVEMODE_TURN_LEFT_2) -> !(((LEFTMOTOR_TURN_BWD || RIGHTMOTOR_TURN_BWD) || LEFTMOTOR_TURN_FWD) || RIGHTMOTOR_TURN_FWD)))
+ltl_property G17 = [](TICK -> (!(MOVEMODE_TURN_LEFT_1 || MOVEMODE_TURN_LEFT_2) -> !(((LEFTMOTOR_TURN_BWD || RIGHTMOTOR_TURN_BWD) || LEFTMOTOR_TURN_FWD) || RIGHTMOTOR_TURN_FWD)))
 minimal ||G17_min = G17.
 
 
+//property name:null
 //property divided into 2 subproperties.
-ltl_property G18 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_224_RESPONDSTO_RESPONDED)) || (OBSTACLE_CLEAR || (ENV_CONSTRAINT_224_RESPONDSTO_RESPONDED && ((!MOVEMODE_BWD && !MOVEMODE_TURN_LEFT_1) && !MOVEMODE_TURN_LEFT_2)))))
+ltl_property G18 = [](TICK -> (X(!TICK W (TICK && !ENV_CONSTRAINT_2995_RESPONDSTO_RESPONDED)) || (OBSTACLE_CLEAR || (ENV_CONSTRAINT_2995_RESPONDSTO_RESPONDED && ((!MOVEMODE_BWD && !MOVEMODE_TURN_LEFT_1) && !MOVEMODE_TURN_LEFT_2)))))
 minimal ||G18_min = G18.
-ltl_property G19 = [](tick -> ((!OBSTACLE_CLEAR && (!ENV_CONSTRAINT_224_RESPONDSTO_RESPONDED || ((MOVEMODE_BWD || MOVEMODE_TURN_LEFT_1) || MOVEMODE_TURN_LEFT_2))) || X(!tick W (tick && ENV_CONSTRAINT_224_RESPONDSTO_RESPONDED))))
+ltl_property G19 = [](TICK -> ((!OBSTACLE_CLEAR && (!ENV_CONSTRAINT_2995_RESPONDSTO_RESPONDED || ((MOVEMODE_BWD || MOVEMODE_TURN_LEFT_1) || MOVEMODE_TURN_LEFT_2))) || X(!TICK W (TICK && ENV_CONSTRAINT_2995_RESPONDSTO_RESPONDED))))
 minimal ||G19_min = G19.
 
+//property name:null
+//property divided into 1 subproperties.
+assert A_l0 = (TOCK && OBSTACLE_CLEAR)
 
+//property name:null
+//property divided into 1 subproperties.
+assert A_l1 = (TOCK && ENV_CONSTRAINT_2995_RESPONDSTO_RESPONDED)
+
+
+//property name:null
 //property divided into 2 subproperties.
-ltl_property G20 = [](tick -> (X(!tick W (tick && !PREV_219_10)) || MOVEMODE_TURN_LEFT_2))
-minimal ||G20_min = G20.
-ltl_property G21 = [](tick -> (!MOVEMODE_TURN_LEFT_2 || X(!tick W (tick && PREV_219_10))))
-minimal ||G21_min = G21.
-
-//property divided into 1 subproperties.
-assert A_l0 = (tock && OBSTACLE_CLEAR)
-
-//property divided into 1 subproperties.
-assert A_l1 = (tock && ENV_CONSTRAINT_224_RESPONDSTO_RESPONDED)
+constraint A0 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_2990_241)) || MOVEMODE_TURN_LEFT_2))
+minimal ||A0_min = A0.
+constraint A1 = [](TOCK -> (!MOVEMODE_TURN_LEFT_2 || X(!TOCK W (TOCK && PREV_2990_241))))
+minimal ||A1_min = A1.
 
 
 
 ||Domain_independent = (Full_Clock).
 ||Env = (Domain_independent || Initial_Values ||
-		G0_min || G1_min || G2_min || G3_min || G4_min || G5_min || G6_min || G7_min || G8_min || G9_min || G10_min || G11_min || G12_min || G13_min || G14_min || G15_min || G16_min || G17_min || G18_min || G19_min || G20_min || G21_min). //safety assumptions and guarantees
+		A0_min || A1_min || G0_min || G1_min || G2_min || G3_min || G4_min || G5_min || G6_min || G7_min || G8_min || G9_min || G10_min || G11_min || G12_min || G13_min || G14_min || G15_min || G16_min || G17_min || G18_min || G19_min). //safety assumptions and guarantees
 
 controllerSpec Goal = {
        assumption = {A_l0, A_l1, A_clock}  //user liveness assumptions + A_clock
@@ -181,12 +206,5 @@ controllerSpec Goal = {
        controllable = {ControlledActions}
 }
 
-heuristic ||Control = (Env)~{Goal}.
-checkCompatibility ||CheckControl = (Env)~{Goal}.
+compositional || CompositionalController = (Env)~{Goal}. 
 
-||System = (Control || Env).
-
-assert Check = (([]<>A_l0 && []<>A_l1 && A_clock) -> ([]<>G_l0))
-assert ASM =   ([]<>A_l0 && []<>A_l1 && A_clock)
-assert GNT = ([]<>G_l0)
-progress Time  = {tick}

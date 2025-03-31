@@ -1,0 +1,536 @@
+//PcarLTL_860_PCar_fixed automatically_translated 
+
+set ControlledActions = {throttle.fwd, throttle.bwd, throttle.stop, throttle.blocking_bwd, throttle.blocking_fwd, throttle.exit_fwd, steer.right, steer.left, steer.center, steer.easy_right, steer.easy_left, parkcommand.start, parkcommand.stop, parkcommand.check, spec_policy.seeking, spec_policy.measuring, spec_policy.parking_0, spec_policy.parking_1, spec_policy.parking_2, spec_policy.parked, spec_policy.exit_0, spec_policy.exit_1, tick, env_constraint_2122_respondsto_responded, not_env_constraint_2122_respondsto_responded}
+set UncontrolledActions = {obstacle.clear, obstacle.blocked, sidesense.close, sidesense.centered, sidesense.far, sidesense.close_parking, sidesense.parallel_parking, sidesense.perpendicular, parkresult.na, parkresult.parallel, colorsense.black, colorsense.green, colorsense.red, command.auto, command.manual, command.fwd, command.bwd, command.fwd_right, command.fwd_left, command.bwd_left, command.bwd_right, command.right, command.left, command.center, reset.free, reset.pressed, prev_2096_160, not_prev_2096_160, prev_2097_161, not_prev_2097_161, prev_2099_162, not_prev_2099_162, prev_2100_163, not_prev_2100_163, prev_2101_164, not_prev_2101_164, prev_2104_165, not_prev_2104_165, prev_2105_166, not_prev_2105_166, prev_2106_167, not_prev_2106_167, prev_2111_168, not_prev_2111_168, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set Throttle_Actions = {throttle.fwd, throttle.bwd, throttle.stop, throttle.blocking_bwd, throttle.blocking_fwd, throttle.exit_fwd}
+fluent THROTTLE_FWD = <throttle.fwd, Throttle_Actions\{throttle.fwd}>
+fluent THROTTLE_BWD = <throttle.bwd, Throttle_Actions\{throttle.bwd}>
+fluent THROTTLE_STOP = <throttle.stop, Throttle_Actions\{throttle.stop}>
+fluent THROTTLE_BLOCKING_BWD = <throttle.blocking_bwd, Throttle_Actions\{throttle.blocking_bwd}>
+fluent THROTTLE_BLOCKING_FWD = <throttle.blocking_fwd, Throttle_Actions\{throttle.blocking_fwd}>
+fluent THROTTLE_EXIT_FWD = <throttle.exit_fwd, Throttle_Actions\{throttle.exit_fwd}>
+
+set Steer_Actions = {steer.right, steer.left, steer.center, steer.easy_right, steer.easy_left}
+fluent STEER_RIGHT = <steer.right, Steer_Actions\{steer.right}>
+fluent STEER_LEFT = <steer.left, Steer_Actions\{steer.left}>
+fluent STEER_CENTER = <steer.center, Steer_Actions\{steer.center}>
+fluent STEER_EASY_RIGHT = <steer.easy_right, Steer_Actions\{steer.easy_right}>
+fluent STEER_EASY_LEFT = <steer.easy_left, Steer_Actions\{steer.easy_left}>
+
+set ParkCommand_Actions = {parkcommand.start, parkcommand.stop, parkcommand.check}
+fluent PARKCOMMAND_START = <parkcommand.start, ParkCommand_Actions\{parkcommand.start}>
+fluent PARKCOMMAND_STOP = <parkcommand.stop, ParkCommand_Actions\{parkcommand.stop}>
+fluent PARKCOMMAND_CHECK = <parkcommand.check, ParkCommand_Actions\{parkcommand.check}>
+
+set Spec_policy_Actions = {spec_policy.seeking, spec_policy.measuring, spec_policy.parking_0, spec_policy.parking_1, spec_policy.parking_2, spec_policy.parked, spec_policy.exit_0, spec_policy.exit_1}
+fluent SPEC_POLICY_SEEKING = <spec_policy.seeking, Spec_policy_Actions\{spec_policy.seeking}>
+fluent SPEC_POLICY_MEASURING = <spec_policy.measuring, Spec_policy_Actions\{spec_policy.measuring}>
+fluent SPEC_POLICY_PARKING_0 = <spec_policy.parking_0, Spec_policy_Actions\{spec_policy.parking_0}>
+fluent SPEC_POLICY_PARKING_1 = <spec_policy.parking_1, Spec_policy_Actions\{spec_policy.parking_1}>
+fluent SPEC_POLICY_PARKING_2 = <spec_policy.parking_2, Spec_policy_Actions\{spec_policy.parking_2}>
+fluent SPEC_POLICY_PARKED = <spec_policy.parked, Spec_policy_Actions\{spec_policy.parked}>
+fluent SPEC_POLICY_EXIT_0 = <spec_policy.exit_0, Spec_policy_Actions\{spec_policy.exit_0}>
+fluent SPEC_POLICY_EXIT_1 = <spec_policy.exit_1, Spec_policy_Actions\{spec_policy.exit_1}>
+
+set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
+fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
+
+set SideSense_Actions = {sidesense.close, sidesense.centered, sidesense.far, sidesense.close_parking, sidesense.parallel_parking, sidesense.perpendicular}
+fluent SIDESENSE_CLOSE = <sidesense.close, SideSense_Actions\{sidesense.close}>
+fluent SIDESENSE_CENTERED = <sidesense.centered, SideSense_Actions\{sidesense.centered}>
+fluent SIDESENSE_FAR = <sidesense.far, SideSense_Actions\{sidesense.far}>
+fluent SIDESENSE_CLOSE_PARKING = <sidesense.close_parking, SideSense_Actions\{sidesense.close_parking}>
+fluent SIDESENSE_PARALLEL_PARKING = <sidesense.parallel_parking, SideSense_Actions\{sidesense.parallel_parking}>
+fluent SIDESENSE_PERPENDICULAR = <sidesense.perpendicular, SideSense_Actions\{sidesense.perpendicular}>
+
+set ParkResult_Actions = {parkresult.na, parkresult.parallel}
+fluent PARKRESULT_NA = <parkresult.na, ParkResult_Actions\{parkresult.na}>
+fluent PARKRESULT_PARALLEL = <parkresult.parallel, ParkResult_Actions\{parkresult.parallel}>
+
+set ColorSense_Actions = {colorsense.black, colorsense.green, colorsense.red}
+fluent COLORSENSE_BLACK = <colorsense.black, ColorSense_Actions\{colorsense.black}>
+fluent COLORSENSE_GREEN = <colorsense.green, ColorSense_Actions\{colorsense.green}>
+fluent COLORSENSE_RED = <colorsense.red, ColorSense_Actions\{colorsense.red}>
+
+set Command_Actions = {command.auto, command.manual, command.fwd, command.bwd, command.fwd_right, command.fwd_left, command.bwd_left, command.bwd_right, command.right, command.left, command.center}
+fluent COMMAND_AUTO = <command.auto, Command_Actions\{command.auto}>
+fluent COMMAND_MANUAL = <command.manual, Command_Actions\{command.manual}>
+fluent COMMAND_FWD = <command.fwd, Command_Actions\{command.fwd}>
+fluent COMMAND_BWD = <command.bwd, Command_Actions\{command.bwd}>
+fluent COMMAND_FWD_RIGHT = <command.fwd_right, Command_Actions\{command.fwd_right}>
+fluent COMMAND_FWD_LEFT = <command.fwd_left, Command_Actions\{command.fwd_left}>
+fluent COMMAND_BWD_LEFT = <command.bwd_left, Command_Actions\{command.bwd_left}>
+fluent COMMAND_BWD_RIGHT = <command.bwd_right, Command_Actions\{command.bwd_right}>
+fluent COMMAND_RIGHT = <command.right, Command_Actions\{command.right}>
+fluent COMMAND_LEFT = <command.left, Command_Actions\{command.left}>
+fluent COMMAND_CENTER = <command.center, Command_Actions\{command.center}>
+
+set Reset_Actions = {reset.free, reset.pressed}
+fluent RESET_FREE = <reset.free, Reset_Actions\{reset.free}>
+fluent RESET_PRESSED = <reset.pressed, Reset_Actions\{reset.pressed}>
+
+set PREV_2096_160_Actions = {prev_2096_160, not_prev_2096_160}
+fluent PREV_2096_160 = <prev_2096_160, PREV_2096_160_Actions\{prev_2096_160}>
+
+set PREV_2097_161_Actions = {prev_2097_161, not_prev_2097_161}
+fluent PREV_2097_161 = <prev_2097_161, PREV_2097_161_Actions\{prev_2097_161}>
+
+set PREV_2099_162_Actions = {prev_2099_162, not_prev_2099_162}
+fluent PREV_2099_162 = <prev_2099_162, PREV_2099_162_Actions\{prev_2099_162}>
+
+set PREV_2100_163_Actions = {prev_2100_163, not_prev_2100_163}
+fluent PREV_2100_163 = <prev_2100_163, PREV_2100_163_Actions\{prev_2100_163}>
+
+set PREV_2101_164_Actions = {prev_2101_164, not_prev_2101_164}
+fluent PREV_2101_164 = <prev_2101_164, PREV_2101_164_Actions\{prev_2101_164}>
+
+set PREV_2104_165_Actions = {prev_2104_165, not_prev_2104_165}
+fluent PREV_2104_165 = <prev_2104_165, PREV_2104_165_Actions\{prev_2104_165}>
+
+set PREV_2105_166_Actions = {prev_2105_166, not_prev_2105_166}
+fluent PREV_2105_166 = <prev_2105_166, PREV_2105_166_Actions\{prev_2105_166}>
+
+set PREV_2106_167_Actions = {prev_2106_167, not_prev_2106_167}
+fluent PREV_2106_167 = <prev_2106_167, PREV_2106_167_Actions\{prev_2106_167}>
+
+set PREV_2111_168_Actions = {prev_2111_168, not_prev_2111_168}
+fluent PREV_2111_168 = <prev_2111_168, PREV_2111_168_Actions\{prev_2111_168}>
+
+set ENV_CONSTRAINT_2122_respondsTo_responded_Actions = {env_constraint_2122_respondsto_responded, not_env_constraint_2122_respondsto_responded}
+fluent ENV_CONSTRAINT_2122_RESPONDSTO_RESPONDED = <env_constraint_2122_respondsto_responded, ENV_CONSTRAINT_2122_respondsTo_responded_Actions\{env_constraint_2122_respondsto_responded}>
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
+
+Turns = Controller[5],
+Controller[5] = (ENV_CONSTRAINT_2122_respondsTo_responded_Actions -> Controller[4] | tick -> Controller[5]),
+Controller[4] = (Spec_policy_Actions -> Controller[3] | tick -> Controller[5]),
+Controller[3] = (ParkCommand_Actions -> Controller[2] | tick -> Controller[5]),
+Controller[2] = (Steer_Actions -> Controller[1] | tick -> Controller[5]),
+Controller[1] = (Throttle_Actions -> Controller[0] | tick -> Controller[5]),
+Controller[0] = (tick -> Controller[5]).
+
+||Full_Clock = (Clock || Turns).//|| UTurns(#UncontrolledActions+2).
+
+fluent TICK = <tick, {AllActions}\{tick}>
+
+//assumption, env eventually gives control to sys
+fluent TOCK = <tock, tick>
+assert A_clock = (TOCK)
+
+//==================LTL Properties=============================
+
+//property divided into 1 subproperties.
+ltl_property Initial_0 = (!TICK W (TICK && SPEC_POLICY_SEEKING))
+minimal || Initial_0_min =  Initial_0.
+//property divided into 1 subproperties.
+constraint Initial_1 = (!TOCK W (TOCK && ((PARKRESULT_NA && COMMAND_AUTO) && RESET_FREE)))
+minimal || Initial_1_min =  Initial_1.
+//property divided into 1 subproperties.
+constraint Initial_2 = (!TOCK W (TOCK && !PREV_2096_160))
+minimal || Initial_2_min =  Initial_2.
+//property divided into 1 subproperties.
+constraint Initial_3 = (!TOCK W (TOCK && !PREV_2097_161))
+minimal || Initial_3_min =  Initial_3.
+//property divided into 1 subproperties.
+constraint Initial_4 = (!TOCK W (TOCK && !PREV_2099_162))
+minimal || Initial_4_min =  Initial_4.
+//property divided into 1 subproperties.
+constraint Initial_5 = (!TOCK W (TOCK && !PREV_2100_163))
+minimal || Initial_5_min =  Initial_5.
+//property divided into 1 subproperties.
+constraint Initial_6 = (!TOCK W (TOCK && !PREV_2101_164))
+minimal || Initial_6_min =  Initial_6.
+//property divided into 1 subproperties.
+constraint Initial_7 = (!TOCK W (TOCK && !PREV_2104_165))
+minimal || Initial_7_min =  Initial_7.
+//property divided into 1 subproperties.
+constraint Initial_8 = (!TOCK W (TOCK && !PREV_2105_166))
+minimal || Initial_8_min =  Initial_8.
+//property divided into 1 subproperties.
+constraint Initial_9 = (!TOCK W (TOCK && !PREV_2106_167))
+minimal || Initial_9_min =  Initial_9.
+//property divided into 1 subproperties.
+constraint Initial_10 = (!TOCK W (TOCK && !PREV_2111_168))
+minimal || Initial_10_min =  Initial_10.
+//property divided into 1 subproperties.
+ltl_property Initial_11 = (!TICK W (TICK && ENV_CONSTRAINT_2122_RESPONDSTO_RESPONDED))
+minimal || Initial_11_min =  Initial_11.
+//=======Starting values=======
+||Initial_Values = ( Initial_0_min ||  Initial_1_min ||  Initial_2_min ||  Initial_3_min ||  Initial_4_min ||  Initial_5_min ||  Initial_6_min ||  Initial_7_min ||  Initial_8_min ||  Initial_9_min ||  Initial_10_min ||  Initial_11_min).
+
+
+
+//property name:null
+//property divided into 1 subproperties.
+assert G_l0 = (TICK && ((SPEC_POLICY_PARKED && COLORSENSE_GREEN) || !COMMAND_AUTO))
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G0 = [](TICK -> (COMMAND_MANUAL -> (THROTTLE_STOP && STEER_CENTER)))
+minimal ||G0_min = G0.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G1 = [](TICK -> (COMMAND_FWD -> (THROTTLE_FWD && STEER_CENTER)))
+minimal ||G1_min = G1.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G2 = [](TICK -> (COMMAND_BWD -> (THROTTLE_BWD && STEER_CENTER)))
+minimal ||G2_min = G2.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G3 = [](TICK -> (COMMAND_RIGHT -> (STEER_RIGHT && THROTTLE_STOP)))
+minimal ||G3_min = G3.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G4 = [](TICK -> (COMMAND_LEFT -> (STEER_LEFT && THROTTLE_STOP)))
+minimal ||G4_min = G4.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G5 = [](TICK -> (COMMAND_CENTER -> (STEER_CENTER && THROTTLE_STOP)))
+minimal ||G5_min = G5.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G6 = [](TICK -> (COMMAND_FWD_LEFT -> (STEER_LEFT && THROTTLE_FWD)))
+minimal ||G6_min = G6.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G7 = [](TICK -> (COMMAND_FWD_RIGHT -> (STEER_RIGHT && THROTTLE_FWD)))
+minimal ||G7_min = G7.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G8 = [](TICK -> (COMMAND_BWD_LEFT -> (STEER_LEFT && THROTTLE_BWD)))
+minimal ||G8_min = G8.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G9 = [](TICK -> (COMMAND_BWD_RIGHT -> (STEER_RIGHT && THROTTLE_BWD)))
+minimal ||G9_min = G9.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G10 = [](TICK -> (SPEC_POLICY_SEEKING -> ((X(!TICK W (TICK && SPEC_POLICY_SEEKING)) || X(!TICK W (TICK && SPEC_POLICY_MEASURING))) || X(!TICK W (TICK && SPEC_POLICY_PARKING_0)))))
+minimal ||G10_min = G10.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G11 = [](TICK -> ((SPEC_POLICY_SEEKING && COMMAND_AUTO) -> ((THROTTLE_FWD || THROTTLE_STOP) || THROTTLE_BWD)))
+minimal ||G11_min = G11.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G12 = [](TICK -> (((SPEC_POLICY_SEEKING && OBSTACLE_CLEAR) && COMMAND_AUTO) -> !(STEER_RIGHT || STEER_LEFT)))
+minimal ||G12_min = G12.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G13 = [](TICK -> (SPEC_POLICY_MEASURING -> ((X(!TICK W (TICK && SPEC_POLICY_SEEKING)) || X(!TICK W (TICK && SPEC_POLICY_MEASURING))) || X(!TICK W (TICK && SPEC_POLICY_PARKING_0)))))
+minimal ||G13_min = G13.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G14 = [](TICK -> ((SPEC_POLICY_MEASURING && COMMAND_AUTO) -> ((!THROTTLE_BLOCKING_BWD && !PARKCOMMAND_START) && ((STEER_CENTER || STEER_EASY_LEFT) || STEER_EASY_RIGHT))))
+minimal ||G14_min = G14.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G15 = [](TICK -> (SPEC_POLICY_PARKING_0 -> X(!TICK W (TICK && SPEC_POLICY_PARKING_1))))
+minimal ||G15_min = G15.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G16 = [](TICK -> (SPEC_POLICY_PARKING_1 -> X(!TICK W (TICK && SPEC_POLICY_PARKING_2))))
+minimal ||G16_min = G16.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G17 = [](TICK -> (SPEC_POLICY_PARKING_2 -> X(!TICK W (TICK && SPEC_POLICY_PARKED))))
+minimal ||G17_min = G17.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G18 = [](TICK -> (SPEC_POLICY_PARKED -> (X(!TICK W (TICK && SPEC_POLICY_PARKED)) || X(!TICK W (TICK && SPEC_POLICY_EXIT_0)))))
+minimal ||G18_min = G18.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G19 = [](TICK -> (SPEC_POLICY_EXIT_0 -> X(!TICK W (TICK && SPEC_POLICY_EXIT_1))))
+minimal ||G19_min = G19.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G20 = [](TICK -> (SPEC_POLICY_EXIT_1 -> X(!TICK W (TICK && SPEC_POLICY_SEEKING))))
+minimal ||G20_min = G20.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G21 = [](TICK -> ((((OBSTACLE_CLEAR && SPEC_POLICY_SEEKING) && PARKRESULT_NA) && COMMAND_AUTO) -> THROTTLE_FWD))
+minimal ||G21_min = G21.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G22 = [](TICK -> (((OBSTACLE_BLOCKED && (SPEC_POLICY_SEEKING || SPEC_POLICY_MEASURING)) && COMMAND_AUTO) -> ((X(!TICK W (TICK && SPEC_POLICY_SEEKING)) && !((THROTTLE_FWD || THROTTLE_BLOCKING_FWD) || THROTTLE_BLOCKING_BWD)) && !(STEER_EASY_RIGHT || STEER_EASY_LEFT))))
+minimal ||G22_min = G22.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G23 = [](TICK -> (OBSTACLE_BLOCKED -> PARKCOMMAND_STOP))
+minimal ||G23_min = G23.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G24 = [](TICK -> (((SPEC_POLICY_SEEKING && PARKRESULT_NA) && COMMAND_AUTO) -> !THROTTLE_STOP))
+minimal ||G24_min = G24.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G25 = [](TICK -> ((((SPEC_POLICY_SEEKING && OBSTACLE_CLEAR) && PREV_2096_160) && COMMAND_AUTO) -> STEER_CENTER))
+minimal ||G25_min = G25.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G26 = [](TICK -> (((((SPEC_POLICY_SEEKING && OBSTACLE_CLEAR) && SIDESENSE_CLOSE) && COMMAND_AUTO) && PREV_2097_161) -> STEER_EASY_LEFT))
+minimal ||G26_min = G26.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G27 = [](TICK -> (((((SPEC_POLICY_SEEKING && OBSTACLE_CLEAR) && SIDESENSE_FAR) && COMMAND_AUTO) && PREV_2097_161) -> STEER_EASY_RIGHT))
+minimal ||G27_min = G27.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G28 = [](TICK -> ((((((SPEC_POLICY_SEEKING && OBSTACLE_CLEAR) && SIDESENSE_CENTERED) && PREV_2099_162) && COMMAND_AUTO) && PREV_2097_161) -> STEER_CENTER))
+minimal ||G28_min = G28.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G29 = [](TICK -> ((((((SPEC_POLICY_SEEKING && OBSTACLE_CLEAR) && PREV_2100_163) && SIDESENSE_CENTERED) && COMMAND_AUTO) && PREV_2097_161) -> STEER_EASY_LEFT))
+minimal ||G29_min = G29.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G30 = [](TICK -> ((((((SPEC_POLICY_SEEKING && OBSTACLE_CLEAR) && PREV_2101_164) && SIDESENSE_CENTERED) && COMMAND_AUTO) && PREV_2097_161) -> STEER_EASY_RIGHT))
+minimal ||G30_min = G30.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G31 = [](TICK -> ((((SPEC_POLICY_MEASURING && OBSTACLE_CLEAR) && SIDESENSE_CLOSE_PARKING) && COMMAND_AUTO) -> STEER_EASY_LEFT))
+minimal ||G31_min = G31.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G32 = [](TICK -> ((((SPEC_POLICY_MEASURING && OBSTACLE_CLEAR) && SIDESENSE_PERPENDICULAR) && COMMAND_AUTO) -> STEER_EASY_RIGHT))
+minimal ||G32_min = G32.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G33 = [](TICK -> (((((SPEC_POLICY_MEASURING && OBSTACLE_CLEAR) && SIDESENSE_PARALLEL_PARKING) && PREV_2104_165) && COMMAND_AUTO) -> STEER_CENTER))
+minimal ||G33_min = G33.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G34 = [](TICK -> (((((SPEC_POLICY_MEASURING && OBSTACLE_CLEAR) && SIDESENSE_PARALLEL_PARKING) && PREV_2105_166) && COMMAND_AUTO) -> STEER_EASY_RIGHT))
+minimal ||G34_min = G34.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G35 = [](TICK -> (((((SPEC_POLICY_MEASURING && OBSTACLE_CLEAR) && SIDESENSE_PARALLEL_PARKING) && PREV_2106_167) && COMMAND_AUTO) -> STEER_EASY_LEFT))
+minimal ||G35_min = G35.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G36 = [](TICK -> ((!SPEC_POLICY_SEEKING || ((!SIDESENSE_CLOSE && !SIDESENSE_CENTERED) && !SIDESENSE_FAR)) || ((((X(!TICK W (TICK && (!SPEC_POLICY_EXIT_0))) || SPEC_POLICY_EXIT_0) && (!SPEC_POLICY_EXIT_0 || X(!TICK W (TICK && (SPEC_POLICY_EXIT_0))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_EXIT_1))) || SPEC_POLICY_EXIT_1) && (!SPEC_POLICY_EXIT_1 || X(!TICK W (TICK && (SPEC_POLICY_EXIT_1))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_MEASURING))) || SPEC_POLICY_MEASURING) && (!SPEC_POLICY_MEASURING || X(!TICK W (TICK && (SPEC_POLICY_MEASURING))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKED))) || SPEC_POLICY_PARKED) && (!SPEC_POLICY_PARKED || X(!TICK W (TICK && (SPEC_POLICY_PARKED))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKING_0))) || SPEC_POLICY_PARKING_0) && (!SPEC_POLICY_PARKING_0 || X(!TICK W (TICK && (SPEC_POLICY_PARKING_0))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKING_1))) || SPEC_POLICY_PARKING_1) && (!SPEC_POLICY_PARKING_1 || X(!TICK W (TICK && (SPEC_POLICY_PARKING_1))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKING_2))) || SPEC_POLICY_PARKING_2) && (!SPEC_POLICY_PARKING_2 || X(!TICK W (TICK && (SPEC_POLICY_PARKING_2))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_SEEKING))) || SPEC_POLICY_SEEKING) && (!SPEC_POLICY_SEEKING || X(!TICK W (TICK && (SPEC_POLICY_SEEKING)))))) && PARKCOMMAND_STOP)))
+minimal ||G36_min = G36.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G37 = [](TICK -> ((((SPEC_POLICY_SEEKING && !((SIDESENSE_CLOSE || SIDESENSE_CENTERED) || SIDESENSE_FAR)) && OBSTACLE_CLEAR) && COMMAND_AUTO) -> (((X(!TICK W (TICK && SPEC_POLICY_MEASURING)) && THROTTLE_FWD) && PARKCOMMAND_START) && STEER_CENTER)))
+minimal ||G37_min = G37.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G38 = [](TICK -> (((SPEC_POLICY_MEASURING && ((SIDESENSE_CLOSE || SIDESENSE_CENTERED) || SIDESENSE_FAR)) && PARKRESULT_NA) -> (X(!TICK W (TICK && SPEC_POLICY_SEEKING)) && PARKCOMMAND_STOP)))
+minimal ||G38_min = G38.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G39 = [](TICK -> (((((!SPEC_POLICY_MEASURING || ((SIDESENSE_CLOSE || SIDESENSE_CENTERED) || SIDESENSE_FAR)) || !OBSTACLE_CLEAR) || !PARKRESULT_NA) || !COMMAND_AUTO) || (((((X(!TICK W (TICK && (!SPEC_POLICY_EXIT_0))) || SPEC_POLICY_EXIT_0) && (!SPEC_POLICY_EXIT_0 || X(!TICK W (TICK && (SPEC_POLICY_EXIT_0))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_EXIT_1))) || SPEC_POLICY_EXIT_1) && (!SPEC_POLICY_EXIT_1 || X(!TICK W (TICK && (SPEC_POLICY_EXIT_1))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_MEASURING))) || SPEC_POLICY_MEASURING) && (!SPEC_POLICY_MEASURING || X(!TICK W (TICK && (SPEC_POLICY_MEASURING))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKED))) || SPEC_POLICY_PARKED) && (!SPEC_POLICY_PARKED || X(!TICK W (TICK && (SPEC_POLICY_PARKED))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKING_0))) || SPEC_POLICY_PARKING_0) && (!SPEC_POLICY_PARKING_0 || X(!TICK W (TICK && (SPEC_POLICY_PARKING_0))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKING_1))) || SPEC_POLICY_PARKING_1) && (!SPEC_POLICY_PARKING_1 || X(!TICK W (TICK && (SPEC_POLICY_PARKING_1))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKING_2))) || SPEC_POLICY_PARKING_2) && (!SPEC_POLICY_PARKING_2 || X(!TICK W (TICK && (SPEC_POLICY_PARKING_2))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_SEEKING))) || SPEC_POLICY_SEEKING) && (!SPEC_POLICY_SEEKING || X(!TICK W (TICK && (SPEC_POLICY_SEEKING)))))) && THROTTLE_FWD) && PARKCOMMAND_CHECK)))
+minimal ||G39_min = G39.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G40 = [](TICK -> ((((((SPEC_POLICY_MEASURING && SIDESENSE_PARALLEL_PARKING) || ((SPEC_POLICY_SEEKING && PREV_2104_165) && PREV_2111_168)) && OBSTACLE_CLEAR) && PARKRESULT_PARALLEL) && COMMAND_AUTO) -> ((X(!TICK W (TICK && SPEC_POLICY_PARKING_0)) && THROTTLE_STOP) && PARKCOMMAND_STOP)))
+minimal ||G40_min = G40.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G41 = [](TICK -> ((SPEC_POLICY_PARKING_0 && COMMAND_AUTO) -> (((X(!TICK W (TICK && SPEC_POLICY_PARKING_1)) && THROTTLE_BLOCKING_FWD) && STEER_CENTER) && PARKCOMMAND_STOP)))
+minimal ||G41_min = G41.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G42 = [](TICK -> ((SPEC_POLICY_PARKING_1 && COMMAND_AUTO) -> (((X(!TICK W (TICK && SPEC_POLICY_PARKING_2)) && THROTTLE_BLOCKING_BWD) && STEER_RIGHT) && PARKCOMMAND_STOP)))
+minimal ||G42_min = G42.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G43 = [](TICK -> ((SPEC_POLICY_PARKING_2 && COMMAND_AUTO) -> (((X(!TICK W (TICK && SPEC_POLICY_PARKED)) && THROTTLE_BLOCKING_BWD) && STEER_LEFT) && PARKCOMMAND_STOP)))
+minimal ||G43_min = G43.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G44 = [](TICK -> ((((!SPEC_POLICY_PARKED || !COLORSENSE_GREEN) || !RESET_FREE) || !COMMAND_AUTO) || ((((((X(!TICK W (TICK && (!SPEC_POLICY_EXIT_0))) || SPEC_POLICY_EXIT_0) && (!SPEC_POLICY_EXIT_0 || X(!TICK W (TICK && (SPEC_POLICY_EXIT_0))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_EXIT_1))) || SPEC_POLICY_EXIT_1) && (!SPEC_POLICY_EXIT_1 || X(!TICK W (TICK && (SPEC_POLICY_EXIT_1))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_MEASURING))) || SPEC_POLICY_MEASURING) && (!SPEC_POLICY_MEASURING || X(!TICK W (TICK && (SPEC_POLICY_MEASURING))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKED))) || SPEC_POLICY_PARKED) && (!SPEC_POLICY_PARKED || X(!TICK W (TICK && (SPEC_POLICY_PARKED))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKING_0))) || SPEC_POLICY_PARKING_0) && (!SPEC_POLICY_PARKING_0 || X(!TICK W (TICK && (SPEC_POLICY_PARKING_0))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKING_1))) || SPEC_POLICY_PARKING_1) && (!SPEC_POLICY_PARKING_1 || X(!TICK W (TICK && (SPEC_POLICY_PARKING_1))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_PARKING_2))) || SPEC_POLICY_PARKING_2) && (!SPEC_POLICY_PARKING_2 || X(!TICK W (TICK && (SPEC_POLICY_PARKING_2))))) && ((X(!TICK W (TICK && (!SPEC_POLICY_SEEKING))) || SPEC_POLICY_SEEKING) && (!SPEC_POLICY_SEEKING || X(!TICK W (TICK && (SPEC_POLICY_SEEKING)))))) && THROTTLE_STOP) && STEER_CENTER) && PARKCOMMAND_STOP)))
+minimal ||G44_min = G44.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G45 = [](TICK -> (((SPEC_POLICY_PARKED && (!COLORSENSE_GREEN || RESET_PRESSED)) && COMMAND_AUTO) -> (((X(!TICK W (TICK && SPEC_POLICY_EXIT_0)) && THROTTLE_EXIT_FWD) && STEER_LEFT) && PARKCOMMAND_STOP)))
+minimal ||G45_min = G45.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G46 = [](TICK -> ((SPEC_POLICY_EXIT_0 && COMMAND_AUTO) -> (((X(!TICK W (TICK && SPEC_POLICY_EXIT_1)) && THROTTLE_EXIT_FWD) && STEER_RIGHT) && PARKCOMMAND_STOP)))
+minimal ||G46_min = G46.
+
+//property name:null
+//property divided into 1 subproperties.
+ltl_property G47 = [](TICK -> ((SPEC_POLICY_EXIT_1 && COMMAND_AUTO) -> ((X(!TICK W (TICK && SPEC_POLICY_SEEKING)) && STEER_CENTER) && THROTTLE_STOP)))
+minimal ||G47_min = G47.
+
+
+//property name:null
+//property divided into 2 subproperties.
+ltl_property G48 = [](TICK -> (X(!TICK W (TICK && !ENV_CONSTRAINT_2122_RESPONDSTO_RESPONDED)) || (OBSTACLE_CLEAR || (ENV_CONSTRAINT_2122_RESPONDSTO_RESPONDED && !THROTTLE_BWD))))
+minimal ||G48_min = G48.
+ltl_property G49 = [](TICK -> ((!OBSTACLE_CLEAR && (!ENV_CONSTRAINT_2122_RESPONDSTO_RESPONDED || THROTTLE_BWD)) || X(!TICK W (TICK && ENV_CONSTRAINT_2122_RESPONDSTO_RESPONDED))))
+minimal ||G49_min = G49.
+
+//property name:null
+//property divided into 1 subproperties.
+constraint A0 = [](TOCK -> (SPEC_POLICY_SEEKING -> X(!TOCK W (TOCK && PARKRESULT_NA))))
+minimal ||A0_min = A0.
+
+//property name:null
+//property divided into 1 subproperties.
+assert A_l0 = (TOCK && ((SPEC_POLICY_MEASURING && PARKRESULT_PARALLEL) && OBSTACLE_CLEAR))
+
+
+//property name:null
+//property divided into 1 subproperties.
+constraint A1 = [](TOCK -> (!THROTTLE_STOP || ((((!OBSTACLE_BLOCKED || X(!TOCK W (TOCK && (OBSTACLE_BLOCKED)))) && (X(!TOCK W (TOCK && (!OBSTACLE_BLOCKED))) || OBSTACLE_BLOCKED)) && ((!OBSTACLE_CLEAR || X(!TOCK W (TOCK && (OBSTACLE_CLEAR)))) && (X(!TOCK W (TOCK && (!OBSTACLE_CLEAR))) || OBSTACLE_CLEAR))) && (((!SIDESENSE_CENTERED || X(!TOCK W (TOCK && (SIDESENSE_CENTERED)))) && (X(!TOCK W (TOCK && (!SIDESENSE_CENTERED))) || SIDESENSE_CENTERED)) && ((!SIDESENSE_CLOSE || X(!TOCK W (TOCK && (SIDESENSE_CLOSE)))) && (X(!TOCK W (TOCK && (!SIDESENSE_CLOSE))) || SIDESENSE_CLOSE)) && ((!SIDESENSE_CLOSE_PARKING || X(!TOCK W (TOCK && (SIDESENSE_CLOSE_PARKING)))) && (X(!TOCK W (TOCK && (!SIDESENSE_CLOSE_PARKING))) || SIDESENSE_CLOSE_PARKING)) && ((!SIDESENSE_FAR || X(!TOCK W (TOCK && (SIDESENSE_FAR)))) && (X(!TOCK W (TOCK && (!SIDESENSE_FAR))) || SIDESENSE_FAR)) && ((!SIDESENSE_PARALLEL_PARKING || X(!TOCK W (TOCK && (SIDESENSE_PARALLEL_PARKING)))) && (X(!TOCK W (TOCK && (!SIDESENSE_PARALLEL_PARKING))) || SIDESENSE_PARALLEL_PARKING)) && ((!SIDESENSE_PERPENDICULAR || X(!TOCK W (TOCK && (SIDESENSE_PERPENDICULAR)))) && (X(!TOCK W (TOCK && (!SIDESENSE_PERPENDICULAR))) || SIDESENSE_PERPENDICULAR))))))
+minimal ||A1_min = A1.
+
+//property name:null
+//property divided into 1 subproperties.
+constraint A2 = [](TOCK -> (!SPEC_POLICY_PARKED -> X(!TOCK W (TOCK && COLORSENSE_BLACK))))
+minimal ||A2_min = A2.
+
+//property name:null
+//property divided into 1 subproperties.
+assert A_l1 = (TOCK && ((SPEC_POLICY_PARKED && COLORSENSE_GREEN) && RESET_FREE))
+
+//property name:null
+//property divided into 1 subproperties.
+assert A_l2 = (TOCK && ENV_CONSTRAINT_2122_RESPONDSTO_RESPONDED)
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A3 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_2096_160)) || OBSTACLE_BLOCKED))
+minimal ||A3_min = A3.
+constraint A4 = [](TOCK -> (!OBSTACLE_BLOCKED || X(!TOCK W (TOCK && PREV_2096_160))))
+minimal ||A4_min = A4.
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A5 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_2097_161)) || OBSTACLE_CLEAR))
+minimal ||A5_min = A5.
+constraint A6 = [](TOCK -> (!OBSTACLE_CLEAR || X(!TOCK W (TOCK && PREV_2097_161))))
+minimal ||A6_min = A6.
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A7 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_2099_162)) || SIDESENSE_CENTERED))
+minimal ||A7_min = A7.
+constraint A8 = [](TOCK -> (!SIDESENSE_CENTERED || X(!TOCK W (TOCK && PREV_2099_162))))
+minimal ||A8_min = A8.
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A9 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_2100_163)) || SIDESENSE_FAR))
+minimal ||A9_min = A9.
+constraint A10 = [](TOCK -> (!SIDESENSE_FAR || X(!TOCK W (TOCK && PREV_2100_163))))
+minimal ||A10_min = A10.
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A11 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_2101_164)) || SIDESENSE_CLOSE))
+minimal ||A11_min = A11.
+constraint A12 = [](TOCK -> (!SIDESENSE_CLOSE || X(!TOCK W (TOCK && PREV_2101_164))))
+minimal ||A12_min = A12.
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A13 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_2104_165)) || SIDESENSE_PARALLEL_PARKING))
+minimal ||A13_min = A13.
+constraint A14 = [](TOCK -> (!SIDESENSE_PARALLEL_PARKING || X(!TOCK W (TOCK && PREV_2104_165))))
+minimal ||A14_min = A14.
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A15 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_2105_166)) || SIDESENSE_CLOSE_PARKING))
+minimal ||A15_min = A15.
+constraint A16 = [](TOCK -> (!SIDESENSE_CLOSE_PARKING || X(!TOCK W (TOCK && PREV_2105_166))))
+minimal ||A16_min = A16.
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A17 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_2106_167)) || SIDESENSE_PERPENDICULAR))
+minimal ||A17_min = A17.
+constraint A18 = [](TOCK -> (!SIDESENSE_PERPENDICULAR || X(!TOCK W (TOCK && PREV_2106_167))))
+minimal ||A18_min = A18.
+
+
+//property name:null
+//property divided into 2 subproperties.
+constraint A19 = [](TOCK -> (X(!TOCK W (TOCK && !PREV_2111_168)) || SPEC_POLICY_MEASURING))
+minimal ||A19_min = A19.
+constraint A20 = [](TOCK -> (!SPEC_POLICY_MEASURING || X(!TOCK W (TOCK && PREV_2111_168))))
+minimal ||A20_min = A20.
+
+
+
+||Domain_independent = (Full_Clock).
+||Env = (Domain_independent || Initial_Values ||
+		A0_min || A1_min || A2_min || A3_min || A4_min || A5_min || A6_min || A7_min || A8_min || A9_min || A10_min || A11_min || A12_min || A13_min || A14_min || A15_min || A16_min || A17_min || A18_min || A19_min || A20_min || G0_min || G1_min || G2_min || G3_min || G4_min || G5_min || G6_min || G7_min || G8_min || G9_min || G10_min || G11_min || G12_min || G13_min || G14_min || G15_min || G16_min || G17_min || G18_min || G19_min || G20_min || G21_min || G22_min || G23_min || G24_min || G25_min || G26_min || G27_min || G28_min || G29_min || G30_min || G31_min || G32_min || G33_min || G34_min || G35_min || G36_min || G37_min || G38_min || G39_min || G40_min || G41_min || G42_min || G43_min || G44_min || G45_min || G46_min || G47_min || G48_min || G49_min). //safety assumptions and guarantees
+
+controllerSpec Goal = {
+       assumption = {A_l0, A_l1, A_l2, A_clock}  //user liveness assumptions + A_clock
+       liveness = {G_l0}  //user liveeness guarantees
+       controllable = {ControlledActions}
+}
+
+compositional || CompositionalController = (Env)~{Goal}. 
+

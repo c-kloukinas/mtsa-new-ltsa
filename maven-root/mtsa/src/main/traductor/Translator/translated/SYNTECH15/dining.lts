@@ -13,7 +13,7 @@ set Hungry1_Actions = {hungry1, not_hungry1}
 fluent HUNGRY1 = <hungry1, Hungry1_Actions\{hungry1}>
 
 set Forks0_Actions = {forks0.free, forks0.left, forks0.right}
-fluent FORKS0_FREE = <forks0.free, Forks0_Actions\{forks0.free}>
+fluent FORK S0_FREE = <forks0.free, Forks0_Actions\{forks0.free}>
 fluent FORKS0_LEFT = <forks0.left, Forks0_Actions\{forks0.left}>
 fluent FORKS0_RIGHT = <forks0.right, Forks0_Actions\{forks0.right}>
 

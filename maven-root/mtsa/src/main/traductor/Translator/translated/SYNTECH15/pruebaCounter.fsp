@@ -1,0 +1,92 @@
+//pruebaCounter automatically_translated 
+
+set ControlledActions = {drivemotor.fwd, drivemotor.stop, drivemotor.bwd, drivemotor.straight, drivemotor.hard_left, drivemotor.light_left, drivemotor.light_right, drivemotor.hard_right, steeringmotor.fwd, steeringmotor.stop, steeringmotor.bwd, steeringmotor.straight, steeringmotor.hard_left, steeringmotor.light_left, steeringmotor.light_right, steeringmotor.hard_right, velocity0, velocity1, velocity2, velocity3, velocity4, velocity5, mode.searching, mode.scanning, mode.parking, mode.parked, mode.exit, mode.manual, tick, sys_constraint_1908_prespondstos_state.s0, sys_constraint_1908_prespondstos_state.s1, sys_constraint_1916_prespondstos_state.s0, sys_constraint_1916_prespondstos_state.s1, env_constraint_1963_prespondstos_state.s0, env_constraint_1963_prespondstos_state.s1, env_constraint_1964_prespondstos_state.s0, env_constraint_1964_prespondstos_state.s1, env_constraint_1965_prespondstos_state.s0, env_constraint_1965_prespondstos_state.s1, env_constraint_1966_prespondstos_state.s0, env_constraint_1966_prespondstos_state.s1, env_constraint_1967_prespondstos_state.s0, env_constraint_1967_prespondstos_state.s1, env_constraint_1968_prespondstos_state.s0, env_constraint_1968_prespondstos_state.s1, env_constraint_1973_prespondstos_state.s0, env_constraint_1973_prespondstos_state.s1, env_constraint_1974_prespondstos_state.s0, env_constraint_1974_prespondstos_state.s1, env_constraint_1975_prespondstos_state.s0, env_constraint_1975_prespondstos_state.s1, env_constraint_1981_prespondstos_state.s0, env_constraint_1981_prespondstos_state.s1, env_constraint_1982_prespondstos_state.s0, env_constraint_1982_prespondstos_state.s1, env_constraint_1983_prespondstos_state.s0, env_constraint_1983_prespondstos_state.s1}
+set UncontrolledActions = {frontsense0, frontsense1, frontsense2, frontsense3, frontsense4, frontsense5, sidesense0, sidesense1, sidesense2, sidesense3, sidesense4, sidesense5, status.parallel, status.reverse, status.none, sidestatus.min_parallel, sidestatus.min_reverse, sidestatus.none, color.black, color.green, color.blue, align, not_align, done, not_done, button, not_button, manual, not_manual, drivecmd.fwd, drivecmd.stop, drivecmd.bwd, drivecmd.straight, drivecmd.hard_left, drivecmd.light_left, drivecmd.light_right, drivecmd.hard_right, steeringcmd.fwd, steeringcmd.stop, steeringcmd.bwd, steeringcmd.straight, steeringcmd.hard_left, steeringcmd.light_left, steeringcmd.light_right, steeringcmd.hard_right, prev_1917_144, not_prev_1917_144, prev_1918_145, not_prev_1918_145, prev_1933_146, not_prev_1933_146, prev_1935_147, not_prev_1935_147, prev_1944_148, not_prev_1944_148, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set FrontSense_Actions = {frontsense0, frontsense1, frontsense2, frontsense3, frontsense4, frontsense5}
+fluent FRONTSENSE0 = <frontsense0, FrontSense_Actions\{frontsense0}>
+fluent FRONTSENSE1 = <frontsense1, FrontSense_Actions\{frontsense1}>
+fluent FRONTSENSE2 = <frontsense2, FrontSense_Actions\{frontsense2}>
+fluent FRONTSENSE3 = <frontsense3, FrontSense_Actions\{frontsense3}>
+fluent FRONTSENSE4 = <frontsense4, FrontSense_Actions\{frontsense4}>
+fluent FRONTSENSE5 = <frontsense5, FrontSense_Actions\{frontsense5}>
+
+set SideSense_Actions = {sidesense0, sidesense1, sidesense2, sidesense3, sidesense4, sidesense5}
+fluent SIDESENSE0 = <sidesense0, SideSense_Actions\{sidesense0}>
+fluent SIDESENSE1 = <sidesense1, SideSense_Actions\{sidesense1}>
+fluent SIDESENSE2 = <sidesense2, SideSense_Actions\{sidesense2}>
+fluent SIDESENSE3 = <sidesense3, SideSense_Actions\{sidesense3}>
+fluent SIDESENSE4 = <sidesense4, SideSense_Actions\{sidesense4}>
+fluent SIDESENSE5 = <sidesense5, SideSense_Actions\{sidesense5}>
+
+set Status_Actions = {status.parallel, status.reverse, status.none}
+fluent STATUS_PARALLEL = <status.parallel, Status_Actions\{status.parallel}>
+fluent STATUS_REVERSE = <status.reverse, Status_Actions\{status.reverse}>
+fluent STATUS_NONE = <status.none, Status_Actions\{status.none}>
+
+set SideStatus_Actions = {sidestatus.min_parallel, sidestatus.min_reverse, sidestatus.none}
+fluent SIDESTATUS_MIN_PARALLEL = <sidestatus.min_parallel, SideStatus_Actions\{sidestatus.min_parallel}>
+fluent SIDESTATUS_MIN_REVERSE = <sidestatus.min_reverse, SideStatus_Actions\{sidestatus.min_reverse}>
+fluent SIDESTATUS_NONE = <sidestatus.none, SideStatus_Actions\{sidestatus.none}>
+
+set Color_Actions = {color.black, color.green, color.blue}
+fluent COLOR_BLACK = <color.black, Color_Actions\{color.black}>
+fluent COLOR_GREEN = <color.green, Color_Actions\{color.green}>
+fluent COLOR_BLUE = <color.blue, Color_Actions\{color.blue}>
+
+set Align_Actions = {align, not_align}
+fluent ALIGN = <align, Align_Actions\{align}>
+
+set Done_Actions = {done, not_done}
+fluent DONE = <done, Done_Actions\{done}>
+
+set Button_Actions = {button, not_button}
+fluent BUTTON = <button, Button_Actions\{button}>
+
+set Manual_Actions = {manual, not_manual}
+fluent MANUAL = <manual, Manual_Actions\{manual}>
+
+set DriveCmd_Actions = {drivecmd.fwd, drivecmd.stop, drivecmd.bwd, drivecmd.straight, drivecmd.hard_left, drivecmd.light_left, drivecmd.light_right, drivecmd.hard_right}
+fluent DRIVECMD_FWD = <drivecmd.fwd, DriveCmd_Actions\{drivecmd.fwd}>
+fluent DRIVECMD_STOP = <drivecmd.stop, DriveCmd_Actions\{drivecmd.stop}>
+fluent DRIVECMD_BWD = <drivecmd.bwd, DriveCmd_Actions\{drivecmd.bwd}>
+fluent DRIVECMD_STRAIGHT = <drivecmd.straight, DriveCmd_Actions\{drivecmd.straight}>
+fluent DRIVECMD_HARD_LEFT = <drivecmd.hard_left, DriveCmd_Actions\{drivecmd.hard_left}>
+fluent DRIVECMD_LIGHT_LEFT = <drivecmd.light_left, DriveCmd_Actions\{drivecmd.light_left}>
+fluent DRIVECMD_LIGHT_RIGHT = <drivecmd.light_right, DriveCmd_Actions\{drivecmd.light_right}>
+fluent DRIVECMD_HARD_RIGHT = <drivecmd.hard_right, DriveCmd_Actions\{drivecmd.hard_right}>
+
+set SteeringCmd_Actions = {steeringcmd.fwd, steeringcmd.stop, steeringcmd.bwd, steeringcmd.straight, steeringcmd.hard_left, steeringcmd.light_left, steeringcmd.light_right, steeringcmd.hard_right}
+fluent STEERINGCMD_FWD = <steeringcmd.fwd, SteeringCmd_Actions\{steeringcmd.fwd}>
+fluent STEERINGCMD_STOP = <steeringcmd.stop, SteeringCmd_Actions\{steeringcmd.stop}>
+fluent STEERINGCMD_BWD = <steeringcmd.bwd, SteeringCmd_Actions\{steeringcmd.bwd}>
+fluent STEERINGCMD_STRAIGHT = <steeringcmd.straight, SteeringCmd_Actions\{steeringcmd.straight}>
+fluent STEERINGCMD_HARD_LEFT = <steeringcmd.hard_left, SteeringCmd_Actions\{steeringcmd.hard_left}>
+fluent STEERINGCMD_LIGHT_LEFT = <steeringcmd.light_left, SteeringCmd_Actions\{steeringcmd.light_left}>
+fluent STEERINGCMD_LIGHT_RIGHT = <steeringcmd.light_right, SteeringCmd_Actions\{steeringcmd.light_right}>
+fluent STEERINGCMD_HARD_RIGHT = <steeringcmd.hard_right, SteeringCmd_Actions\{steeringcmd.hard_right}>
+
+set PREV_1917_144_Actions = {prev_1917_144, not_prev_1917_144}
+fluent PREV_1917_144 = <prev_1917_144, PREV_1917_144_Actions\{prev_1917_144}>
+
+set PREV_1918_145_Actions = {prev_1918_145, not_prev_1918_145}
+fluent PREV_1918_145 = <prev_1918_145, PREV_1918_145_Actions\{prev_1918_145}>
+
+set PREV_1933_146_Actions = {prev_1933_146, not_prev_1933_146}
+fluent PREV_1933_146 = <prev_1933_146, PREV_1933_146_Actions\{prev_1933_146}>
+
+set PREV_1935_147_Actions = {prev_1935_147, not_prev_1935_147}
+fluent PREV_1935_147 = <prev_1935_147, PREV_1935_147_Actions\{prev_1935_147}>
+
+set PREV_1944_148_Actions = {prev_1944_148, not_prev_1944_148}
+fluent PREV_1944_148 = <prev_1944_148, PREV_1944_148_Actions\{prev_1944_148}>
+
+set DriveMotor_Actions = {drivemotor.fwd, drivemotor.stop, drivemotor.bwd, drivemotor.straight, drivemotor.hard_left, drivemotor.light_left, drivemotor.light_right, drivemotor.hard_right}
+fluent DRIVEMOTOR_FWD = <drivemotor.fwd, DriveMotor_Actions\{drivemotor.fwd}>
+fluent DRIVEMOTOR_STOP = <drivemotor.stop, DriveMotor_Actions\{drivemotor.stop}>
+fluent DRIVEMOTOR_BWD = <drivemotor.bwd, DriveMotor_Actions\{drivemotor.bwd}>
+fluent DRIVEMOTOR_STRAIGHT = <drivemotor.straight, DriveMotor_Actions\{drivemotor.straight}>
+fluent DRIVEMOTOR_HARD_LEFT = <drivemotor.hard_left, DriveMotor_Actions\{drivemotor.hard_left}>
+fluent DRIVEMOTOR_LIGHT_LEFT = <drivemotor.light_left, DriveMotor_Actions\{driv
