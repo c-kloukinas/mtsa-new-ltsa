@@ -23,7 +23,7 @@ public class TableBased<State, Action> extends Adhoc<State, Action> {
 
 //        String allPairsPath = "src/main/resources/models/DP_monitored_features_to_ranking.csv"; // features to ranking of 3-3
         String allPairsPath = "src/main/resources/models/DP_monitored_less_features_to_ranking.csv"; // features to ranking of 3-3
-        features_to_use_as_key = new int[]{26, 38, 42, 48, 52, 57};
+        features_to_use_as_key = new int[]{0, 1, 2, 3, 4, 5, 6, 15, 17, 25, 26, 32, 34, 38, 42, 48, 50, 52, 53, 54, 55, 56, 57, 58};
 
 
         featuresToRanking = loadCSV(allPairsPath);
