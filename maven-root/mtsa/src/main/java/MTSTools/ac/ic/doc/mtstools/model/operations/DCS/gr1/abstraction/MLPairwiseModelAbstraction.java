@@ -71,10 +71,15 @@ public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstracti
             OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);
             OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("input", inputTensor)).get(0);
             float predictedProbability = 0.0f;
-            try{
-                predictedProbability = ((float[][]) tRes.getValue())[0][0];
-            } catch (ClassCastException e){
-                predictedProbability = ((float[]) tRes.getValue())[0];
+            // if the value of tRes is of type long[] then safely cast it to float[]
+            Object value = tRes.getValue();
+            if(value instanceof long[]){
+                long longValue = ((long[]) value)[0];
+                predictedProbability = (float) longValue;
+            } else if(value instanceof float[][]){
+                predictedProbability = ((float[][]) value)[0][0];
+            } else if(value instanceof float[]){
+                predictedProbability = ((float[]) value)[0];
             }
             // model returns the probability of the first transition being <= the second one
 //            System.err.println("Predicted probability of " + t1 + " being <= " + t2 + ": " + predictedProbability);

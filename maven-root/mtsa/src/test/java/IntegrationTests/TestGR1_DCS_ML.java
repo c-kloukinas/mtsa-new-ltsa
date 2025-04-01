@@ -45,7 +45,7 @@ public class TestGR1_DCS_ML {
         allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-2.fsp"));
         allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-3.fsp"));
 
-        // big examples
+//         big examples
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-5-5.fsp"));
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-6-10.fsp"));
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-10-10.fsp"));
@@ -72,9 +72,9 @@ public class TestGR1_DCS_ML {
         // Set the abstraction mode
         DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
         // Set the ml model path
-//        DirectedControllerSynthesisGR1.ml_modelPath = "src/main/resources/models/model.onnx";
+        DirectedControllerSynthesisGR1.ml_modelPath = "src/main/resources/models/model.onnx";
 //        DirectedControllerSynthesisGR1.ml_modelPath = "Adhoc";
-        DirectedControllerSynthesisGR1.ml_modelPath = "TableBased";
+//        DirectedControllerSynthesisGR1.ml_modelPath = "TableBased";
 //        DirectedControllerSynthesisGR1.ml_modelPath = "RankingBased";
         // Set the threshold for the ML model
 //        DirectedControllerSynthesisGR1.threshold = 0.3f;
