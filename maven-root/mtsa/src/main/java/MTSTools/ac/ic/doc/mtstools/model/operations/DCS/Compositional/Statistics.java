@@ -7,36 +7,29 @@ import ltsa.lts.CompositeState;
 import java.io.*;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Vector;
 
-/** This class holds statistic information about the heuristic procedure. */
+/**
+ * This class holds statistic information about the heuristic procedure.
+ */
 public class Statistics {
 
-    /** Number of states in the generated controller. */
-    private int controllerUsedStates;
 
-    /** Number of expanded transitions. */
-    private int expandedTransitions;
-
-    /** Number of transitions in the generated controller. */
-    private int controllerUsedTransitions;
-
-    /** System wall clock in milliseconds at the start of the procedure. */
+    /**
+     * System wall clock in milliseconds at the start of the procedure.
+     */
     private long started;
 
-    /** System wall clock in milliseconds at the end of the procedure. */
+    /**
+     * System wall clock in milliseconds at the end of the procedure.
+     */
     private long ended;
-
-    /** during toLive calls, retain the max value of getUsedMemory */
-    private long maxMemoryUsed;
 
     private boolean isRunning = false;
     private long endedTransitiveClosure;
     private long startedTransitiveClosure;
     private long accumTransitiveClosure = 0;
-    private ArrayList<Pair<Integer,Pair<String,String>>> compositionGraph = new ArrayList<>();
+    private ArrayList<Pair<Integer, Pair<String, String>>> compositionGraph = new ArrayList<>();
 
     private final Vector<Iteration> iterations_history = new Vector<>();
     private Iteration current_iteration = null;
@@ -63,9 +56,9 @@ public class Statistics {
         current_iteration.minimizedStates = nStates;
     }
 
-    public void registerComposition(CompositeState composedSubSys,Integer iteration) {
+    public void registerComposition(CompositeState composedSubSys, Integer iteration) {
         for (CompactState machine : composedSubSys.machines) {
-            compositionGraph.add(new Pair<>(iteration,new Pair<>(machine.getName(),composedSubSys.composition.name)));
+            compositionGraph.add(new Pair<>(iteration, new Pair<>(machine.getName(), composedSubSys.composition.name)));
         }
     }
 
@@ -88,140 +81,73 @@ public class Statistics {
         public long heuristicRunningTimeMS;
     }
 
-    /** Increments the number of expended transitions. */
-    public void incExpandedTransitions() {
-        expandedTransitions++;
-    }
-
-    /** Sets the number of states used in the generated controller. */
-    public void setControllerUsedStates(int controllerUsedStates) {
-        this.controllerUsedStates = controllerUsedStates;
-    }
-
-    /** Sets the number of transitions used in the generated controller. */
-    public void setControllerUsedTransitions(int controllerUsedTransitions) {
-        this.controllerUsedTransitions = controllerUsedTransitions;
-    }
-
-    /** Marks the start of the procedure to measure elapsed time. */
+    /**
+     * Marks the start of the procedure to measure elapsed time.
+     */
     public void start() {
         isRunning = true;
         started = System.currentTimeMillis();
     }
 
-    /** Marks the end of the procedure to measure elapsed time. */
+    /**
+     * Marks the end of the procedure to measure elapsed time.
+     */
     public void end() {
         isRunning = false;
         ended = System.currentTimeMillis();
-        current_iteration.totalTimeMS = ended-started;
+        current_iteration.totalTimeMS = ended - started;
         iterations_history.add(current_iteration);
         current_iteration = null;
     }
 
-    /** Marks the start of the procedure to measure elapsed time. */
+    /**
+     * Marks the start of the procedure to measure elapsed time.
+     */
     public void startTransitiveClosure() {
         isRunning = true;
         startedTransitiveClosure = System.currentTimeMillis();
     }
 
-    /** Marks the end of the procedure to measure elapsed time. */
+    /**
+     * Marks the end of the procedure to measure elapsed time.
+     */
     public void endTransitiveClosure() {
         isRunning = false;
         endedTransitiveClosure = System.currentTimeMillis();
-        accumTransitiveClosure+=(endedTransitiveClosure-startedTransitiveClosure);
+        accumTransitiveClosure += (endedTransitiveClosure - startedTransitiveClosure);
     }
 
 
-    /** Indicates if the heuristic procedure is running. */
+    /**
+     * Indicates if the heuristic procedure is running.
+     */
     public boolean isRunning() {
         return isRunning;
     }
 
-
-
-    /** Returns the number of expanded transitions (so far). */
-    public int getExpandedTransitions() {
-        return expandedTransitions;
-    }
-
-    /** Returns the elapsed time from the start of the execution up to now. */
-    public long getElapsed() {
-        return System.currentTimeMillis() - started;
-    }
-
-
-    /** Returns an approximation of the memory used by the procedure. */
-    public long getUsedMemory() {
-        Runtime runtime = Runtime.getRuntime();
-        return runtime.totalMemory() - runtime.freeMemory() /*- base*/;
-    }
-
-
-    /** Resets the statistics. */
+    /**
+     * Resets the statistics.
+     */
     public void clear() {
-        controllerUsedStates = 0;
-        expandedTransitions = 0;
-        controllerUsedTransitions = 0;
         started = 0;
         ended = 0;
-        maxMemoryUsed = 0;
     }
 
 
-    /** Returns a string with the statistic data. */
+    /**
+     * Returns a string with the statistic data.
+     */
     public String toString(PrintWriter writer) {
         writer.write("\n\n");
         writer.write(
                 "Elapsed in Synthesis: " + (ended - started) + " ms\n" +
-                "Elapsed in Transitive Closure: " + accumTransitiveClosure + " ms\n");
+                        "Elapsed in Transitive Closure: " + accumTransitiveClosure + " ms\n");
         return "";
     }
 
     public String toString() {
         return "Elapsed in Comp. Synthesis: " + (ended - started) + " ms\n" +
-                        "Elapsed in Transitive Closure: " + accumTransitiveClosure + " ms\n";
-    }
-
-    /** Returns time in human readable format. */
-    private String formatTime(long time) {
-        long sec = 1000;
-        long min = 60 * sec;
-        long hour = 60 * min;
-        String result = "";
-        String space = "";
-        if (time > hour) {
-            result += (time / hour) + " h";
-            time %= hour;
-            space = " ";
-        }
-        if (time > min) {
-            result += space + (time / min) + " min";
-            time %= min;
-            space = " ";
-        }
-        if (time > sec) {
-            result += space + (time / sec) + " s";
-            time %= sec;
-        }
-        return result;
-    }
-
-
-    /** Returns memory in human readable format. */
-    public static String formatMemory(long memory) {
-        double kilo = 1024;
-        double mega = 1024 * kilo;
-        double giga = 1024 * mega;
-        String result;
-        if (memory > giga)
-            result = String.format("%02.2f", memory / giga) + " GB";
-        else if (memory > mega)
-            result = String.format("%02.2f",memory / mega) + " MB";
-        else if (memory > kilo)
-            result = String.format("%02.2f",memory / kilo) + " KB";
-        else
-            result = memory + " Bs";
-        return result;
+                "Elapsed in Transitive Closure: " + accumTransitiveClosure + " ms\n";
     }
 
     public void startNewIteration(long k) {
@@ -264,22 +190,6 @@ public class Statistics {
 
             }
             writer.write(']');
-            //writer.write(compositionGraph.toString());
-//            writer.write('\n');
-//            writer.write('{');
-//            for (Map.Entry<Integer, String> entry : compositionGraphLabels.entrySet()) {
-//                writer.write('"');
-//                writer.write(entry.getKey().toString());
-//                writer.write("\":\"");
-//                String val = entry.getValue();
-//                if (val != null) {
-//                    writer.write(val);
-//                } else {
-//                    writer.write("null");
-//                }
-//                writer.write("\",");
-//            }
-//            writer.write('}');
             writer.flush();
         } catch (IOException e) {
             System.err.println("Could not save graph");
