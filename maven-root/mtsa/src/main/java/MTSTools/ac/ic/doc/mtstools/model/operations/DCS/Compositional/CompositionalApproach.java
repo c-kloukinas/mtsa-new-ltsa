@@ -18,6 +18,8 @@ import ltsa.lts.PrintTransitions;
 import org.ejml.data.DMatrixRMaj;
 import org.javatuples.Triplet;
 
+import java.io.FileWriter;
+import java.io.Writer;
 import java.util.*;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
@@ -57,8 +59,9 @@ public class CompositionalApproach<State, Action> {
     private Map<String, String> translatorControllable = new HashMap<>();
     private boolean checkRealizability = false;
 
-    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.MaxS;
-    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.MinS;
+    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.FlordalMalik;
+    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.FlordalMalik;
+    public static String sensePlantArchitecture = null;
 
     public static void setCandidateSelectionHeuristic(String heuristic) {
         candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);
@@ -105,7 +108,13 @@ public class CompositionalApproach<State, Action> {
         };
 
         /* Statistics */
-        // Map<Integer, Map<Integer, Integer>> commonAlphabet = Utils.sensePlantArchitecture(compositeState, writer);
+        if(sensePlantArchitecture!=null){
+            FileWriter plantArchitecture = new FileWriter(sensePlantArchitecture);
+            String graphPlantArchitecture = Utils.sensePlantArchitecture(compositeState);
+            plantArchitecture.write(graphPlantArchitecture);
+            plantArchitecture.close();
+            return;
+        }
         //compositeState.compose(output);
 
 

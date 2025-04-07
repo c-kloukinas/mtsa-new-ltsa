@@ -6,12 +6,55 @@ import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
 
-import java.io.PrintWriter;
 import java.util.*;
+
+class WeightEdge {
+    String target;
+    int weight;
+
+    public WeightEdge(String target, int weight) {
+        this.target = target;
+        this.weight = weight;
+    }
+}
+
+class WeightGraph {
+    private final Map<String, List<WeightEdge>> adjList = new HashMap<>();
+
+    // Add a node (optional in adjacency list model, since edges create nodes)
+    public void addNode(String node) {
+        adjList.putIfAbsent(node, new ArrayList<>());
+    }
+
+    // Add a directed edge with weight
+    public void addEdge(String from, String to, int weight) {
+        adjList.putIfAbsent(from, new ArrayList<>());
+        adjList.get(from).add(new WeightEdge(to, weight));
+    }
+
+    // Print the graph
+    public String printGraph() {
+        StringBuilder result = new StringBuilder();
+        for (String node : adjList.keySet()) {
+            result.append("Node " + node + " -> ");
+            for (WeightEdge edge : adjList.get(node)) {
+                result.append("[" + edge.target + ", weight=" + edge.weight + "] ");
+            }
+            result.append("\n");
+        }
+        return result.toString();
+    }
+
+    // Getter if needed for algorithms
+    public Map<String, List<WeightEdge>> getAdjList() {
+        return adjList;
+    }
+}
 
 public class Utils {
 
@@ -131,26 +174,30 @@ public class Utils {
         return compState;
     }
 
-    public static Map<Integer, Map<Integer, Integer>> sensePlantArchitecture(CompositeState compositeState, PrintWriter writer) {
+    public static String sensePlantArchitecture(CompositeState compositeState) {
 
         Vector<CompactState> machines = compositeState.getMachines();
         Map<Integer, Map<Integer, Integer>> commonCounts = new HashMap<>();
         Map<Integer, Map<Integer, Set<String>>> commonCountsAlphabet = new HashMap<>();
 
+        WeightGraph graph = new WeightGraph();
+
         // Compare each machine with every other machine
         for (int i = 0; i < machines.size(); i++) {
-            commonCounts.putIfAbsent(i, new HashMap<>());
-            commonCountsAlphabet.putIfAbsent(i, new HashMap<>());
+            MTS<Long, String> machineLTS = AutomataToMTSConverter.getInstance().convert(machines.get(i));
+            String machineLTSName = machines.get(i).getName();
+
             for (int j = 0; j < machines.size(); j++) {
                 Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
                 commonAlphabets.retainAll(machines.get(j).getAlphabetV());
-                commonCounts.get(i).put(j, commonAlphabets.size());
-                commonCountsAlphabet.get(i).put(j, commonAlphabets);
-//                commonCounts.put((i+1) + " and " + (j+1), commonAlphabets.size());
+                commonAlphabets.remove("tau");
+                commonAlphabets.remove("tau?");
+                commonAlphabets.removeIf(s -> s.endsWith("?"));
+                graph.addEdge(machines.get(i).getName(), machines.get(j).getName(), commonAlphabets.size());
             }
         }
+        return graph.printGraph();
 
-        return commonCounts;
 
 
     }

@@ -242,7 +242,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"--graphfile: Saves composition graph to specified file as a list of edges.\n\n" +
 			"--listdontcombineh: List heuristics marked as dont combine, those are intended to be run only in combination with themselves (ie both heuristics should have the same name).\n\n" +
 			"--listcoh: List all available options for coh.\n\n" +
-			"--listcsh: List all available options for csh.\n\n";
+			"--listcsh: List all available options for csh.\n\n" +
+			"--sensePlantArchitecture: Filepath to save plant architecture graph.\n\n";
 
 		System.out.print(usage);
 	}
@@ -271,6 +272,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option listDontCombineHeuristics = cmdParser.addBooleanOption("listdontcombineh");
 		Option fileCSV = cmdParser.addStringOption("CSVfile");
 		Option fileGraph = cmdParser.addStringOption("graphfile");
+		Option sensePlantArchitecture = cmdParser.addStringOption("sensePlantArchitecture");
 
 
 
@@ -300,6 +302,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean listCompositionOrderHeuristicValue = (Boolean)cmdParser.getOptionValue(listCompositionOrderHeuristic);
 		String fileCSVValue = (String)cmdParser.getOptionValue(fileCSV);
 		String fileGraphValue = (String)cmdParser.getOptionValue(fileGraph);
+		String sensePlantArchitectureValue = (String)cmdParser.getOptionValue(sensePlantArchitecture);
 		Boolean listDontCombineHeuristicsValue = (Boolean)cmdParser.getOptionValue(listDontCombineHeuristics);
 
 		if (listDontCombineHeuristicsValue != null && listDontCombineHeuristicsValue) {
@@ -323,6 +326,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		}
 
 		CompositionalApproach.justCSV = false;
+		CompositionalApproach.sensePlantArchitecture = sensePlantArchitectureValue;
 
 		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.graphFile = fileGraphValue;
 		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.csvFile = fileCSVValue;
