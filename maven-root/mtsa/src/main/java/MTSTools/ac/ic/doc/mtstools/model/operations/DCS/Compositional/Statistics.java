@@ -35,6 +35,7 @@ public class Statistics {
     private Iteration current_iteration = null;
     public static String graphFile = null;
     public static String csvFile = null;
+    private long timeToReduce = 0;
 
     public void registerControlablePathStates(int controlablePathStates) {
         current_iteration.controlablePathStates = controlablePathStates;
@@ -66,6 +67,8 @@ public class Statistics {
         current_iteration.heuristicRunningTimeMS = duration;
     }
 
+    public void registerTimeToReduce(long time) { timeToReduce += time;}
+
 
     class Iteration {
         public long iteration = -1;
@@ -95,7 +98,7 @@ public class Statistics {
     public void end() {
         isRunning = false;
         ended = System.currentTimeMillis();
-        current_iteration.totalTimeMS = ended - started;
+        current_iteration.totalTimeMS = ended - started - timeToReduce;
         iterations_history.add(current_iteration);
         current_iteration = null;
     }

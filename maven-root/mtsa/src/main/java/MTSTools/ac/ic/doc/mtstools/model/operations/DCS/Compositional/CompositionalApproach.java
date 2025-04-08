@@ -5,8 +5,10 @@ import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.TranslateToSpectra;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.LogFormatter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
@@ -28,6 +30,7 @@ import java.util.logging.Logger;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPathsWithMatrix;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
 import static org.junit.Assert.*;
+
 
 
 public class CompositionalApproach<State, Action> {
@@ -62,6 +65,8 @@ public class CompositionalApproach<State, Action> {
     private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.FlordalMalik;
     private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.FlordalMalik;
     public static String sensePlantArchitecture = null;
+    public static boolean spectraEngine = false;
+    public static boolean strixEngine = false;
 
     public static void setCandidateSelectionHeuristic(String heuristic) {
         candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);
@@ -115,9 +120,6 @@ public class CompositionalApproach<State, Action> {
             plantArchitecture.close();
             return;
         }
-        //compositeState.compose(output);
-
-
 
         /* Statistics */
         Vector<CompactState> machines = new Vector<>(compositeState.getMachines());
@@ -125,7 +127,14 @@ public class CompositionalApproach<State, Action> {
         if(machines.size()==1){
             CompositeState composedSubSys = new CompositeState("LivenesController", machines);
             composedSubSys.compose(output);
+
             CompactState livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, goal, output);
+
+            assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
+            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output);
+
+            // CompactState livenessControllerSpectra =
+
             compositeState.setComposition(livenessController);
             return;
         }
@@ -139,9 +148,6 @@ public class CompositionalApproach<State, Action> {
         }
 
         int k=0;
-
-
-
         while(true){
 
             k++;
@@ -216,7 +222,18 @@ public class CompositionalApproach<State, Action> {
                 selfLoopUnc.addAll(translatorControllable.keySet());
                 adaptedGoal.setSelfLoopsUncontrollable(selfLoopUnc);
 
+
+                long mtsaStartTime = System.currentTimeMillis();
                 livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
+                long mtsaEndTime = System.currentTimeMillis();
+                if(spectraEngine || strixEngine)
+                    statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
+
+                assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
+
+                spectraEngine=true;
+                composedSubSys.goal = adaptedGoal;
+                TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output);
                 statistics.end();
                 if (!justCSV) {
                     System.out.print(statistics.toString() + "\n");
