@@ -230,7 +230,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
             // Find the minimum element in the remaining unsorted part of the list
             for (int j = i + 1; j < n; j++) {
                 // First use the metaHeuristics to compare the transitions
-                Boolean isSmaller = metaHeuristics(list.get(i), list.get(j));
+                Boolean isSmaller = metaHeuristics(list.get(j), list.get(minIndex));
                 if (isSmaller == null) { // if metaHeuristics is inconclusive, use the model
                     isSmaller = model.isSmaller(list.get(j), list.get(minIndex));
                 }

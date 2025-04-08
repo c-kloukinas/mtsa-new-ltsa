@@ -72,8 +72,8 @@ public class TestGR1_DCS_ML {
         // Set the abstraction mode
         DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
         // Set the ml model path
-        DirectedControllerSynthesisGR1.ml_modelPath = "src/main/resources/models/model.onnx";
-//        DirectedControllerSynthesisGR1.ml_modelPath = "Adhoc";
+//        DirectedControllerSynthesisGR1.ml_modelPath = "src/main/resources/models/model.onnx";
+        DirectedControllerSynthesisGR1.ml_modelPath = "Adhoc";
 //        DirectedControllerSynthesisGR1.ml_modelPath = "TableBased";
 //        DirectedControllerSynthesisGR1.ml_modelPath = "RankingBased";
         // Set the threshold for the ML model
