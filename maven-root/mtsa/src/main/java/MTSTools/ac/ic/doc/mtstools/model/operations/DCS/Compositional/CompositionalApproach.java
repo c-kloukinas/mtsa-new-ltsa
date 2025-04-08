@@ -231,7 +231,7 @@ public class CompositionalApproach<State, Action> {
 
                 assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
-                spectraEngine=true;
+                strixEngine=true;
                 composedSubSys.goal = adaptedGoal;
                 TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output);
                 statistics.end();
