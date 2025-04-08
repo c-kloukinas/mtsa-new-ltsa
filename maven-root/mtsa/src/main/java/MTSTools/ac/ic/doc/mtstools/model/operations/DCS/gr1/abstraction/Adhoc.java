@@ -23,21 +23,6 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
             }
         }
 
-        // META HEURISTICS
-        // if it's uncontrollable, we want to see it first, so it's smaller
-        if(!t1.getAction().isControllable()){
-            return true;
-        } else if(!t2.getAction().isControllable()){
-            return false;
-        }
-
-        // if a child is known (i.e., it already appeared in the exploration) we want to see it first
-        if(t1.getChild().isEvaluated()){
-            return true;
-        } else if(t2.getChild().isEvaluated()){
-            return false;
-        }
-
         // META HEURISTICS FOR OUR SPECIFIC BENCHMARK -----------------------------------------------------------
         // if at some point we see F_s1 then the child is a goal, we want to explore it first
         if(features1.get("abstract_child_local__F_s1") == 1){

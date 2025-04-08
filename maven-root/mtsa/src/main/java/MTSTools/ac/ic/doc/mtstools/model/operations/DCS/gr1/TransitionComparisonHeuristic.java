@@ -204,6 +204,23 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         openingAState = false;
     }
 
+    private Boolean metaHeuristics(Transition<State, Action> t1, Transition<State, Action> t2) {
+        // if it's uncontrollable, we want to see it first, so it's smaller
+        if(!t1.getAction().isControllable()){
+            return true;
+        } else if(!t2.getAction().isControllable()){
+            return false;
+        }
+
+        // if a child is known (i.e., it already appeared in the exploration) we want to see it first
+        if(t1.getChild().isEvaluated()){
+            return true;
+        } else if(t2.getChild().isEvaluated()){
+            return false;
+        }
+        return null;
+    }
+
     public void selectionSort(List<Transition<State, Action>> list) {
         int n = list.size();
 
@@ -212,7 +229,12 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
             // Find the minimum element in the remaining unsorted part of the list
             for (int j = i + 1; j < n; j++) {
-                boolean isSmaller = model.isSmaller(list.get(j), list.get(minIndex));
+                // First use the metaHeuristics to compare the transitions
+                Boolean isSmaller = metaHeuristics(list.get(i), list.get(j));
+                if (isSmaller == null) { // if metaHeuristics is inconclusive, use the model
+                    isSmaller = model.isSmaller(list.get(j), list.get(minIndex));
+                }
+
                 if (isSmaller) {
                     minIndex = j;
                 }
