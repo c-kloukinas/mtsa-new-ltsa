@@ -53,7 +53,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
         int i = 0;
         while (i < statesToExplore.size()) {
-            boolean isSmaller = model.isSmaller(getBestTransition(statesToExplore.get(i)), stateBestTransition);
+            boolean isSmaller = isSmallerWithMetaHeuristics(getBestTransition(statesToExplore.get(i)), stateBestTransition);
             if(isSmaller){
                 i++;
             } else {
@@ -221,6 +221,15 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         return null;
     }
 
+    private boolean isSmallerWithMetaHeuristics(Transition<State, Action> t1, Transition<State, Action> t2) {
+        // First use the metaHeuristics to compare the transitions
+        Boolean isSmaller = metaHeuristics(t1, t2);
+        if (isSmaller == null) { // if metaHeuristics is inconclusive, use the model
+            isSmaller = model.isSmaller(t1, t2);
+        }
+        return isSmaller;
+    }
+
     public void selectionSort(List<Transition<State, Action>> list) {
         int n = list.size();
 
@@ -229,11 +238,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
 
             // Find the minimum element in the remaining unsorted part of the list
             for (int j = i + 1; j < n; j++) {
-                // First use the metaHeuristics to compare the transitions
-                Boolean isSmaller = metaHeuristics(list.get(j), list.get(minIndex));
-                if (isSmaller == null) { // if metaHeuristics is inconclusive, use the model
-                    isSmaller = model.isSmaller(list.get(j), list.get(minIndex));
-                }
+                boolean isSmaller = isSmallerWithMetaHeuristics(list.get(j), list.get(minIndex));
 
                 if (isSmaller) {
                     minIndex = j;

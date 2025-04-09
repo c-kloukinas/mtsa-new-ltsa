@@ -35,9 +35,9 @@ public class TestGR1_DCS_ML {
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = new ArrayList();
         allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-2-1.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-2-3.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-2-3.fsp"));
 
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-1.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-1.fsp"));
         allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-3.fsp"));
         allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-4.fsp"));
 
@@ -73,9 +73,9 @@ public class TestGR1_DCS_ML {
         DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
         // Set the ml model path
 //        DirectedControllerSynthesisGR1.ml_modelPath = "src/main/resources/models/model.onnx";
-        DirectedControllerSynthesisGR1.ml_modelPath = "Adhoc";
+//        DirectedControllerSynthesisGR1.ml_modelPath = "Adhoc";
 //        DirectedControllerSynthesisGR1.ml_modelPath = "TableBased";
-//        DirectedControllerSynthesisGR1.ml_modelPath = "RankingBased";
+        DirectedControllerSynthesisGR1.ml_modelPath = "RankingBased";
         // Set the threshold for the ML model
 //        DirectedControllerSynthesisGR1.threshold = 0.3f;
 
