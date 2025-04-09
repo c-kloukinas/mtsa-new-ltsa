@@ -2539,6 +2539,10 @@ public class TransitionSystemDispatcher {
                                                    boolean strixEngine,
                                                    final LTSOutput output,
                                                    Statistics... stats) throws IOException {
+
+        if(!spectraEngine && !strixEngine)
+            return;
+
         ControllerGoal<String> goal = compositeState.goal;
 
         if(!goal.getFaults().isEmpty()){
@@ -2658,7 +2662,8 @@ public class TransitionSystemDispatcher {
 
             // Write the string to the temporary file
             try (FileWriter writer = new FileWriter(tmpFile)) {
-                writer.write(strixTranslationFormula.replace("| ()",""));
+                writer.write(strixTranslationFormula
+                                .replace("| ()",""));
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }

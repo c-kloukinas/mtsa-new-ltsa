@@ -243,7 +243,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"--listdontcombineh: List heuristics marked as dont combine, those are intended to be run only in combination with themselves (ie both heuristics should have the same name).\n\n" +
 			"--listcoh: List all available options for coh.\n\n" +
 			"--listcsh: List all available options for csh.\n\n" +
-			"--sensePlantArchitecture: Filepath to save plant architecture graph.\n\n";
+			"--sensePlantArchitecture: Filepath to save plant architecture graph.\n\n" +
+			"--spectraEngine: Use Spectra engine to perform synthesis.\n\n" +
+			"--strixEngine: Use Strix engine to perform synthesis.\n\n";
 
 		System.out.print(usage);
 	}
@@ -273,8 +275,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option fileCSV = cmdParser.addStringOption("CSVfile");
 		Option fileGraph = cmdParser.addStringOption("graphfile");
 		Option sensePlantArchitecture = cmdParser.addStringOption("sensePlantArchitecture");
-
-
+		Option spectraEngine = cmdParser.addBooleanOption("spectraEngine");
+		Option strixEngine = cmdParser.addBooleanOption("strixEngine");
 
 		try {
 			cmdParser.parse(args);
@@ -305,6 +307,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		String sensePlantArchitectureValue = (String)cmdParser.getOptionValue(sensePlantArchitecture);
 		Boolean listDontCombineHeuristicsValue = (Boolean)cmdParser.getOptionValue(listDontCombineHeuristics);
 
+		Boolean spectraEngineValue = (Boolean)cmdParser.getOptionValue(spectraEngine);
+		Boolean strixEngineValue = (Boolean)cmdParser.getOptionValue(strixEngine);
+
 		if (listDontCombineHeuristicsValue != null && listDontCombineHeuristicsValue) {
 			for (Field field : CandidateSelectionHeuristic.class.getDeclaredFields()) {
 				if (field.isAnnotationPresent(DontCombine.class)) {
@@ -327,6 +332,15 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 		CompositionalApproach.justCSV = false;
 		CompositionalApproach.sensePlantArchitecture = sensePlantArchitectureValue;
+
+		if(spectraEngineValue==null)
+			spectraEngineValue=false;
+
+		if(strixEngineValue==null)
+			strixEngineValue=false;
+
+		CompositionalApproach.spectraEngine = spectraEngineValue;
+		CompositionalApproach.strixEngine = strixEngineValue;
 
 		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.graphFile = fileGraphValue;
 		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.csvFile = fileCSVValue;

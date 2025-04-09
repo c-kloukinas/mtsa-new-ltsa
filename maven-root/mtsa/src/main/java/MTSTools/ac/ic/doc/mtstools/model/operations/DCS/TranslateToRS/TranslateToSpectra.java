@@ -417,10 +417,13 @@ public class TranslateToSpectra<State, Action> {
                                 }
                             }
                         }
+                        if(LTS_StatesFromUnc.get(LTSKey).isEmpty()){
+                            LTS_StatesFromUnc.remove(LTSKey, new HashSet<>());
+                        }
 
                     }
-
                 }
+
             }
 
 
@@ -431,7 +434,7 @@ public class TranslateToSpectra<State, Action> {
                 Integer cantLabels = 0;
                 for (Map.Entry<Action, Map<Integer, Set<State>>> eachRule : rule_info.entrySet()) {
                     Action uncontrollableActionRule = eachRule.getKey();
-                    if(eachRule.getValue().values().stream().anyMatch(s -> !s.isEmpty()) && !uncontrollableActionRule.equals("tau")){
+                    if(!eachRule.getValue().isEmpty() && !uncontrollableActionRule.equals("tau")){
                         writerFile.write(" (");
                         Integer cantAuto = 0;
                         for (Map.Entry<Integer, Set<State>> eachTransition : eachRule.getValue().entrySet()) {
