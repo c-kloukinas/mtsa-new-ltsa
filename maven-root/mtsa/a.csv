@@ -1,6 +1,0 @@
-iteration;machineStates;compositionStates;localControllerStates;controlablePathStates;countTransitions;controllablePathms;findPathMS;minimizedStates;totalTimeMS;heuristicRunningTimeMS
-1;[7, 2];14;14;14;26;13;25;10;-1;6
-2;[7, 2];14;14;14;26;0;3;10;-1;0
-3;[7, 2];14;14;14;26;0;6;10;-1;0
-4;[10, 10];34;34;34;124;1;8;26;-1;0
-5;[10, 26];31;-1;-1;-1;-1;-1;-1;3700;0

@@ -239,6 +239,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"--coh <HEURISTIC>: Composition order heuristic.\n\n" +
 			"--csh <HEURISTIC>: Candidate selection heuristic.\n\n" +
 			"--CSVfile: Saves performance information to specified CSV file.\n\n" +
+			"--controllerFile: Saves controller information to specified fsp file.\n\n" +
 			"--graphfile: Saves composition graph to specified file as a list of edges.\n\n" +
 			"--listdontcombineh: List heuristics marked as dont combine, those are intended to be run only in combination with themselves (ie both heuristics should have the same name).\n\n" +
 			"--listcoh: List all available options for coh.\n\n" +
@@ -273,6 +274,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option listCandidateSelectionHeuristic = cmdParser.addBooleanOption("listcsh");
 		Option listDontCombineHeuristics = cmdParser.addBooleanOption("listdontcombineh");
 		Option fileCSV = cmdParser.addStringOption("CSVfile");
+		Option controllerFSP = cmdParser.addStringOption("controllerFile");
 		Option fileGraph = cmdParser.addStringOption("graphfile");
 		Option sensePlantArchitecture = cmdParser.addStringOption("sensePlantArchitecture");
 		Option spectraEngine = cmdParser.addBooleanOption("spectraEngine");
@@ -303,6 +305,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean listCandidateSelectionHeuristicValue = (Boolean)cmdParser.getOptionValue(listCandidateSelectionHeuristic);
 		Boolean listCompositionOrderHeuristicValue = (Boolean)cmdParser.getOptionValue(listCompositionOrderHeuristic);
 		String fileCSVValue = (String)cmdParser.getOptionValue(fileCSV);
+		String controllerFSPValue = (String)cmdParser.getOptionValue(controllerFSP);
 		String fileGraphValue = (String)cmdParser.getOptionValue(fileGraph);
 		String sensePlantArchitectureValue = (String)cmdParser.getOptionValue(sensePlantArchitecture);
 		Boolean listDontCombineHeuristicsValue = (Boolean)cmdParser.getOptionValue(listDontCombineHeuristics);
@@ -343,6 +346,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		CompositionalApproach.strixEngine = strixEngineValue;
 
 		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.graphFile = fileGraphValue;
+		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.controllerFile = controllerFSPValue;
+
 		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.csvFile = fileCSVValue;
 
 		if (helpValue != null && helpValue) {

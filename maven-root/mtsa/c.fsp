@@ -1,0 +1,87 @@
+Controller0 = Q0,
+	Q0	= (phil[0].sitdown -> Q1
+		  |phil[1].right.get -> Q13),
+	Q1	= (phil[0].right.get -> Q2
+		  |phil[1].right.get -> Q12),
+	Q2	= (phil[1].right.get -> Q3
+		  |phil[0].left.get -> Q4),
+	Q3	= (phil[1].right.put -> Q2),
+	Q4	= (phil[0].eat -> Q5
+		  |phil[1].right.put -> Q11),
+	Q5	= (phil[1].right.put -> Q6
+		  |phil[0].left.put -> Q7),
+	Q6	= (phil[1].right.get -> Q5),
+	Q7	= (phil[0].right.put -> Q8
+		  |phil[1].right.get -> Q10),
+	Q8	= (phil[0].arise -> Q0
+		  |phil[1].right.get -> Q9),
+	Q9	= (phil[1].right.put -> Q8
+		  |phil[0].arise -> Q13),
+	Q10	= (phil[1].right.put -> Q7
+		  |phil[0].right.put -> Q9),
+	Q11	= (phil[1].right.get -> Q4
+		  |phil[0].eat -> Q6),
+	Q12	= (phil[1].right.put -> Q1
+		  |phil[0].right.get -> Q3),
+	Q13	= (phil[1].right.put -> Q0
+		  |phil[0].sitdown -> Q12).
+ 
+Controller1 = Q0,
+	Q0	= (phil[1].sitdown -> Q1
+		  |phil[0].right.get -> Q13),
+	Q1	= (phil[1].right.get -> Q2
+		  |phil[0].right.get -> Q12),
+	Q2	= (phil[0].right.get -> Q3
+		  |phil[1].left.get -> Q4),
+	Q3	= (phil[0].right.put -> Q2),
+	Q4	= (phil[1].eat -> Q5
+		  |phil[0].right.put -> Q11),
+	Q5	= (phil[0].right.put -> Q6
+		  |phil[1].left.put -> Q7),
+	Q6	= (phil[0].right.get -> Q5),
+	Q7	= (phil[1].right.put -> Q8
+		  |phil[0].right.get -> Q10),
+	Q8	= (phil[1].arise -> Q0
+		  |phil[0].right.get -> Q9),
+	Q9	= (phil[0].right.put -> Q8
+		  |phil[1].arise -> Q13),
+	Q10	= (phil[0].right.put -> Q7
+		  |phil[1].right.put -> Q9),
+	Q11	= (phil[0].right.get -> Q4
+		  |phil[1].eat -> Q6),
+	Q12	= (phil[0].right.put -> Q1
+		  |phil[1].right.get -> Q3),
+	Q13	= (phil[0].right.put -> Q0
+		  |phil[1].sitdown -> Q12).
+ 
+Controller2 = Q0,
+	Q0	= (phil[0..1].{arise, sitdown} -> Q0
+		  |phil[0].right.get -> Q4),
+	Q1	= (phil[1].right.put -> Q4),
+	Q2	= (phil[0].{arise, sitdown} -> Q2
+		  |phil[1].eat -> Q5),
+	Q3	= (phil[0].right.put -> Q12),
+	Q4	= (phil[1].{arise, sitdown} -> Q4
+		  |phil[0].left.get -> Q8),
+	Q5	= (phil[0].{arise, sitdown} -> Q6
+		  |phil[1].left.put -> Q10),
+	Q6	= (phil[0].{arise, sitdown} -> Q6
+		  |phil[1].left.put -> Q10),
+	Q7	= (phil[1].{arise, sitdown} -> Q7
+		  |phil[0].left.put -> Q11),
+	Q8	= (phil[1].{arise, sitdown} -> Q8
+		  |phil[0].eat -> Q13),
+	Q9	= (phil[0..1].{arise, sitdown} -> Q9
+		  |phil[1].right.get -> Q12),
+	Q10	= (phil[1].right.put -> Q0
+		  |phil[0].right.get -> Q1
+		  |phil[0].{arise, sitdown} -> Q10),
+	Q11	= (phil[1].right.get -> Q3
+		  |phil[0].right.put -> Q9
+		  |phil[1].{arise, sitdown} -> Q11),
+	Q12	= (phil[1].left.get -> Q2
+		  |phil[0].{arise, sitdown} -> Q12),
+	Q13	= (phil[1].{arise, sitdown} -> Q7
+		  |phil[0].left.put -> Q11).
+ 
+||ControllerComposed = (Controller0 || Controller1 || Controller2).

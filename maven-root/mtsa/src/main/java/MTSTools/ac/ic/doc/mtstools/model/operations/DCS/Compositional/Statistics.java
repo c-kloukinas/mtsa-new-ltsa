@@ -3,6 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
+import ltsa.lts.PrintTransitions;
 
 import java.io.*;
 import java.lang.reflect.Field;
@@ -36,6 +37,7 @@ public class Statistics {
     public static String graphFile = null;
     public static String csvFile = null;
     private long timeToReduce = 0;
+    public static String controllerFile = null;
 
     public void registerControlablePathStates(int controlablePathStates) {
         current_iteration.controlablePathStates = controlablePathStates;
@@ -68,6 +70,7 @@ public class Statistics {
     }
 
     public void registerTimeToReduce(long time) { timeToReduce += time;}
+
 
 
     class Iteration {
@@ -176,6 +179,33 @@ public class Statistics {
         current_iteration.localControllerStates = localControllerStates;
     }
 
+
+    public void saveController(Vector<CompactState> controlled) {
+        if (controllerFile == null) {
+            return;
+        }
+        try (OutputStream outputStream = new BufferedOutputStream(new FileOutputStream(controllerFile)); Writer writer = new PrintWriter(outputStream)) {
+            int k=0;
+            for(CompactState controller : controlled){
+                controller.name = "Controller"+k;
+                k++;
+                PrintTransitions printer = new PrintTransitions(controller);
+                String fsp = printer.getFSP(999999);
+                writer.write(fsp + "\n \n");
+            }
+            writer.write("||ControllerComposed = (");
+            for(int controllerNumber=0;controllerNumber<k;controllerNumber++){
+                writer.write("Controller" + controllerNumber);
+                if(controllerNumber<k-1)
+                    writer.write(" || ");
+            }
+            writer.write(").");
+            writer.flush();
+        } catch (IOException e) {
+            System.err.println("Could not save controller file");
+        }
+
+    }
     public void saveGraph() {
         if (graphFile == null) {
             return;
