@@ -2668,7 +2668,7 @@ public class TransitionSystemDispatcher {
                 throw new RuntimeException(e);
             }
 
-            String command= "strix -F " + tmpFile + " " + strixVariablesForCommand + " -t info -o hoa -O " + "spec.hoa";
+            String command= "strix -F " + tmpFile + " " + strixVariablesForCommand;
             // Split the command into arguments
             List<String> commandList = Arrays.asList(command.split("\\s+"));
             ProcessBuilder processBuilder = new ProcessBuilder(commandList);

@@ -225,6 +225,16 @@ public class CompositionalApproach<State, Action> {
 
                 long mtsaStartTime = System.currentTimeMillis();
                 livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
+                if(livenessController==null) {
+                    System.out.println("There is no live controller");
+                    statistics.end();
+                    if (!justCSV) {
+                        System.out.print(statistics.toString() + "\n");
+                    }
+                    statistics.saveCSV();
+                    statistics.saveGraph();
+                    return;
+                }
                 controlled.add(livenessController);
                 long mtsaEndTime = System.currentTimeMillis();
                 if(spectraEngine || strixEngine)
@@ -233,7 +243,6 @@ public class CompositionalApproach<State, Action> {
                 assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
                 composedSubSys.goal = adaptedGoal;
-                spectraEngine=true;
                 TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output);
                 statistics.end();
                 if (!justCSV) {
@@ -342,6 +351,7 @@ public class CompositionalApproach<State, Action> {
                     = syntEq.minimiseWithPartition(partition, localControllerMTS, subsys.getSecond().getSecond(), translatedControllableLabels, translatorControllable);
 
             MTS<Long, String> minimisedEnv = minimizationResult;
+            minimisedEnv = localControllerMTS;
             minimisedEnv.removeUnreachableStates();
             statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimisedEnv, translatorControllable);
 

@@ -81,14 +81,21 @@ public class FormulaUtils {
 
         ControllerGoal<String> resultGoal = (ControllerGoal<String>) goal.clone();
 
+        List<Formula> adaptedAssumptions = new ArrayList<>();
         List<Formula> adaptedGuarantees = new ArrayList<>();
         Set<Fluent> adaptedFluents = new HashSet<>();
 
+        for(Formula originalAssumption : goal.getAssumptions()){
+            Formula projectedAssumption = projectFormulaAndFluents(originalAssumption, machine, adaptedFluents, translator, translatorControllable);
+            assert projectedAssumption != null;
+            adaptedAssumptions.add(projectedAssumption);
+        }
         for(Formula originalGuarantee : goal.getGuarantees()){
             Formula projectedGuarantee = projectFormulaAndFluents(originalGuarantee, machine, adaptedFluents, translator, translatorControllable);
             assert projectedGuarantee != null;
             adaptedGuarantees.add(projectedGuarantee);
         }
+        resultGoal.setAssumptions(adaptedAssumptions);
         resultGoal.setGuarantees(adaptedGuarantees);
         resultGoal.setFluents(adaptedFluents);
 

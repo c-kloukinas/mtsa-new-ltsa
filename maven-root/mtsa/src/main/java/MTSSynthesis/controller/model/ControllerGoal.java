@@ -67,13 +67,19 @@ public class ControllerGoal<Action> implements Cloneable {
 		clone.faults = this.faults;
 		clone.assumptions = this.assumptions;
 
+		List<Formula> assumptionsCopy = new ArrayList<>();
 		List<Formula> guaranteesCopy = new ArrayList<>();
 		Set<Fluent> fluentsCopy = new HashSet<>();
 
+		for(Formula assumption : this.assumptions){
+			Formula newFormula = FormulaUtils.copyFormula(assumption, fluentsCopy);
+			assumptionsCopy.add(newFormula);
+		}
 		for(Formula guarantee : this.guarantees){
 			Formula newFormula = FormulaUtils.copyFormula(guarantee, fluentsCopy);
 			guaranteesCopy.add(newFormula);
 		}
+		clone.assumptions = assumptionsCopy;
 		clone.guarantees = guaranteesCopy;
 		clone.fluents = fluentsCopy;
 
@@ -197,6 +203,7 @@ public class ControllerGoal<Action> implements Cloneable {
 	public List<Formula> getAssumptions() {
 		return assumptions;
 	}
+	public void setAssumptions(List<Formula> assumptions) { this.assumptions = assumptions; }
 
 	public List<Formula> getGuarantees() {
 		return guarantees;
