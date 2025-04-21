@@ -184,6 +184,7 @@ public class Utils {
 
         // Compare each machine with every other machine
         for (int i = 0; i < machines.size(); i++) {
+            graph.addNode(machines.get(i).getName());
             MTS<Long, String> machineLTS = AutomataToMTSConverter.getInstance().convert(machines.get(i));
 
             for (int j = 0; j < machines.size(); j++) {
@@ -191,13 +192,15 @@ public class Utils {
                 commonAlphabets.retainAll(machines.get(j).getAlphabetV());
                 commonAlphabets.remove("tau");
                 commonAlphabets.removeIf(s -> s.endsWith("?"));
+                for(int k = 0; k<machines.size(); k++){
+                    if(k!=j && k !=i){
+                        commonAlphabets.removeAll(machines.get(k).getAlphabetV());
+                    }
+                }
                 if(!commonAlphabets.isEmpty())
                     graph.addEdge(machines.get(i).getName(), machines.get(j).getName(), commonAlphabets.size());
             }
         }
         return graph.printGraph();
-
-
-
     }
 }
