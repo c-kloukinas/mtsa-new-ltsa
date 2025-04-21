@@ -11,13 +11,14 @@ import java.util.*;
 
 public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstraction<State, Action> {
     final float threshold;
+    private final boolean concatenation;
 
     OrtEnvironment ortEnv;
     OrtSession.SessionOptions opts;
     OrtSession session;
     HashMap<Pair<Transition<State, Action>, Transition<State, Action>>, Boolean> cache;
 
-    public MLPairwiseModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold) {
+    public MLPairwiseModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold, boolean concatenation) {
         super(dcs);
         ortEnv = null;
         opts = null;
@@ -25,6 +26,7 @@ public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstracti
         loadModelFromPath(modelPath);
 
         this.threshold = threshold;
+        this.concatenation = concatenation;
 
         cache = new HashMap<>();
     }
@@ -70,17 +72,20 @@ public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstracti
         }
         Boolean isSmaller = null;
 
-        // TODO we could force the order when the child of one of the transitions is an error
         try {
             // predict ranking
             ArrayList<Float> features_t1 = featureCalculator.extractTransitionFeatures(t1);
             ArrayList<Float> features_t2 = featureCalculator.extractTransitionFeatures(t2);
 
             // TODO receive the expected size from the model?
-            // TODO we have to be careful because of new "not seen" roles will change the size of the feature vector
+            // TODO we have to be careful because the new "not seen" roles will change the size of the feature vector
             //  this should not happen with our benchmark but it is a restriction
-//            float[][] featureVector = featureConcatenation(features_t1, features_t2);
-            float[][] featureVector = featureDifference(features_t1, features_t2);
+            float[][] featureVector;
+            if (concatenation){
+                featureVector = featureConcatenation(features_t1, features_t2);
+            } else {
+                featureVector = featureDifference(features_t1, features_t2);
+            }
 
             // call the model
             OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);

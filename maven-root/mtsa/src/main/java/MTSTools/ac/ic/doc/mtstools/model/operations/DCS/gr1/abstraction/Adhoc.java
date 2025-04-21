@@ -6,7 +6,7 @@ import java.util.HashMap;
 
 public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Action> {
     public Adhoc(DirectedControllerSynthesisGR1<State, Action> dcs) {
-        super(dcs, "", 0.5f);
+        super(dcs, "", 0.5f, true);
 //        super(dcs, "src/main/resources/models/model.onnx", 0.5f);
     }
 
@@ -63,7 +63,6 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
             return false;
         }
 
-//        return super.isSmaller(t1, t2);
         return true;
     }
 

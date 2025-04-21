@@ -34,7 +34,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
             model = new TableBased<>(dcs);
         } else {
             System.err.println("using MLModel " + modelPath + " with threshold " + threshold);
-            model = new MLPairwiseModelAbstraction<>(dcs, modelPath, threshold);
+            model = new MLPairwiseModelAbstraction<>(dcs, modelPath, threshold, false);
         }
     }
 
@@ -209,6 +209,13 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         if(!t1.getAction().isControllable()){
             return true;
         } else if(!t2.getAction().isControllable()){
+            return false;
+        }
+
+        // if a child is known (i.e., it already appeared in the exploration) we want to see it first
+        if(t1.getChild().isEvaluated()){
+            return true;
+        } else if(t2.getChild().isEvaluated()){
             return false;
         }
         return null;
