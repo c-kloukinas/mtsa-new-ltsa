@@ -351,7 +351,6 @@ public class CompositionalApproach<State, Action> {
                     = syntEq.minimiseWithPartition(partition, localControllerMTS, subsys.getSecond().getSecond(), translatedControllableLabels, translatorControllable);
 
             MTS<Long, String> minimisedEnv = minimizationResult;
-            minimisedEnv = localControllerMTS;
             minimisedEnv.removeUnreachableStates();
             statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimisedEnv, translatorControllable);
 
