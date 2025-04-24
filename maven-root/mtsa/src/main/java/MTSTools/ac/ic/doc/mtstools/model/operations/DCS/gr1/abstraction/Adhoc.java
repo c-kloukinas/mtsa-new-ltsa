@@ -4,11 +4,11 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSy
 
 import java.util.HashMap;
 
-public class Adhoc<State, Action> extends PairwiseAbstraction<State, Action> {
+public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Action> {
     private final boolean useDiff;
 
     public Adhoc(DirectedControllerSynthesisGR1<State, Action> dcs) {
-        super(dcs);
+        super(dcs, "", 0.5f, true);
         this.useDiff = true;
     }
 
