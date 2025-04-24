@@ -111,6 +111,8 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     private final Logger logger = Logger.getLogger(DirectedControllerSynthesisGR1.class.getName());
     public static boolean verbose = false;
 
+    private ArrayList<String> explorationTrace;
+
 
     /** This method starts the directed synthesis of a controller.
      *  @param ltss, a list of MarkedLTSs that compose the environment.
@@ -147,6 +149,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
             logger.setLevel(Level.WARNING);
             handler.setLevel(Level.WARNING);
         }
+        explorationTrace = new ArrayList<>();
 
         //
         this.ltss = ltss;
@@ -382,6 +385,10 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
                          Compostate<State, Action> child) {
         assert(!isError(parent) && !isGoal(parent));  //the parent should be NONE, otherwise exploring is useless
         logger.fine(parent.toString() + " -> " + action.toString() + " -> " + child.toString());
+        // save the transition to the exploration trace
+        Transition<State, Action> t = new Transition<>(parent, action, child);
+        explorationTrace.add(t.toString());
+
         if (isError(child)) {
             propagateError(newHashSet(child), newHashSet(parent));
 
