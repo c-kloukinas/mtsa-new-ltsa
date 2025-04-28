@@ -113,6 +113,16 @@ public enum CompositionOrderHeuristic {
         }
     },
 
+    CommonAlphabetCluster {
+        /** Returns the biggest cluster. **/
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+            return  candidates.stream()
+                    .max(Comparator.comparingInt(Set::size))
+                    .orElse(null);
+        }
+    },
+
+
     /** Take two by two **/
     Simple {
         public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){

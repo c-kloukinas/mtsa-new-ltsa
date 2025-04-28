@@ -1,9 +1,6 @@
 package ltsa.ui;
 
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CandidateSelectionHeuristic;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionOrderHeuristic;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionalApproach;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.DontCombine;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
@@ -244,7 +241,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"--listdontcombineh: List heuristics marked as dont combine, those are intended to be run only in combination with themselves (ie both heuristics should have the same name).\n\n" +
 			"--listcoh: List all available options for coh.\n\n" +
 			"--listcsh: List all available options for csh.\n\n" +
-			"--sensePlantArchitecture: Filepath to save plant architecture graph.\n\n" +
+			"--listPlantSensers: Lists all available plant sensers.\n\n " +
+			"--sensePlantArchitecture: Filepath to save plant architecture graph, must be used with plantSenser.\n\n" +
+			"--plantSenser: Plant senser to use, must be used with sensePlantArchitecture.\n\n" +
 			"--spectraEngine: Use Spectra engine to perform synthesis.\n\n" +
 			"--strixEngine: Use Strix engine to perform synthesis.\n\n";
 
@@ -277,6 +276,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option controllerFSP = cmdParser.addStringOption("controllerFile");
 		Option fileGraph = cmdParser.addStringOption("graphfile");
 		Option sensePlantArchitecture = cmdParser.addStringOption("sensePlantArchitecture");
+		Option plantSenser = cmdParser.addStringOption("plantSenser");
+		Option listPlantSensers = cmdParser.addBooleanOption("listPlantSensers");
 		Option spectraEngine = cmdParser.addBooleanOption("spectraEngine");
 		Option strixEngine = cmdParser.addBooleanOption("strixEngine");
 
@@ -308,6 +309,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		String controllerFSPValue = (String)cmdParser.getOptionValue(controllerFSP);
 		String fileGraphValue = (String)cmdParser.getOptionValue(fileGraph);
 		String sensePlantArchitectureValue = (String)cmdParser.getOptionValue(sensePlantArchitecture);
+		String plantSenserValue = (String)cmdParser.getOptionValue(plantSenser);
+		Boolean listPlantSensersValue = (Boolean)cmdParser.getOptionValue(listPlantSensers);
 		Boolean listDontCombineHeuristicsValue = (Boolean)cmdParser.getOptionValue(listDontCombineHeuristics);
 
 		Boolean spectraEngineValue = (Boolean)cmdParser.getOptionValue(spectraEngine);
@@ -331,10 +334,15 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			for(CompositionOrderHeuristic c : CompositionOrderHeuristic.values())
 				System.out.println(c);
 			System.exit(0);
+		}else if (listPlantSensersValue != null && listPlantSensersValue) {
+			for(Utils.PlantSensers p : Utils.PlantSensers.values())
+				System.out.println(p);
+			System.exit(0);
 		}
 
 		CompositionalApproach.justCSV = false;
 		CompositionalApproach.sensePlantArchitecture = sensePlantArchitectureValue;
+		CompositionalApproach.plantSenser = plantSenserValue;
 
 		if(spectraEngineValue==null)
 			spectraEngineValue=false;

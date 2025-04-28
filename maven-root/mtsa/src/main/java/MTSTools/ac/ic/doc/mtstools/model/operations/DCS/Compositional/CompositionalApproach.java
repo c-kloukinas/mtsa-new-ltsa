@@ -36,6 +36,7 @@ import static org.junit.Assert.*;
 public class CompositionalApproach<State, Action> {
 
     public static Boolean justCSV = false;
+    public static String plantSenser;
     private  Map<Long, Set<Long>> sourcesOf = new HashMap<>();
     private  HashSet<Long> alreadyCheckedSource = new HashSet<>();
     private final Map<Long, List<List<String>>> labelTraces = new HashMap<>();
@@ -115,7 +116,7 @@ public class CompositionalApproach<State, Action> {
         /* Statistics */
         if(sensePlantArchitecture!=null){
             FileWriter plantArchitecture = new FileWriter(sensePlantArchitecture);
-            String graphPlantArchitecture = Utils.sensePlantArchitecture(compositeState);
+            String graphPlantArchitecture = Utils.PlantSensers.valueOf(plantSenser).sensePlantArchitecture(compositeState);
             plantArchitecture.write(graphPlantArchitecture);
             plantArchitecture.close();
             return;

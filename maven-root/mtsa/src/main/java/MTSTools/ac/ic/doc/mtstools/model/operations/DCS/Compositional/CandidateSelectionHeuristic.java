@@ -8,14 +8,16 @@ import static org.junit.Assert.assertTrue;
 
 public enum CandidateSelectionHeuristic {
 
-    /** minT. Candidates are all automata pairs containing the automaton with the
-     fewest transitions. **/
+    /**
+     * minT. Candidates are all automata pairs containing the automaton with the
+     * fewest transitions.
+     **/
     MinT {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
-            for(CompactState fstCandidate : HeuristicsFunctions.getAutomatasWithLessStates(machines)){
-                for(CompactState sndCandidate : machines){
-                    if(!fstCandidate.equals(sndCandidate)) {
+            for (CompactState fstCandidate : HeuristicsFunctions.getAutomatasWithLessStates(machines)) {
+                for (CompactState sndCandidate : machines) {
+                    if (!fstCandidate.equals(sndCandidate)) {
                         Set<CompactState> actualPair = new HashSet<>();
                         actualPair.add(fstCandidate);
                         actualPair.add(sndCandidate);
@@ -27,13 +29,15 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
-    /** maxS. Candidates are all automata pairs containing the automaton with the most states. **/
+    /**
+     * maxS. Candidates are all automata pairs containing the automaton with the most states.
+     **/
     MaxS {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
-            for(CompactState fstCandidate : HeuristicsFunctions.getAutomatasWithMostStates(machines)){
-                for(CompactState sndCandidate : machines){
-                    if(!fstCandidate.equals(sndCandidate)) {
+            for (CompactState fstCandidate : HeuristicsFunctions.getAutomatasWithMostStates(machines)) {
+                for (CompactState sndCandidate : machines) {
+                    if (!fstCandidate.equals(sndCandidate)) {
                         Set<CompactState> actualPair = new HashSet<>();
                         actualPair.add(fstCandidate);
                         actualPair.add(sndCandidate);
@@ -45,13 +49,15 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
-    /** mustL. For each event there is a candidate, which is the set of automata using that particular event.**/
+    /**
+     * mustL. For each event there is a candidate, which is the set of automata using that particular event.
+     **/
     MustL {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             HashMap<String, Set<CompactState>> automatasWithLabel = new HashMap<>();
-            for(CompactState machine : machines){
-                for(String label : machine.getAlphabetV()){
-                    if(!label.equals("tau") && !label.equals("tau?"))
+            for (CompactState machine : machines) {
+                for (String label : machine.getAlphabetV()) {
+                    if (!label.equals("tau") && !label.equals("tau?"))
                         automatasWithLabel.computeIfAbsent(label, k -> new HashSet<>()).add(machine);
                 }
             }
@@ -60,7 +66,9 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
-    /** Uses MinT, MaxS, MustL in that order, uses the first one capable of distinguishing a top candidate **/
+    /**
+     * Uses MinT, MaxS, MustL in that order, uses the first one capable of distinguishing a top candidate
+     **/
     @DontCombine
     FlordalMalik {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
@@ -77,7 +85,41 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
-    /** Take two by two **/
+    @DontCombine
+    CommonAlphabetCluster {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+            WeightGraph<CompactState> g = buildCommonAlphabetClusterGraph(machines);
+            return g.getConnectedComponents();
+        }
+        WeightGraph<CompactState> buildCommonAlphabetClusterGraph(Vector<CompactState> machines) {
+            WeightGraph<CompactState> graph = new WeightGraph<>();
+
+            // Compare each machine with every other machine
+            for (int i = 0; i < machines.size(); i++) {
+                graph.addNode(machines.get(i));
+
+                for (int j = 0; j < machines.size(); j++) {
+                    Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
+                    commonAlphabets.retainAll(machines.get(j).getAlphabetV());
+                    commonAlphabets.remove("tau");
+                    commonAlphabets.removeIf(s -> s.endsWith("?"));
+                    for (int k = 0; k < machines.size(); k++) {
+                        if (k != j && k != i) {
+                            machines.get(k).getAlphabetV().forEach(commonAlphabets::remove);
+                        }
+                    }
+                    if (!commonAlphabets.isEmpty())
+                        graph.addEdge(machines.get(i), machines.get(j), commonAlphabets.size());
+                }
+            }
+            return graph;
+        }
+    },
+
+
+    /**
+     * Take two by two
+     **/
     @DontCombine
     Simple {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
@@ -96,7 +138,9 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
-    /** random. It does what you think it does, returns 10 randomly selected subsets. It might break completeness of the algorithm**/
+    /**
+     * random. It does what you think it does, returns 10 randomly selected subsets. It might break completeness of the algorithm
+     **/
     @DontCombine
     RandomSelection {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
@@ -108,14 +152,13 @@ public enum CandidateSelectionHeuristic {
                 Collections.shuffle(machines);
                 HashSet<CompactState> selection = new HashSet<>(machines.subList(0, m));
                 result.add(selection);
-                assertTrue("Random selection must return candidates with size >1", selection.size()>1);
+                assertTrue("Random selection must return candidates with size >1", selection.size() > 1);
             }
             return result;
         }
     };
 
     public abstract Set<Set<CompactState>> select(Vector<CompactState> machines);
-
 
 
 }
