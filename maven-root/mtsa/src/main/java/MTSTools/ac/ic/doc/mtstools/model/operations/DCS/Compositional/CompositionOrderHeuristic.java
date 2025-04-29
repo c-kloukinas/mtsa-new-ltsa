@@ -114,11 +114,20 @@ public enum CompositionOrderHeuristic {
     },
 
     CommonAlphabetCluster {
-        /** Returns the biggest cluster. **/
+        /** Returns the biggest cluster. If all clusters are of size 1, do monolithic **/
         public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
-            return  candidates.stream()
+            Set<CompactState> result =  candidates.stream()
                     .max(Comparator.comparingInt(Set::size))
                     .orElse(null);
+            if (result.size() > 1) {
+                return result;
+            } else {
+                result = new HashSet<>();
+                for (Set<CompactState> subconjunto : candidates) {
+                    result.addAll(subconjunto);
+                }
+                return result;
+            }
         }
     },
 
