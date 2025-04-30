@@ -223,23 +223,22 @@ public class CompositionalApproach<State, Action> {
                 selfLoopUnc.addAll(translatorControllable.keySet());
                 adaptedGoal.setSelfLoopsUncontrollable(selfLoopUnc);
 
-
-                long mtsaStartTime = System.currentTimeMillis();
-                livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
-                if(livenessController==null) {
-                    System.out.println("There is no live controller");
-                    statistics.end();
-                    if (!justCSV) {
-                        System.out.print(statistics.toString() + "\n");
+                if(!spectraEngine && !strixEngine){
+                    long mtsaStartTime = System.currentTimeMillis();
+                    livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
+                    if(livenessController==null) {
+                        System.out.println("There is no live controller");
+                        statistics.end();
+                        if (!justCSV) {
+                            System.out.print(statistics.toString() + "\n");
+                        }
+                        statistics.saveCSV();
+                        statistics.saveGraph();
+                        return;
                     }
-                    statistics.saveCSV();
-                    statistics.saveGraph();
-                    return;
+                    controlled.add(livenessController);
+                    long mtsaEndTime = System.currentTimeMillis();
                 }
-                controlled.add(livenessController);
-                long mtsaEndTime = System.currentTimeMillis();
-                if(spectraEngine || strixEngine)
-                    statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
 
                 assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
@@ -281,7 +280,6 @@ public class CompositionalApproach<State, Action> {
             assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
             composedSubSys.goal = adaptedGoal;
-            spectraEngine=false;
             TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output);
 
             if(localController==null){

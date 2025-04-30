@@ -2642,6 +2642,7 @@ public class TransitionSystemDispatcher {
                 process = processBuilder.start();
                 // Wait for the process to complete and get the exit value
                 int exitCode = process.waitFor();
+                System.out.println(exitCode);
             } catch (IOException | InterruptedException e) {
                 throw new RuntimeException(e);
             }

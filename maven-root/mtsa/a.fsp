@@ -1,0 +1,285 @@
+Controller0 = Q0,
+	Q0	= (move[0] -> Q0
+		  |pick[0][0] -> Q1
+		  |pick[0][1] -> Q3
+		  |pick[0][2] -> Q5
+		  |pick[0][3] -> Q7
+		  |move[1] -> Q9),
+	Q1	= (drop[0][0] -> Q0
+		  |move[0] -> Q1
+		  |move[1] -> Q2),
+	Q2	= (move[0] -> Q1
+		  |move[1] -> Q2
+		  |drop[1][0] -> Q9),
+	Q3	= (drop[0][1] -> Q0
+		  |move[0] -> Q3
+		  |move[1] -> Q4),
+	Q4	= (move[0] -> Q3
+		  |move[1] -> Q4
+		  |drop[1][1] -> Q9),
+	Q5	= (drop[0][2] -> Q0
+		  |move[0] -> Q5
+		  |move[1] -> Q6),
+	Q6	= (move[0] -> Q5
+		  |move[1] -> Q6
+		  |drop[1][2] -> Q9),
+	Q7	= (drop[0][3] -> Q0
+		  |move[0] -> Q7
+		  |move[1] -> Q8),
+	Q8	= (move[0] -> Q7
+		  |move[1] -> Q8
+		  |drop[1][3] -> Q9),
+	Q9	= (move[0] -> Q0
+		  |pick[1][0] -> Q2
+		  |pick[1][1] -> Q4
+		  |pick[1][2] -> Q6
+		  |pick[1][3] -> Q8
+		  |move[1] -> Q9).
+ 
+Controller1 = Q0,
+	Q0	= (pick[0][0] -> Q1),
+	Q1	= (drop[0][0] -> Q0
+		  |drop[1][0] -> Q2),
+	Q2	= (pick[1][0] -> Q1
+		  |dropAtRoomB.all -> Q3),
+	Q3	= (pick[1][0] -> Q1).
+ 
+Controller2 = Q0,
+	Q0	= (pick[0][1] -> Q1),
+	Q1	= (drop[0][1] -> Q0
+		  |drop[1][1] -> Q2),
+	Q2	= (pick[1][1] -> Q1
+		  |dropAtRoomB.all -> Q3),
+	Q3	= (pick[1][1] -> Q1).
+ 
+Controller3 = Q0,
+	Q0	= (pick[0][2] -> Q1),
+	Q1	= (drop[0][2] -> Q0
+		  |drop[1][2] -> Q2),
+	Q2	= (pick[1][2] -> Q1
+		  |dropAtRoomB.all -> Q3),
+	Q3	= (pick[1][2] -> Q1).
+ 
+Controller4 = Q0,
+	Q0	= (pick[0][3] -> Q1),
+	Q1	= (drop[0][3] -> Q0
+		  |drop[1][3] -> Q2),
+	Q2	= (pick[1][3] -> Q1
+		  |dropAtRoomB.all -> Q3),
+	Q3	= (pick[1][3] -> Q1).
+ 
+Controller5 = Q0,
+	Q0	= (move[0..1] -> Q0
+		  |pick[0..1][1] -> Q1
+		  |pick[0..1][2] -> Q2
+		  |pick[0..1][3] -> Q3
+		  |pick[0][0] -> Q4),
+	Q1	= (drop[0..1][1] -> Q0
+		  |move[0..1] -> Q1),
+	Q2	= (drop[0..1][2] -> Q0
+		  |move[0..1] -> Q2),
+	Q3	= (drop[0..1][3] -> Q0
+		  |move[0..1] -> Q3),
+	Q4	= (drop[0][0] -> Q0
+		  |move[0..1] -> Q4
+		  |drop[1][0] -> Q5),
+	Q5	= (pick[1][0] -> Q4
+		  |move[0..1] -> Q5
+		  |pick[0..1][1] -> Q6
+		  |pick[0..1][2] -> Q8
+		  |pick[0..1][3] -> Q10
+		  |dropAtRoomB.all -> Q12),
+	Q6	= (drop[0..1][1] -> Q5
+		  |move[0..1] -> Q6
+		  |dropAtRoomB.all -> Q7),
+	Q7	= (move[0..1] -> Q7
+		  |drop[0..1][1] -> Q12),
+	Q8	= (drop[0..1][2] -> Q5
+		  |move[0..1] -> Q8
+		  |dropAtRoomB.all -> Q9),
+	Q9	= (move[0..1] -> Q9
+		  |drop[0..1][2] -> Q12),
+	Q10	= (drop[0..1][3] -> Q5
+		  |move[0..1] -> Q10
+		  |dropAtRoomB.all -> Q11),
+	Q11	= (move[0..1] -> Q11
+		  |drop[0..1][3] -> Q12),
+	Q12	= (pick[1][0] -> Q4
+		  |pick[0..1][1] -> Q7
+		  |pick[0..1][2] -> Q9
+		  |pick[0..1][3] -> Q11
+		  |move[0..1] -> Q12).
+ 
+Controller6 = Q0,
+	Q0	= (pick[0][2] -> Q1
+		  |pick[0][1] -> Q15),
+	Q1	= (drop[0][2] -> Q0
+		  |drop[1][2] -> Q2
+		  |pick[0][1] -> Q14),
+	Q2	= (pick[1][2] -> Q1
+		  |pick[0][1] -> Q3),
+	Q3	= (drop[0][1] -> Q2
+		  |drop[1][1] -> Q4
+		  |pick[1][2] -> Q14),
+	Q4	= (pick[1][1] -> Q3
+		  |pick[1][2] -> Q5
+		  |dropAtRoomB.all -> Q7),
+	Q5	= (drop[1][2] -> Q4
+		  |drop[0][2] -> Q6
+		  |pick[1][1] -> Q14),
+	Q6	= (pick[0][2] -> Q5
+		  |pick[1][1] -> Q15),
+	Q7	= (pick[1][2] -> Q8
+		  |pick[1][1] -> Q11),
+	Q8	= (drop[1][2] -> Q9
+		  |drop[0][2] -> Q10
+		  |pick[1][1] -> Q14),
+	Q9	= (pick[1][1] -> Q3
+		  |pick[1][2] -> Q8),
+	Q10	= (pick[0][2] -> Q8
+		  |pick[1][1] -> Q15),
+	Q11	= (drop[0][1] -> Q12
+		  |drop[1][1] -> Q13
+		  |pick[1][2] -> Q14),
+	Q12	= (pick[1][2] -> Q1
+		  |pick[0][1] -> Q11),
+	Q13	= (pick[1][2] -> Q5
+		  |pick[1][1] -> Q11),
+	Q14	= (drop[0][1] -> Q1
+		  |drop[1][2] -> Q3
+		  |drop[1][1] -> Q5
+		  |drop[0][2] -> Q15),
+	Q15	= (drop[0][1] -> Q0
+		  |drop[1][1] -> Q6
+		  |pick[0][2] -> Q14).
+ 
+Controller7 = Q0,
+	Q0	= ({drop[0][0], move[0..1], pick[0..1][0]} -> Q0
+		  |pick[0..1][1] -> Q1
+		  |pick[0..1][2] -> Q2
+		  |drop[1][0] -> Q3
+		  |pick[0][3] -> Q19),
+	Q1	= (drop[0..1][1] -> Q0
+		  |move[0..1] -> Q1),
+	Q2	= (drop[0..1][2] -> Q0
+		  |move[0..1] -> Q2),
+	Q3	= (pick[1][0] -> Q0
+		  |move[0..1] -> Q3
+		  |pick[0..1][1] -> Q4
+		  |pick[0..1][2] -> Q5
+		  |pick[0][3] -> Q6),
+	Q4	= (drop[0..1][1] -> Q3
+		  |move[0..1] -> Q4),
+	Q5	= (drop[0..1][2] -> Q3
+		  |move[0..1] -> Q5),
+	Q6	= (drop[0][3] -> Q3
+		  |move[0..1] -> Q6
+		  |drop[1][3] -> Q7),
+	Q7	= (pick[1][3] -> Q6
+		  |move[0..1] -> Q7
+		  |pick[1][0] -> Q8
+		  |pick[0..1][1] -> Q11
+		  |pick[0..1][2] -> Q13
+		  |dropAtRoomB.all -> Q15),
+	Q8	= (drop[1][0] -> Q7
+		  |{drop[0][0], move[0..1], pick[0..1][0]} -> Q8
+		  |pick[0..1][1] -> Q9
+		  |pick[0..1][2] -> Q10
+		  |pick[1][3] -> Q19),
+	Q9	= (drop[0..1][1] -> Q8
+		  |move[0..1] -> Q9),
+	Q10	= (drop[0..1][2] -> Q8
+		  |move[0..1] -> Q10),
+	Q11	= (drop[0..1][1] -> Q7
+		  |move[0..1] -> Q11
+		  |dropAtRoomB.all -> Q12),
+	Q12	= (move[0..1] -> Q12
+		  |drop[0..1][1] -> Q15),
+	Q13	= (drop[0..1][2] -> Q7
+		  |move[0..1] -> Q13
+		  |dropAtRoomB.all -> Q14),
+	Q14	= (move[0..1] -> Q14
+		  |drop[0..1][2] -> Q15),
+	Q15	= (pick[0..1][1] -> Q12
+		  |pick[0..1][2] -> Q14
+		  |{drop[0][0], move[0..1], pick[0..1][0]} -> Q15
+		  |drop[1][0] -> Q16
+		  |pick[1][3] -> Q19),
+	Q16	= (pick[1][3] -> Q6
+		  |pick[1][0] -> Q15
+		  |move[0..1] -> Q16
+		  |pick[0..1][1] -> Q17
+		  |pick[0..1][2] -> Q18),
+	Q17	= (drop[0..1][1] -> Q16
+		  |move[0..1] -> Q17),
+	Q18	= (drop[0..1][2] -> Q16
+		  |move[0..1] -> Q18),
+	Q19	= (drop[0][3] -> Q0
+		  |drop[1][3] -> Q8
+		  |move[0..1] -> Q19).
+ 
+Controller8 = Q0,
+	Q0	= ({drop[0].{[0], [3]}, move[0..1], pick[0..1].{[0], [3]}} -> Q0
+		  |drop[1].{[0], [3]} -> Q7
+		  |pick[0][1] -> Q16
+		  |pick[0][2] -> Q19),
+	Q1	= (move[0..1] -> Q1
+		  |dropAtRoomB.all -> Q21),
+	Q2	= (move[0..1] -> Q2
+		  |drop[1][1] -> Q24),
+	Q3	= (move[0..1] -> Q3
+		  |pick[0][2] -> Q18),
+	Q4	= (drop[1].{[0], [3]} -> Q3
+		  |{drop[0].{[0], [3]}, move[0..1], pick[0..1].{[0], [3]}} -> Q4
+		  |pick[0][2] -> Q8),
+	Q5	= (pick[1][1] -> Q2
+		  |{drop[0].{[0], [3]}, move[0..1], pick[0..1].{[0], [3]}} -> Q5
+		  |drop[1].{[0], [3]} -> Q10),
+	Q6	= (move[0..1] -> Q6
+		  |pick[0][1] -> Q11),
+	Q7	= (move[0..1] -> Q7
+		  |pick[0][1] -> Q17
+		  |pick[0][2] -> Q25),
+	Q8	= (move[0..1] -> Q8
+		  |drop[1][2] -> Q24),
+	Q9	= (move[0..1] -> Q9
+		  |pick[1][1] -> Q20
+		  |pick[1][2] -> Q22),
+	Q10	= (move[0..1] -> Q10
+		  |pick[1][1] -> Q11),
+	Q11	= (drop[1][1] -> Q1
+		  |move[0..1] -> Q11),
+	Q12	= (pick[1][2] -> Q8
+		  |{drop[0].{[0], [3]}, move[0..1], pick[0..1].{[0], [3]}} -> Q12
+		  |drop[1].{[0], [3]} -> Q23),
+	Q13	= (drop[1][1] -> Q12
+		  |move[0..1] -> Q13),
+	Q14	= (drop[1][2] -> Q5
+		  |move[0..1] -> Q14),
+	Q15	= (pick[0][1] -> Q2
+		  |drop[1].{[0], [3]} -> Q6
+		  |{drop[0].{[0], [3]}, move[0..1], pick[0..1].{[0], [3]}} -> Q15),
+	Q16	= (drop[1][1] -> Q4
+		  |move[0..1] -> Q16),
+	Q17	= (drop[1][1] -> Q3
+		  |move[0..1] -> Q17),
+	Q18	= (drop[1][2] -> Q1
+		  |move[0..1] -> Q18),
+	Q19	= (drop[1][2] -> Q15
+		  |move[0..1] -> Q19),
+	Q20	= (move[0..1] -> Q20
+		  |drop[1][1] -> Q23),
+	Q21	= (drop[1].{[0], [3]} -> Q9
+		  |pick[1][1] -> Q13
+		  |pick[1][2] -> Q14
+		  |{drop[0].{[0], [3]}, move[0..1], pick[0..1].{[0], [3]}} -> Q21),
+	Q22	= (drop[1][2] -> Q10
+		  |move[0..1] -> Q22),
+	Q23	= (pick[1][2] -> Q18
+		  |move[0..1] -> Q23),
+	Q24	= (drop[1].{[0], [3]} -> Q1
+		  |{drop[0].{[0], [3]}, move[0..1], pick[0..1].{[0], [3]}} -> Q24),
+	Q25	= (drop[1][2] -> Q6
+		  |move[0..1] -> Q25)+{drop[0][1..2].
+ 
+||ControllerComposed = (Controller0 || Controller1 || Controller2 || Controller3 || Controller4 || Controller5 || Controller6 || Controller7 || Controller8).
