@@ -131,39 +131,25 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
         // 0-1 => -1, only the second one is take action
         // 0-0 => 0, meaning NONE are take actions              <- this is problematic
 
-        //if its 0, we don't know which case it is, so we return true <---------- this could be a problem
-        if(featureDiffs.get("abstract_action_take") == 0){
-            return true;
-        }
-
-        // this part does not work so nice with the difference
-        // I'll try to come up with another solution
-
         // if the action is "take" and HAS MORE philosopher about to eat, we want to explore it first
-        if(featureDiffs.get("abstract_action_take") > 0 &&
-                featureDiffs.get("abstract_child_local__Philosopher_Eating--Monitor_Monitor--") > 0){
+        if(featureDiffs.get("abstract_child_local__Philosopher_Eating--Monitor_Monitor--") > 0){
             return true;
-        } else if (featureDiffs.get("abstract_action_take") < 0 &&
-                featureDiffs.get("abstract_child_local__Philosopher_Eating--Monitor_Monitor--") < 0){
+        } else if (featureDiffs.get("abstract_child_local__Philosopher_Eating--Monitor_Monitor--") < 0){
             return false;
         }
 
         // if it's a take action and HAS MORE philosopher finishing etiquette, we want to explore it first
-        if(featureDiffs.get("abstract_action_take") > 0 &&
-                featureDiffs.get("abstract_child_local__Philosopher_Ready-Etiquete--Monitor_Monitor--") > 0){
+        if(featureDiffs.get("abstract_child_local__Philosopher_Ready-Etiquete--Monitor_Monitor--") > 0){
             return true;
-        } else if (featureDiffs.get("abstract_action_take") < 0 &&
-                featureDiffs.get("abstract_child_local__Philosopher_Ready-Etiquete--Monitor_Monitor--") < 0){
+        } else if (featureDiffs.get("abstract_child_local__Philosopher_Ready-Etiquete--Monitor_Monitor--") < 0){
             return false;
         }
 
         // if it's a take action AND HAS MORE that is not done, we want to explore it first (even if it's not about to eat)
         // explanation: it's better to advance 'some' that is not done, even if it's not about to eat
-        if(featureDiffs.get("abstract_action_take") > 0 &&
-                featureDiffs.get("abstract_child_local__Philosopher_Hungry--Monitor_Monitor--") > 0){
+        if(featureDiffs.get("abstract_child_local__Philosopher_Hungry--Monitor_Monitor--") > 0){
             return true;
-        } else if (featureDiffs.get("abstract_action_take") < 0 &&
-                featureDiffs.get("abstract_child_local__Philosopher_Hungry--Monitor_Monitor--") < 0){
+        } else if (featureDiffs.get("abstract_child_local__Philosopher_Hungry--Monitor_Monitor--") < 0){
             return false;
         }
 

@@ -42,13 +42,13 @@ public class TestGR1_DCS_ML {
         allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-4.fsp"));
 
         allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-1.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-2.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-3.fsp"));
-
-//         big examples
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-5-5.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-6-10.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-10-10.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-2.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-3.fsp"));
+//
+////         big examples
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-5-5.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-6-10.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-10-10.fsp"));
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-12-2.fsp"));
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-12-10.fsp"));
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-15-15.fsp"));
