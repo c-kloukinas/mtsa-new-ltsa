@@ -156,6 +156,16 @@ public enum CandidateSelectionHeuristic {
             }
             return result;
         }
+    },
+
+    @DontCombine
+    Mono {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+            Set<Set<CompactState>> result = new HashSet<>();
+            HashSet<CompactState> selection = new HashSet<>(machines.subList(0, machines.size()));
+            result.add(selection);
+            return result;
+        }
     };
 
     public abstract Set<Set<CompactState>> select(Vector<CompactState> machines);

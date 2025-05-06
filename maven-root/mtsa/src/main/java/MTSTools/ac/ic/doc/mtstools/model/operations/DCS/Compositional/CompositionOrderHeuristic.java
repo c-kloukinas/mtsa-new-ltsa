@@ -149,6 +149,12 @@ public enum CompositionOrderHeuristic {
             }
             return iter.next();
         }
+    },
+
+    Mono {
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+            return candidates.iterator().next();
+        }
     };
 
     public abstract Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines);

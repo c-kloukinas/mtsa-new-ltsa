@@ -1022,7 +1022,10 @@ public class TranslateToSpectra<State, Action> {
             writerFile.write(" | ");
             writeFormula(((OrFormula) formG).getRightFormula());
             writerFile.write(")");
+        }else{
+            writerFile.write(formG.toString().toLowerCase());
         }
+
     }
 
 
