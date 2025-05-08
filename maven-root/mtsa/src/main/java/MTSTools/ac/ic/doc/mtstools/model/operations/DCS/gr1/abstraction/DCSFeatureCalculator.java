@@ -217,7 +217,7 @@ public class DCSFeatureCalculator<State, Action> {
 
     private String removeIndexFrom(String role){
         // Removes the index (any number after a dot), used to abstract the roles and actions
-        return role.replaceAll("\\.\\d", "");
+        return role.replaceAll("\\.\\d+", "");
     }
 
 }
