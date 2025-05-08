@@ -225,11 +225,15 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     private void setupHeuristic() {
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         mode = AbstractionMode.ML_model;
-        if (mode == AbstractionMode.ML_model){
-            heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
-        } else {
-            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
-        }
+//        if (mode == AbstractionMode.ML_model){
+//            heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
+//        } else {
+//            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+//        }
+        heuristic = new TransitionComparisonMultipleModelsHeuristic<>(this,
+                "src/main/resources/models/DP_monitored-3-3_pairwise_same_origin.onnx",
+                "src/main/resources/models/DP_monitored-3-3_pairwise_diff_origin.onnx",
+                threshold);
     }
 
     private void checkGuarantees(){

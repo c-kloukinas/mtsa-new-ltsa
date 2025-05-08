@@ -9,33 +9,39 @@ import java.io.IOException;
 import java.util.*;
 
 public class TransitionComparisonHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
-    private final DirectedControllerSynthesisGR1<State, Action> dcs;
-    private PairwiseAbstraction<State, Action> model;
+    final DirectedControllerSynthesisGR1<State, Action> dcs;
+    PairwiseAbstraction<State, Action> model;
 
-    private ArrayList<Compostate<State, Action>> statesToExplore = new ArrayList<>();
+    ArrayList<Compostate<State, Action>> statesToExplore = new ArrayList<>();
 
-    private Set<Compostate<State, Action>> evaluatedStates = new HashSet<>();
-    private Set<Compostate<State, Action>> notEvaluatedStates = new HashSet<>();
+    Set<Compostate<State, Action>> evaluatedStates = new HashSet<>();
+    Set<Compostate<State, Action>> notEvaluatedStates = new HashSet<>();
     // evaluatedStates + notEvaluatedStates = all states
     // evaluatedStates = states that have been expanded, their transitions are in the list
     // notEvaluatedStates = states that have been created but not expanded yet
-    private Boolean openingAState = false;
+    Boolean openingAState = false;
 
     public TransitionComparisonHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold) {
         this.dcs = dcs;
+        model = loadModel(modelPath, threshold);
+    }
+
+    PairwiseAbstraction<State, Action> loadModel(String modelPath, float threshold) {
+        PairwiseAbstraction<State, Action> loadedModel = null;
         if (modelPath.contains("Adhoc")) { // TODO refactor, just to test
             System.err.println("using Adhoc!!");
-            model = new Adhoc<>(dcs);
+            loadedModel = new Adhoc<>(dcs);
         } else if (modelPath.contains("RankingBased")) {
             System.err.println("using RankingBased!!");
-            model = new RankingBased<>(dcs);
+            loadedModel = new RankingBased<>(dcs);
         } else if (modelPath.contains("TableBased")) { // TODO refactor, just to test
             System.err.println("using TableBased!!");
-            model = new TableBased<>(dcs);
+            loadedModel = new TableBased<>(dcs);
         } else {
             System.err.println("using MLModel " + modelPath + " with threshold " + threshold);
-            model = new MLPairwiseModelAbstraction<>(dcs, modelPath, threshold, false);
+            loadedModel = new MLPairwiseModelAbstraction<>(dcs, modelPath, threshold, false);
         }
+        return loadedModel;
     }
 
     @Override
@@ -43,7 +49,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         // initial state is created with newState, nothing to do here
     }
 
-    private void addStateToExplore(Compostate<State, Action> state) {
+    public void addStateToExplore(Compostate<State, Action> state) {
         if (state.inExplorationList || fullyExplored(state) || dcs.isError(state)) {
             return;
         }
@@ -64,7 +70,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         state.inExplorationList = true;
     }
 
-    private Transition<State, Action> getBestTransition(Compostate<State, Action> state) {
+    Transition<State, Action> getBestTransition(Compostate<State, Action> state) {
         // best transition from UNEXPLORED ones
         Recommendation<State, Action> recommendation = state.peekRecommendation();
         return new Transition<>(state, recommendation.getAction(), recommendation.getChild());
@@ -204,7 +210,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         openingAState = false;
     }
 
-    private Boolean metaHeuristics(Transition<State, Action> t1, Transition<State, Action> t2) {
+    Boolean metaHeuristics(Transition<State, Action> t1, Transition<State, Action> t2) {
         // if it's uncontrollable, we want to see it first, so it's smaller
         if(!t1.getAction().isControllable()){
             return true;
@@ -221,7 +227,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         return null;
     }
 
-    private boolean isSmallerWithMetaHeuristics(Transition<State, Action> t1, Transition<State, Action> t2) {
+    public boolean isSmallerWithMetaHeuristics(Transition<State, Action> t1, Transition<State, Action> t2) {
         // First use the metaHeuristics to compare the transitions
         Boolean isSmaller = metaHeuristics(t1, t2);
         if (isSmaller == null) { // if metaHeuristics is inconclusive, use the model
