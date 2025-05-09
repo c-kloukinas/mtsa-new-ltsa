@@ -1,253 +1,1505 @@
 Controller0 = Q0,
-	Q0	= (phil[2].right.get -> Q1
-		  |phil[0].sitdown -> Q13),
-	Q1	= (phil[2].right.put -> Q0
-		  |phil[0].sitdown -> Q2),
-	Q2	= (phil[0].right.get -> Q3
-		  |phil[2].right.put -> Q13),
-	Q3	= (phil[2].right.put -> Q4),
-	Q4	= (phil[2].right.get -> Q3
-		  |phil[0].left.get -> Q5),
-	Q5	= (phil[2].right.put -> Q6
-		  |phil[0].eat -> Q8),
-	Q6	= (phil[2].right.get -> Q5
-		  |phil[0].eat -> Q7),
-	Q7	= (phil[2].right.get -> Q8),
-	Q8	= (phil[2].right.put -> Q7
-		  |phil[0].left.put -> Q9),
-	Q9	= (phil[2].right.get -> Q10
-		  |phil[0].right.put -> Q12),
-	Q10	= (phil[2].right.put -> Q9
-		  |phil[0].right.put -> Q11),
-	Q11	= (phil[0].arise -> Q1
-		  |phil[2].right.put -> Q12),
-	Q12	= (phil[0].arise -> Q0
-		  |phil[2].right.get -> Q11),
-	Q13	= (phil[2].right.get -> Q2
-		  |phil[0].right.get -> Q4).
+	Q0	= (put[3] -> Q1),
+	Q1	= (put[3] -> Q2
+		  |get[3] -> Q10),
+	Q2	= (put[3] -> Q3
+		  |get[3] -> Q8),
+	Q3	= (put[3] -> ERROR
+		  |get[3] -> Q4),
+	Q4	= (accept -> Q2
+		  |put[3] -> Q5
+		  |return[1] -> Q7),
+	Q5	= (put[3] -> ERROR
+		  |accept -> Q3
+		  |return[1] -> Q6),
+	Q6	= (put[3] -> ERROR
+		  |reject -> Q3),
+	Q7	= (reject -> Q2
+		  |put[3] -> Q6),
+	Q8	= (accept -> Q1
+		  |put[3] -> Q4
+		  |return[1] -> Q9),
+	Q9	= (reject -> Q1
+		  |put[3] -> Q7),
+	Q10	= (accept -> Q0
+		  |put[3] -> Q8
+		  |return[1] -> Q11),
+	Q11	= (reject -> Q0
+		  |put[3] -> Q9)+{return.{[0], [2..3]}.
  
 Controller1 = Q0,
-	Q0	= (phil[0].right.get -> Q1
-		  |phil[1].sitdown -> Q13),
-	Q1	= (phil[0].right.put -> Q0
-		  |phil[1].sitdown -> Q2),
-	Q2	= (phil[1].right.get -> Q3
-		  |phil[0].right.put -> Q13),
-	Q3	= (phil[0].right.put -> Q4),
-	Q4	= (phil[0].right.get -> Q3
-		  |phil[1].left.get -> Q5),
-	Q5	= (phil[0].right.put -> Q6
-		  |phil[1].eat -> Q8),
-	Q6	= (phil[0].right.get -> Q5
-		  |phil[1].eat -> Q7),
-	Q7	= (phil[0].right.get -> Q8),
-	Q8	= (phil[0].right.put -> Q7
-		  |phil[1].left.put -> Q9),
-	Q9	= (phil[0].right.get -> Q10
-		  |phil[1].right.put -> Q12),
-	Q10	= (phil[0].right.put -> Q9
-		  |phil[1].right.put -> Q11),
-	Q11	= (phil[1].arise -> Q1
-		  |phil[0].right.put -> Q12),
-	Q12	= (phil[1].arise -> Q0
-		  |phil[0].right.get -> Q11),
-	Q13	= (phil[0].right.get -> Q2
-		  |phil[1].right.get -> Q4).
+	Q0	= (get[2] -> Q1),
+	Q1	= (get[2] -> Q2
+		  |put[3] -> Q27),
+	Q2	= (get[2] -> Q3
+		  |put[3] -> Q24),
+	Q3	= (put[3] -> Q4),
+	Q4	= (put[3] -> Q21
+		  |get[3] -> Q22),
+	Q5	= (put[3] -> Q6
+		  |return[1] -> Q17
+		  |accept -> Q21),
+	Q6	= (accept -> Q7
+		  |return[1] -> Q16),
+	Q7	= (get[3] -> Q8),
+	Q8	= (get[2] -> Q5
+		  |accept -> Q9
+		  |return[1] -> Q15),
+	Q9	= (get[3] -> Q10
+		  |get[2] -> Q21),
+	Q10	= (get[2] -> Q11
+		  |return[1] -> Q14
+		  |accept -> Q27),
+	Q11	= (put[3] -> Q8
+		  |return[1] -> Q12
+		  |get[2] -> Q18
+		  |accept -> Q24),
+	Q12	= (get[2] -> Q13
+		  |put[3] -> Q15
+		  |reject -> Q24),
+	Q13	= (reject -> Q4
+		  |put[3] -> Q17),
+	Q14	= (get[2] -> Q12
+		  |reject -> Q27),
+	Q15	= (reject -> Q9
+		  |get[2] -> Q17),
+	Q16	= (reject -> Q7),
+	Q17	= (put[3] -> Q16
+		  |reject -> Q21),
+	Q18	= (accept -> Q4
+		  |put[3] -> Q5
+		  |return[1] -> Q13),
+	Q19	= (accept -> Q3
+		  |put[3] -> Q18
+		  |return[1] -> Q20),
+	Q20	= (reject -> Q3
+		  |put[3] -> Q13),
+	Q21	= (put[3] -> Q7
+		  |get[3] -> Q11),
+	Q22	= (accept -> Q2
+		  |put[3] -> Q11
+		  |get[2] -> Q19
+		  |return[1] -> Q23),
+	Q23	= (reject -> Q2
+		  |put[3] -> Q12
+		  |get[2] -> Q20),
+	Q24	= (get[2] -> Q4
+		  |put[3] -> Q9
+		  |get[3] -> Q25),
+	Q25	= (accept -> Q1
+		  |put[3] -> Q10
+		  |get[2] -> Q22
+		  |return[1] -> Q26),
+	Q26	= (reject -> Q1
+		  |put[3] -> Q14
+		  |get[2] -> Q23),
+	Q27	= (get[2] -> Q24
+		  |get[3] -> Q28),
+	Q28	= (accept -> Q0
+		  |get[2] -> Q25
+		  |return[1] -> Q29),
+	Q29	= (reject -> Q0
+		  |get[2] -> Q26)+{return.{[0], [2..3]}.
  
 Controller2 = Q0,
-	Q0	= (phil[1].right.get -> Q1
-		  |phil[2].sitdown -> Q13),
-	Q1	= (phil[1].right.put -> Q0
-		  |phil[2].sitdown -> Q2),
-	Q2	= (phil[2].right.get -> Q3
-		  |phil[1].right.put -> Q13),
-	Q3	= (phil[1].right.put -> Q4),
-	Q4	= (phil[1].right.get -> Q3
-		  |phil[2].left.get -> Q5),
-	Q5	= (phil[1].right.put -> Q6
-		  |phil[2].eat -> Q8),
-	Q6	= (phil[1].right.get -> Q5
-		  |phil[2].eat -> Q7),
-	Q7	= (phil[1].right.get -> Q8),
-	Q8	= (phil[1].right.put -> Q7
-		  |phil[2].left.put -> Q9),
-	Q9	= (phil[1].right.get -> Q10
-		  |phil[2].right.put -> Q12),
-	Q10	= (phil[1].right.put -> Q9
-		  |phil[2].right.put -> Q11),
-	Q11	= (phil[2].arise -> Q1
-		  |phil[1].right.put -> Q12),
-	Q12	= (phil[2].arise -> Q0
-		  |phil[1].right.get -> Q11),
-	Q13	= (phil[1].right.get -> Q2
-		  |phil[2].right.get -> Q4).
+	Q0	= (put[2] -> Q1),
+	Q1	= (put[2] -> Q2
+		  |get[2] -> Q45),
+	Q2	= (put[2] -> Q3
+		  |get[2] -> Q42),
+	Q3	= (put[2] -> ERROR
+		  |get[2] -> Q4),
+	Q4	= (put[3] -> Q4
+		  |put[2] -> Q5
+		  |get[2] -> Q39
+		  |get[3] -> Q40),
+	Q5	= (put[2] -> ERROR
+		  |put[3] -> Q5
+		  |get[2] -> Q6
+		  |get[3] -> Q37),
+	Q6	= (put[3] -> Q6
+		  |put[2] -> Q7
+		  |get[2] -> Q22
+		  |get[3] -> Q36),
+	Q7	= (put[2] -> ERROR
+		  |put[3] -> Q7
+		  |get[2] -> Q8
+		  |get[3] -> Q20),
+	Q8	= (put[3] -> Q8
+		  |put[2] -> Q9
+		  |get[3] -> Q16),
+	Q9	= (put[2] -> ERROR
+		  |put[3] -> Q9
+		  |get[3] -> Q10),
+	Q10	= (put[2] -> ERROR
+		  |accept -> Q7
+		  |put[3] -> Q10
+		  |get[2] -> Q11
+		  |return[1] -> Q15),
+	Q11	= (accept -> Q8
+		  |put[3] -> Q11
+		  |put[2] -> Q12
+		  |return[1] -> Q14),
+	Q12	= (put[2] -> ERROR
+		  |accept -> Q9
+		  |put[3] -> Q12
+		  |return[1] -> Q13),
+	Q13	= (put[2] -> ERROR
+		  |reject -> Q9
+		  |put[3] -> Q13),
+	Q14	= (reject -> Q8
+		  |put[2] -> Q13
+		  |put[3] -> Q14),
+	Q15	= (put[2] -> ERROR
+		  |reject -> Q7
+		  |get[2] -> Q14
+		  |put[3] -> Q15),
+	Q16	= (accept -> Q6
+		  |put[2] -> Q10
+		  |put[3] -> Q16
+		  |get[2] -> Q17
+		  |return[1] -> Q19),
+	Q17	= (put[2] -> Q11
+		  |put[3] -> Q17
+		  |return[1] -> Q18
+		  |accept -> Q22),
+	Q18	= (put[2] -> Q14
+		  |put[3] -> Q18
+		  |reject -> Q22),
+	Q19	= (reject -> Q6
+		  |put[2] -> Q15
+		  |get[2] -> Q18
+		  |put[3] -> Q19),
+	Q20	= (put[2] -> ERROR
+		  |accept -> Q5
+		  |get[2] -> Q16
+		  |put[3] -> Q20
+		  |return[1] -> Q21),
+	Q21	= (put[2] -> ERROR
+		  |reject -> Q5
+		  |get[2] -> Q19
+		  |put[3] -> Q21),
+	Q22	= (put[2] -> Q8
+		  |put[3] -> Q22
+		  |get[3] -> Q23),
+	Q23	= (put[2] -> Q16
+		  |put[3] -> Q23
+		  |get[2] -> Q24
+		  |return[1] -> Q35
+		  |accept -> Q39),
+	Q24	= (put[2] -> Q17
+		  |put[3] -> Q24
+		  |accept -> Q25
+		  |return[1] -> Q34),
+	Q25	= (put[2] -> Q22
+		  |put[3] -> Q25
+		  |get[3] -> Q26),
+	Q26	= (put[2] -> Q23
+		  |put[3] -> Q26
+		  |accept -> Q27
+		  |return[1] -> Q33),
+	Q27	= (put[3] -> Q27
+		  |get[3] -> Q28
+		  |put[2] -> Q39),
+	Q28	= (put[3] -> Q28
+		  |put[2] -> Q29
+		  |return[1] -> Q32
+		  |accept -> Q45),
+	Q29	= (get[2] -> Q26
+		  |put[3] -> Q29
+		  |return[1] -> Q30
+		  |put[2] -> Q36
+		  |accept -> Q42),
+	Q30	= (put[3] -> Q30
+		  |put[2] -> Q31
+		  |get[2] -> Q33
+		  |reject -> Q42),
+	Q31	= (reject -> Q4
+		  |put[2] -> Q21
+		  |put[3] -> Q31
+		  |get[2] -> Q35),
+	Q32	= (put[2] -> Q30
+		  |put[3] -> Q32
+		  |reject -> Q45),
+	Q33	= (reject -> Q27
+		  |put[3] -> Q33
+		  |put[2] -> Q35),
+	Q34	= (put[2] -> Q18
+		  |reject -> Q25
+		  |put[3] -> Q34),
+	Q35	= (put[2] -> Q19
+		  |get[2] -> Q34
+		  |put[3] -> Q35
+		  |reject -> Q39),
+	Q36	= (accept -> Q4
+		  |put[2] -> Q20
+		  |get[2] -> Q23
+		  |return[1] -> Q31
+		  |put[3] -> Q36),
+	Q37	= (put[2] -> ERROR
+		  |accept -> Q3
+		  |get[2] -> Q36
+		  |return[1] -> Q38),
+	Q38	= (put[2] -> ERROR
+		  |reject -> Q3
+		  |get[2] -> Q31),
+	Q39	= (put[2] -> Q6
+		  |get[2] -> Q25
+		  |get[3] -> Q29
+		  |put[3] -> Q39),
+	Q40	= (accept -> Q2
+		  |get[2] -> Q29
+		  |put[2] -> Q37
+		  |return[1] -> Q41),
+	Q41	= (reject -> Q2
+		  |get[2] -> Q30
+		  |put[2] -> Q38),
+	Q42	= (put[2] -> Q4
+		  |get[2] -> Q27
+		  |put[3] -> Q42
+		  |get[3] -> Q43),
+	Q43	= (accept -> Q1
+		  |get[2] -> Q28
+		  |put[2] -> Q40
+		  |return[1] -> Q44),
+	Q44	= (reject -> Q1
+		  |get[2] -> Q32
+		  |put[2] -> Q41),
+	Q45	= (put[2] -> Q42
+		  |put[3] -> Q45
+		  |get[3] -> Q46),
+	Q46	= (accept -> Q0
+		  |put[2] -> Q43
+		  |return[1] -> Q47),
+	Q47	= (reject -> Q0
+		  |put[2] -> Q44)+{return.{[0], [2..3]}.
  
 Controller3 = Q0,
-	Q0	= (phil[0..1].{arise, sitdown} -> Q0
-		  |phil[2].right.get -> Q1
-		  |phil[1].right.get -> Q32
-		  |phil[0].right.get -> Q33),
-	Q1	= (phil[2].right.put -> Q0
-		  |phil[0..1].{arise, sitdown} -> Q1
-		  |phil[1].right.get -> Q2
-		  |phil[0].right.get -> Q31),
-	Q2	= (phil[0].{arise, sitdown} -> Q2
-		  |phil[0].right.get -> Q3
-		  |phil[1].left.get -> Q11
-		  |phil[2].right.put -> Q32),
-	Q3	= (phil[2].right.put -> Q4),
-	Q4	= (phil[2].right.get -> Q3
-		  |phil[0].left.get -> Q5),
-	Q5	= (phil[2].right.put -> Q6
-		  |phil[0].eat -> Q8),
-	Q6	= (phil[2].right.get -> Q5
-		  |phil[0].eat -> Q7),
-	Q7	= (phil[2].right.get -> Q8),
-	Q8	= (phil[2].right.put -> Q7
-		  |phil[0].left.put -> Q9),
-	Q9	= (phil[2].right.get -> Q10
-		  |phil[0].right.put -> Q32),
-	Q10	= (phil[0].right.put -> Q2
-		  |phil[2].right.put -> Q9),
-	Q11	= (phil[0].{arise, sitdown} -> Q11
-		  |phil[2].right.put -> Q12
-		  |phil[1].eat -> Q30),
-	Q12	= (phil[2].right.get -> Q11
-		  |phil[0].{arise, sitdown} -> Q12
-		  |phil[1].eat -> Q13),
-	Q13	= (phil[0].{arise, sitdown} -> Q13
-		  |phil[1].left.put -> Q14
-		  |phil[2].right.get -> Q30),
-	Q14	= (phil[1].right.put -> Q0
-		  |phil[0].{arise, sitdown} -> Q14
-		  |phil[2].right.get -> Q15
-		  |phil[0].right.get -> Q17),
-	Q15	= (phil[1].right.put -> Q1
-		  |phil[2].right.put -> Q14
-		  |phil[0].{arise, sitdown} -> Q15
-		  |phil[0].right.get -> Q16),
-	Q16	= (phil[2].right.put -> Q17
-		  |phil[1].right.put -> Q31),
-	Q17	= (phil[2].right.get -> Q16
-		  |phil[0].left.get -> Q18
-		  |phil[1].right.put -> Q33),
-	Q18	= (phil[2].right.put -> Q19
-		  |phil[0].eat -> Q26
-		  |phil[1].right.put -> Q29),
-	Q19	= (phil[2].right.get -> Q18
-		  |phil[0].eat -> Q20
-		  |phil[1].right.put -> Q25),
-	Q20	= (phil[1].right.put -> Q21
-		  |phil[2].right.get -> Q26),
-	Q21	= (phil[1].right.get -> Q7
-		  |phil[1].{arise, sitdown} -> Q21
-		  |phil[2].right.get -> Q22),
-	Q22	= (phil[1].right.get -> Q8
-		  |phil[2].right.put -> Q21
-		  |phil[1].{arise, sitdown} -> Q22
-		  |phil[0].left.put -> Q23),
-	Q23	= (phil[0].right.put -> Q0
-		  |phil[1].right.get -> Q9
-		  |phil[1].{arise, sitdown} -> Q23
-		  |phil[2].right.get -> Q24),
-	Q24	= (phil[0].right.put -> Q1
-		  |phil[1].right.get -> Q10
-		  |phil[2].right.put -> Q23
-		  |phil[1].{arise, sitdown} -> Q24),
-	Q25	= (phil[1].right.get -> Q6
-		  |phil[0].eat -> Q21
-		  |phil[1].{arise, sitdown} -> Q25
-		  |phil[2].right.get -> Q29),
-	Q26	= (phil[2].right.put -> Q20
-		  |phil[1].right.put -> Q22
-		  |phil[0].left.put -> Q27),
-	Q27	= (phil[0].right.put -> Q14
-		  |phil[1].right.put -> Q23
-		  |phil[2].right.get -> Q28),
-	Q28	= (phil[0].right.put -> Q15
-		  |phil[1].right.put -> Q24
-		  |phil[2].right.put -> Q27),
-	Q29	= (phil[1].right.get -> Q5
-		  |phil[0].eat -> Q22
-		  |phil[2].right.put -> Q25
-		  |phil[1].{arise, sitdown} -> Q29),
-	Q30	= (phil[2].right.put -> Q13
-		  |phil[1].left.put -> Q15
-		  |phil[0].{arise, sitdown} -> Q30),
-	Q31	= (phil[1].right.get -> Q3
-		  |phil[1].{arise, sitdown} -> Q31
-		  |phil[2].right.put -> Q33),
-	Q32	= (phil[2].right.get -> Q2
-		  |phil[0].right.get -> Q4
-		  |phil[1].left.get -> Q12
-		  |phil[0].{arise, sitdown} -> Q32),
-	Q33	= (phil[1].right.get -> Q4
-		  |phil[0].left.get -> Q29
-		  |phil[2].right.get -> Q31
-		  |phil[1].{arise, sitdown} -> Q33).
+	Q0	= (get[1] -> Q1),
+	Q1	= (get[1] -> Q2
+		  |put[2] -> Q119),
+	Q2	= (get[1] -> Q3
+		  |put[2] -> Q118),
+	Q3	= (put[2] -> Q4),
+	Q4	= (put[2] -> Q116
+		  |get[2] -> Q117),
+	Q5	= (put[3] -> Q5
+		  |put[2] -> Q6
+		  |get[3] -> Q111),
+	Q6	= (put[3] -> Q6
+		  |get[3] -> Q7),
+	Q7	= (put[3] -> Q7
+		  |accept -> Q8
+		  |get[2] -> Q109
+		  |return[1] -> Q110),
+	Q8	= (put[3] -> Q8
+		  |get[2] -> Q9
+		  |get[3] -> Q108),
+	Q9	= (get[1] -> Q5
+		  |put[3] -> Q9
+		  |get[3] -> Q10),
+	Q10	= (put[3] -> Q10
+		  |accept -> Q11
+		  |get[2] -> Q106
+		  |return[1] -> Q107
+		  |get[1] -> Q111),
+	Q11	= (put[3] -> Q11
+		  |get[1] -> Q12
+		  |get[2] -> Q104
+		  |get[3] -> Q105),
+	Q12	= (put[2] -> Q8
+		  |put[3] -> Q12
+		  |get[2] -> Q13
+		  |get[3] -> Q103),
+	Q13	= (put[2] -> Q9
+		  |put[3] -> Q13
+		  |get[1] -> Q14
+		  |get[3] -> Q102),
+	Q14	= (put[2] -> Q5
+		  |put[3] -> Q14
+		  |get[3] -> Q15),
+	Q15	= (put[3] -> Q15
+		  |accept -> Q98
+		  |get[2] -> Q99
+		  |return[1] -> Q101
+		  |put[2] -> Q111),
+	Q16	= (accept -> Q14
+		  |put[3] -> Q16
+		  |return[1] -> Q17
+		  |put[2] -> Q112),
+	Q17	= (reject -> Q14
+		  |put[3] -> Q17
+		  |put[2] -> Q18),
+	Q18	= (reject -> Q5
+		  |put[3] -> Q18
+		  |put[2] -> Q19),
+	Q19	= (reject -> Q6
+		  |put[3] -> Q19),
+	Q20	= (put[2] -> Q16
+		  |put[3] -> Q20
+		  |accept -> Q21
+		  |return[1] -> Q97),
+	Q21	= (put[2] -> Q14
+		  |put[3] -> Q21
+		  |get[3] -> Q22),
+	Q22	= (put[2] -> Q15
+		  |put[3] -> Q22
+		  |accept -> Q23
+		  |return[1] -> Q96),
+	Q23	= (put[3] -> Q23
+		  |get[3] -> Q24
+		  |put[2] -> Q98),
+	Q24	= (put[3] -> Q24
+		  |put[2] -> Q25
+		  |return[1] -> Q95
+		  |accept -> Q115),
+	Q25	= (put[3] -> Q25
+		  |get[2] -> Q93
+		  |return[1] -> Q94
+		  |put[2] -> Q103
+		  |accept -> Q114),
+	Q26	= (put[3] -> Q26
+		  |reject -> Q27
+		  |put[2] -> Q90
+		  |get[2] -> Q91),
+	Q27	= (put[3] -> Q27
+		  |put[2] -> Q28
+		  |get[2] -> Q88
+		  |get[3] -> Q89),
+	Q28	= (get[2] -> Q11
+		  |put[3] -> Q28
+		  |get[3] -> Q29),
+	Q29	= (accept -> Q30
+		  |return[1] -> Q87
+		  |get[2] -> Q105),
+	Q30	= (get[2] -> Q31),
+	Q31	= (get[1] -> Q27
+		  |put[3] -> Q31
+		  |get[2] -> Q32
+		  |get[3] -> Q86),
+	Q32	= (put[3] -> Q32
+		  |get[2] -> Q33
+		  |get[3] -> Q85
+		  |get[1] -> Q88),
+	Q33	= (put[3] -> Q33
+		  |get[1] -> Q34
+		  |get[3] -> Q84),
+	Q34	= (put[3] -> Q34
+		  |get[1] -> Q35
+		  |get[3] -> Q36
+		  |put[2] -> Q104),
+	Q35	= (put[2] -> Q13
+		  |get[1] -> Q21
+		  |put[3] -> Q35
+		  |get[3] -> Q93),
+	Q36	= (put[3] -> Q36
+		  |accept -> Q37
+		  |put[2] -> Q79
+		  |return[1] -> Q82
+		  |get[1] -> Q93),
+	Q37	= (put[2] -> Q32
+		  |put[3] -> Q37
+		  |get[1] -> Q38
+		  |get[3] -> Q78),
+	Q38	= (get[1] -> Q23
+		  |put[3] -> Q38
+		  |get[3] -> Q39
+		  |put[2] -> Q88),
+	Q39	= (get[1] -> Q24
+		  |put[3] -> Q39
+		  |put[2] -> Q40
+		  |return[1] -> Q77
+		  |accept -> Q117),
+	Q40	= (get[1] -> Q25
+		  |get[2] -> Q36
+		  |put[3] -> Q40
+		  |accept -> Q41
+		  |return[1] -> Q68
+		  |put[2] -> Q105),
+	Q41	= (put[2] -> Q31
+		  |get[2] -> Q37
+		  |put[3] -> Q41
+		  |get[3] -> Q42
+		  |get[1] -> Q114),
+	Q42	= (get[1] -> Q43
+		  |return[1] -> Q46
+		  |get[2] -> Q78
+		  |put[2] -> Q86
+		  |accept -> Q118),
+	Q43	= (accept -> Q4
+		  |get[2] -> Q39
+		  |return[1] -> Q44
+		  |put[2] -> Q89),
+	Q44	= (reject -> Q4
+		  |put[2] -> Q45
+		  |get[2] -> Q77),
+	Q45	= (get[2] -> Q68
+		  |put[2] -> Q87
+		  |reject -> Q116),
+	Q46	= (get[1] -> Q44
+		  |put[2] -> Q47
+		  |get[2] -> Q67
+		  |reject -> Q118),
+	Q47	= (get[1] -> Q45
+		  |reject -> Q48
+		  |get[2] -> Q65),
+	Q48	= (get[2] -> Q49
+		  |get[1] -> Q116),
+	Q49	= (get[1] -> Q41
+		  |put[3] -> Q49
+		  |get[2] -> Q50
+		  |get[3] -> Q64),
+	Q50	= (get[1] -> Q37
+		  |put[3] -> Q50
+		  |get[3] -> Q51),
+	Q51	= (put[3] -> Q51
+		  |accept -> Q52
+		  |return[1] -> Q63
+		  |get[1] -> Q78),
+	Q52	= (put[3] -> Q52
+		  |get[1] -> Q53
+		  |get[3] -> Q61),
+	Q53	= (put[2] -> Q49
+		  |put[3] -> Q53
+		  |get[3] -> Q54
+		  |get[1] -> Q117),
+	Q54	= (accept -> Q1
+		  |get[1] -> Q55
+		  |return[1] -> Q59
+		  |put[2] -> Q64),
+	Q55	= (accept -> Q2
+		  |put[2] -> Q42
+		  |get[1] -> Q56
+		  |return[1] -> Q58),
+	Q56	= (accept -> Q3
+		  |put[2] -> Q43
+		  |return[1] -> Q57),
+	Q57	= (reject -> Q3
+		  |put[2] -> Q44),
+	Q58	= (reject -> Q2
+		  |put[2] -> Q46
+		  |get[1] -> Q57),
+	Q59	= (reject -> Q1
+		  |get[1] -> Q58
+		  |put[2] -> Q60),
+	Q60	= (get[1] -> Q46
+		  |get[2] -> Q63
+		  |reject -> Q119),
+	Q61	= (accept -> Q0
+		  |get[1] -> Q54
+		  |return[1] -> Q62),
+	Q62	= (reject -> Q0
+		  |get[1] -> Q59),
+	Q63	= (reject -> Q52
+		  |put[3] -> Q63
+		  |get[1] -> Q67),
+	Q64	= (get[1] -> Q42
+		  |get[2] -> Q51
+		  |return[1] -> Q60
+		  |accept -> Q119),
+	Q65	= (reject -> Q49
+		  |put[3] -> Q65
+		  |get[2] -> Q66
+		  |get[1] -> Q68),
+	Q66	= (reject -> Q50
+		  |put[3] -> Q66
+		  |get[1] -> Q82),
+	Q67	= (reject -> Q53
+		  |put[2] -> Q65
+		  |put[3] -> Q67
+		  |get[1] -> Q77),
+	Q68	= (reject -> Q41
+		  |put[3] -> Q68
+		  |put[2] -> Q69
+		  |get[2] -> Q82
+		  |get[1] -> Q94),
+	Q69	= (get[1] -> Q26
+		  |reject -> Q31
+		  |put[3] -> Q69
+		  |get[2] -> Q70),
+	Q70	= (reject -> Q32
+		  |put[3] -> Q70
+		  |get[2] -> Q71
+		  |get[1] -> Q91),
+	Q71	= (reject -> Q33
+		  |put[3] -> Q71
+		  |get[1] -> Q72),
+	Q72	= (reject -> Q34
+		  |put[3] -> Q72
+		  |get[1] -> Q73
+		  |put[2] -> Q76),
+	Q73	= (reject -> Q35
+		  |put[3] -> Q73
+		  |put[2] -> Q74
+		  |get[1] -> Q97),
+	Q74	= (reject -> Q13
+		  |get[1] -> Q17
+		  |put[3] -> Q74
+		  |put[2] -> Q75),
+	Q75	= (reject -> Q9
+		  |get[1] -> Q18
+		  |put[3] -> Q75),
+	Q76	= (get[1] -> Q74
+		  |put[3] -> Q76
+		  |reject -> Q104),
+	Q77	= (put[2] -> Q68
+		  |put[3] -> Q77
+		  |get[1] -> Q95
+		  |reject -> Q117),
+	Q78	= (get[1] -> Q39
+		  |accept -> Q53
+		  |return[1] -> Q67
+		  |put[3] -> Q78
+		  |put[2] -> Q85),
+	Q79	= (accept -> Q32
+		  |return[1] -> Q70
+		  |put[3] -> Q79
+		  |get[2] -> Q80
+		  |get[1] -> Q102),
+	Q80	= (accept -> Q33
+		  |return[1] -> Q71
+		  |put[3] -> Q80
+		  |get[1] -> Q81),
+	Q81	= (accept -> Q34
+		  |return[1] -> Q72
+		  |put[3] -> Q81
+		  |get[1] -> Q99
+		  |put[2] -> Q106),
+	Q82	= (reject -> Q37
+		  |put[2] -> Q70
+		  |put[3] -> Q82
+		  |get[1] -> Q83),
+	Q83	= (reject -> Q38
+		  |put[3] -> Q83
+		  |put[2] -> Q91
+		  |get[1] -> Q96),
+	Q84	= (get[1] -> Q36
+		  |accept -> Q50
+		  |return[1] -> Q66
+		  |put[3] -> Q84),
+	Q85	= (get[1] -> Q40
+		  |accept -> Q49
+		  |return[1] -> Q65
+		  |get[2] -> Q84
+		  |put[3] -> Q85),
+	Q86	= (return[1] -> Q47
+		  |accept -> Q48
+		  |get[2] -> Q85
+		  |get[1] -> Q89),
+	Q87	= (reject -> Q30
+		  |get[2] -> Q69),
+	Q88	= (put[2] -> Q11
+		  |get[2] -> Q34
+		  |get[3] -> Q40
+		  |put[3] -> Q88
+		  |get[1] -> Q98),
+	Q89	= (put[2] -> Q29
+		  |get[2] -> Q40
+		  |return[1] -> Q45
+		  |accept -> Q116),
+	Q90	= (reject -> Q28
+		  |put[3] -> Q90
+		  |get[2] -> Q107),
+	Q91	= (get[2] -> Q72
+		  |reject -> Q88
+		  |put[3] -> Q91
+		  |get[1] -> Q101
+		  |put[2] -> Q107),
+	Q92	= (reject -> Q12
+		  |get[2] -> Q74
+		  |put[3] -> Q92
+		  |put[2] -> Q110),
+	Q93	= (get[1] -> Q22
+		  |accept -> Q38
+		  |return[1] -> Q83
+		  |put[3] -> Q93
+		  |put[2] -> Q102),
+	Q94	= (put[2] -> Q26
+		  |get[2] -> Q83
+		  |put[3] -> Q94
+		  |reject -> Q114),
+	Q95	= (put[2] -> Q94
+		  |put[3] -> Q95
+		  |reject -> Q115),
+	Q96	= (reject -> Q23
+		  |put[3] -> Q96
+		  |put[2] -> Q101),
+	Q97	= (put[2] -> Q17
+		  |reject -> Q21
+		  |put[3] -> Q97),
+	Q98	= (put[2] -> Q12
+		  |get[3] -> Q25
+		  |get[2] -> Q35
+		  |put[3] -> Q98),
+	Q99	= (get[1] -> Q20
+		  |accept -> Q35
+		  |return[1] -> Q73
+		  |put[3] -> Q99
+		  |put[2] -> Q100),
+	Q100	= (accept -> Q13
+		  |get[1] -> Q16
+		  |return[1] -> Q74
+		  |put[3] -> Q100
+		  |put[2] -> Q109),
+	Q101	= (get[2] -> Q73
+		  |put[2] -> Q92
+		  |reject -> Q98
+		  |put[3] -> Q101),
+	Q102	= (put[2] -> Q10
+		  |get[1] -> Q15
+		  |get[2] -> Q81
+		  |accept -> Q88
+		  |return[1] -> Q91
+		  |put[3] -> Q102),
+	Q103	= (return[1] -> Q26
+		  |accept -> Q27
+		  |get[2] -> Q102
+		  |put[3] -> Q103
+		  |put[2] -> Q108),
+	Q104	= (get[1] -> Q13
+		  |get[3] -> Q79
+		  |put[3] -> Q104),
+	Q105	= (accept -> Q31
+		  |return[1] -> Q69
+		  |get[2] -> Q79
+		  |get[1] -> Q103
+		  |put[3] -> Q105),
+	Q106	= (return[1] -> Q76
+		  |get[1] -> Q100
+		  |accept -> Q104
+		  |put[3] -> Q106),
+	Q107	= (reject -> Q11
+		  |get[2] -> Q76
+		  |get[1] -> Q92
+		  |put[3] -> Q107),
+	Q108	= (get[2] -> Q10
+		  |accept -> Q28
+		  |return[1] -> Q90
+		  |put[3] -> Q108),
+	Q109	= (accept -> Q9
+		  |return[1] -> Q75
+		  |put[3] -> Q109
+		  |get[1] -> Q112),
+	Q110	= (reject -> Q8
+		  |get[2] -> Q75
+		  |put[3] -> Q110),
+	Q111	= (put[2] -> Q7
+		  |accept -> Q12
+		  |return[1] -> Q92
+		  |get[2] -> Q100
+		  |put[3] -> Q111),
+	Q112	= (accept -> Q5
+		  |return[1] -> Q18
+		  |put[3] -> Q112
+		  |put[2] -> Q113),
+	Q113	= (accept -> Q6
+		  |return[1] -> Q19
+		  |put[3] -> Q113),
+	Q114	= (put[2] -> Q27
+		  |get[2] -> Q38
+		  |get[3] -> Q43
+		  |put[3] -> Q114),
+	Q115	= (get[3] -> Q56
+		  |put[2] -> Q114
+		  |put[3] -> Q115),
+	Q116	= (put[2] -> Q30
+		  |get[2] -> Q41),
+	Q117	= (put[2] -> Q41
+		  |get[3] -> Q55
+		  |get[1] -> Q115
+		  |put[3] -> Q117),
+	Q118	= (get[1] -> Q4
+		  |put[2] -> Q48
+		  |get[2] -> Q53),
+	Q119	= (get[2] -> Q52
+		  |get[1] -> Q118)+{return.{[0], [2..3]}.
  
 Controller4 = Q0,
-	Q0	= (phil.{[0].{arise, right.put, sitdown}, [1..2].{arise, sitdown}} -> Q0
-		  |phil[0].right.get -> Q5),
-	Q1	= (phil[1..2].{arise, sitdown} -> Q1
-		  |phil[1].right.get -> Q11
-		  |phil[0].left.put -> Q26),
-	Q2	= (phil.{[0].{arise, right.put, sitdown}, [1..2].{arise, sitdown}} -> Q2
-		  |phil[2].right.get -> Q25),
-	Q3	= (phil[1].{arise, sitdown} -> Q3
-		  |phil[2].left.put -> Q19),
-	Q4	= (phil[0].right.get -> Q3
-		  |phil[2].left.put -> Q13
-		  |phil.{[0].{arise, right.put, sitdown}, [1].{arise, sitdown}} -> Q22),
-	Q5	= (phil[1..2].{arise, sitdown} -> Q5
-		  |phil[0].left.get -> Q17),
-	Q6	= (phil.{[0].{arise, right.put, sitdown}, [2].{arise, sitdown}} -> Q6
-		  |phil[1].left.get -> Q15),
-	Q7	= (phil[1].{arise, sitdown} -> Q7
-		  |phil[2].eat -> Q18),
-	Q8	= (phil.{[0].{arise, right.put, sitdown}, [1].left.put} -> Q8
-		  |phil[1].right.put -> Q25),
-	Q9	= (phil[1].{arise, sitdown} -> Q9
-		  |phil[2].left.put -> Q19),
-	Q10	= (phil[1].right.put -> Q16),
-	Q11	= (phil[0].left.put -> Q6
-		  |phil[2].{arise, sitdown} -> Q11),
-	Q12	= (phil[2].right.get -> Q10
-		  |phil[2].{arise, sitdown} -> Q12
-		  |phil[1].right.put -> Q14),
-	Q13	= (phil[2].right.put -> Q0
-		  |phil.{[0].{arise, right.put, sitdown}, [1].{arise, sitdown}} -> Q13
-		  |phil[0].right.get -> Q19),
-	Q14	= (phil[1..2].{arise, sitdown} -> Q14
-		  |phil[2].right.get -> Q16),
-	Q15	= (phil.{[0], [2]}.{arise, sitdown} -> Q15
-		  |phil[1].eat -> Q21),
-	Q16	= (phil[2].left.get -> Q7
-		  |phil[1].{arise, sitdown} -> Q16),
-	Q17	= (phil[1..2].{arise, sitdown} -> Q17
-		  |phil[0].eat -> Q23),
-	Q18	= (phil[1].{arise, sitdown} -> Q9
-		  |phil[2].left.put -> Q19),
-	Q19	= (phil[2].right.put -> Q5
-		  |phil[1].{arise, sitdown} -> Q19),
-	Q20	= (phil[2].eat -> Q4
-		  |phil.{[0].{arise, right.put, sitdown}, [1].{arise, sitdown}} -> Q20),
-	Q21	= (phil[1].right.put -> Q2
-		  |phil[2].right.get -> Q8
-		  |phil[0].right.get -> Q12
-		  |phil.{[0].{arise, right.put, sitdown}, [1].left.put, [2].{arise, sitdown}} -> Q24),
-	Q22	= (phil[0].right.get -> Q3
-		  |phil[2].left.put -> Q13
-		  |phil.{[0].{arise, right.put, sitdown}, [1].{arise, sitdown}} -> Q22),
-	Q23	= (phil[1..2].{arise, sitdown} -> Q1
-		  |phil[1].right.get -> Q11
-		  |phil[0].left.put -> Q26),
-	Q24	= (phil[1].right.put -> Q2
-		  |phil[2].right.get -> Q8
-		  |phil.{[0].{arise, right.put, sitdown}, [1].left.put, [2].{arise, sitdown}} -> Q24),
-	Q25	= (phil[2].left.get -> Q20
-		  |phil.{[0].{arise, right.put, sitdown}, [1].{arise, sitdown}} -> Q25),
-	Q26	= (phil[1].right.get -> Q6
-		  |phil.{[0].{arise, right.put, sitdown}, [1..2].{arise, sitdown}} -> Q26).
+	Q0	= (r_0put[1] -> Q1),
+	Q1	= (r_0put[1] -> Q2
+		  |get[1] -> Q171),
+	Q2	= (r_0put[1] -> Q3
+		  |get[1] -> Q170),
+	Q3	= (r_0put[1] -> ERROR
+		  |get[1] -> Q4),
+	Q4	= (r_0put[1] -> Q5
+		  |put[2] -> Q168
+		  |get[1] -> Q169),
+	Q5	= (r_0put[1] -> ERROR
+		  |put[2] -> Q6
+		  |get[1] -> Q167),
+	Q6	= (r_0put[1] -> ERROR
+		  |get[2] -> Q7
+		  |get[1] -> Q167),
+	Q7	= (r_0put[1] -> ERROR
+		  |put[3] -> Q7
+		  |get[1] -> Q167),
+	Q8	= (r_0put[1] -> ERROR
+		  |accept -> Q4
+		  |put[2] -> Q164
+		  |get[1] -> Q165
+		  |return[1] -> Q166),
+	Q9	= (r_0put[1] -> ERROR
+		  |{get[2], put[3]} -> Q9
+		  |put[2] -> Q161
+		  |get[1] -> Q162
+		  |return[1] -> Q163
+		  |accept -> Q167),
+	Q10	= (r_0put[1] -> ERROR
+		  |put[3] -> Q10
+		  |get[1] -> Q11
+		  |get[2] -> Q158),
+	Q11	= (get[3] -> Q9
+		  |{get[2], put[3]} -> Q11
+		  |r_0put[1] -> Q12
+		  |put[2] -> Q156
+		  |get[1] -> Q157),
+	Q12	= (r_0put[1] -> ERROR
+		  |{get[2], put[3]} -> Q12
+		  |put[2] -> Q13
+		  |get[1] -> Q15),
+	Q13	= (r_0put[1] -> ERROR
+		  |put[3] -> Q13
+		  |get[2] -> Q14
+		  |get[1] -> Q15),
+	Q14	= (r_0put[1] -> ERROR
+		  |put[3] -> Q14
+		  |get[1] -> Q15),
+	Q15	= ({get[2], put[3]} -> Q15
+		  |r_0put[1] -> Q16
+		  |put[2] -> Q154
+		  |get[1] -> Q155
+		  |get[3] -> Q160),
+	Q16	= (r_0put[1] -> ERROR
+		  |{get[2], put[3]} -> Q16
+		  |put[2] -> Q17
+		  |get[1] -> Q153),
+	Q17	= (r_0put[1] -> ERROR
+		  |{get[2], put[3]} -> Q17
+		  |get[1] -> Q153),
+	Q18	= (r_0put[1] -> ERROR
+		  |accept -> Q15
+		  |{get[2], put[3]} -> Q18
+		  |put[2] -> Q150
+		  |get[1] -> Q151
+		  |return[1] -> Q152),
+	Q19	= (r_0put[1] -> ERROR
+		  |{get[2], put[3]} -> Q19
+		  |put[2] -> Q27
+		  |get[1] -> Q148
+		  |return[1] -> Q149
+		  |accept -> Q153),
+	Q20	= (r_0put[1] -> ERROR
+		  |{get[2], put[3]} -> Q20
+		  |get[1] -> Q21),
+	Q21	= (r_0put[1] -> ERROR
+		  |get[3] -> Q19
+		  |put[3] -> Q21
+		  |put[2] -> Q23),
+	Q22	= (r_0put[1] -> ERROR
+		  |put[3] -> Q22),
+	Q23	= (r_0put[1] -> ERROR
+		  |put[3] -> Q23
+		  |get[3] -> Q27),
+	Q24	= (r_0put[1] -> ERROR
+		  |put[2] -> Q20
+		  |get[1] -> Q21
+		  |{get[2], put[3]} -> Q24),
+	Q25	= (r_0put[1] -> ERROR
+		  |accept -> Q23
+		  |put[3] -> Q25
+		  |return[1] -> Q26),
+	Q26	= (r_0put[1] -> ERROR
+		  |reject -> Q22
+		  |put[3] -> Q26),
+	Q27	= (r_0put[1] -> ERROR
+		  |{get[2], put[3]} -> Q27
+		  |accept -> Q28
+		  |return[1] -> Q147
+		  |get[1] -> Q148),
+	Q28	= (r_0put[1] -> Q20
+		  |{get[2], put[3]} -> Q28
+		  |get[1] -> Q29
+		  |get[3] -> Q150),
+	Q29	= (r_0put[1] -> Q21
+		  |put[3] -> Q29
+		  |put[2] -> Q30
+		  |get[3] -> Q151),
+	Q30	= (r_0put[1] -> Q23
+		  |put[3] -> Q30
+		  |get[3] -> Q31),
+	Q31	= (r_0put[1] -> Q27
+		  |{get[2], put[3]} -> Q31
+		  |accept -> Q32
+		  |get[1] -> Q143
+		  |return[1] -> Q146),
+	Q32	= (r_0put[1] -> Q28
+		  |{get[2], put[3]} -> Q32
+		  |get[1] -> Q33
+		  |get[3] -> Q142),
+	Q33	= (r_0put[1] -> Q29
+		  |put[3] -> Q33
+		  |put[2] -> Q34
+		  |get[3] -> Q141),
+	Q34	= (r_0put[1] -> Q30
+		  |put[3] -> Q34
+		  |get[3] -> Q35),
+	Q35	= (r_0put[1] -> Q31
+		  |{get[2], put[3]} -> Q35
+		  |accept -> Q36
+		  |return[1] -> Q140),
+	Q36	= (r_0put[1] -> Q32
+		  |{get[2], put[3]} -> Q36
+		  |get[3] -> Q37),
+	Q37	= ({get[2], put[3]} -> Q37
+		  |accept -> Q38
+		  |return[1] -> Q139
+		  |r_0put[1] -> Q142),
+	Q38	= ({get[2], put[3]} -> Q38
+		  |r_0put[1] -> Q39
+		  |get[3] -> Q137),
+	Q39	= ({get[2], put[3]} -> Q39
+		  |get[1] -> Q40
+		  |get[3] -> Q133
+		  |r_0put[1] -> Q154),
+	Q40	= (put[2] -> Q36
+		  |{get[2], put[3]} -> Q40
+		  |get[3] -> Q41
+		  |r_0put[1] -> Q155),
+	Q41	= (put[2] -> Q37
+		  |{get[2], put[3]} -> Q41
+		  |r_0put[1] -> Q42
+		  |accept -> Q54
+		  |return[1] -> Q130),
+	Q42	= (r_0put[1] -> Q18
+		  |{get[2], put[3]} -> Q42
+		  |return[1] -> Q43
+		  |get[1] -> Q141
+		  |put[2] -> Q142
+		  |accept -> Q157),
+	Q43	= (reject -> Q15
+		  |{get[2], put[3]} -> Q43
+		  |put[2] -> Q44
+		  |get[1] -> Q51
+		  |r_0put[1] -> Q152),
+	Q44	= ({get[2], put[3]} -> Q44
+		  |r_0put[1] -> Q45
+		  |get[1] -> Q51
+		  |reject -> Q154),
+	Q45	= (r_0put[1] -> ERROR
+		  |reject -> Q17
+		  |{get[2], put[3]} -> Q45
+		  |get[1] -> Q46),
+	Q46	= ({get[2], put[3]} -> Q46
+		  |get[1] -> Q47
+		  |put[2] -> Q146
+		  |r_0put[1] -> Q149
+		  |reject -> Q153),
+	Q47	= (reject -> Q29
+		  |put[3] -> Q47
+		  |r_0put[1] -> Q48
+		  |put[2] -> Q50),
+	Q48	= (r_0put[1] -> ERROR
+		  |reject -> Q21
+		  |put[3] -> Q48
+		  |put[2] -> Q49),
+	Q49	= (reject -> Q23
+		  |r_1put[1] -> Q26
+		  |put[3] -> Q49),
+	Q50	= (reject -> Q30
+		  |r_0put[1] -> Q49
+		  |put[3] -> Q50),
+	Q51	= (r_0put[1] -> Q46
+		  |{get[2], put[3]} -> Q51
+		  |get[1] -> Q52
+		  |put[2] -> Q140
+		  |reject -> Q155),
+	Q52	= (reject -> Q33
+		  |r_0put[1] -> Q47
+		  |put[3] -> Q52
+		  |put[2] -> Q53),
+	Q53	= (reject -> Q34
+		  |r_0put[1] -> Q50
+		  |put[3] -> Q53),
+	Q54	= (put[2] -> Q38
+		  |{get[2], put[3]} -> Q54
+		  |get[3] -> Q55
+		  |r_0put[1] -> Q157),
+	Q55	= ({get[2], put[3]} -> Q55
+		  |accept -> Q56
+		  |return[1] -> Q129
+		  |put[2] -> Q137
+		  |r_0put[1] -> Q162),
+	Q56	= ({get[2], put[3]} -> Q56
+		  |r_0put[1] -> Q57
+		  |put[2] -> Q126
+		  |get[3] -> Q128),
+	Q57	= (r_0put[1] -> Q11
+		  |get[1] -> Q54
+		  |{get[2], put[3]} -> Q57
+		  |put[2] -> Q58
+		  |get[3] -> Q165),
+	Q58	= (get[1] -> Q54
+		  |put[3] -> Q58
+		  |get[2] -> Q59
+		  |get[3] -> Q125
+		  |r_0put[1] -> Q156),
+	Q59	= (get[1] -> Q54
+		  |put[3] -> Q59
+		  |r_0put[1] -> Q60
+		  |get[3] -> Q124),
+	Q60	= (r_0put[1] -> Q14
+		  |put[3] -> Q60
+		  |get[3] -> Q61
+		  |get[1] -> Q157),
+	Q61	= (r_0put[1] -> ERROR
+		  |put[3] -> Q61
+		  |accept -> Q62
+		  |return[1] -> Q123
+		  |get[1] -> Q162),
+	Q62	= (get[1] -> Q57
+		  |put[3] -> Q62
+		  |get[3] -> Q63
+		  |r_0put[1] -> Q158),
+	Q63	= (r_0put[1] -> ERROR
+		  |put[3] -> Q63
+		  |accept -> Q64
+		  |return[1] -> Q122
+		  |get[1] -> Q165),
+	Q64	= (r_0put[1] -> Q7
+		  |put[3] -> Q64
+		  |get[3] -> Q65
+		  |get[1] -> Q169),
+	Q65	= (r_0put[1] -> ERROR
+		  |accept -> Q2
+		  |get[1] -> Q66
+		  |return[1] -> Q121),
+	Q66	= (r_0put[1] -> Q8
+		  |put[2] -> Q67
+		  |return[1] -> Q120
+		  |get[1] -> Q128
+		  |accept -> Q170),
+	Q67	= (accept -> Q68
+		  |get[2] -> Q117
+		  |return[1] -> Q118
+		  |get[1] -> Q128
+		  |r_0put[1] -> Q164),
+	Q68	= (get[1] -> Q69
+		  |get[2] -> Q116
+		  |r_0put[1] -> Q168),
+	Q69	= ({get[2], put[3]} -> Q69
+		  |put[2] -> Q70
+		  |get[3] -> Q115
+		  |r_0put[1] -> Q169),
+	Q70	= (put[3] -> Q70
+		  |r_0put[1] -> Q71
+		  |get[2] -> Q74
+		  |get[3] -> Q114),
+	Q71	= (get[1] -> Q56
+		  |get[3] -> Q67
+		  |put[3] -> Q71
+		  |r_0put[1] -> Q72
+		  |get[2] -> Q73),
+	Q72	= (r_0put[1] -> Q10
+		  |get[1] -> Q57
+		  |get[2] -> Q62
+		  |put[3] -> Q72
+		  |get[3] -> Q164),
+	Q73	= (get[1] -> Q56
+		  |r_0put[1] -> Q62
+		  |put[3] -> Q73
+		  |get[3] -> Q117),
+	Q74	= (r_0put[1] -> Q73
+		  |put[3] -> Q74
+		  |get[3] -> Q75),
+	Q75	= (put[3] -> Q75
+		  |accept -> Q76
+		  |return[1] -> Q112
+		  |r_0put[1] -> Q117),
+	Q76	= (put[3] -> Q76
+		  |get[3] -> Q77
+		  |r_0put[1] -> Q116),
+	Q77	= (accept -> Q0
+		  |r_0put[1] -> Q78
+		  |return[1] -> Q107),
+	Q78	= (accept -> Q1
+		  |r_0put[1] -> Q65
+		  |return[1] -> Q79
+		  |get[1] -> Q115),
+	Q79	= (reject -> Q2
+		  |get[1] -> Q80
+		  |r_0put[1] -> Q121),
+	Q80	= (put[2] -> Q81
+		  |get[1] -> Q82
+		  |r_0put[1] -> Q120
+		  |reject -> Q170),
+	Q81	= (reject -> Q68
+		  |get[1] -> Q82
+		  |get[2] -> Q112
+		  |r_0put[1] -> Q118),
+	Q82	= (reject -> Q69
+		  |{get[2], put[3]} -> Q82
+		  |r_0put[1] -> Q83
+		  |put[2] -> Q105),
+	Q83	= ({get[2], put[3]} -> Q83
+		  |r_0put[1] -> Q84
+		  |put[2] -> Q94
+		  |get[1] -> Q96
+		  |reject -> Q169),
+	Q84	= ({get[2], put[3]} -> Q84
+		  |put[2] -> Q85
+		  |get[1] -> Q129
+		  |r_0put[1] -> Q163
+		  |reject -> Q167),
+	Q85	= (reject -> Q72
+		  |put[3] -> Q85
+		  |r_0put[1] -> Q86
+		  |get[2] -> Q93
+		  |get[1] -> Q129),
+	Q86	= (r_0put[1] -> ERROR
+		  |reject -> Q10
+		  |put[3] -> Q86
+		  |get[1] -> Q87
+		  |get[2] -> Q123),
+	Q87	= (reject -> Q11
+		  |{get[2], put[3]} -> Q87
+		  |r_0put[1] -> Q88
+		  |put[2] -> Q91
+		  |get[1] -> Q130),
+	Q88	= (r_0put[1] -> ERROR
+		  |reject -> Q12
+		  |get[1] -> Q43
+		  |{get[2], put[3]} -> Q88
+		  |put[2] -> Q89),
+	Q89	= (r_0put[1] -> ERROR
+		  |reject -> Q13
+		  |get[1] -> Q43
+		  |put[3] -> Q89
+		  |get[2] -> Q90),
+	Q90	= (r_0put[1] -> ERROR
+		  |reject -> Q14
+		  |get[1] -> Q43
+		  |put[3] -> Q90),
+	Q91	= (r_0put[1] -> Q89
+		  |put[3] -> Q91
+		  |get[2] -> Q92
+		  |get[1] -> Q130
+		  |reject -> Q156),
+	Q92	= (reject -> Q60
+		  |r_0put[1] -> Q90
+		  |put[3] -> Q92
+		  |get[1] -> Q130),
+	Q93	= (reject -> Q62
+		  |put[3] -> Q93
+		  |r_0put[1] -> Q123
+		  |get[1] -> Q129),
+	Q94	= (reject -> Q71
+		  |r_0put[1] -> Q85
+		  |put[3] -> Q94
+		  |get[2] -> Q95
+		  |get[1] -> Q96),
+	Q95	= (reject -> Q73
+		  |r_0put[1] -> Q93
+		  |put[3] -> Q95
+		  |get[1] -> Q96),
+	Q96	= (reject -> Q56
+		  |{get[2], put[3]} -> Q96
+		  |put[2] -> Q97
+		  |r_0put[1] -> Q129),
+	Q97	= (put[3] -> Q97
+		  |r_0put[1] -> Q98
+		  |get[2] -> Q102
+		  |reject -> Q126),
+	Q98	= (reject -> Q58
+		  |r_0put[1] -> Q91
+		  |put[3] -> Q98
+		  |get[1] -> Q99
+		  |get[2] -> Q101),
+	Q99	= (reject -> Q54
+		  |{get[2], put[3]} -> Q99
+		  |put[2] -> Q100
+		  |r_0put[1] -> Q130),
+	Q100	= (reject -> Q38
+		  |{get[2], put[3]} -> Q100
+		  |r_0put[1] -> Q139),
+	Q101	= (reject -> Q59
+		  |r_0put[1] -> Q92
+		  |get[1] -> Q99
+		  |put[3] -> Q101),
+	Q102	= (r_0put[1] -> Q101
+		  |put[3] -> Q102
+		  |reject -> Q103),
+	Q103	= (r_0put[1] -> Q59
+		  |put[3] -> Q103
+		  |get[3] -> Q104),
+	Q104	= (accept -> Q74
+		  |return[1] -> Q95
+		  |put[3] -> Q104
+		  |r_0put[1] -> Q124),
+	Q105	= (reject -> Q70
+		  |r_0put[1] -> Q94
+		  |put[3] -> Q105
+		  |get[2] -> Q106),
+	Q106	= (reject -> Q74
+		  |r_0put[1] -> Q95
+		  |put[3] -> Q106),
+	Q107	= (reject -> Q1
+		  |r_0put[1] -> Q79
+		  |get[1] -> Q108),
+	Q108	= (r_0put[1] -> Q80
+		  |put[2] -> Q109
+		  |reject -> Q171),
+	Q109	= (r_0put[1] -> Q81
+		  |reject -> Q110
+		  |get[2] -> Q111),
+	Q110	= (r_0put[1] -> Q68
+		  |get[2] -> Q76),
+	Q111	= (reject -> Q76
+		  |put[3] -> Q111
+		  |r_0put[1] -> Q112),
+	Q112	= (get[1] -> Q82
+		  |put[3] -> Q112
+		  |r_0put[1] -> Q113
+		  |reject -> Q116),
+	Q113	= (reject -> Q64
+		  |get[1] -> Q83
+		  |put[3] -> Q113
+		  |r_0put[1] -> Q122),
+	Q114	= (r_0put[1] -> Q67
+		  |get[2] -> Q75
+		  |return[1] -> Q81
+		  |accept -> Q110),
+	Q115	= (r_0put[1] -> Q66
+		  |return[1] -> Q80
+		  |put[2] -> Q114
+		  |accept -> Q171),
+	Q116	= (r_0put[1] -> Q64
+		  |get[1] -> Q69
+		  |get[3] -> Q78
+		  |put[3] -> Q116),
+	Q117	= (r_0put[1] -> Q63
+		  |return[1] -> Q113
+		  |accept -> Q116
+		  |put[3] -> Q117
+		  |get[1] -> Q128),
+	Q118	= (get[1] -> Q83
+		  |get[2] -> Q113
+		  |r_0put[1] -> Q119
+		  |reject -> Q168),
+	Q119	= (r_0put[1] -> ERROR
+		  |reject -> Q6
+		  |get[1] -> Q84
+		  |get[2] -> Q122),
+	Q120	= (reject -> Q4
+		  |get[1] -> Q83
+		  |put[2] -> Q118
+		  |r_0put[1] -> Q166),
+	Q121	= (r_0put[1] -> ERROR
+		  |reject -> Q3
+		  |get[1] -> Q120),
+	Q122	= (r_0put[1] -> ERROR
+		  |reject -> Q7
+		  |get[1] -> Q84
+		  |put[3] -> Q122),
+	Q123	= (r_0put[1] -> ERROR
+		  |get[1] -> Q87
+		  |put[3] -> Q123
+		  |reject -> Q158),
+	Q124	= (get[1] -> Q55
+		  |r_0put[1] -> Q61
+		  |accept -> Q73
+		  |return[1] -> Q93
+		  |put[3] -> Q124),
+	Q125	= (get[1] -> Q55
+		  |accept -> Q71
+		  |return[1] -> Q85
+		  |get[2] -> Q124
+		  |put[3] -> Q125
+		  |r_0put[1] -> Q161),
+	Q126	= (r_0put[1] -> Q58
+		  |get[2] -> Q103
+		  |put[3] -> Q126
+		  |get[3] -> Q127),
+	Q127	= (accept -> Q70
+		  |return[1] -> Q94
+		  |get[2] -> Q104
+		  |r_0put[1] -> Q125
+		  |put[3] -> Q127),
+	Q128	= (accept -> Q69
+		  |return[1] -> Q83
+		  |put[2] -> Q127
+		  |{get[2], put[3]} -> Q128
+		  |r_0put[1] -> Q165),
+	Q129	= (reject -> Q57
+		  |r_0put[1] -> Q87
+		  |put[2] -> Q98
+		  |get[1] -> Q99
+		  |{get[2], put[3]} -> Q129),
+	Q130	= (r_0put[1] -> Q43
+		  |{get[2], put[3]} -> Q130
+		  |get[1] -> Q131
+		  |put[2] -> Q139
+		  |reject -> Q157),
+	Q131	= (reject -> Q40
+		  |r_0put[1] -> Q51
+		  |{get[2], put[3]} -> Q131
+		  |put[2] -> Q132),
+	Q132	= (reject -> Q36
+		  |{get[2], put[3]} -> Q132
+		  |r_0put[1] -> Q140),
+	Q133	= (get[1] -> Q41
+		  |accept -> Q58
+		  |return[1] -> Q91
+		  |put[3] -> Q133
+		  |r_0put[1] -> Q134
+		  |get[2] -> Q136),
+	Q134	= (r_0put[1] -> ERROR
+		  |get[1] -> Q42
+		  |return[1] -> Q89
+		  |put[3] -> Q134
+		  |get[2] -> Q135
+		  |accept -> Q156),
+	Q135	= (r_0put[1] -> ERROR
+		  |get[1] -> Q42
+		  |accept -> Q60
+		  |return[1] -> Q90
+		  |put[3] -> Q135),
+	Q136	= (get[1] -> Q41
+		  |accept -> Q59
+		  |return[1] -> Q92
+		  |r_0put[1] -> Q135
+		  |put[3] -> Q136),
+	Q137	= (return[1] -> Q98
+		  |accept -> Q126
+		  |r_0put[1] -> Q133
+		  |put[3] -> Q137
+		  |get[2] -> Q138),
+	Q138	= (return[1] -> Q101
+		  |accept -> Q103
+		  |r_0put[1] -> Q136
+		  |put[3] -> Q138),
+	Q139	= (reject -> Q39
+		  |r_0put[1] -> Q44
+		  |get[1] -> Q131
+		  |{get[2], put[3]} -> Q139),
+	Q140	= (reject -> Q32
+		  |get[1] -> Q52
+		  |{get[2], put[3]} -> Q140
+		  |r_0put[1] -> Q146),
+	Q141	= (put[2] -> Q35
+		  |accept -> Q40
+		  |return[1] -> Q51
+		  |{get[2], put[3]} -> Q141
+		  |r_0put[1] -> Q151),
+	Q142	= (accept -> Q39
+		  |return[1] -> Q44
+		  |get[1] -> Q141
+		  |{get[2], put[3]} -> Q142
+		  |r_0put[1] -> Q150),
+	Q143	= (accept -> Q33
+		  |return[1] -> Q47
+		  |put[3] -> Q143
+		  |put[2] -> Q144
+		  |r_0put[1] -> Q148),
+	Q144	= (accept -> Q34
+		  |return[1] -> Q50
+		  |put[3] -> Q144
+		  |r_0put[1] -> Q145),
+	Q145	= (r_1put[1] -> Q25
+		  |accept -> Q30
+		  |return[1] -> Q49
+		  |put[3] -> Q145),
+	Q146	= (reject -> Q28
+		  |get[1] -> Q47
+		  |{get[2], put[3]} -> Q146
+		  |r_0put[1] -> Q147),
+	Q147	= (r_0put[1] -> ERROR
+		  |reject -> Q20
+		  |get[1] -> Q48
+		  |{get[2], put[3]} -> Q147),
+	Q148	= (r_0put[1] -> ERROR
+		  |accept -> Q29
+		  |return[1] -> Q48
+		  |put[2] -> Q145
+		  |put[3] -> Q148),
+	Q149	= (r_0put[1] -> ERROR
+		  |reject -> Q24
+		  |get[1] -> Q48
+		  |put[2] -> Q147
+		  |{get[2], put[3]} -> Q149),
+	Q150	= (r_0put[1] -> ERROR
+		  |return[1] -> Q45
+		  |{get[2], put[3]} -> Q150
+		  |get[1] -> Q151
+		  |accept -> Q154),
+	Q151	= (r_0put[1] -> Q19
+		  |put[2] -> Q31
+		  |return[1] -> Q46
+		  |get[1] -> Q143
+		  |{get[2], put[3]} -> Q151
+		  |accept -> Q155),
+	Q152	= (r_0put[1] -> ERROR
+		  |reject -> Q16
+		  |put[2] -> Q45
+		  |get[1] -> Q46
+		  |{get[2], put[3]} -> Q152),
+	Q153	= (get[3] -> Q18
+		  |r_0put[1] -> Q24
+		  |put[2] -> Q28
+		  |get[1] -> Q29
+		  |{get[2], put[3]} -> Q153),
+	Q154	= (r_0put[1] -> Q17
+		  |get[3] -> Q134
+		  |{get[2], put[3]} -> Q154
+		  |get[1] -> Q155),
+	Q155	= (put[2] -> Q32
+		  |get[1] -> Q33
+		  |get[3] -> Q42
+		  |r_0put[1] -> Q153
+		  |{get[2], put[3]} -> Q155),
+	Q156	= (r_0put[1] -> Q13
+		  |get[2] -> Q60
+		  |put[3] -> Q156
+		  |get[1] -> Q157
+		  |get[3] -> Q161),
+	Q157	= (r_0put[1] -> Q15
+		  |put[2] -> Q39
+		  |get[1] -> Q40
+		  |{get[2], put[3]} -> Q157
+		  |get[3] -> Q162),
+	Q158	= (r_0put[1] -> ERROR
+		  |get[1] -> Q11
+		  |put[3] -> Q158),
+	Q159	= (r_0put[1] -> ERROR
+		  |put[2] -> Q10
+		  |get[1] -> Q11
+		  |{get[2], put[3]} -> Q159),
+	Q160	= (r_0put[1] -> ERROR
+		  |accept -> Q11
+		  |get[1] -> Q42
+		  |return[1] -> Q88
+		  |put[2] -> Q134
+		  |{get[2], put[3]} -> Q160),
+	Q161	= (r_0put[1] -> ERROR
+		  |get[2] -> Q61
+		  |accept -> Q72
+		  |return[1] -> Q86
+		  |put[3] -> Q161
+		  |get[1] -> Q162),
+	Q162	= (get[1] -> Q41
+		  |accept -> Q57
+		  |return[1] -> Q87
+		  |put[2] -> Q133
+		  |r_0put[1] -> Q160
+		  |{get[2], put[3]} -> Q162),
+	Q163	= (r_0put[1] -> ERROR
+		  |put[2] -> Q86
+		  |get[1] -> Q87
+		  |reject -> Q159
+		  |{get[2], put[3]} -> Q163),
+	Q164	= (r_0put[1] -> ERROR
+		  |get[2] -> Q63
+		  |return[1] -> Q119
+		  |get[1] -> Q165
+		  |accept -> Q168),
+	Q165	= (r_0put[1] -> Q9
+		  |get[1] -> Q55
+		  |return[1] -> Q84
+		  |put[2] -> Q125
+		  |{get[2], put[3]} -> Q165
+		  |accept -> Q169),
+	Q166	= (r_0put[1] -> ERROR
+		  |reject -> Q5
+		  |get[1] -> Q84
+		  |put[2] -> Q119),
+	Q167	= (get[3] -> Q8
+		  |get[1] -> Q57
+		  |put[2] -> Q72
+		  |r_0put[1] -> Q159
+		  |{get[2], put[3]} -> Q167),
+	Q168	= (r_0put[1] -> Q6
+		  |get[2] -> Q64
+		  |get[1] -> Q169),
+	Q169	= (get[1] -> Q56
+		  |get[3] -> Q66
+		  |put[2] -> Q71
+		  |r_0put[1] -> Q167
+		  |{get[2], put[3]} -> Q169),
+	Q170	= (r_0put[1] -> Q4
+		  |put[2] -> Q68
+		  |get[1] -> Q69),
+	Q171	= (put[2] -> Q110
+		  |r_0put[1] -> Q170)+{return.{[0], [2..3]}.
  
-||ControllerComposed = (Controller0 || Controller1 || Controller2 || Controller3 || Controller4).
+Controller5 = Q0,
+	Q0	= (get[0] -> Q22),
+	Q1	= (reject -> Q26),
+	Q2	= (reject -> Q29),
+	Q3	= (return[1] -> Q1
+		  |accept -> Q25),
+	Q4	= (return[1] -> Q16
+		  |accept -> Q29),
+	Q5	= (return[1] -> Q2
+		  |accept -> Q26),
+	Q6	= (get[0] -> Q9
+		  |{r_0put, r_1put}[1] -> Q13),
+	Q7	= ({r_0put, r_1put}[1] -> Q12
+		  |get[1] -> Q30),
+	Q8	= (get[1] -> Q20),
+	Q9	= ({r_0put, r_1put}[1] -> Q32),
+	Q10	= (get[0] -> Q7
+		  |{r_0put, r_1put}[1] -> Q23
+		  |get[1] -> Q31),
+	Q11	= ({r_0put, r_1put}[1] -> Q16
+		  |reject -> Q33),
+	Q12	= (get[1] -> Q28
+		  |{r_0put, r_1put}[1] -> Q34),
+	Q13	= (get[1] -> Q21),
+	Q14	= ({r_0put, r_1put}[1] -> Q2
+		  |reject -> Q10),
+	Q15	= ({r_0put, r_1put}[1] -> Q5
+		  |accept -> Q6
+		  |return[1] -> Q14),
+	Q16	= (reject -> Q8),
+	Q17	= ({r_0put, r_1put}[1] -> Q12
+		  |get[1] -> Q30),
+	Q18	= ({r_0put, r_1put}[1] -> Q4
+		  |accept -> Q10
+		  |return[1] -> Q11),
+	Q19	= (get[3] -> Q5
+		  |{get[2], put[2..3]} -> Q19),
+	Q20	= (get[3] -> Q4
+		  |{get[2], put[2..3]} -> Q20),
+	Q21	= (get[3] -> Q3
+		  |{get[2], put[2..3]} -> Q21),
+	Q22	= ({r_0put, r_1put}[1] -> Q13),
+	Q23	= (get[1] -> Q19),
+	Q24	= ({r_0put, r_1put}[1] -> Q7),
+	Q25	= (get[0] -> Q22),
+	Q26	= (get[1] -> Q21
+		  |get[0] -> Q32),
+	Q27	= ({r_0put, r_1put}[1] -> Q18
+		  |return[1] -> Q35
+		  |accept -> Q36),
+	Q28	= (get[3] -> Q18
+		  |{r_0put, r_1put}[1] -> Q20
+		  |{get[2], put[2..3]} -> Q28),
+	Q29	= (get[0] -> Q12
+		  |get[1] -> Q19),
+	Q30	= (get[3] -> Q27
+		  |{r_0put, r_1put}[1] -> Q28
+		  |{get[2], put[2..3]} -> Q30),
+	Q31	= (get[3] -> Q15
+		  |{r_0put, r_1put}[1] -> Q19
+		  |{get[2], put[2..3]} -> Q31),
+	Q32	= ({r_0put, r_1put}[1] -> Q23
+		  |get[1] -> Q31),
+	Q33	= (get[1] -> Q28
+		  |{r_0put, r_1put}[1] -> Q34),
+	Q34	= (get[1] -> Q20),
+	Q35	= ({r_0put, r_1put}[1] -> Q11
+		  |reject -> Q17),
+	Q36	= (get[0] -> Q24
+		  |{r_0put, r_1put}[1] -> Q32).
+ 
+||ControllerComposed = (Controller0 || Controller1 || Controller2 || Controller3 || Controller4 || Controller5).

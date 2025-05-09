@@ -21,7 +21,7 @@ public class SyntEquivalence {
     private final Vector<HashMap<String, String>> totalTranslator;
     private HashMap<Long, Long> referenceStateToClass;
     private HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel;
-    private DMatrixRMaj existUncontrollableLocalPathMatrix;
+    private BitSet[] existUncontrollableLocalPathMatrix;
     private HashSet<Triplet> repeatedTriplets = new HashSet<>();
     private boolean weak = false;
     private Map<Long, Map<Long, Boolean>>  existUncontrollableLocalPath;
@@ -29,7 +29,7 @@ public class SyntEquivalence {
 
     public SyntEquivalence(Vector<HashMap<String, String>> totalTranslator,
                            HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel,
-                           DMatrixRMaj existUncontrollableLocalPathMatrix, Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath, LTSOutput output) {
+                           BitSet[] existUncontrollableLocalPathMatrix, Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath, LTSOutput output) {
         this.totalTranslator = totalTranslator;
         this.sourceWithLabel = sourceWithLabel;
         this.existUncontrollableLocalPath = existUncontrollableLocalPath;
@@ -383,50 +383,56 @@ public class SyntEquivalence {
          * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
          */
 
-        Long adjustedEnd=end;
-        if(end==-1)
-            adjustedEnd= Long.valueOf(existUncontrollableLocalPathMatrix.getNumCols()-1);
-
+        int n = existUncontrollableLocalPathMatrix.length;
+        Long adjustedEnd = (end == -1) ? Long.valueOf(n - 1) : end;
 
         Set<Long> sources = new HashSet<>();
 
         if(isLocalAction){
             // * 1) if isLocalAction, the sources will be all local/uncontrollable paths
-            for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
+            /* for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
                 if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(adjustedEnd))>0){
                     if(possibleSources!=existUncontrollableLocalPathMatrix.getNumRows()-1){
                         sources.add(Long.valueOf(possibleSources));
+                    }
+                }
+            } */
+            for (int possibleSource = 0; possibleSource < n; possibleSource++) {
+                if (existUncontrollableLocalPathMatrix[possibleSource].get(adjustedEnd.intValue())) {
+                    if (possibleSource != n - 1) {
+                        sources.add((long) possibleSource);
                     }
                 }
             }
 
         }else{
             // * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
-            HashSet<Long> intermediateSources = new HashSet<Long>();
+            Set<Long> intermediateSources = new HashSet<>();
 
-            for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
-                if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(adjustedEnd))>0){
-                    if(possibleSources!=existUncontrollableLocalPathMatrix.getNumRows()-1){
-                        intermediateSources.add(Long.valueOf(possibleSources));
+            for (int possibleSource = 0; possibleSource < n; possibleSource++) {
+                if (existUncontrollableLocalPathMatrix[possibleSource].get(adjustedEnd.intValue())) {
+                    if (possibleSource != n - 1) {
+                        intermediateSources.add((long) possibleSource);
                     }
                 }
             }
 
-            // now we want to check if intermediateSources have a predecessor taking "action" label
-            for(Long intermediateSource : intermediateSources){
-                Long adaptedIntermediateSource = intermediateSource;
-                if(sourceWithLabel.get(adaptedIntermediateSource).containsKey(action)){
-                    sources.addAll(sourceWithLabel.get(adaptedIntermediateSource).get(action));
+            // Step: Find states with 'action' leading to intermediateSources
+            for (Long intermediateSource : intermediateSources) {
+                if (sourceWithLabel.containsKey(intermediateSource)) {
+                    Map<String, Set<Long>> labelMap = sourceWithLabel.get(intermediateSource);
+                    if (labelMap.containsKey(action)) {
+                        sources.addAll(labelMap.get(action));
+                    }
                 }
             }
 
-            // now i want to add all sources of actual sources by unc/loc paths
-            Set<Long> finalSources = new HashSet<Long>();
-
-            for(Long source : sources){
-                for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
-                    if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(source))>0){
-                        finalSources.add(Long.valueOf(possibleSources));
+            // Step: Add all states that can reach sources via unc/loc paths
+            Set<Long> finalSources = new HashSet<>();
+            for (Long source : sources) {
+                for (int possibleSource = 0; possibleSource < n; possibleSource++) {
+                    if (existUncontrollableLocalPathMatrix[possibleSource].get(source.intValue())) {
+                        finalSources.add((long) possibleSource);
                     }
                 }
             }

@@ -2630,7 +2630,7 @@ public class TransitionSystemDispatcher {
             TranslateToSpectra<Long, String> translator = new TranslateToSpectra<Long, String>();
             translator.translate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
             // Creates a file named /tmp/filename.spectra
-            String command = "java -jar /home/hernan/Desktop/compositional/mtsa/spectra-cli.jar -i /tmp/filename.spectra -s";
+            String command = "java -jar /home/hernan/Escritorio/compositional/mtsa/spectra-cli.jar -i /tmp/filename.spectra -s";
 
             // Split the command into arguments
             List<String> commandList = Arrays.asList(command.split("\\s+"));

@@ -59,12 +59,12 @@ public class CompositionalApproach<State, Action> {
 
     private HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel;
     private Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath;
-    private DMatrixRMaj existUncontrollableLocalPathMatrix;
+    private BitSet[] existUncontrollableLocalPathMatrix;
     private Map<String, String> translatorControllable = new HashMap<>();
     private boolean checkRealizability = false;
 
-    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.MinT;
-    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.MinS;
+    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.Simple;
+    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.Simple;
     public static String sensePlantArchitecture = null;
     public static boolean spectraEngine = false;
     public static boolean strixEngine = false;
@@ -249,12 +249,19 @@ public class CompositionalApproach<State, Action> {
                     System.out.print(statistics.toString() + "\n");
                 }
                 statistics.saveCSV();
+
                 statistics.saveGraph();
 
                 Vector<CompactState> controlledWithoutFakeSelfLoop = new Vector<CompactState>();
                 removeFakeControllableLoops(controlled, controlledWithoutFakeSelfLoop);
                 statistics.saveController(controlledWithoutFakeSelfLoop);
-                return;
+
+                // compositeState will be new composed controller
+                compositeState.setMachines(controlledWithoutFakeSelfLoop); //
+
+                // synthesis
+                compositeState.compose(output);
+                break;
 
                 /*
                 ESTO QUE ESTÁ ACÁ SIRVE PARA IMPRIMIR LAS DOS LINEAS FINALES DEL LOG.
@@ -340,9 +347,14 @@ public class CompositionalApproach<State, Action> {
             statistics.endTransitiveClosure();
             statistics.registerFindPathMS(end-started);
 
+            started = System.currentTimeMillis();
             SyntEquivalence syntEq = new SyntEquivalence(totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix, existUncontrollableLocalPath, output);
             List<Pair<Set<Long>, Set<Long>>> partition = syntEq.WSOE(localControllerMTS, subsys.getSecond(), translatedControllableLabels, goal.getFluents(), output);
             referenceStateToClass = syntEq.getReferenceStateToClass();
+            end = System.currentTimeMillis();
+            if (!justCSV) {
+                System.out.print("WSOE method finishes in " + (end - started) + "ms" + "\n");
+            }
 
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
 
@@ -382,7 +394,7 @@ public class CompositionalApproach<State, Action> {
             }else{
                 //deterministic reduction
                 // machines.add(localController);
-                machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, CompositionName, false));
+                machines.add(0, MTSToAutomataConverter.getInstance().convert(minimisedEnv, CompositionName, false));
                 controlled.add(localController);
             }
         }

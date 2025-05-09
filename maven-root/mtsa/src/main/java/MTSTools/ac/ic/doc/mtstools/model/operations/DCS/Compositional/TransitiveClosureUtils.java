@@ -5,28 +5,82 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.lts.LTSOutput;
 import org.ejml.data.DMatrixRMaj;
-import org.ejml.dense.row.CommonOps_DDRM;
-import org.ejml.dense.row.MatrixFeatures_DDRM;
+
 import static org.junit.Assert.*;
 
 import java.util.*;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 
 public class TransitiveClosureUtils {
 
 
-    public static DMatrixRMaj searchPathsWithMatrix(MTS<Long, String> env, Set<String> allowedLabels, LTSOutput output) throws InterruptedException {
+    static BitSet[] multiply(BitSet[] a, BitSet[] b) {
+        int n = a.length;
+        BitSet[] result = new BitSet[n];
+        for (int i = 0; i < n; i++) {
+            result[i] = new BitSet(n);
+            for (int k = a[i].nextSetBit(0); k >= 0; k = a[i].nextSetBit(k + 1)) {
+                result[i].or(b[k]);
+            }
+        }
+        return result;
+    }
+
+    public static BitSet[] searchPathsWithMatrix(MTS<Long, String> env, Set<String> allowedLabels, LTSOutput output) throws InterruptedException {
 
 
         // First, i have to prepare graph of transitions
         Set<Long> states = env.getStates();
+        int n = env.getStates().size();
+
+        BitSet[] closure = new BitSet[n];
+        for (int i = 0; i < n; i++) {
+            closure[i] = new BitSet(n);
+        }
+        for (Long source : states) {
+            int sourceIndex = (source == -1) ? n - 1 : source.intValue();
+
+            for (Pair<String, Long> edge : env.getTransitions(source, MTS.TransitionType.REQUIRED)) {
+                String label = edge.getFirst();
+                Long dst = edge.getSecond();
+                int dstIndex = (dst == -1) ? n - 1 : dst.intValue();
+
+                if (allowedLabels.contains(label)) {
+                    closure[sourceIndex].set(dstIndex);
+                }
+            }
+
+            // Reflexive closure
+            closure[sourceIndex].set(sourceIndex);
+        }
+
+
+        boolean changed;
+        do {
+            changed = false;
+            BitSet[] product = multiply(closure, closure);
+            for (int i = 0; i < n; i++) {
+                BitSet old = (BitSet) closure[i].clone();
+                closure[i].or(product[i]);
+                if (!closure[i].equals(old)) {
+                    changed = true;
+                }
+            }
+        } while (changed);
+
+        return closure;
+
+
+
+
+
+        /***********************
+
 
         DMatrixRMaj graph = new DMatrixRMaj(states.size()+1, states.size()+1);
         double valueone= 1;
+        for (Long source : states) {
         for (Long source : states) {
             // i have to consider if -1 is a state
             for (Pair<String, Long> edge : env.getTransitions(source, MTS.TransitionType.REQUIRED)) {
@@ -73,7 +127,7 @@ public class TransitiveClosureUtils {
                 }
             }
             if (!MatrixFeatures_DDRM.isIdentical(previous, reach, 1e-8))
-                changed = true; */
+                changed = true;
             changed = false;
             previous.setTo(reach);
 
@@ -105,6 +159,7 @@ public class TransitiveClosureUtils {
         } while (changed);
         executor.shutdown();
         return reach;
+        ***/
     }
     // Process a single row of the matrix (binarization logic)
     private static void processRow(DMatrixRMaj reach, DMatrixRMaj temp, int row, AtomicBoolean localChanged) {
@@ -191,4 +246,63 @@ public class TransitiveClosureUtils {
     }
 
 
+}
+
+class BitMatrix {
+    private final int rows, cols;
+    private final BitSet[] data;
+
+    public BitMatrix(int rows, int cols) {
+        this.rows = rows;
+        this.cols = cols;
+        this.data = new BitSet[rows];
+        for (int i = 0; i < rows; i++) {
+            data[i] = new BitSet(cols);
+        }
+    }
+
+    public void set(int row, int col, boolean value) {
+        data[row].set(col, value);
+    }
+
+    public boolean get(int row, int col) {
+        return data[row].get(col);
+    }
+
+    public int getRows() { return rows; }
+    public int getCols() { return cols; }
+
+    public BitMatrix multiply(BitMatrix other) {
+        if (this.cols != other.rows) throw new IllegalArgumentException("Incompatible matrix sizes");
+        BitMatrix result = new BitMatrix(this.rows, other.cols);
+
+        for (int i = 0; i < this.rows; i++) {
+            for (int k = data[i].nextSetBit(0); k >= 0; k = data[i].nextSetBit(k + 1)) {
+                result.data[i].or(other.data[k]);
+            }
+        }
+        return result;
+    }
+
+    public boolean equals(BitMatrix other) {
+        if (this.rows != other.rows || this.cols != other.cols) return false;
+        for (int i = 0; i < rows; i++) {
+            if (!this.data[i].equals(other.data[i])) return false;
+        }
+        return true;
+    }
+
+    public void or(BitMatrix other) {
+        for (int i = 0; i < rows; i++) {
+            this.data[i].or(other.data[i]);
+        }
+    }
+
+    public BitMatrix copy() {
+        BitMatrix copy = new BitMatrix(rows, cols);
+        for (int i = 0; i < rows; i++) {
+            copy.data[i] = (BitSet) this.data[i].clone();
+        }
+        return copy;
+    }
 }
