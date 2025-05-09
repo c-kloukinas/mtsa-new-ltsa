@@ -46,11 +46,11 @@ abstract class WeightedGraph<T> {
     public String printGraph() {
         StringBuilder sb = new StringBuilder();
         adjList.forEach((node, edges) -> {
-            sb.append("Node ").append(node).append(" -> ");
-            edges.forEach(e -> sb.append("[").append(e.target)
-                    .append(", weight=").append(e.weight)
-                    .append("] "));
-            sb.append("\n");
+            sb.append("Node ").append(node).append(" -> [");
+            edges.forEach(e -> sb.append("{\"target\":\"").append(e.target)
+                    .append("\", \"weight\":")
+                    .append(e.weight).append("},"));
+            sb.append("]\n");
         });
         return sb.toString();
     }

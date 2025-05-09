@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.model.ControllerGoal;
@@ -135,11 +136,14 @@ public class Utils {
 
     public enum PlantSensers {
         LocalAlphabetSenser {
-            public String sensePlantArchitecture(CompositeState compositeState, ControllerGoal<String> controllerGoal) {
+            String sensePlantArchitecture(CompositeState compositeState) {
                 Vector<CompactState> machines = compositeState.getMachines();
-                HashSet<String> transitionsInGoal = new HashSet<>();
-                for (Fluent fluent : controllerGoal.getFluents()) {
-                    transitionsInGoal.addAll(fluent.getInitiatingActions().stream().map(Object::toString).collect(Collectors.toCollection(HashSet::new)));
+                Set<String> transitionsInGoal = new HashSet<>();
+                for (Formula setLabels : compositeState.goal.getAssumptions()) {
+                    transitionsInGoal.addAll(FormulaUtils.getActivationDeactivationEvents(setLabels).getValue0());
+                }
+                for (Formula setLabels : compositeState.goal.getGuarantees()) {
+                    transitionsInGoal.addAll(FormulaUtils.getActivationDeactivationEvents(setLabels).getValue0());
                 }
                 DiWeightGraph<String> graph = new DiWeightGraph<>();
 
@@ -165,7 +169,7 @@ public class Utils {
             }
         },
         MatchedAlphabetSenser {
-            public String sensePlantArchitecture(CompositeState compositeState, ControllerGoal<String> controllerGoal) {
+            String sensePlantArchitecture(CompositeState compositeState) {
                 Vector<CompactState> machines = compositeState.getMachines();
                 DiWeightGraph<String> graph = new DiWeightGraph<>();
                 // Compare each machine with every other machine
@@ -182,8 +186,41 @@ public class Utils {
                 return graph.printGraph();
             }
 
+        },
+        FullExplicitRepresentation {
+            String sensePlantArchitecture(CompositeState compositeState) {
+                DiWeightGraph<String> graph = new DiWeightGraph<>();
+                for (CompactState machine : compositeState.getMachines()) {
+                    for (String symbol : machine.getAlphabet()) {
+                        graph.addEdge(machine.getName(),symbol, 0);
+                    }
+                }
+                return graph.printGraph();
+            }
+
         };
 
-        public abstract String sensePlantArchitecture(CompositeState compositeState, ControllerGoal<String> controllerGoal);
+        abstract String sensePlantArchitecture(CompositeState compositeState);
+        public static String sensePlantArchitecture(String senser, CompositeState compositeState){
+            StringBuilder result = new StringBuilder(valueOf(senser).sensePlantArchitecture(compositeState));
+            result.append("\nMachines [");
+            for (CompactState machine : compositeState.getMachines()) {
+                result.append('\"');result.append(machine.getName());result.append('\"');result.append(',');
+            }
+            result.append("]\n");
+            result.append("\nInFormula [");
+            for (Formula formula : compositeState.goal.getGuarantees()) {
+                for (String event : FormulaUtils.getActivationDeactivationEvents(formula).getValue0()){
+                    result.append('\"');result.append(event);result.append('\"');result.append(',');
+                }
+            }
+            for (Formula formula : compositeState.goal.getAssumptions()) {
+                for (String event : FormulaUtils.getActivationDeactivationEvents(formula).getValue0()){
+                    result.append('\"');result.append(event);result.append('\"');result.append(',');
+                }
+            }
+            result.append("]\n");
+            return result.toString();
+        }
     }
 }

@@ -4,8 +4,11 @@ import MTSSynthesis.ar.dc.uba.model.condition.*;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.lts.CompactState;
+import org.javatuples.Pair;
+import org.javatuples.Tuple;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class FormulaUtils {
 
@@ -171,5 +174,38 @@ public class FormulaUtils {
                 return Formula.TRUE_FORMULA;
             }
         }
+    }
+    /**
+     * @return the first component are fluent activation events and the second fluent deactivation
+     */
+    public static Pair<Set<String>,Set<String>> getActivationDeactivationEvents(Formula formula){
+        Set<String> resultl = new HashSet<>();
+        Set<String> resultr = new HashSet<>();
+        if(isAndFormula(formula)){
+            Pair<Set<String>,Set<String>> lhs = getActivationDeactivationEvents(((AndFormula) formula).getLeftFormula());
+            Pair<Set<String>,Set<String>> rhs = getActivationDeactivationEvents(((AndFormula) formula).getRightFormula());
+            resultl.addAll(rhs.getValue0());
+            resultl.addAll(lhs.getValue0());
+            resultr.addAll(rhs.getValue1());
+            resultr.addAll(lhs.getValue1());
+        } else if (isOrFormula(formula)) {
+            Pair<Set<String>,Set<String>> lhs = getActivationDeactivationEvents(((OrFormula) formula).getLeftFormula());
+            Pair<Set<String>,Set<String>> rhs = getActivationDeactivationEvents(((OrFormula) formula).getRightFormula());
+            resultl.addAll(rhs.getValue0());
+            resultl.addAll(lhs.getValue0());
+            resultr.addAll(rhs.getValue1());
+            resultr.addAll(lhs.getValue1());
+
+        } else if (isNotFormula(formula)) {
+            Pair<Set<String>,Set<String>> fluents = getActivationDeactivationEvents(((NotFormula) formula).getFormula());
+            resultl = fluents.getValue1();
+            resultr = fluents.getValue0();
+        }else if(isFluentPropositionalVariable(formula)) {
+            resultl = ((FluentPropositionalVariable) formula).getFluent().getInitiatingActions().stream().map(Objects::toString).collect(Collectors.toSet());
+            resultr = ((FluentPropositionalVariable) formula).getFluent().getTerminatingActions().stream().map(Objects::toString).collect(Collectors.toSet());
+        }else{
+            throw new java.lang.Error("Unknown formula subclass");
+        }
+        return Pair.with(resultl,resultr);
     }
 }
