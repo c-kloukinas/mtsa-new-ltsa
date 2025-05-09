@@ -116,7 +116,7 @@ public class CompositionalApproach<State, Action> {
         /* Statistics */
         if(sensePlantArchitecture!=null){
             FileWriter plantArchitecture = new FileWriter(sensePlantArchitecture);
-            String graphPlantArchitecture = Utils.PlantSensers.valueOf(plantSenser).sensePlantArchitecture(compositeState);
+            String graphPlantArchitecture = Utils.PlantSensers.valueOf(plantSenser).sensePlantArchitecture(compositeState,originalGoal);
             plantArchitecture.write(graphPlantArchitecture);
             plantArchitecture.close();
             return;

@@ -1,17 +1,18 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class Utils {
 
@@ -133,10 +134,13 @@ public class Utils {
     }
 
     public enum PlantSensers {
-        CommonAlphabetSenser {
-            public String sensePlantArchitecture(CompositeState compositeState) {
+        LocalAlphabetSenser {
+            public String sensePlantArchitecture(CompositeState compositeState, ControllerGoal<String> controllerGoal) {
                 Vector<CompactState> machines = compositeState.getMachines();
-
+                HashSet<String> transitionsInGoal = new HashSet<>();
+                for (Fluent fluent : controllerGoal.getFluents()) {
+                    transitionsInGoal.addAll(fluent.getInitiatingActions().stream().map(Object::toString).collect(Collectors.toCollection(HashSet::new)));
+                }
                 DiWeightGraph<String> graph = new DiWeightGraph<>();
 
                 // Compare each machine with every other machine
@@ -144,6 +148,7 @@ public class Utils {
                     graph.addNode(machines.get(i).getName());
                     for (int j = 0; j < machines.size(); j++) {
                         Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
+                        commonAlphabets.removeAll(transitionsInGoal);
                         commonAlphabets.retainAll(machines.get(j).getAlphabetV());
                         commonAlphabets.remove("tau");
                         commonAlphabets.removeIf(s -> s.endsWith("?"));
@@ -160,7 +165,7 @@ public class Utils {
             }
         },
         MatchedAlphabetSenser {
-            public String sensePlantArchitecture(CompositeState compositeState) {
+            public String sensePlantArchitecture(CompositeState compositeState, ControllerGoal<String> controllerGoal) {
                 Vector<CompactState> machines = compositeState.getMachines();
                 DiWeightGraph<String> graph = new DiWeightGraph<>();
                 // Compare each machine with every other machine
@@ -179,6 +184,6 @@ public class Utils {
 
         };
 
-        public abstract String sensePlantArchitecture(CompositeState compositeState);
+        public abstract String sensePlantArchitecture(CompositeState compositeState, ControllerGoal<String> controllerGoal);
     }
 }
