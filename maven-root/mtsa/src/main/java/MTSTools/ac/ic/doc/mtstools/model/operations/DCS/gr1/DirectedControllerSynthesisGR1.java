@@ -231,6 +231,8 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         if (mode == AbstractionMode.ML_model){
             heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
         } else if (mode == AbstractionMode.Two_ML_models) {
+            ml_sameOrigin_modelPath = "src/main/resources/models/BW-3-3_pairwise_same_origin.onnx";
+            ml_differentOrigin_modelPath = "src/main/resources/models/BW-3-3_pairwise_diff_origin.onnx";
             heuristic = new TransitionComparisonMultipleModelsHeuristic<>(this, ml_sameOrigin_modelPath,
                     ml_differentOrigin_modelPath, threshold);
         } else {

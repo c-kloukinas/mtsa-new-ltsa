@@ -67,6 +67,8 @@ public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstracti
                 featureVector = featureOneHotEncodeDiff(features_t1, features_t2);
             }
 
+//            System.err.println("Final feature vector size: " + featureVector[0].length);
+
             // call the model
             OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);
             OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("input", inputTensor)).get(0);
