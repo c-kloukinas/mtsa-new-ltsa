@@ -231,8 +231,8 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 //            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
 //        }
         heuristic = new TransitionComparisonMultipleModelsHeuristic<>(this,
-                "src/main/resources/models/DP_monitored-3-3_pairwise_same_origin.onnx",
-                "src/main/resources/models/DP_monitored-3-3_pairwise_diff_origin.onnx",
+                "src/main/resources/models/DP_monitored-3-3_pairwise_test_same_origin.onnx",
+                "src/main/resources/models/DP_monitored-3-3_pairwise_test_diff_origin.onnx",
                 threshold);
     }
 

@@ -36,6 +36,26 @@ public abstract class PairwiseAbstraction<State, Action> {
         }
         return featureVector;
     }
+
+    protected static float[][] featureOneHotEncodeDiff(ArrayList<Float> features_t1, ArrayList<Float> features_t2) {
+        int numClasses = 3;
+        int numFeatures = features_t1.size();
+        float[] diffVector = new float[numFeatures * numClasses];
+
+        for (int i = 0; i < numFeatures; i++) {
+            int t1Class = Math.round(features_t1.get(i));
+            int t2Class = Math.round(features_t2.get(i));
+
+            if (t1Class >= 0 && t1Class < numClasses) {
+                diffVector[i * numClasses + t1Class] += 1.0f;
+            }
+            if (t2Class >= 0 && t2Class < numClasses) {
+                diffVector[i * numClasses + t2Class] -= 1.0f;
+            }
+        }
+
+        return new float[][]{diffVector};
+    }
     
     protected HashMap<String, Float> getFeaturesMap(Transition<State, Action> t){
         ArrayList<Float> features = featureCalculator.extractTransitionFeatures(t);

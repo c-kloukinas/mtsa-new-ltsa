@@ -63,7 +63,8 @@ public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstracti
             if (concatenation){
                 featureVector = featureConcatenation(features_t1, features_t2);
             } else {
-                featureVector = featureDifference(features_t1, features_t2);
+//                featureVector = featureDifference(features_t1, features_t2);
+                featureVector = featureOneHotEncodeDiff(features_t1, features_t2);
             }
 
             // call the model
