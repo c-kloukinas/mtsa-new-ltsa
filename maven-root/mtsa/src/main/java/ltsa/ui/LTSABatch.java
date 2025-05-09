@@ -252,6 +252,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option bfs = cmdParser.addBooleanOption('b', "bfs");
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option ml_model = cmdParser.addStringOption('x', "ml_model");
+		Option ml_model_same_origin = cmdParser.addStringOption('y', "ml_model_same_origin");
+		Option ml_model_diff_origin = cmdParser.addStringOption('z', "ml_model_diff_origin");
 		Option thresholdOption = cmdParser.addStringOption('t', "threshold");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
@@ -272,6 +274,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean bfsValue = (Boolean)cmdParser.getOptionValue(bfs);
 		Boolean debuggingValue = (Boolean)cmdParser.getOptionValue(debugging);
 		String ml_modelValue = (String)cmdParser.getOptionValue(ml_model);
+		String ml_model_same_originValue = (String)cmdParser.getOptionValue(ml_model_same_origin);
+		String ml_model_diff_originValue = (String)cmdParser.getOptionValue(ml_model_diff_origin);
 		String thresholdValue = (String)cmdParser.getOptionValue(thresholdOption);
 		Boolean guiValue = (Boolean)cmdParser.getOptionValue(gui);
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
@@ -320,6 +324,16 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 				DirectedControllerSynthesisGR1.threshold = threshold;
 
 				System.out.println("Using ML heuristic with model path: " + DirectedControllerSynthesisGR1.ml_modelPath);
+			} else if (ml_model_same_originValue != null && !ml_model_same_originValue.isEmpty() &&
+					ml_model_diff_originValue != null && !ml_model_diff_originValue.isEmpty()) {
+				DirectedControllerSynthesisGR1.mode = AbstractionMode.Two_ML_models;
+				DirectedControllerSynthesisGR1.ml_sameOrigin_modelPath = ml_model_same_originValue.toString();
+				DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath = ml_model_diff_originValue.toString();
+				float threshold = 0.5f; // TODO give option to set up
+				DirectedControllerSynthesisGR1.threshold = threshold;
+				System.out.println("Using Two ML models with model paths: " +
+						DirectedControllerSynthesisGR1.ml_sameOrigin_modelPath + " and " +
+						DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath);
 			}
 
 			process(fileTxt, controllerValue, outputValue);

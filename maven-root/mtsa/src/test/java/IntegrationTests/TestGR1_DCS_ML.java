@@ -79,6 +79,9 @@ public class TestGR1_DCS_ML {
         // Set the threshold for the ML model
 //        DirectedControllerSynthesisGR1.threshold = 0.3f;
 
+        // Two models set up
+        // TODO
+
         TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 
         boolean isControllable = compositeStateC.composition != null;

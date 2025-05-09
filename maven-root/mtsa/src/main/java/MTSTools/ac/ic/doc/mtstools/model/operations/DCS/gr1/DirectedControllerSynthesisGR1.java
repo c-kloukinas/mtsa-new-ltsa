@@ -34,6 +34,9 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     /** Path to the model used to compute the heuristic if ml_model is selected */
     public static String ml_modelPath = "src/main/resources/models/model.onnx";
     public static float threshold = 0.5f;
+    /** Paths to the two models if Two_ML_models is selected */ //TODO refactor the options/way to set up
+    public static String ml_sameOrigin_modelPath = "src/main/resources/models/model_same_origin.onnx";
+    public static String ml_differentOrigin_modelPath = "src/main/resources/models/model_different_origin.onnx";
 
     /** List of LTS that compose the environment. Note that the marked ltss are a prefix of the list! */
     public List<LTS<State,Action>> ltss;
@@ -224,16 +227,15 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     private void setupHeuristic() {
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        mode = AbstractionMode.ML_model;
-//        if (mode == AbstractionMode.ML_model){
-//            heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
-//        } else {
-//            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
-//        }
-        heuristic = new TransitionComparisonMultipleModelsHeuristic<>(this,
-                "src/main/resources/models/DP_monitored-3-3_pairwise_test_same_origin.onnx",
-                "src/main/resources/models/DP_monitored-3-3_pairwise_test_diff_origin.onnx",
-                threshold);
+        mode = AbstractionMode.Two_ML_models;
+        if (mode == AbstractionMode.ML_model){
+            heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
+        } else if (mode == AbstractionMode.Two_ML_models) {
+            heuristic = new TransitionComparisonMultipleModelsHeuristic<>(this, ml_sameOrigin_modelPath,
+                    ml_differentOrigin_modelPath, threshold);
+        } else {
+            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+        }
     }
 
     private void checkGuarantees(){
