@@ -234,6 +234,7 @@ public class CompositionalApproach<State, Action> {
                         }
                         statistics.saveCSV();
                         statistics.saveGraph();
+                        assertNotNull(livenessController);
                         return;
                     }
                     controlled.add(livenessController);
@@ -364,6 +365,9 @@ public class CompositionalApproach<State, Action> {
             MTS<Long, String> minimisedEnv = minimizationResult;
             minimisedEnv.removeUnreachableStates();
             statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimisedEnv, translatorControllable);
+
+            PrintTransitions printer = new PrintTransitions(localController);
+            String printerStr = printer.getFSP(99999);
 
             if (!justCSV) {
                 System.out.print("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
