@@ -70,9 +70,10 @@ public class TestGR1_DCS_ML {
         DirectedControllerSynthesisGR1.verbose = true;
 
         // Set the abstraction mode
-        DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
+//        DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
+        DirectedControllerSynthesisGR1.mode = AbstractionMode.Two_ML_models;
         // Set the ml model path
-        DirectedControllerSynthesisGR1.ml_modelPath = "src/main/resources/models/model.onnx";
+//        DirectedControllerSynthesisGR1.ml_modelPath = "src/main/resources/models/model.onnx";
 //        DirectedControllerSynthesisGR1.ml_modelPath = "Adhoc";
 //        DirectedControllerSynthesisGR1.ml_modelPath = "TableBased";
 //        DirectedControllerSynthesisGR1.ml_modelPath = "RankingBased";
