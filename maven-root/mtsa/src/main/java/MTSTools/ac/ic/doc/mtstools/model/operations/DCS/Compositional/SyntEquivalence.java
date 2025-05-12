@@ -384,7 +384,7 @@ public class SyntEquivalence {
          */
 
         int n = existUncontrollableLocalPathMatrix.length;
-        Long adjustedEnd = (end == -1) ? Long.valueOf(n - 1) : end;
+        Long adjustedEnd = (end == -1) ? Long.valueOf(n ) : end;
 
         Set<Long> sources = new HashSet<>();
 
@@ -399,9 +399,7 @@ public class SyntEquivalence {
             } */
             for (int possibleSource = 0; possibleSource < n; possibleSource++) {
                 if (existUncontrollableLocalPathMatrix[possibleSource].get(adjustedEnd.intValue())) {
-                    if (possibleSource != n - 1) {
                         sources.add((long) possibleSource);
-                    }
                 }
             }
 
@@ -411,9 +409,7 @@ public class SyntEquivalence {
 
             for (int possibleSource = 0; possibleSource < n; possibleSource++) {
                 if (existUncontrollableLocalPathMatrix[possibleSource].get(adjustedEnd.intValue())) {
-                    if (possibleSource != n - 1) {
                         intermediateSources.add((long) possibleSource);
-                    }
                 }
             }
 

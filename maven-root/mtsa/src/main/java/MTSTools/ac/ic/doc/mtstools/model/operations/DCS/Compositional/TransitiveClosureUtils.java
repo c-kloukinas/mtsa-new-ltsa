@@ -29,22 +29,21 @@ public class TransitiveClosureUtils {
 
     public static BitSet[] searchPathsWithMatrix(MTS<Long, String> env, Set<String> allowedLabels, LTSOutput output) throws InterruptedException {
 
-
         // First, i have to prepare graph of transitions
         Set<Long> states = env.getStates();
         int n = env.getStates().size();
-
-        BitSet[] closure = new BitSet[n];
-        for (int i = 0; i < n; i++) {
-            closure[i] = new BitSet(n);
+        int n1= n+1;
+        BitSet[] closure = new BitSet[n+1];
+        for (int i = 0; i < n+1; i++) {
+            closure[i] = new BitSet(n+1);
         }
         for (Long source : states) {
-            int sourceIndex = (source == -1) ? n - 1 : source.intValue();
+            int sourceIndex = (source == -1) ? n : source.intValue();
 
             for (Pair<String, Long> edge : env.getTransitions(source, MTS.TransitionType.REQUIRED)) {
                 String label = edge.getFirst();
                 Long dst = edge.getSecond();
-                int dstIndex = (dst == -1) ? n - 1 : dst.intValue();
+                int dstIndex = (dst == -1) ? n : dst.intValue();
 
                 if (allowedLabels.contains(label)) {
                     closure[sourceIndex].set(dstIndex);
@@ -55,14 +54,13 @@ public class TransitiveClosureUtils {
             closure[sourceIndex].set(sourceIndex);
         }
 
-
         boolean changed;
         do {
             changed = false;
             BitSet[] product = multiply(closure, closure);
             for (int i = 0; i < n; i++) {
                 BitSet old = (BitSet) closure[i].clone();
-                closure[i].or(product[i]);
+                closure[i] = (BitSet) product[i].clone();
                 if (!closure[i].equals(old)) {
                     changed = true;
                 }
@@ -71,12 +69,7 @@ public class TransitiveClosureUtils {
 
         return closure;
 
-
-
-
-
         /***********************
-
 
         DMatrixRMaj graph = new DMatrixRMaj(states.size()+1, states.size()+1);
         double valueone= 1;
