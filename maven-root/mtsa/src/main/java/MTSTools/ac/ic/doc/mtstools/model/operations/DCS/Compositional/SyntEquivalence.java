@@ -10,6 +10,7 @@ import ltsa.lts.LTSOutput;
 import org.ejml.data.DMatrixRMaj;
 import org.javatuples.Triplet;
 
+import javax.swing.plaf.nimbus.State;
 import java.util.*;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
@@ -22,7 +23,7 @@ public class SyntEquivalence {
     private HashMap<Long, Long> referenceStateToClass;
     private HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel;
     private BitSet[] existUncontrollableLocalPathMatrix;
-    private HashSet<Triplet> repeatedTriplets = new HashSet<>();
+    private HashSet<StateTriple> repeatedTriplets = new HashSet<>();
     private boolean weak = false;
     private Map<Long, Map<Long, Boolean>>  existUncontrollableLocalPath;
 
@@ -175,28 +176,67 @@ public class SyntEquivalence {
 
     }
 
+    private static class StateTriple {
+        final long state;
+        final boolean inSecondPart;
+        final long startClass;
+
+        StateTriple(long state, boolean inSecondPart, long startClass) {
+            this.state = state;
+            this.inSecondPart = inSecondPart;
+            this.startClass = startClass;
+        }
+
+        public long getValue0(){
+            return state;
+        }
+        public boolean getValue1(){
+            return inSecondPart;
+        }
+        public long getValue2(){
+            return startClass;
+        }
+
+        public void print(){
+                   System.out.println("state: " + state + " inSecondPart: " + inSecondPart + " startClass: " + startClass);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            StateTriple that = (StateTriple) o;
+            return state == that.state &&
+                    inSecondPart == that.inSecondPart &&
+                    startClass == that.startClass;
+        }
+        @Override
+        public int hashCode() {
+            return Objects.hash(state, inSecondPart, startClass);
+        }
+    }
+
     private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Vector<String> localLabels, MTS<Long, String> env, Set<String> controllableActions, HashSet<String> allInitiatingActions) {
-        ArrayDeque<Triplet> queue = new ArrayDeque<>();
-        Long noneStartClass = Long.valueOf(-1);
+        ArrayDeque<StateTriple> queue = new ArrayDeque<>();
+        long noneStartClass = -1;
 
         // BS Algorithm uses triple structure in a queue
         // triple --> < currentState, searchInSecondPartOfThePath, startClass >
-        Triplet<Long, Boolean, Long> queueTriple = new Triplet<Long, Boolean, Long>(end, true, noneStartClass);
+        StateTriple queueTriple = new StateTriple(end, true, noneStartClass);
         queue.add(queueTriple);
-
 
         while(!queue.isEmpty()){ // main loop 3rd line of algorithm
 
-            Triplet currentTriple = queue.pop();
-            Long currentState = (Long) currentTriple.getValue0();
-            Boolean searchInSecondPartOfThePath = (Boolean) currentTriple.getValue1();
-            Long startClass = (Long) currentTriple.getValue2();
-
+            StateTriple currentTriple = queue.pop();
+            long currentState = currentTriple.getValue0();
+            boolean searchInSecondPartOfThePath = currentTriple.getValue1();
+            long startClass = currentTriple.getValue2();
+            currentTriple.print();
             if(!searchInSecondPartOfThePath){ // line 5 of algorithm
 
-                boolean startClassIsNone = startClass.equals(noneStartClass);
-                Long currentStateClass = referenceStateToClass.get(currentState);
-                boolean startClassEqualsCurrentStateClass = startClass.equals(currentStateClass);
+                boolean startClassIsNone = (startClass == noneStartClass);
+                long currentStateClass = referenceStateToClass.get(currentState);
+                boolean startClassEqualsCurrentStateClass = (startClass==currentStateClass);
 
                 if(startClassIsNone || startClassEqualsCurrentStateClass){ // line 6 of BS Algorithm
                     // Line7: move currentState to split list in [currentState]
@@ -211,27 +251,25 @@ public class SyntEquivalence {
                 for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
                     String sourceLabel = source.getKey();
                     if(localLabels.contains(sourceLabel)){
-                        Triplet<Long, Boolean, Long> addedTriple;
+                        StateTriple addedTriple;
                         Set<Long> sourceStates = source.getValue();
 
                         if(!controllableActions.contains(sourceLabel)){
                             // line 11
                             for(Long sourceState : sourceStates){
-                                addedTriple = new Triplet<Long, Boolean, Long>(sourceState, false, startClass);
-                                if(!repeatedTriplets.contains(addedTriple)){
+                                addedTriple = new StateTriple(sourceState, false, startClass);
+                                if (repeatedTriplets.add(addedTriple)) {
                                     queue.add(addedTriple);
                                 }
-                                repeatedTriplets.add(addedTriple);
                             }
 
                         }else if(startClassIsNone || startClassEqualsCurrentStateClass){
                             // line 13
                             for(Long sourceState : sourceStates) {
-                                addedTriple = new Triplet<Long, Boolean, Long>(sourceState, false, referenceStateToClass.get(sourceState));
-                                if(!repeatedTriplets.contains(addedTriple)){
+                                addedTriple = new StateTriple(sourceState, false, referenceStateToClass.get(sourceState));
+                                if (repeatedTriplets.add(addedTriple)) {
                                     queue.add(addedTriple);
                                 }
-                                repeatedTriplets.add(addedTriple);
                             }
                         }
 
@@ -240,70 +278,11 @@ public class SyntEquivalence {
 
             }else{ // line 16 of algorithm
 
-                if(weak){
-                    // TODO LINE 17 TO 40
-                    Set<Long> sources = new HashSet<>();
-                    for(Long source : sources) {
-                        BinaryRelation<String, Long> sourceTransitions = env.getTransitions(source, MTS.TransitionType.REQUIRED);
-                        boolean controllable = true;
-
-                        for (Pair<String, Long> sourceTransition : sourceTransitions) {
-
-                            String label = sourceTransition.getFirst();
-                            Long dstState = sourceTransition.getSecond();
-
-                            if (dstState.equals(currentState) && localLabels.contains(label)) {
-                                controllable = true;
-
-                                Set<Long> succesors = getUncontrollableLocalsDstOf(source, controllableActions, localLabels);
-
-                                Long classOfSrc = referenceStateToClass.get(source);
-                                Long classOfCurrent = referenceStateToClass.get(currentState);
-                                Long classOfEnd = referenceStateToClass.get(end);
-
-                                for (Long succ : succesors) {
-                                    if (!referenceStateToClass.get(succ).equals(classOfSrc)
-                                            || !referenceStateToClass.get(succ).equals(classOfCurrent)
-                                            || !referenceStateToClass.get(succ).equals(classOfEnd)) {
-                                        controllable = false;
-                                    } else {
-                                        // line 23
-                                        BinaryRelation<String, Long> succStateTransitions = env.getTransitions(succ, MTS.TransitionType.REQUIRED);
-                                        HashSet<Long> succStateSuccessors = new HashSet<Long>();
-                                        for (Pair<String, Long> succStateTrans : succStateTransitions) {
-                                            if (!localLabels.contains(succStateTrans.getFirst()) && !controllableActions.contains(succStateTrans.getFirst())) {
-                                                // line 24-26
-                                                succStateSuccessors.add(succStateTrans.getSecond());
-                                            }
-                                        }
-
-                                        // 24: if not [end ] γ ⇒u [succ′] then
-                                        for (Long succStateSuccesor : succStateSuccessors) {
-                                            if (!classGetsAnotherThroughUncontrollable(end, succStateSuccesor, localLabels, env, partition, controllableActions))
-                                                controllable = false;
-                                        }
-                                    }
-
-                                }
-                            }
-                        }
-
-
-                        // line 30
-                        if (controllable) {
-                            // line 31
-                            queue.add(new Triplet(source, true, noneStartClass));
-                        }
-                    }
-
-                } // end for of line 33
-
                 if(localLabels.contains(action)){ // line 34
-                    Triplet addedTriple = new Triplet(currentState, false, noneStartClass);
-                    if(!repeatedTriplets.contains(addedTriple)){
+                    StateTriple addedTriple = new StateTriple(currentState, false, noneStartClass);
+                    if (repeatedTriplets.add(addedTriple)) {
                         queue.add(addedTriple);
                     }
-                    repeatedTriplets.add(addedTriple);
                 }else{
                     //lines 34-39
 
@@ -313,11 +292,10 @@ public class SyntEquivalence {
                     for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
                         if(source.getKey().equals(action)){
                             for(Long sourceState : source.getValue()){
-                                Triplet addedTriple = new Triplet(sourceState, false, noneStartClass);
-                                if(!repeatedTriplets.contains(addedTriple)){
+                                StateTriple addedTriple = new StateTriple(sourceState, false, noneStartClass);
+                                if (repeatedTriplets.add(addedTriple)) {
                                     queue.add(addedTriple);
                                 }
-                                repeatedTriplets.add(addedTriple);
                             }
                         }
                     }
