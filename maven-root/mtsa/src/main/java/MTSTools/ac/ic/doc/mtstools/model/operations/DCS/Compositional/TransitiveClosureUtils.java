@@ -60,7 +60,7 @@ public class TransitiveClosureUtils {
             BitSet[] product = multiply(closure, closure);
             for (int i = 0; i < n; i++) {
                 BitSet old = (BitSet) closure[i].clone();
-                closure[i] = (BitSet) product[i].clone();
+                closure[i].or(product[i]);
                 if (!closure[i].equals(old)) {
                     changed = true;
                 }
