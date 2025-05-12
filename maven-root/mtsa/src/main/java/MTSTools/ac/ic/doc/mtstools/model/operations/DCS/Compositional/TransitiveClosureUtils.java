@@ -69,7 +69,6 @@ public class TransitiveClosureUtils {
 
         return closure;
 
-
         /***********************
 
         DMatrixRMaj graph = new DMatrixRMaj(states.size()+1, states.size()+1);
