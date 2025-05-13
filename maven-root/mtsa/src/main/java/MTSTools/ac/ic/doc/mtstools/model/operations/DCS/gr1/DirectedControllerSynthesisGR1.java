@@ -227,12 +227,12 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     private void setupHeuristic() {
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        mode = AbstractionMode.Two_ML_models;
+//        mode = AbstractionMode.Two_ML_models;
         if (mode == AbstractionMode.ML_model){
             heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
         } else if (mode == AbstractionMode.Two_ML_models) {
-            ml_sameOrigin_modelPath = "src/main/resources/models/DP-3-3_pairwise_same_origin_12_05_2025_RF.onnx";
-            ml_differentOrigin_modelPath = "src/main/resources/models/DP-3-3_pairwise_diff_origin_12_05_2025_RF.onnx";
+//            ml_sameOrigin_modelPath = "src/main/resources/models/DP-3-3_pairwise_same_origin_12_05_2025_RF.onnx";
+//            ml_differentOrigin_modelPath = "src/main/resources/models/DP-3-3_pairwise_diff_origin_12_05_2025_RF.onnx";
             heuristic = new TransitionComparisonMultipleModelsHeuristic<>(this, ml_sameOrigin_modelPath,
                     ml_differentOrigin_modelPath, threshold);
         } else {
