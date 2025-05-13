@@ -144,7 +144,7 @@ public class Utils {
                 for (Formula setLabels : compositeState.goal.getGuarantees()) {
                     transitionsInGoal.addAll(FormulaUtils.getActivationDeactivationEvents(setLabels).getValue0());
                 }
-                org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
+                org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DirectedWeightedPseudograph<>(DefaultWeightedEdge.class);
 
                 // Compare each machine with every other machine
                 for (CompactState machine : machines) {
@@ -174,7 +174,7 @@ public class Utils {
         MatchedAlphabetSenser {
             String sensePlantArchitecture(CompositeState compositeState) {
                 Vector<CompactState> machines = compositeState.getMachines();
-                org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
+                org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DirectedWeightedPseudograph<>(DefaultWeightedEdge.class);
                 for (CompactState machine : machines) {
                     graph.addVertex(machine.getName());
                 }
@@ -197,10 +197,16 @@ public class Utils {
         },
         FullExplicitRepresentation {
             String sensePlantArchitecture(CompositeState compositeState) {
-                org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
+                org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DirectedWeightedPseudograph<>(DefaultWeightedEdge.class);
+                Set<String> symbols = new HashSet<>();
                 for (CompactState machine : compositeState.getMachines()) {
                     graph.addVertex(machine.getName());
+                    symbols.addAll(Arrays.asList(machine.getAlphabet()));
                 }
+                for (String symbol : symbols ) {
+                    graph.addVertex(symbol);
+                }
+
                 for (CompactState machine : compositeState.getMachines()) {
                     for (String symbol : machine.getAlphabet()) {
                         DefaultWeightedEdge t = graph.addEdge(machine.getName(),symbol);
