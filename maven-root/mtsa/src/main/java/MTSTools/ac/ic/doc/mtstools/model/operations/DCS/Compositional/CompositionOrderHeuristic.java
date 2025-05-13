@@ -131,6 +131,19 @@ public enum CompositionOrderHeuristic {
         }
     },
 
+    MinCutMatchedAlphabet {
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+            Set<CompactState> result = new HashSet<>();
+            for (Set<CompactState> element : candidates) {
+                if (element.size() > 1) {
+                    return element;
+                }
+                result.addAll(element);
+            }
+            return result;
+        }
+    },
+
 
     /** Take two by two **/
     Simple {

@@ -1,8 +1,10 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
 import ltsa.lts.CompactState;
+import org.javatuples.Triplet;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertTrue;
 import org.jgrapht.Graph;
@@ -124,6 +126,28 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
+    @DontCombine
+    MinCutMatchedAlphabet {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+            WeightGraph<CompactState> graph = new WeightGraph<>();
+            // Compare each machine with every other machine
+            for (int i = 0; i < machines.size(); i++) {
+                for (CompactState machine : machines) {
+                    Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
+                    commonAlphabets.retainAll(machine.getAlphabetV());
+                    commonAlphabets.remove("tau");
+                    commonAlphabets.removeIf(s -> s.endsWith("?"));
+                    if (!commonAlphabets.isEmpty() && machines.get(i) != machine)
+                        graph.addEdge(machines.get(i), machine, commonAlphabets.size());
+                }
+            }
+            Triplet<Set<CompactState>, Set<CompactState>, Integer> cut =  graph.stoerWagnerMinCutPartition();
+            Set<Set<CompactState>> res = new HashSet<>();
+            res.add(cut.getValue0());
+            res.add(cut.getValue1());
+            return res;
+        }
+    },
 
     /**
      * Take two by two
