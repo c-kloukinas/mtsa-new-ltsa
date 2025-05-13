@@ -147,8 +147,10 @@ public class Utils {
                 org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
 
                 // Compare each machine with every other machine
+                for (CompactState machine : machines) {
+                    graph.addVertex(machine.getName());
+                }
                 for (int i = 0; i < machines.size(); i++) {
-                    graph.addVertex(machines.get(i).getName());
                     for (int j = 0; j < machines.size(); j++) {
                         Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
                         commonAlphabets.removeAll(transitionsInGoal);
@@ -173,6 +175,9 @@ public class Utils {
             String sensePlantArchitecture(CompositeState compositeState) {
                 Vector<CompactState> machines = compositeState.getMachines();
                 org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
+                for (CompactState machine : machines) {
+                    graph.addVertex(machine.getName());
+                }
                 // Compare each machine with every other machine
                 for (int i = 0; i < machines.size(); i++) {
                     for (CompactState machine : machines) {
@@ -193,6 +198,9 @@ public class Utils {
         FullExplicitRepresentation {
             String sensePlantArchitecture(CompositeState compositeState) {
                 org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
+                for (CompactState machine : compositeState.getMachines()) {
+                    graph.addVertex(machine.getName());
+                }
                 for (CompactState machine : compositeState.getMachines()) {
                     for (String symbol : machine.getAlphabet()) {
                         DefaultWeightedEdge t = graph.addEdge(machine.getName(),symbol);

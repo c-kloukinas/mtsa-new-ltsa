@@ -245,7 +245,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"--sensePlantArchitecture: Filepath to save plant architecture graph, must be used with plantSenser.\n\n" +
 			"--plantSenser: Plant senser to use, must be used with sensePlantArchitecture.\n\n" +
 			"--spectraEngine: Use Spectra engine to perform synthesis.\n\n" +
-			"--strixEngine: Use Strix engine to perform synthesis.\n\n";
+			"--strixEngine: Use Strix engine to perform synthesis.\n\n" +
+			"--disableWarmupMinimization: Disable minimization before starting algorithm run.\n\n"	;
 
 		System.out.print(usage);
 	}
@@ -272,6 +273,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option listCompositionOrderHeuristic = cmdParser.addBooleanOption("listcoh");
 		Option listCandidateSelectionHeuristic = cmdParser.addBooleanOption("listcsh");
 		Option listDontCombineHeuristics = cmdParser.addBooleanOption("listdontcombineh");
+		Option disableWarmupMinimization = cmdParser.addBooleanOption("disableWarmupMinimization");
 		Option fileCSV = cmdParser.addStringOption("CSVfile");
 		Option controllerFSP = cmdParser.addStringOption("controllerFile");
 		Option fileGraph = cmdParser.addStringOption("graphfile");
@@ -312,6 +314,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		String plantSenserValue = (String)cmdParser.getOptionValue(plantSenser);
 		Boolean listPlantSensersValue = (Boolean)cmdParser.getOptionValue(listPlantSensers);
 		Boolean listDontCombineHeuristicsValue = (Boolean)cmdParser.getOptionValue(listDontCombineHeuristics);
+		Boolean disableWarmupMinimizationValue = (Boolean)cmdParser.getOptionValue(disableWarmupMinimization);
+
 
 		Boolean spectraEngineValue = (Boolean)cmdParser.getOptionValue(spectraEngine);
 		Boolean strixEngineValue = (Boolean)cmdParser.getOptionValue(strixEngine);
@@ -343,6 +347,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		CompositionalApproach.justCSV = false;
 		CompositionalApproach.sensePlantArchitecture = sensePlantArchitectureValue;
 		CompositionalApproach.plantSenser = plantSenserValue;
+		CompositionalApproach.enabledWarmupMinimization = disableWarmupMinimizationValue == null || !disableWarmupMinimizationValue;
 
 		if(spectraEngineValue==null)
 			spectraEngineValue=false;

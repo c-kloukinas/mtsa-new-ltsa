@@ -9,6 +9,7 @@ import org.jgrapht.Graph;
 import org.jgrapht.alg.connectivity.ConnectivityInspector;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.SimpleWeightedGraph;
+import org.jgrapht.graph.WeightedPseudograph;
 
 public enum CandidateSelectionHeuristic {
 
@@ -96,12 +97,13 @@ public enum CandidateSelectionHeuristic {
             return new HashSet<>((new ConnectivityInspector<>(g)).connectedSets());
         }
         Graph<CompactState, DefaultWeightedEdge> buildCommonAlphabetClusterGraph(Vector<CompactState> machines) {
-            Graph<CompactState, DefaultWeightedEdge> graph = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
+            Graph<CompactState, DefaultWeightedEdge> graph = new WeightedPseudograph<>(DefaultWeightedEdge.class);
 
             // Compare each machine with every other machine
+            for (CompactState machine : machines) {
+                graph.addVertex(machine);
+            }
             for (int i = 0; i < machines.size(); i++) {
-                graph.addVertex(machines.get(i));
-
                 for (int j = 0; j < machines.size(); j++) {
                     Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
                     commonAlphabets.retainAll(machines.get(j).getAlphabetV());

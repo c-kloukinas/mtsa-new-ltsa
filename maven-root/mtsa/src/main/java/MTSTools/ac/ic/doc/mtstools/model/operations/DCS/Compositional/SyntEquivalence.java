@@ -231,7 +231,7 @@ public class SyntEquivalence {
             long currentState = currentTriple.getValue0();
             boolean searchInSecondPartOfThePath = currentTriple.getValue1();
             long startClass = currentTriple.getValue2();
-            currentTriple.print();
+            //currentTriple.print();
             if(!searchInSecondPartOfThePath){ // line 5 of algorithm
 
                 boolean startClassIsNone = (startClass == noneStartClass);

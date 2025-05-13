@@ -68,6 +68,7 @@ public class CompositionalApproach<State, Action> {
     public static String sensePlantArchitecture = null;
     public static boolean spectraEngine = false;
     public static boolean strixEngine = false;
+    public static boolean enabledWarmupMinimization = true;
 
     public static void setCandidateSelectionHeuristic(String heuristic) {
         candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);
@@ -124,6 +125,7 @@ public class CompositionalApproach<State, Action> {
 
         /* Statistics */
         Vector<CompactState> machines = new Vector<>(compositeState.getMachines());
+        Vector<CompactState> originalMachines = new Vector<>(compositeState.getMachines());
 
         if(machines.size()==1){
             CompositeState composedSubSys = new CompositeState("LivenesController", machines);
@@ -149,6 +151,7 @@ public class CompositionalApproach<State, Action> {
         }
 
         int k=0;
+        int originalNumberOfMachines = originalMachines.size();
         while(true){
 
             k++;
@@ -169,8 +172,15 @@ public class CompositionalApproach<State, Action> {
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
             long startHeuristic = System.currentTimeMillis();
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys
-                    = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys;
+            if (k > originalNumberOfMachines || !enabledWarmupMinimization) {
+                 subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
+            } else {
+                // First iterations are warmup minimizing initial machines
+                Set<CompactState> selection = new HashSet<>();
+                selection.add(originalMachines.get(k-1));
+                subsys = SubSystemSelectionHeuristics.postprocessSelectedCandidate(selection,machines);
+            }
             long endHeuristic = System.currentTimeMillis();
             statistics.registerHeuristicRunningMS(endHeuristic-startHeuristic);
 

@@ -19,6 +19,11 @@ public class SubSystemSelectionHeuristics {
 
         assertTrue("Candidates should be a machines selection", new HashSet<>(machines).containsAll(minCandidate));
 
+        return postprocessSelectedCandidate(minCandidate,machines);
+
+    }
+
+    public static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> postprocessSelectedCandidate(Set<CompactState> minCandidate,Vector<CompactState> machines) {
         // now i have to extract localLabels from minStatesOfCandidate
         Set<String> sharedAlphabet = new HashSet<>();
         Set<String> localAlphabet = new HashSet<>();
@@ -40,7 +45,6 @@ public class SubSystemSelectionHeuristics {
         Vector<String> localAlphabetV = new Vector<>(localAlphabet);
 
         return new Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>>(new Vector<>(minCandidate), new Pair(sharedAlphabetV, localAlphabetV));
-
     }
 
 }
