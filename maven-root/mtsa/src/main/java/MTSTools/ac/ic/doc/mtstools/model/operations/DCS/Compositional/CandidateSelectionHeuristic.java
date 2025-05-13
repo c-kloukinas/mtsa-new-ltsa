@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertTrue;
 import org.jgrapht.Graph;
+import org.jgrapht.alg.StoerWagnerMinimumCut;
 import org.jgrapht.alg.connectivity.ConnectivityInspector;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.SimpleWeightedGraph;
@@ -129,22 +130,29 @@ public enum CandidateSelectionHeuristic {
     @DontCombine
     MinCutMatchedAlphabet {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
-            WeightGraph<CompactState> graph = new WeightGraph<>();
+            Graph<CompactState,DefaultWeightedEdge> graph = new WeightedPseudograph<>(DefaultWeightedEdge.class);
             // Compare each machine with every other machine
+            for (CompactState machine : machines) {
+                graph.addVertex(machine);
+            }
             for (int i = 0; i < machines.size(); i++) {
                 for (CompactState machine : machines) {
                     Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
                     commonAlphabets.retainAll(machine.getAlphabetV());
                     commonAlphabets.remove("tau");
                     commonAlphabets.removeIf(s -> s.endsWith("?"));
-                    if (!commonAlphabets.isEmpty() && machines.get(i) != machine)
-                        graph.addEdge(machines.get(i), machine, commonAlphabets.size());
+                    if (!commonAlphabets.isEmpty() && machines.get(i) != machine) {
+                        DefaultWeightedEdge t = graph.addEdge(machines.get(i), machine);
+                        graph.setEdgeWeight(t, commonAlphabets.size());
+                    }
                 }
             }
-            Triplet<Set<CompactState>, Set<CompactState>, Integer> cut =  graph.stoerWagnerMinCutPartition();
+            Set<CompactState> cut = new StoerWagnerMinimumCut<>(graph).minCut();
             Set<Set<CompactState>> res = new HashSet<>();
-            res.add(cut.getValue0());
-            res.add(cut.getValue1());
+            res.add(cut);
+            Set<CompactState> otherSide = new HashSet<>(machines);
+            otherSide.removeAll(cut);
+            res.add(otherSide);
             return res;
         }
     },
