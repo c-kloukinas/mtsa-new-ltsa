@@ -5,6 +5,10 @@ import ltsa.lts.CompactState;
 import java.util.*;
 
 import static org.junit.Assert.assertTrue;
+import org.jgrapht.Graph;
+import org.jgrapht.alg.connectivity.ConnectivityInspector;
+import org.jgrapht.graph.DefaultWeightedEdge;
+import org.jgrapht.graph.SimpleWeightedGraph;
 
 public enum CandidateSelectionHeuristic {
 
@@ -88,15 +92,15 @@ public enum CandidateSelectionHeuristic {
     @DontCombine
     CommonAlphabetCluster {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
-            WeightGraph<CompactState> g = buildCommonAlphabetClusterGraph(machines);
-            return g.getConnectedComponents();
+            Graph<CompactState, DefaultWeightedEdge> g = buildCommonAlphabetClusterGraph(machines);
+            return new HashSet<>((new ConnectivityInspector<>(g)).connectedSets());
         }
-        WeightGraph<CompactState> buildCommonAlphabetClusterGraph(Vector<CompactState> machines) {
-            WeightGraph<CompactState> graph = new WeightGraph<>();
+        Graph<CompactState, DefaultWeightedEdge> buildCommonAlphabetClusterGraph(Vector<CompactState> machines) {
+            Graph<CompactState, DefaultWeightedEdge> graph = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
 
             // Compare each machine with every other machine
             for (int i = 0; i < machines.size(); i++) {
-                graph.addNode(machines.get(i));
+                graph.addVertex(machines.get(i));
 
                 for (int j = 0; j < machines.size(); j++) {
                     Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
@@ -108,8 +112,10 @@ public enum CandidateSelectionHeuristic {
                             machines.get(k).getAlphabetV().forEach(commonAlphabets::remove);
                         }
                     }
-                    if (!commonAlphabets.isEmpty())
-                        graph.addEdge(machines.get(i), machines.get(j), commonAlphabets.size());
+                    if (!commonAlphabets.isEmpty()) {
+                        DefaultWeightedEdge t = graph.addEdge(machines.get(i), machines.get(j));
+                        graph.setEdgeWeight(t, commonAlphabets.size());
+                    }
                 }
             }
             return graph;

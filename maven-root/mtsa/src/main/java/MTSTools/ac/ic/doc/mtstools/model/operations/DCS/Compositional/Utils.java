@@ -1,6 +1,5 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
@@ -11,9 +10,9 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
+import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class Utils {
 
@@ -145,11 +144,11 @@ public class Utils {
                 for (Formula setLabels : compositeState.goal.getGuarantees()) {
                     transitionsInGoal.addAll(FormulaUtils.getActivationDeactivationEvents(setLabels).getValue0());
                 }
-                DiWeightGraph<String> graph = new DiWeightGraph<>();
+                org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
 
                 // Compare each machine with every other machine
                 for (int i = 0; i < machines.size(); i++) {
-                    graph.addNode(machines.get(i).getName());
+                    graph.addVertex(machines.get(i).getName());
                     for (int j = 0; j < machines.size(); j++) {
                         Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
                         commonAlphabets.removeAll(transitionsInGoal);
@@ -161,17 +160,19 @@ public class Utils {
                                 machines.get(k).getAlphabetV().forEach(commonAlphabets::remove);
                             }
                         }
-                        if (!commonAlphabets.isEmpty())
-                            graph.addEdge(machines.get(i).getName(), machines.get(j).getName(), commonAlphabets.size());
+                        if (!commonAlphabets.isEmpty()) {
+                            DefaultWeightedEdge t = graph.addEdge(machines.get(i).getName(), machines.get(j).getName());
+                            graph.setEdgeWeight(t,commonAlphabets.size());
+                        }
                     }
                 }
-                return graph.printGraph();
+                return printGraph(graph);
             }
         },
         MatchedAlphabetSenser {
             String sensePlantArchitecture(CompositeState compositeState) {
                 Vector<CompactState> machines = compositeState.getMachines();
-                DiWeightGraph<String> graph = new DiWeightGraph<>();
+                org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
                 // Compare each machine with every other machine
                 for (int i = 0; i < machines.size(); i++) {
                     for (CompactState machine : machines) {
@@ -179,23 +180,26 @@ public class Utils {
                         commonAlphabets.retainAll(machine.getAlphabetV());
                         commonAlphabets.remove("tau");
                         commonAlphabets.removeIf(s -> s.endsWith("?"));
-                        if (!commonAlphabets.isEmpty())
-                            graph.addEdge(machines.get(i).getName(), machine.getName(), commonAlphabets.size());
+                        if (!commonAlphabets.isEmpty()) {
+                            DefaultWeightedEdge t = graph.addEdge(machines.get(i).getName(), machine.getName());
+                            graph.setEdgeWeight(t,commonAlphabets.size());
+                        }
                     }
                 }
-                return graph.printGraph();
+                return printGraph(graph);
             }
 
         },
         FullExplicitRepresentation {
             String sensePlantArchitecture(CompositeState compositeState) {
-                DiWeightGraph<String> graph = new DiWeightGraph<>();
+                org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
                 for (CompactState machine : compositeState.getMachines()) {
                     for (String symbol : machine.getAlphabet()) {
-                        graph.addEdge(machine.getName(),symbol, 0);
+                        DefaultWeightedEdge t = graph.addEdge(machine.getName(),symbol);
+                        graph.setEdgeWeight(t,0);
                     }
                 }
-                return graph.printGraph();
+                return printGraph(graph);
             }
 
         };
@@ -222,5 +226,49 @@ public class Utils {
             result.append("]\n");
             return result.toString();
         }
+            /**
+             * Returns a String representation of the graph,
+             * idéntico al de tu implementación con adjList:
+             * – Siempre imprime “-> [”
+             * – Para cada arista añade {"target":"X", "weight":W},
+             *   dejando la coma final aunque sea la última entrada
+             * – Cierra con “]\n”
+             */
+        public static String printGraph(org.jgrapht.Graph<String, DefaultWeightedEdge> graph) {
+            StringBuilder sb = new StringBuilder();
+
+            boolean directed = graph.getType().isDirected();
+
+            for (String node : graph.vertexSet()) {
+                sb.append("Node ").append(node).append(" -> [");
+
+                // Para dirigidos: sólo salientes; para no dirigidos: todas las que tocan a node
+                var edges = directed
+                        ? graph.outgoingEdgesOf(node)
+                        : graph.edgesOf(node);
+
+                for (DefaultWeightedEdge edge : edges) {
+                    String target;
+                    if (directed) {
+                        // en un grafo dirigido, el destino es getEdgeTarget
+                        target = graph.getEdgeTarget(edge);
+                    } else {
+                        // en no dirigido, obtenemos el otro extremo
+                        target = org.jgrapht.Graphs.getOppositeVertex(graph, edge, node);
+                    }
+                    double weight = graph.getEdgeWeight(edge);
+                    sb.append("{\"target\":\"")
+                            .append(target)
+                            .append("\", \"weight\":")
+                            .append(weight)
+                            .append("},");
+                }
+
+                sb.append("]\n");
+            }
+
+            return sb.toString();
+        }
+
     }
 }
