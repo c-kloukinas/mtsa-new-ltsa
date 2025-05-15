@@ -81,17 +81,22 @@ class StateMachine {
         // states to submachine map
         // information for ROLES feature for ML //TODO refactor!
         // TODO maybe move to another place, ex. when the transitions are added, to make it more efficient
-        //for each key, value in the explicit states, add the value to the stateToRole map with key as the value
+        //for each k, v in the explicit states, add the v to the stateToRole map with k as the value
         // iterate over the explicit states in alphabetical order
-        for (String key : new TreeSet<>(explicit_states.keySet())) {
-            int value = explicit_states.get(key);
-            String submachineName = spec.name.toString() + "_" + key;
-            if (stateToRole.containsKey(value)) {
-                // leave a sum of the names if there are aliases
-                submachineName += "-" + stateToRole.get(value).split("_")[1]; //remove spec.name
-            }
-            stateToRole.put(value, submachineName);
+        HashMap<Integer, TreeSet<String>> stateToRoleSet = new HashMap<>();
+        for (String k : new TreeSet<>(explicit_states.keySet())) {
+            int v = explicit_states.get(k);
+            TreeSet<String> rolesSet = stateToRoleSet.containsKey(v) ? stateToRoleSet.get(v) : new TreeSet<>();
+            rolesSet.add(k); //add the new role
+            stateToRoleSet.put(v, rolesSet);
         }
+        // iterate over the stateToRoleSet and extract the submachine names
+        for (Integer v : stateToRoleSet.keySet()) {
+            TreeSet<String> rolesSet = stateToRoleSet.get(v);
+            String submachineName = spec.name.toString() + "_" + String.join("-", rolesSet);
+            stateToRole.put(v, submachineName);
+        }
+
         // make a copy of transitions
         Vector<Transition> transitionsCopy = new Vector<>(transitions);
         while(!transitionsCopy.isEmpty()){

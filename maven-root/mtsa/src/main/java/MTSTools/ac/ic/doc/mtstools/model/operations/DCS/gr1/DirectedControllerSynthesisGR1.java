@@ -204,12 +204,6 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
             expand(next.getFirst(), next.getSecond());
         }
 
-        // TODO remove
-        //  if the heuristic is transition comparison, print the missing features
-        if (heuristic instanceof TransitionComparisonHeuristic) {
-            ((TransitionComparisonHeuristic<State, Action>) heuristic).printMissingFeaturePairs();
-        }
-
         assertFalse("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.NONE));
 
         statistics.end();
