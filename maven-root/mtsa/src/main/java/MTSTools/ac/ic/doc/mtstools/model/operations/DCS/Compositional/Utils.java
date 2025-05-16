@@ -7,9 +7,11 @@ import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
+import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.*;
@@ -131,6 +133,48 @@ public class Utils {
         compState.setComponentAlphabet(machinesToCompose.getSecond().getFirst());
         compState.compose(output);
         return compState;
+    }
+    public class LabeledEdge extends DefaultEdge {
+        private String label;
+        public LabeledEdge(String label) {
+            this.label = label;
+        }
+
+        public String getLabel() {
+            return label;
+        }
+
+        @Override
+        public String toString() {
+            return "(" + getSource() + " : " + getTarget() + " : " + label + ")";
+        }
+    }
+
+    public org.jgrapht.Graph<Long, LabeledEdge> compactStateToLTSGraph(CompactState machine) {
+        MTS<Long, String> lts = AutomataToMTSConverter.getInstance().convert(machine);
+        org.jgrapht.Graph<Long, LabeledEdge> grafo = new org.jgrapht.graph.DirectedPseudograph<>(LabeledEdge.class);
+        Set<Long> states = lts.getStates();
+        for (long state : lts.getStates()){
+            grafo.addVertex(state);
+        }
+        for(Long state : states){
+            BinaryRelation<String, Long> transitions
+                    = lts.getTransitions(state, MTS.TransitionType.REQUIRED);
+            for(Pair<String, Long> transition : transitions){
+                String label = transition.getFirst();
+                Long dst = transition.getSecond();
+                grafo.addEdge(state,dst,new LabeledEdge(label));
+            }
+        }
+        return grafo;
+    }
+
+    public Map<CompactState,org.jgrapht.Graph<Long, LabeledEdge>> compactStatesToLTSGraph(Collection<CompactState> machines) {
+        Map<CompactState,org.jgrapht.Graph<Long,LabeledEdge>> result = new HashMap<>();
+        for (CompactState machine : machines) {
+            result.put(machine,compactStateToLTSGraph(machine));
+        }
+        return result;
     }
 
     public enum PlantSensers {

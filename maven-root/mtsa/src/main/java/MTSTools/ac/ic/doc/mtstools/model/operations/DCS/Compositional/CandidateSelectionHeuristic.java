@@ -10,6 +10,7 @@ import static org.junit.Assert.assertTrue;
 import org.jgrapht.Graph;
 import org.jgrapht.alg.StoerWagnerMinimumCut;
 import org.jgrapht.alg.connectivity.ConnectivityInspector;
+import org.jgrapht.graph.AsSubgraph;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.SimpleWeightedGraph;
 import org.jgrapht.graph.WeightedPseudograph;
@@ -93,6 +94,9 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
+    /**
+     * Builds the graph of LTSs based on the alphabet that is local to a pair of LTS (two LTS are connected by a vertex V with value N if they share N symbols of their respective alphabets and no other LTS has those symbols in their alphabets). Then it takes as candidates for composition the connected components of the builded graph. Each connected component is a candidate.
+     **/
     @DontCombine
     CommonAlphabetCluster {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
@@ -127,8 +131,15 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
+    /**
+     * Builds the graph of LTSs based on the alphabet shared (two LTS are connected by a vertex V with value N if they share N symbols of their respective alphabets) and starts taking minimum cut recursively until MinCutMatchedAlphabetStopCutCriteria succeeds on selecting candidates for composition or all the partitions have only one LTS.
+     **/
     @DontCombine
     MinCutMatchedAlphabet {
+        /**
+         * The maximum number of states in the estimated size of the composition that can a set have to be considered as a possible candidate
+         **/
+        public final long number_of_states_threshold = 1_500_000;
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             Graph<CompactState,DefaultWeightedEdge> graph = new WeightedPseudograph<>(DefaultWeightedEdge.class);
             // Compare each machine with every other machine
@@ -147,14 +158,64 @@ public enum CandidateSelectionHeuristic {
                     }
                 }
             }
+            Map<CompactState,Graph<Long,Utils.LabeledEdge>> ltsMap = new Utils().compactStatesToLTSGraph(machines);
+            Set<Set<CompactState>> cuts = new HashSet<>();
             Set<CompactState> cut = new StoerWagnerMinimumCut<>(graph).minCut();
-            Set<Set<CompactState>> res = new HashSet<>();
-            res.add(cut);
             Set<CompactState> otherSide = new HashSet<>(machines);
             otherSide.removeAll(cut);
-            res.add(otherSide);
-            return res;
+            cuts.add(cut);cuts.add(otherSide);
+            while (true){
+                Set<Set<CompactState>> result = MinCutMatchedAlphabetStopCutCriteria(cuts,ltsMap);
+                if (result != null) {
+                    return result;
+                }
+                Set<Set<CompactState>> currentCuts = new HashSet<>();
+                for (Set<CompactState> previousCut : cuts) {
+                    if (previousCut.size() == 1){
+                        currentCuts.add(previousCut);
+                    } else {
+                        Graph<CompactState, DefaultWeightedEdge> cutSubgraph = new AsSubgraph<>(graph, previousCut);
+                        cut = new StoerWagnerMinimumCut<>(cutSubgraph).minCut();
+                        otherSide = new HashSet<>(previousCut);
+                        otherSide.removeAll(cut);
+                        currentCuts.add(otherSide);currentCuts.add(cut);
+                    }
+                }
+                cuts = currentCuts;
+            }
         }
+
+        /**
+         * Decides weather to stop doing recursive cuts based on the size of the local alphabet of LTS. If it finds at least one set inside the biggest set for which LA * B + LB * A < threshold, then it returns a set containing the sets matching that condition. otherwise returns null. X is the number of states in LTS X and LX is the number of states having a local outgoing transition (considering local alphabet relative to the rest of automatas in the set). If all sets inside candidates have size one, returns candidates to avoid infinite looping in MinCutMatchedAlphabet. Since it is a pessimistic approach, it will try to overestimate the number of states in the composition of each set (at least the non-linear part of the composition), it will return at most the product of the number of states of all LTS.
+         **/
+        public Set<Set<CompactState>> MinCutMatchedAlphabetStopCutCriteria(Set<Set<CompactState>> candidates,Map<CompactState,Graph<Long,Utils.LabeledEdge>> ltsMap) {
+            if (candidates.stream().map(Set::size).allMatch(e -> e == 1)){
+                return candidates;
+            }
+            Set<Set<CompactState>> result = new HashSet<>();
+            for (Set<CompactState> candidate : candidates) {
+                long estimation = 1;
+                Vector<String> usedAlphabet = new Vector<>();
+                for (CompactState machine : candidate) {
+                    Graph<Long,Utils.LabeledEdge> lts = ltsMap.get(machine);
+                    Set<String> localAlphabet = new HashSet<>(Set.of(machine.getAlphabet()));
+                    usedAlphabet.forEach(localAlphabet::remove); // Local alphabet taken as the alphabet of the LTS - the already used alphabet
+                    Set<Long> involvedNodes = new HashSet<>(); // Nodes that have an outgoing transition in local alphabet
+                    for (Utils.LabeledEdge e : lts.edgeSet()) {
+                        if (localAlphabet.contains(e.getLabel())) {
+                            involvedNodes.add(lts.getEdgeSource(e));
+                        }
+                    }
+                    estimation *= involvedNodes.size();
+                    usedAlphabet.addAll(localAlphabet);
+                }
+                if (estimation < number_of_states_threshold) {
+                    result.add(candidate);
+                }
+            }
+            return result.isEmpty()?null:result;
+        }
+
     },
 
     /**
@@ -198,6 +259,7 @@ public enum CandidateSelectionHeuristic {
         }
     },
 
+    /** Does monolithic, consider that it is not exactly equivalent to running MTSA in monolithic mode since compositional also minimizes the result **/
     @DontCombine
     Mono {
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {

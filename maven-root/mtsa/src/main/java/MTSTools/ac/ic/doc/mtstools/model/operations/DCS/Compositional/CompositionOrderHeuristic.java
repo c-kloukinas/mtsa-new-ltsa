@@ -113,8 +113,8 @@ public enum CompositionOrderHeuristic {
         }
     },
 
+    /** Returns the biggest cluster. If all clusters are of size 1, do monolithic **/
     CommonAlphabetCluster {
-        /** Returns the biggest cluster. If all clusters are of size 1, do monolithic **/
         public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
             Set<CompactState> result =  candidates.stream()
                     .max(Comparator.comparingInt(Set::size))
@@ -131,16 +131,15 @@ public enum CompositionOrderHeuristic {
         }
     },
 
+    /** Fall back to Simple-Simple if failed to find a top candidate in the set of candidates (there is no candidate with at least two CompactState). Otherwise, it returns the first element of candidates with more than two CompactState **/
     MinCutMatchedAlphabet {
         public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
-            Set<CompactState> result = new HashSet<>();
             for (Set<CompactState> element : candidates) {
                 if (element.size() > 1) {
                     return element;
                 }
-                result.addAll(element);
             }
-            return result;
+            return Simple.select(CandidateSelectionHeuristic.Simple.select(machines),machines);
         }
     },
 
@@ -164,6 +163,7 @@ public enum CompositionOrderHeuristic {
         }
     },
 
+    /** Does monolithic, consider that it is not exactly equivalent to running MTSA in monolithic mode since compositional also minimizes the result **/
     Mono {
         public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
             return candidates.iterator().next();
