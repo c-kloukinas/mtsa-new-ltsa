@@ -143,6 +143,13 @@ public enum CompositionOrderHeuristic {
         }
     },
 
+    /** Fall back to Simple-Simple if failed to find a top candidate in the set of candidates (there is no candidate with at least two CompactState). Otherwise, it returns the first element of candidates with more than two CompactState **/
+    MinCutMatchedAlphabetCartesian {
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+            return MinCutMatchedAlphabet.select(candidates,machines);
+        }
+    },
+
 
     /** Take two by two **/
     Simple {

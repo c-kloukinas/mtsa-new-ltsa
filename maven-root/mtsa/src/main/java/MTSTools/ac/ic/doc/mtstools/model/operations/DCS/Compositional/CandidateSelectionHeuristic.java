@@ -139,7 +139,6 @@ public enum CandidateSelectionHeuristic {
         /**
          * The maximum number of states in the estimated size of the composition that can a set have to be considered as a possible candidate
          **/
-        public final long number_of_states_threshold = 1_500_000;
         public Set<Set<CompactState>> select(Vector<CompactState> machines) {
             Graph<CompactState,DefaultWeightedEdge> graph = new WeightedPseudograph<>(DefaultWeightedEdge.class);
             // Compare each machine with every other machine
@@ -186,7 +185,7 @@ public enum CandidateSelectionHeuristic {
         }
 
         /**
-         * Decides weather to stop doing recursive cuts based on the size of the local alphabet of LTS. If it finds at least one set inside the biggest set for which LA * B + LB * A < threshold, then it returns a set containing the sets matching that condition. otherwise returns null. X is the number of states in LTS X and LX is the number of states having a local outgoing transition (considering local alphabet relative to the rest of automatas in the set). If all sets inside candidates have size one, returns candidates to avoid infinite looping in MinCutMatchedAlphabet. Since it is a pessimistic approach, it will try to overestimate the number of states in the composition of each set (at least the non-linear part of the composition), it will return at most the product of the number of states of all LTS.
+         * Decides weather to stop doing recursive cuts based on the size of the local alphabet of LTS. If it finds at least one set inside the biggest set for which LA * B + LB * A < threshold, then it returns a set containing the sets matching that condition. otherwise returns null. X is the number of states in LTS X and LX is the number of states having a local outgoing transition (considering local alphabet relative to the rest of automatas in the set). If all sets inside candidates have size one, returns candidates to avoid infinite looping in MinCutMatchedAlphabet. Since it is a pessimistic approach, it will try to overestimate the number of states in the composition of each set (at least the non-linear part of the composition), it will return at most the product of the number of states of all LTS. Notice that right now it only implements LA * B < threshold for simplicity reasons.
          **/
         public Set<Set<CompactState>> MinCutMatchedAlphabetStopCutCriteria(Set<Set<CompactState>> candidates,Map<CompactState,Graph<Long,Utils.LabeledEdge>> ltsMap) {
             if (candidates.stream().map(Set::size).allMatch(e -> e == 1)){
@@ -216,6 +215,78 @@ public enum CandidateSelectionHeuristic {
             return result.isEmpty()?null:result;
         }
 
+    },
+
+    @DontCombine
+    MinCutMatchedAlphabetCartesian {
+        /**
+         * The maximum number of states in the estimated size of the composition that can a set have to be considered as a possible candidate
+         **/
+        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+            Graph<CompactState,DefaultWeightedEdge> graph = new WeightedPseudograph<>(DefaultWeightedEdge.class);
+            // Compare each machine with every other machine
+            for (CompactState machine : machines) {
+                graph.addVertex(machine);
+            }
+            for (int i = 0; i < machines.size(); i++) {
+                for (CompactState machine : machines) {
+                    Set<String> commonAlphabets = new HashSet<>(machines.get(i).getAlphabetV());
+                    commonAlphabets.retainAll(machine.getAlphabetV());
+                    commonAlphabets.remove("tau");
+                    commonAlphabets.removeIf(s -> s.endsWith("?"));
+                    if (!commonAlphabets.isEmpty() && machines.get(i) != machine) {
+                        DefaultWeightedEdge t = graph.addEdge(machines.get(i), machine);
+                        graph.setEdgeWeight(t, commonAlphabets.size());
+                    }
+                }
+            }
+            Map<CompactState,Graph<Long,Utils.LabeledEdge>> ltsMap = new Utils().compactStatesToLTSGraph(machines);
+            Set<Set<CompactState>> cuts = new HashSet<>();
+            Set<CompactState> cut = new StoerWagnerMinimumCut<>(graph).minCut();
+            Set<CompactState> otherSide = new HashSet<>(machines);
+            otherSide.removeAll(cut);
+            cuts.add(cut);cuts.add(otherSide);
+            while (true){
+                Set<Set<CompactState>> result = MinCutMatchedAlphabetStopCutCriteriaCartesian(cuts,ltsMap);
+                if (result != null) {
+                    return result;
+                }
+                Set<Set<CompactState>> currentCuts = new HashSet<>();
+                for (Set<CompactState> previousCut : cuts) {
+                    if (previousCut.size() == 1){
+                        currentCuts.add(previousCut);
+                    } else {
+                        Graph<CompactState, DefaultWeightedEdge> cutSubgraph = new AsSubgraph<>(graph, previousCut);
+                        cut = new StoerWagnerMinimumCut<>(cutSubgraph).minCut();
+                        otherSide = new HashSet<>(previousCut);
+                        otherSide.removeAll(cut);
+                        currentCuts.add(otherSide);currentCuts.add(cut);
+                    }
+                }
+                cuts = currentCuts;
+            }
+        }
+
+        /**
+         * Decides weather to stop doing recursive cuts based on the size of the local alphabet of LTS. If it finds at least one set inside the biggest set for which LA * B + LB * A < threshold, then it returns a set containing the sets matching that condition. otherwise returns null. X is the number of states in LTS X and LX is the number of states having a local outgoing transition (considering local alphabet relative to the rest of automatas in the set). If all sets inside candidates have size one, returns candidates to avoid infinite looping in MinCutMatchedAlphabet. Since it is a pessimistic approach, it will try to overestimate the number of states in the composition of each set (at least the non-linear part of the composition), it will return at most the product of the number of states of all LTS. Notice that right now it only implements LA * B < threshold for simplicity reasons.
+         **/
+        public Set<Set<CompactState>> MinCutMatchedAlphabetStopCutCriteriaCartesian(Set<Set<CompactState>> candidates,Map<CompactState,Graph<Long,Utils.LabeledEdge>> ltsMap) {
+            if (candidates.stream().map(Set::size).allMatch(e -> e == 1)) {
+                return candidates;
+            }
+
+            Set<Set<CompactState>> result = new HashSet<>();
+            for (Set<CompactState> candidate : candidates) {
+                long estimation = 1;
+                for (CompactState machine : candidate) {
+                    estimation *= ltsMap.get(machine).vertexSet().size();
+                }
+                if (estimation < number_of_states_threshold) {
+                    result.add(candidate);
+                }
+            }
+            return result.isEmpty()?null:result;
+        }
     },
 
     /**
@@ -271,6 +342,6 @@ public enum CandidateSelectionHeuristic {
     };
 
     public abstract Set<Set<CompactState>> select(Vector<CompactState> machines);
-
+    public final long number_of_states_threshold = 1_500_000;
 
 }
