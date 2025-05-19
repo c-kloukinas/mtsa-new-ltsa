@@ -208,4 +208,15 @@ public class FormulaUtils {
         }
         return Pair.with(resultl,resultr);
     }
+
+    public static Set<String> getActivationEventsGoal(ControllerGoal<String> goal) {
+        Set<String> transitionsInGoal = new HashSet<>();
+        for (Formula setLabels : goal.getAssumptions()) {
+            transitionsInGoal.addAll(getActivationDeactivationEvents(setLabels).getValue0());
+        }
+        for (Formula setLabels : goal.getGuarantees()) {
+            transitionsInGoal.addAll(getActivationDeactivationEvents(setLabels).getValue0());
+        }
+        return transitionsInGoal;
+    }
 }

@@ -1,10 +1,9 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.lts.CompactState;
-import org.javatuples.Triplet;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertTrue;
 import org.jgrapht.Graph;
@@ -12,7 +11,6 @@ import org.jgrapht.alg.StoerWagnerMinimumCut;
 import org.jgrapht.alg.connectivity.ConnectivityInspector;
 import org.jgrapht.graph.AsSubgraph;
 import org.jgrapht.graph.DefaultWeightedEdge;
-import org.jgrapht.graph.SimpleWeightedGraph;
 import org.jgrapht.graph.WeightedPseudograph;
 
 public enum CandidateSelectionHeuristic {
@@ -22,7 +20,7 @@ public enum CandidateSelectionHeuristic {
      * fewest transitions.
      **/
     MinT {
-        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
             Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
             for (CompactState fstCandidate : HeuristicsFunctions.getAutomatasWithLessStates(machines)) {
                 for (CompactState sndCandidate : machines) {
@@ -42,7 +40,7 @@ public enum CandidateSelectionHeuristic {
      * maxS. Candidates are all automata pairs containing the automaton with the most states.
      **/
     MaxS {
-        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
             Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
             for (CompactState fstCandidate : HeuristicsFunctions.getAutomatasWithMostStates(machines)) {
                 for (CompactState sndCandidate : machines) {
@@ -62,7 +60,7 @@ public enum CandidateSelectionHeuristic {
      * mustL. For each event there is a candidate, which is the set of automata using that particular event.
      **/
     MustL {
-        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
             HashMap<String, Set<CompactState>> automatasWithLabel = new HashMap<>();
             for (CompactState machine : machines) {
                 for (String label : machine.getAlphabetV()) {
@@ -71,7 +69,27 @@ public enum CandidateSelectionHeuristic {
                 }
             }
             automatasWithLabel.entrySet().removeIf(value -> value.getValue().size() < 2);
-            return new HashSet<Set<CompactState>>(automatasWithLabel.values());
+            return new HashSet<>(automatasWithLabel.values());
+        }
+    },
+
+    /**
+     * For each event there is a candidate, which is the set of automata using that particular event. Only considers events that enables a fluent in the goal.
+     **/
+    MustLGoal {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
+            Set<Set<CompactState>> automatasWithLabel = new HashSet<>();
+            Set<String> formulaEvents = FormulaUtils.getActivationEventsGoal(originalGoal);
+            for (String event : formulaEvents) {
+                Set<CompactState> current = new HashSet<>();
+                for (CompactState machine : machines) {
+                    if (machine.getAlphabetV().contains(event)) {
+                        current.add(machine);
+                    }
+                }
+                automatasWithLabel.add(current);
+            }
+            return automatasWithLabel;
         }
     },
 
@@ -80,16 +98,16 @@ public enum CandidateSelectionHeuristic {
      **/
     @DontCombine
     FlordalMalik {
-        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
             Set<CompactState> set = HeuristicsFunctions.getAutomatasWithLessStates(machines);
             if (set.size() < 2) {
-                return MinT.select(machines);
+                return MinT.select(machines, originalGoal);
             }
             set = HeuristicsFunctions.getAutomatasWithMostStates(machines);
             if (set.size() < 2) {
-                return MaxS.select(machines);
+                return MaxS.select(machines, originalGoal);
             }
-            return MustL.select(machines);
+            return MustL.select(machines, originalGoal);
 
         }
     },
@@ -99,7 +117,7 @@ public enum CandidateSelectionHeuristic {
      **/
     @DontCombine
     CommonAlphabetCluster {
-        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
             Graph<CompactState, DefaultWeightedEdge> g = buildCommonAlphabetClusterGraph(machines);
             return new HashSet<>((new ConnectivityInspector<>(g)).connectedSets());
         }
@@ -139,7 +157,7 @@ public enum CandidateSelectionHeuristic {
         /**
          * The maximum number of states in the estimated size of the composition that can a set have to be considered as a possible candidate
          **/
-        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
             Graph<CompactState,DefaultWeightedEdge> graph = new WeightedPseudograph<>(DefaultWeightedEdge.class);
             // Compare each machine with every other machine
             for (CompactState machine : machines) {
@@ -222,7 +240,7 @@ public enum CandidateSelectionHeuristic {
         /**
          * The maximum number of states in the estimated size of the composition that can a set have to be considered as a possible candidate
          **/
-        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
             Graph<CompactState,DefaultWeightedEdge> graph = new WeightedPseudograph<>(DefaultWeightedEdge.class);
             // Compare each machine with every other machine
             for (CompactState machine : machines) {
@@ -294,7 +312,7 @@ public enum CandidateSelectionHeuristic {
      **/
     @DontCombine
     Simple {
-        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
             Set<Set<CompactState>> result = new HashSet<>();
             if (machines.size() >= 2) {
                 Set<CompactState> subset = new HashSet<>();
@@ -315,7 +333,7 @@ public enum CandidateSelectionHeuristic {
      **/
     @DontCombine
     RandomSelection {
-        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
             int n = 10;
             Random r = new Random();
             Set<Set<CompactState>> result = new HashSet<>();
@@ -333,7 +351,7 @@ public enum CandidateSelectionHeuristic {
     /** Does monolithic, consider that it is not exactly equivalent to running MTSA in monolithic mode since compositional also minimizes the result **/
     @DontCombine
     Mono {
-        public Set<Set<CompactState>> select(Vector<CompactState> machines) {
+        public Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal) {
             Set<Set<CompactState>> result = new HashSet<>();
             HashSet<CompactState> selection = new HashSet<>(machines.subList(0, machines.size()));
             result.add(selection);
@@ -341,7 +359,7 @@ public enum CandidateSelectionHeuristic {
         }
     };
 
-    public abstract Set<Set<CompactState>> select(Vector<CompactState> machines);
+    public abstract Set<Set<CompactState>> select(Vector<CompactState> machines, ControllerGoal<String> originalGoal);
     public final long number_of_states_threshold = 1_500_000;
 
 }

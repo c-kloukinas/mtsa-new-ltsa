@@ -174,7 +174,7 @@ public class CompositionalApproach<State, Action> {
             long startHeuristic = System.currentTimeMillis();
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys;
             if (k > originalNumberOfMachines || !enabledWarmupMinimization) {
-                 subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic);
+                 subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic,originalGoal);
             } else {
                 // First iterations are warmup minimizing initial machines
                 Set<CompactState> selection = new HashSet<>();
@@ -292,6 +292,8 @@ public class CompositionalApproach<State, Action> {
             CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
             long mtsaEndTime = System.currentTimeMillis();
 
+            statistics.registerLocalControllerTime(mtsaEndTime-mtsaStartTime);
+
             if(spectraEngine || strixEngine)
                 statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
 
@@ -366,6 +368,7 @@ public class CompositionalApproach<State, Action> {
             if (!justCSV) {
                 System.out.print("WSOE method finishes in " + (end - started) + "ms" + "\n");
             }
+            statistics.registerWsoeTime(end-started);
 
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
 

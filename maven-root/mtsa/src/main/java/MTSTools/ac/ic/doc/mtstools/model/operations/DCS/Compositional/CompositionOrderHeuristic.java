@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.lts.CompactState;
 
 import java.util.*;
@@ -8,7 +9,7 @@ public enum CompositionOrderHeuristic {
 
     /** minS. Choose the candidate for which the product of the number of states in the automata is smallest **/
     MinS {
-        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
             Set<CompactState> minCandidate = candidates.iterator().next();
             long minStatesOfCandidate = HeuristicsFunctions.getStatesOfCompositionCandidate(minCandidate);
             for(Set<CompactState> candidate : candidates){
@@ -24,7 +25,7 @@ public enum CompositionOrderHeuristic {
 
     /** maxL. Choose the candidate with the highest proportion of local events. **/
     MaxL {
-        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
             Set<CompactState> minCandidate = candidates.iterator().next();
             long minStatesOfCandidate = HeuristicsFunctions.getLocalEventsNumberOfCompositionCandidate(minCandidate, machines);
 
@@ -41,7 +42,7 @@ public enum CompositionOrderHeuristic {
 
     /** maxC. Choose the candidate with the highest proportion of common events. **/
     MaxC {
-        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
             Set<CompactState> maxCandidate = candidates.iterator().next();
             double commonEventsOfCandidate = HeuristicsFunctions.getProportionOfCommonEvents(maxCandidate);
 
@@ -56,9 +57,41 @@ public enum CompositionOrderHeuristic {
         }
     },
 
+    /** Choose the candidate with the highest number of events in the formula. If two candidates have the lowest number, chooses one of them. **/
+    MaxLGoal {
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
+            long max = -1;
+            Set<CompactState> result = Simple.select(CandidateSelectionHeuristic.Simple.select(machines,originalGoal),machines,originalGoal);
+            for (Set<CompactState> candidate : candidates) {
+                long t = numberOfEventsOnFormula(candidate, originalGoal);
+                if ((max == -1 || t > max) && candidate.size() > 1) {
+                    max = t;
+                    result = candidate;
+                }
+            }
+            return result;
+        }
+    },
+
+    /** Choose the candidate with the lowest number of events in the formula. If two candidates have the lowest number, chooses one of them. **/
+    MinLGoal {
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
+            long min = -1;
+            Set<CompactState> result = Simple.select(CandidateSelectionHeuristic.Simple.select(machines,originalGoal),machines,originalGoal);
+            for (Set<CompactState> candidate : candidates) {
+                long t = numberOfEventsOnFormula(candidate, originalGoal);
+                if ((min == -1 || t < min) && candidate.size() > 1) {
+                    min = t;
+                    result = candidate;
+                }
+            }
+            return result;
+        }
+    },
+
     /** Uses MaxL, MaxC, MinS in that order, uses the first one capable of distinguishing a top candidate **/
     FlordalMalik {
-        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
             Set<CompactState> result = MaxLFaillable(candidates, machines);
             if (result != null) {
                 return result;
@@ -67,7 +100,7 @@ public enum CompositionOrderHeuristic {
             if(result != null) {
                 return result;
             }
-            return MinS.select(candidates, machines);
+            return MinS.select(candidates, machines, originalGoal);
         }
         private Set<CompactState> MaxLFaillable(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
             Set<CompactState> minCandidate = candidates.iterator().next();
@@ -115,7 +148,7 @@ public enum CompositionOrderHeuristic {
 
     /** Returns the biggest cluster. If all clusters are of size 1, do monolithic **/
     CommonAlphabetCluster {
-        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
             Set<CompactState> result =  candidates.stream()
                     .max(Comparator.comparingInt(Set::size))
                     .orElse(null);
@@ -133,34 +166,34 @@ public enum CompositionOrderHeuristic {
 
     /** Fall back to Simple-Simple if failed to find a top candidate in the set of candidates (there is no candidate with at least two CompactState). Otherwise, it returns the first element of candidates with more than two CompactState **/
     MinCutMatchedAlphabet {
-        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
             for (Set<CompactState> element : candidates) {
                 if (element.size() > 1) {
                     return element;
                 }
             }
-            return Simple.select(CandidateSelectionHeuristic.Simple.select(machines),machines);
+            return Simple.select(CandidateSelectionHeuristic.Simple.select(machines, originalGoal),machines, originalGoal);
         }
     },
 
     /** Fall back to Simple-Simple if failed to find a top candidate in the set of candidates (there is no candidate with at least two CompactState). Otherwise, it returns the first element of candidates with more than two CompactState **/
     MinCutMatchedAlphabetCartesian {
-        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
-            return MinCutMatchedAlphabet.select(candidates,machines);
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
+            return MinCutMatchedAlphabet.select(candidates,machines, originalGoal);
         }
     },
 
 
     /** Take two by two **/
     Simple {
-        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
             return candidates.iterator().next();
         }
     },
 
     /** random. It does what you think it does. **/
     RandomSelection {
-        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
             int n = (new Random()).nextInt(candidates.size());
             Iterator<Set<CompactState>> iter = candidates.iterator();
             while (n-- > 0) {
@@ -172,10 +205,21 @@ public enum CompositionOrderHeuristic {
 
     /** Does monolithic, consider that it is not exactly equivalent to running MTSA in monolithic mode since compositional also minimizes the result **/
     Mono {
-        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines){
+        public Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal){
             return candidates.iterator().next();
         }
     };
 
-    public abstract Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines);
+    public abstract Set<CompactState> select(Set<Set<CompactState>> candidates, Vector<CompactState> machines, ControllerGoal<String> originalGoal);
+
+    public static long numberOfEventsOnFormula(Set<CompactState> machines, ControllerGoal<String> formula) {
+        Set<String> formulaActivators = FormulaUtils.getActivationEventsGoal(formula);
+        long numberOfEventsOnMachine = 0;
+        for (CompactState machine : machines) {
+            for (String event : formulaActivators) {
+                numberOfEventsOnMachine += machine.getAlphabetV().contains(event)?1:0;
+            }
+        }
+        return numberOfEventsOnMachine;
+    }
 }

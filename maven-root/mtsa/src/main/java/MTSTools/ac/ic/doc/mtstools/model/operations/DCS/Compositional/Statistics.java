@@ -71,6 +71,13 @@ public class Statistics {
 
     public void registerTimeToReduce(long time) { timeToReduce += time;}
 
+    public void registerWsoeTime(long t) {
+        current_iteration.wsoeTimeMS = t;
+    }
+
+    public void registerLocalControllerTime(long l) {
+        current_iteration.localControllerMS = l;
+    }
 
 
     class Iteration {
@@ -84,7 +91,9 @@ public class Statistics {
         public long findPathMS = -1;
         public int minimizedStates = -1;
         public long totalTimeMS = -1;
-        public long heuristicRunningTimeMS;
+        public long wsoeTimeMS = -1;
+        public long localControllerMS = -1;
+        public long heuristicRunningTimeMS = -1;
     }
 
     /**

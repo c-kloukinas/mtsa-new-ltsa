@@ -177,17 +177,13 @@ public class Utils {
         return result;
     }
 
+
+
     public enum PlantSensers {
         LocalAlphabetSenser {
             String sensePlantArchitecture(CompositeState compositeState) {
                 Vector<CompactState> machines = compositeState.getMachines();
-                Set<String> transitionsInGoal = new HashSet<>();
-                for (Formula setLabels : compositeState.goal.getAssumptions()) {
-                    transitionsInGoal.addAll(FormulaUtils.getActivationDeactivationEvents(setLabels).getValue0());
-                }
-                for (Formula setLabels : compositeState.goal.getGuarantees()) {
-                    transitionsInGoal.addAll(FormulaUtils.getActivationDeactivationEvents(setLabels).getValue0());
-                }
+                Set<String> transitionsInGoal = FormulaUtils.getActivationEventsGoal(compositeState.goal);
                 org.jgrapht.Graph<String,DefaultWeightedEdge> graph = new org.jgrapht.graph.DirectedWeightedPseudograph<>(DefaultWeightedEdge.class);
 
                 // Compare each machine with every other machine

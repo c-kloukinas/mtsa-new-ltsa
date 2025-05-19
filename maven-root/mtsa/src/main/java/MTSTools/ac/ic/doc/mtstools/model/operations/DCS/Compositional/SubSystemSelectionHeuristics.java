@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.lts.CompactState;
 
@@ -10,12 +11,12 @@ import static org.junit.Assert.*;
 public class SubSystemSelectionHeuristics {
     /** returns < machinesToCompose, <alphabetOfMachines, localAlphabetOfMachines> > */
     static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> selectSubSystemWithHeuristic(Vector<CompactState> machines,
-                                                                                            CandidateSelectionHeuristic candidateSelection,
-                                                                                            CompositionOrderHeuristic compositionOrder){
+                                                                                                         CandidateSelectionHeuristic candidateSelection,
+                                                                                                         CompositionOrderHeuristic compositionOrder, ControllerGoal<String> originalGoal){
 
-        Set<Set<CompactState>> candidates = candidateSelection.select(machines);
+        Set<Set<CompactState>> candidates = candidateSelection.select(machines,originalGoal);
 
-        Set<CompactState> minCandidate = compositionOrder.select(candidates,machines);
+        Set<CompactState> minCandidate = compositionOrder.select(candidates,machines,originalGoal);
 
         assertTrue("Candidates should be a machines selection", new HashSet<>(machines).containsAll(minCandidate));
 
