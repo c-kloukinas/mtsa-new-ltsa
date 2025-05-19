@@ -7,7 +7,10 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.*;
+import ltsa.ui.EnvConfiguration;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.*;
 
 import static java.util.Collections.*;
@@ -114,6 +117,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     private final Logger logger = Logger.getLogger(DirectedControllerSynthesisGR1.class.getName());
     public static boolean verbose = false;
 
+    public static String explorationTraceOutputFile = EnvConfiguration.getInstance().getOpenFileName().split("\\.")[0];
     private ArrayList<String> explorationTrace;
 
 
@@ -214,6 +218,16 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
             result = buildController();
         } else {
             result = null;
+        }
+
+        // save the exploration trace to a file
+        try (FileWriter writer = new FileWriter(explorationTraceOutputFile + "_exploration_trace.txt")) {
+            for (String line : explorationTrace) {
+                writer.write(line);
+                writer.write("\n");
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
         }
 
         return result;

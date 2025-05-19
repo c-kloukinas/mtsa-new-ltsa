@@ -336,6 +336,14 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 						DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath);
 			}
 
+			// explorationTraceOutputFile = outputValue but without extension or "_controller"
+			int dot = outputValue.lastIndexOf('.');
+			int us = outputValue.lastIndexOf('_');
+			int cut = (dot == -1 && us == -1) ? outputValue.length() :
+					(dot == -1) ? us : (us == -1) ? dot : Math.min(dot, us);
+			String outputValueNoExtension = outputValue.substring(0, cut);
+			DirectedControllerSynthesisGR1.explorationTraceOutputFile = outputValueNoExtension;
+
 			process(fileTxt, controllerValue, outputValue);
 
 			System.exit(0);

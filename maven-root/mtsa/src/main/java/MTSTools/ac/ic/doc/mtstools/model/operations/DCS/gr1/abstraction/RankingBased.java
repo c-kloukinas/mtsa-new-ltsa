@@ -25,6 +25,11 @@ public class RankingBased<State, Action> extends PairwiseAbstraction<State, Acti
         componentstatesToRanking = loadCSV(ranking_info_path);
     }
 
+    public RankingBased(DirectedControllerSynthesisGR1<State, Action> dcs, String ranking_info_path) {
+        super(dcs);
+        componentstatesToRanking = loadCSV(ranking_info_path);
+    }
+
     @Override
     public Boolean isSmaller(Transition<State, Action> t1, Transition<State, Action> t2) {
         Integer ranking1 = componentstatesToRanking.get(t1.getChild().toString());
