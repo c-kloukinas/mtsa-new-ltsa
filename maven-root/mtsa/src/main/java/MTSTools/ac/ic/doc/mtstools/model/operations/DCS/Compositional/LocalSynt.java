@@ -12,20 +12,20 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
+import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
-import ltsa.lts.PrintTransitions;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static org.junit.Assert.*;
 
 public class LocalSynt {
 
     /**
-     *
      * @param composedSubSys
      * @param goal
      * @param localAlphabet
@@ -33,18 +33,19 @@ public class LocalSynt {
      * @param translatedControllableLabels
      * @param totalTranslator
      * @param output
-     *
+     * @param statistics
+     * @param spectraEngine
+     * @param strixEngine
      * @return winning states of local synthesis
-     *
      * @throws CloneNotSupportedException
      */
     public static CompactState localSynthesis(CompositeState composedSubSys,
-                                        ControllerGoal<String> goal,
-                                        Vector<String> localAlphabet,
-                                        Vector<String> totalAlphabet,
-                                        HashSet<String> translatedControllableLabels,
+                                              ControllerGoal<String> goal,
+                                              Vector<String> localAlphabet,
+                                              Vector<String> totalAlphabet,
+                                              HashSet<String> translatedControllableLabels,
                                               Vector<HashMap<String, String>> totalTranslator,
-                                        LTSOutput output) throws CloneNotSupportedException {
+                                              LTSOutput output, Statistics statistics, boolean spectraEngine, boolean strixEngine) throws CloneNotSupportedException {
 
         ControllerGoal<String> localGoal = (ControllerGoal<String>) goal.clone();
         projectGoal(localGoal, composedSubSys.composition, localAlphabet, totalAlphabet, totalTranslator, translatedControllableLabels, output);
@@ -52,8 +53,24 @@ public class LocalSynt {
         if (localGoal.getFluents().isEmpty())
             return composedSubSys.composition;
 
+
+
+        assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
+
+        composedSubSys.goal = localGoal;
+        try {
+            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        long mtsaStartTime = System.currentTimeMillis();
         output.outln("Building winning states from Local Synthesis ..");
         MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatedControllableLabels, localAlphabet, output);
+        long mtsaEndTime = System.currentTimeMillis();
+
+        if(spectraEngine || strixEngine)
+            statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
 
         if (winningStatesFromEnv == null)
             return null;

@@ -5,10 +5,8 @@ import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.TranslateToSpectra;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.LogFormatter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
@@ -17,11 +15,9 @@ import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
 import ltsa.lts.PrintTransitions;
-import org.ejml.data.DMatrixRMaj;
 import org.javatuples.Triplet;
 
 import java.io.FileWriter;
-import java.io.Writer;
 import java.util.*;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
@@ -134,7 +130,7 @@ public class CompositionalApproach<State, Action> {
             CompactState livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, goal, output);
 
             assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
-            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output);
+            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
 
             // CompactState livenessControllerSpectra =
 
@@ -223,6 +219,18 @@ public class CompositionalApproach<State, Action> {
 
             if(lastIteration) {
 
+                if(spectraEngine || strixEngine){
+                    composedSubSys.goal = adaptedGoal;
+                    TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
+                    statistics.end();
+                    if (!justCSV) {
+                        System.out.print(statistics.toString() + "\n");
+                    }
+                    statistics.saveCSV();
+                    statistics.saveGraph();
+                    return;
+                }
+
                 composedSubSys.compose(output);
                 HashSet<String> newControllables = new HashSet<>(originalGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
@@ -254,7 +262,7 @@ public class CompositionalApproach<State, Action> {
                 assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
                 composedSubSys.goal = adaptedGoal;
-                TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output);
+                TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
                 statistics.end();
                 if (!justCSV) {
                     System.out.print(statistics.toString() + "\n");
@@ -262,7 +270,8 @@ public class CompositionalApproach<State, Action> {
                 statistics.saveCSV();
 
                 statistics.saveGraph();
-
+                return;
+                /*
                 Vector<CompactState> controlledWithoutFakeSelfLoop = new Vector<CompactState>();
                 removeFakeControllableLoops(controlled, controlledWithoutFakeSelfLoop);
                 statistics.saveController(controlledWithoutFakeSelfLoop);
@@ -273,6 +282,7 @@ public class CompositionalApproach<State, Action> {
                 // synthesis
                 compositeState.compose(output);
                 break;
+                */
 
                 /*
                 ESTO QUE ESTÁ ACÁ SIRVE PARA IMPRIMIR LAS DOS LINEAS FINALES DEL LOG.
@@ -289,7 +299,7 @@ public class CompositionalApproach<State, Action> {
             }
 
             long mtsaStartTime = System.currentTimeMillis();
-            CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output);
+            CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output, statistics, spectraEngine, strixEngine);
             long mtsaEndTime = System.currentTimeMillis();
 
             statistics.registerLocalControllerTime(mtsaEndTime-mtsaStartTime);
@@ -300,7 +310,7 @@ public class CompositionalApproach<State, Action> {
             assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
             composedSubSys.goal = adaptedGoal;
-            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output);
+            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
 
             if(localController==null){
                 System.err.print("There is no solution for local Controller" + "\n");

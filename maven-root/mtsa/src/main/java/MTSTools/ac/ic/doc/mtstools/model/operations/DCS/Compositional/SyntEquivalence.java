@@ -23,7 +23,7 @@ public class SyntEquivalence {
     private HashMap<Long, Long> referenceStateToClass;
     private HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel;
     private BitSet[] existUncontrollableLocalPathMatrix;
-    private HashSet<StateTriple> repeatedTriplets = new HashSet<>();
+    private Set<Long> repeatedTriplets = new HashSet<Long>();
     private boolean weak = false;
     private Map<Long, Map<Long, Boolean>>  existUncontrollableLocalPath;
 
@@ -216,22 +216,65 @@ public class SyntEquivalence {
         }
     }
 
+    // Bit layout:
+// [ state (31 bits) | inSecondPart (1 bit) | startClass (32 bits) ]
+    private static final long OFFSET = 1_000_000_000L;
+    private static final long NONE = -1L + OFFSET;  // Will be used when value is -1
+
+    private static final int START_CLASS_BITS = 32;
+    private static final int IN_SECOND_PART_BITS = 1;
+    private static final int STATE_BITS = 31;
+
+    private static final int START_CLASS_SHIFT = 0;
+    private static final int IN_SECOND_PART_SHIFT = START_CLASS_SHIFT + START_CLASS_BITS;
+    private static final int STATE_SHIFT = IN_SECOND_PART_SHIFT + IN_SECOND_PART_BITS;
+
+    // Masks
+    private static final long START_CLASS_MASK = (1L << START_CLASS_BITS) - 1;
+    private static final long IN_SECOND_PART_MASK = 1L;
+    private static final long STATE_MASK = (1L << STATE_BITS) - 1;
+
+    private long encodeTriple(long state, boolean inSecondPart, long startClass) {
+        long s = (state == -1) ? OFFSET - 1 : state + OFFSET;
+        long sc = (startClass == -1) ? OFFSET - 1 : startClass + OFFSET;
+        return (s << 33) | (inSecondPart ? 1L << 32 : 0) | sc;
+    }
+
+    private long getState(long packed) {
+        return ((packed >>> 33) & 0x1FFFFFFFFL) - OFFSET;
+    }
+
+    private boolean isInSecondPart(long packed) {
+        return ((packed >>> 32) & 1L) == 1;
+    }
+
+    private long getStartClass(long packed) {
+        return (packed & 0xFFFFFFFFL) - OFFSET;
+    }
+
     private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Vector<String> localLabels, MTS<Long, String> env, Set<String> controllableActions, HashSet<String> allInitiatingActions) {
-        ArrayDeque<StateTriple> queue = new ArrayDeque<>();
+
+        long OFFSET = 1_000_000_000L; // offset to make signed longs non-negative (31 bits safe)
+
         long noneStartClass = -1;
 
-        // BS Algorithm uses triple structure in a queue
-        // triple --> < currentState, searchInSecondPartOfThePath, startClass >
-        StateTriple queueTriple = new StateTriple(end, true, noneStartClass);
-        queue.add(queueTriple);
-
+        ArrayDeque<Long> queue = new ArrayDeque<>();
+        long encoded = encodeTriple(end, true, noneStartClass);
+        queue.add(encoded);
         while(!queue.isEmpty()){ // main loop 3rd line of algorithm
 
-            StateTriple currentTriple = queue.pop();
-            long currentState = currentTriple.getValue0();
+            // StateTriple currentTriple = queue.pop();
+            long packedTriple = queue.pop();
+            long currentState = getState(packedTriple);
+            boolean searchInSecondPartOfThePath = isInSecondPart(packedTriple);
+            long startClass = getStartClass(packedTriple);
+
+
+
+            /* long currentState = currentTriple.getValue0();
             boolean searchInSecondPartOfThePath = currentTriple.getValue1();
-            long startClass = currentTriple.getValue2();
-            //currentTriple.print();
+            long startClass = currentTriple.getValue2(); */
+
             if(!searchInSecondPartOfThePath){ // line 5 of algorithm
 
                 boolean startClassIsNone = (startClass == noneStartClass);
@@ -251,13 +294,15 @@ public class SyntEquivalence {
                 for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
                     String sourceLabel = source.getKey();
                     if(localLabels.contains(sourceLabel)){
-                        StateTriple addedTriple;
+                        long addedTriple;
                         Set<Long> sourceStates = source.getValue();
 
                         if(!controllableActions.contains(sourceLabel)){
                             // line 11
                             for(Long sourceState : sourceStates){
-                                addedTriple = new StateTriple(sourceState, false, startClass);
+
+                                addedTriple = encodeTriple (sourceState, false, startClass);
+                                // addedTriple = new StateTriple(sourceState, false, startClass);
                                 if (repeatedTriplets.add(addedTriple)) {
                                     queue.add(addedTriple);
                                 }
@@ -266,7 +311,9 @@ public class SyntEquivalence {
                         }else if(startClassIsNone || startClassEqualsCurrentStateClass){
                             // line 13
                             for(Long sourceState : sourceStates) {
-                                addedTriple = new StateTriple(sourceState, false, referenceStateToClass.get(sourceState));
+                                // addedTriple = new StateTriple(sourceState, false, referenceStateToClass.get(sourceState));
+                                addedTriple = encodeTriple (sourceState, false, referenceStateToClass.get(sourceState));
+                                // addedTriple = ((sourceState+OFFSET) << 33) | 0L | (referenceStateToClass.get(sourceState) + OFFSET);
                                 if (repeatedTriplets.add(addedTriple)) {
                                     queue.add(addedTriple);
                                 }
@@ -279,7 +326,9 @@ public class SyntEquivalence {
             }else{ // line 16 of algorithm
 
                 if(localLabels.contains(action)){ // line 34
-                    StateTriple addedTriple = new StateTriple(currentState, false, noneStartClass);
+                    // StateTriple addedTriple = new StateTriple(currentState, false, noneStartClass);
+                    // long addedTriple = ((currentState+OFFSET) << 33) | 0L | (noneStartClass+OFFSET);
+                    long addedTriple = encodeTriple(currentState, false, noneStartClass);
                     if (repeatedTriplets.add(addedTriple)) {
                         queue.add(addedTriple);
                     }
@@ -292,7 +341,9 @@ public class SyntEquivalence {
                     for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
                         if(source.getKey().equals(action)){
                             for(Long sourceState : source.getValue()){
-                                StateTriple addedTriple = new StateTriple(sourceState, false, noneStartClass);
+                                // StateTriple addedTriple = new StateTriple(sourceState, false, noneStartClass);
+                                // long addedTriple = ((sourceState+OFFSET) << 33) | 0 | (noneStartClass+OFFSET);
+                                long addedTriple = encodeTriple(sourceState, false, noneStartClass);
                                 if (repeatedTriplets.add(addedTriple)) {
                                     queue.add(addedTriple);
                                 }
