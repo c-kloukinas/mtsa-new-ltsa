@@ -34,22 +34,27 @@ public class TestGR1_DCS_ML {
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = new ArrayList();
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-2-1.fsp"));
+        String problem = "DP_monitored";
+        problem = "TA";
+        String path_to_resources = "src/test/resources/MLDrivenHeuristics/" + problem + "/";
+
+//        allFiles.add(new File(path_to_resources + "/"+ problem +"-2-1.fsp"));
+        allFiles.add(new File(path_to_resources + "/"+ problem +"-2-2.fsp"));
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-2-3.fsp"));
 
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-1.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-3.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-4.fsp"));
-
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-1.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-2.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-3.fsp"));
-
-//         big examples
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-5-5.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-6-10.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-10-10.fsp"));
-        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-12-2.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-3.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-3-4.fsp"));
+//
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-1.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-2.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-4-3.fsp"));
+//
+////         big examples
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-5-5.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-6-10.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-10-10.fsp"));
+//        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-12-2.fsp"));
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-12-10.fsp"));
 //        allFiles.add(new File("src/test/resources/MLDrivenHeuristics/DP_monitored-15-15.fsp"));
         return allFiles;
@@ -71,7 +76,6 @@ public class TestGR1_DCS_ML {
 
         // Set the abstraction mode
 //        DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
-        DirectedControllerSynthesisGR1.mode = AbstractionMode.Two_ML_models;
         // Set the ml model path
 //        DirectedControllerSynthesisGR1.ml_modelPath = "src/main/resources/models/model.onnx";
 //        DirectedControllerSynthesisGR1.ml_modelPath = "Adhoc";
@@ -81,8 +85,11 @@ public class TestGR1_DCS_ML {
 //        DirectedControllerSynthesisGR1.threshold = 0.3f;
 
         // Two models set up
-        // TODO
+        DirectedControllerSynthesisGR1.mode = AbstractionMode.Two_ML_models;
+        DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath = "src/main/resources/models/TA-3-3_pairwise_diff_origin_23_05_2025_RF.onnx";
+        DirectedControllerSynthesisGR1.ml_sameOrigin_modelPath = "src/main/resources/models/TA-3-3_pairwise_same_origin_23_05_2025_RF.onnx";
 
+        // Solve:
         TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 
         boolean isControllable = compositeStateC.composition != null;

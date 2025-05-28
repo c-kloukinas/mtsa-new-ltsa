@@ -48,7 +48,7 @@ public class MonolithicFeatureCalculator<S, A> {
                 "abstract_state", "abstract_child",
                 "state_comp_states", "child_comp_states",
                 "is_controllable_action", "action_has_index",
-                "child_is_deadlock", "is_uncontrollable_state", "is_uncontrollable_child",
+                "child_is_deadlock", "child_is_error", "is_uncontrollable_state", "is_uncontrollable_child",
         };
 
         stateToRoles = new HashMap<>();
@@ -104,6 +104,7 @@ public class MonolithicFeatureCalculator<S, A> {
         row.add(actionName.toString().matches(".*\\d.*") ? "true" : "false"); // action has index
 
         row.add(isDeadlock(child) ? "true" : "false"); // child is deadlock
+        row.add(child.toString().contains("-1") ? "true" : "false"); // child is error state
         row.add(grSolver.getGame().isUncontrollable(state) ? "true" : "false"); // is uncontrollable state
         row.add(grSolver.getGame().isUncontrollable(child) ? "true" : "false"); // is uncontrollable child
 

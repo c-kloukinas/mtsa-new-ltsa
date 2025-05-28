@@ -7,6 +7,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Status;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
@@ -110,6 +111,9 @@ public class DCSFeatureCalculator<State, Action> {
         features.add((child.isControlled()) ? 0.0f : 1.0f); // is_uncontrollable_child
         featureNames.add("child_is_deadlock");
         features.add((child.isDeadlock()) ? 1.0f : 0.0f); // child_is_deadlock
+        featureNames.add("child_is_error");
+        features.add((child.isStatus(Status.ERROR)) ? 1.0f : 0.0f); // child_is_error
+        // ^ this differs from the MonolithicFeatureCalculator definition of ERROR (it may cause problems?)
         featureNames.add("action_has_index");
         features.add((actionHasIndex(action)) ? 1.0f : 0.0f); // action_has_index
 
