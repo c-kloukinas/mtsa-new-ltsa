@@ -424,7 +424,14 @@
             <groupId>lejos</groupId>
             <artifactId>nxt</artifactId>
             <version>1.0</version>
+		    <exclusions>
+		        <exclusion>
+		            <groupId>java.util</groupId>
+		            <artifactId>*</artifactId>
+		        </exclusion>
+		    </exclusions>
         </dependency>
+        
         <dependency>
             <groupId>ev3classes</groupId>
             <artifactId>ev3classes</artifactId>
