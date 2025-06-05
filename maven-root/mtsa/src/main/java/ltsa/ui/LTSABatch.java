@@ -1,7 +1,8 @@
 package ltsa.ui;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.*;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
 
@@ -15,7 +16,7 @@ import java.lang.reflect.Field;
 import java.util.*;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking.HeuristicMode;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
@@ -386,29 +387,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		} else {
 			String fileTxt = readFile(filenameValue);
 
-			if (dummyValue != null && dummyValue) { // skip synthesis (useful for problem translation).
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Dummy;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Dummy;
-			}else if (monotonicValue != null && monotonicValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Monotonic;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Monotonic;
-			}else if (readyValue != null && readyValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Ready;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Ready;
-			}else if (bfsValue != null && bfsValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.BFS;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.BFS;
-			}else if (debuggingValue != null && debuggingValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Debugging;
-			}else if (interactiveValue != null && interactiveValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Interactive;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Interactive;
-			}else if (randomValue != null && randomValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Random;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Random;
-			}
-			process(fileTxt, controllerValue, outputValue);
+
 
 			System.exit(0);
 		}

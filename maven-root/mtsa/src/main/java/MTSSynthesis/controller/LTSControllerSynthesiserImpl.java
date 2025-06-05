@@ -61,9 +61,8 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 		if (solver.isWinning(plant.getInitialState())) {
 			Strategy<S, Integer> strategy = solver.buildStrategy();
 			//TODO refactor permissive
-			GRGameSolver<S> grSolver = (GRGameSolver<S>) gSolver;
 			Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = grSolver.getWorseRank();
-			MTS<StrategyState<S, Integer>, A> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
+			result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
 
 			Set<StrategyState<S, Integer>> resultStates = result.getStates();
 			for(StrategyState<S, Integer> resultState : resultStates){

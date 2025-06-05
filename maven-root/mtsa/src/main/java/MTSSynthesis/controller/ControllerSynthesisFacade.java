@@ -20,7 +20,6 @@ public class ControllerSynthesisFacade<S, A, M> {
 	public MTS<StrategyState<S, Integer>, A> synthesiseControllerWithPlantInformation(MTS<S, A> mts,
 																					  ControllerGoal<A> goal,
 																					  CompactState controller){
-		synthesiser.controller = controller;
 		MTS<StrategyState<S, Integer>, A> synthesised = synthesiser.synthesiseGR(mts, goal);
 		return synthesised;
 	}

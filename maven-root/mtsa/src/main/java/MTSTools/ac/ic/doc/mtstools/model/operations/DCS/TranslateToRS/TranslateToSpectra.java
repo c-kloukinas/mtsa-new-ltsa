@@ -7,9 +7,9 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Compostate;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.HAction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Status;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.HAction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Status;
 
 import java.util.*;
 
@@ -725,7 +725,7 @@ public class TranslateToSpectra<State, Action> {
             // Imprimo acciones L_e
             HashSet<HAction<Action>> envLabels = new HashSet<>();
             for(Compostate<State, Action> state : toCheckLoop){
-                for(HAction<Action> stateLabel : state.getTransitions()){
+                for(HAction<Action> stateLabel : state.getAvailableActions()){
                     envLabels.add(stateLabel);
                 }
             }
@@ -785,6 +785,7 @@ public class TranslateToSpectra<State, Action> {
             // Chequeo que el estado no tenga transiciones no controlables y no exploradas por fuera del loop
             Integer checkNumberState = 0;
             for(Compostate<State, Action> state : toCheckLoop){
+                /*
                 Set<HAction<Action>> notExploredActions = new HashSet<>(state.transitions);
                 notExploredActions.removeAll(state.getExploredActions());
 
@@ -798,6 +799,8 @@ public class TranslateToSpectra<State, Action> {
                     }
                 }
                 checkNumberState++;
+
+                 */
             }
 
             while(envLabelsIt.hasNext()){
@@ -852,7 +855,7 @@ public class TranslateToSpectra<State, Action> {
             for(Action controllableAction : controllableActions) {
                 Integer numberState = 0;
                 for(Compostate<State, Action> states : toCheckLoop){
-
+                    /*
                     boolean stateHasControllableTransition = false;
                     for(Pair<Action, Set<Compostate<State, Action>>> stateTransition : states.getExploredChildrenActions()){
 
@@ -864,7 +867,7 @@ public class TranslateToSpectra<State, Action> {
                     if(!stateHasControllableTransition){
                         writerFile.write("gar alw state=s" + numberState + " and l_c=" + controllableAction + " -> false;");
                         writeLine();
-                    }
+                    }*/
                     numberState++;
                 }
             }

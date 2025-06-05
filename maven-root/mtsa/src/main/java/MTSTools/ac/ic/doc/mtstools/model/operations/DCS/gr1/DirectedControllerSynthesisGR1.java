@@ -1,10 +1,8 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1;
 
 import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
@@ -56,7 +54,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     public Alphabet<Action> alphabet;
 
     /** Set of transitions enabled by default by each LTS. */
-    private TransitionSet<State, Action> base;
+    public TransitionSet<State, Action> base;
 
     /** Auxiliary transitions allowed by a given compostate. */
     public TransitionSet<State, Action> allowed;
@@ -168,8 +166,6 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
         statistics.clear();
         statistics.start();
-
-        open = new PriorityQueue<>();
 
         compostates = new HashMap<>();
         transitions = new ArrayDeque<>(ltss.size());
@@ -334,7 +330,6 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
             initialComp.addTargets(initialComp);
         initialComp.setDepth(0);
 
-        abstraction.eval(initialComp);
         if(isError(initialComp)){
             setError(initialComp);
             logger.finer("Initial compostate " + initialComp.toString() + " is an error");
@@ -1045,8 +1040,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     /** Marks a given state as final, closing it and releasing some resources. */
     private void setFinal(Compostate<State, Action> compostate) {
-        compostate.close();
-        compostate.clearRecommendations();
+        heuristic.notifyStateSetErrorOrGoal(compostate);
     }
 
     private Pair<Compostate<State, Action>,Integer> cPair(Compostate<State, Action> c, Integer j){
