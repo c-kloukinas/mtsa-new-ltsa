@@ -28,6 +28,7 @@ copy-artifact:
   stage: deploy
   needs: ["package-job"]
   script:
+    - cd maven-root/mtsa
     - echo "Packaging with tests skipped"
     - mvn package -DskipTests
     - echo "Copying JAR file to /var/www/mtsa/download"
