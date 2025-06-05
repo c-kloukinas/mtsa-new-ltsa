@@ -9,6 +9,13 @@ build-job:
     - echo "Hello, $GITLAB_USER_LOGIN!"
     - cd maven-root/mtsa
     - mvn clean compile
+
+package-job:
+  stage: build
+  script:
+    - cd maven-root/mtsa
+    - mvn package -DskipTests
+
 test-job1:
   stage: test
   script:
@@ -16,16 +23,12 @@ test-job1:
     - cd maven-root/mtsa
     - mvn -B -s settings.xml test
 
-package-job:
-  stage: build
-  script:
-    - echo "Packaging with tests skipped"
-    - cd maven-root/mtsa
-    - mvn package -DskipTests
 
 copy-artifact:
   stage: deploy
   needs: ["package-job"]
   script:
+    - echo "Packaging with tests skipped"
+    - mvn package -DskipTests
     - echo "Copying JAR file to /var/www/mtsa/download"
     - cp maven-root/mtsa/target/*.jar /var/www/mtsa/download/release/
