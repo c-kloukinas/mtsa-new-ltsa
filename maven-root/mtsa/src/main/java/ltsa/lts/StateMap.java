@@ -1,5 +1,7 @@
 package ltsa.lts;
 
+import java.util.Map;
+
 public interface StateMap {
 	
 	public int get(byte[] state);

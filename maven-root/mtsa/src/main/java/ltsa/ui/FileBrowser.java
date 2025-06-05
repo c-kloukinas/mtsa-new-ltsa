@@ -29,6 +29,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class FileBrowser implements Runnable {
@@ -142,7 +143,8 @@ public class FileBrowser implements Runnable {
 
         private URL extractExamples() throws IOException {
             JarURLConnection connection = (JarURLConnection) fileRoot.openConnection();
-            String destDir = "UnpackagedExamples";
+            //String destDir = "UnpackagedExamples";
+            String destDir = "examples";
             Path examplesDestination = Paths.get(destDir);
             if(!Files.exists(examplesDestination)) {
                 new java.io.File(destDir).mkdir();
@@ -188,16 +190,8 @@ public class FileBrowser implements Runnable {
         }
 
         private void createChildren(String newFileRoot, DefaultMutableTreeNode node) throws IOException {
-            //URL[] urlFiles = (URL[]) fileRoot.getContent();
-            //InputStream urlFiles = (InputStream) newFileRoot.getContent();
-            
-                //Path path = Paths.get(newFileRoot.toURI());
-   
-            //Files.walk(path, 5).forEach(p -> System.out.printf("- %s%n", p.toString()));
-            
-            //if (urlFiles == null)
-            //    return;
             File[] a = new File(newFileRoot).listFiles();
+            Arrays.sort(a);
             
             for (File inner : a) {
                 DefaultMutableTreeNode childNode = new DefaultMutableTreeNode(inner.getName());
@@ -208,10 +202,7 @@ public class FileBrowser implements Runnable {
                     createChildren(inner.getAbsolutePath(), childNode);
                 }
             }
-            
-
         }
-
     }
 
     public class FileNode {

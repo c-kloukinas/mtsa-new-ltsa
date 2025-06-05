@@ -7,7 +7,7 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
@@ -88,7 +88,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private Compostate<State, Action> initial;
 
     /** Statistic information about the procedure. */
-    final private Statistics statistics = new Statistics();
+    final public Statistics statistics = new Statistics();
 
 
     /** This method starts the directed synthesis of a controller.
@@ -112,6 +112,41 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         if (mode == HeuristicMode.Dummy)
             return (LTS<Long,Action>)ltss.get(0);
 
+        setupSynthesis(ltss, controllable, reachability, guarantees, assumptions);
+        setupHeuristic();
+        setupInitialState();
+
+        while (heuristic.somethingLeftToExplore() && !isFinished()) {
+            statistics.startHeuristicTime();
+            Pair<Compostate<State, Action>, HAction<State, Action>> action = heuristic.getNextAction();
+            statistics.endHeuristicTime();
+
+            expand(action.getFirst(), action.getSecond());
+        }
+
+        assertTrue("Finished because there was nothing left to explore, shouldn't be the case", isFinished());
+
+        statistics.end();
+
+        LTS<Long,Action> result;
+
+        if(isGoal(initial)){
+            result = buildDirector();
+        } else {
+            result = null;
+        }
+
+        return result;
+    }
+
+    public void setupSynthesis(
+            List<LTS<State, Action>> ltss,
+            Set<Action> controllable,
+            boolean reachability,
+            HashMap<Integer, Integer> guarantees,
+            HashMap<Integer, Integer> assumptions)
+    {
+
         this.ltss = ltss;
         this.ltssSize = ltss.size();
         this.controllable = controllable;
@@ -133,40 +168,22 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         base = new TransitionSet<>(this.ltss, alphabet);
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
+    }
 
-        if(mode == HeuristicMode.Interactive){
-            heuristic = new InteractiveExplorationHeuristic<>(this);
-        } else if(mode == HeuristicMode.Random) {
-            // heuristic = new FrontierListExplorationHeuristic<>();
-            heuristic = new RandomExplorationHeuristic<>();
+    void setupHeuristic(){
+        if(mode == HeuristicMode.TrainedAgent){
+            heuristic = new FeatureBasedExplorationHeuristic<>(this);
         } else {
-            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+            // heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+            // 'CompleteFrontierExplorationHeuristic' no usa la Open Queue, le deja a la heuristica manejar la cola
+            heuristic = new CompleteFrontierExplorationHeuristic<>(this, mode);
         }
+    }
 
+    void setupInitialState(){
         initial = buildInitialState();
         heuristic.setInitialState(initial);
-
-        while (heuristic.somethingLeftToExplore() && !isFinished()) {
-
-            Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = heuristic.getNextAction();
-            Compostate<State, Action> child = expand(stateAction.getFirst(), stateAction.getSecond());
-            heuristic.expansionDone(stateAction.getFirst(), stateAction.getSecond(), child);
-        }
-
-        // TODO: makes test suite fail. Check it.
-        assertTrue("Finished because there was nothing left to explore, shouldn't be the case", isFinished());
-
-        statistics.end();
-
-        LTS<Long,Action> result;
-
-        if(isGoal(initial)){
-            result = buildDirector();
-        } else {
-            result = null;
-        }
-
-        return result;
+        initial.setExpanded();
     }
 
     public boolean isFinished(){
@@ -202,14 +219,14 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  @param states, a list of states with one state per LTS in the
      *         environment, the position of each state in the list (its index)
      *         reflects to which LTS that state belongs. */
-    private Compostate<State, Action> buildCompostate(List<State> states) {
+    private Compostate<State, Action> buildCompostate(List<State> states, Compostate<State, Action> parent) {
         Compostate<State, Action> result = compostates.get(states);
         if (result == null) {
+            statistics.incExpandedStates();
             result = new Compostate<>(this, states);
             compostates.put(states, result);
-            statistics.incExpandedStates();
-            heuristic.newState(result);
-            if(result.getStates().contains(-1L) || heuristic.fullyExplored(result)){
+            heuristic.newState(result, parent);
+            if (result.getStates().contains(-1L) || heuristic.fullyExplored(result)) {
                 setError(result);
             }
         }
@@ -222,7 +239,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         List<State> states = new ArrayList<>(ltss.size());
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
-        Compostate<State, Action> result = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
+        Compostate<State, Action> result = buildCompostate(states, null); // for non-deterministic LTS I need the tau-closure as a set of initial states
         result.setDepth(0);
         return result;
     }
@@ -231,16 +248,22 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Expands a state following a given recommendation from a parent compostate.
      *  Internally this populates the transitions and expanded lists.
      * @return*/
-    private Compostate<State, Action> expand(Compostate<State, Action> state, HAction<State, Action> action) {
-        Compostate<State, Action> child = buildCompostate(getChildStates(state, action));
+    void expand(Compostate<State, Action> state, HAction<State, Action> action) {
         statistics.incExpandedTransitions();
+
+        Compostate<State, Action> child = buildCompostate(getChildStates(state, action), state);
+        // System.err.println("Expanding "+state+" -> "+action+" -> "+child);
+
         state.addChild(action, child);
         child.addParent(action, state);
 
         heuristic.notifyExpandingState(state, action, child);
-        open(state, action, child);
+
+        explore(state, action, child);
+
         child.setExpanded();
-        return child;
+
+        heuristic.expansionDone(state, action, child);
     }
 
     List<State> getChildStates(Compostate<State, Action> state, HAction<State, Action> action) {
@@ -251,7 +274,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             if (image == null || image.isEmpty()) {
                 if (ltss.get(i).getActions().contains(action.getAction())) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
                     transitions.clear();
-                    // // System.err.println("Invalid action: " + action);
+                    // System.err.println("Invalid action: " + action);
                     return null; // do not expand a state through an invalid action
                 }
                 image = singleton(parentStates.get(i));
@@ -276,8 +299,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  If the child to "open" is a goal (or closes a loop over a marked state)
      *  it propagates the goal through the ancestors. If the child is an error
      *  (or closes a loop over non-marked states) it propagates an error. */
-    private void open(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
+    private void explore(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
         assert isNone(parent);  //the parent should be NONE, otherwise exploring is useless
+        //System.err.printLn("opening from " + parent.toString() + " using " + action.toString() + " to " + child.toString());
 
         if (isError(child) || child.heuristicStronglySuggestsIsError) {
             if(!isError(child)){
@@ -310,7 +334,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         statistics.incFindNewGoalsCalls();
 
         Set<Compostate<State, Action>> c = new HashSet<>(loop);
-        // System.err.println("we are gatheringGoals with c: " + c);
+        //System.err.printLn("we are gatheringGoals with c: " + c);
         int previous_size = 0;
 
         while(previous_size != c.size() && probablyWinningStates.size() > 0){
@@ -355,7 +379,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             c.retainAll(ancestors);
         }
 
-        // System.err.println("probablyWinningStates has " + probablyWinningStates.toString());
+        //System.err.printLn("probablyWinningStates has " + probablyWinningStates.toString());
 
         //we check that the final c is valid
         if(c.isEmpty() || probablyWinningStates.size()<=0){
@@ -476,7 +500,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         Set<Compostate<State, Action>> c = new HashSet<>(ancestors);
         int previous_size = 0;
-        // System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
+        //System.err.printLn("we are propagatingGoals with newGoals: " + newGoals.toString());
 
         while(previous_size != c.size()) {
             previous_size = c.size();
@@ -500,7 +524,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private void findNewErrors() {
         statistics.incFindNewErrorsCalls();
 
-        // System.err.println("we are gatheringErrors with loop: " + loop.toString());
+        //System.err.printLn("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
 
         for (Compostate<State, Action> state: loop) {
@@ -544,7 +568,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         Set<Compostate<State, Action>> winners = new HashSet<>(ancestors);
-        // System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
+        //System.err.printLn("we are propagatingErrors with newErrors: " + newErrors.toString());
         int previous_size = 0;
 
         while(previous_size != winners.size()) {
@@ -657,7 +681,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             if(!(targets.contains(child) || isGoal(child))){
                 heuristic.notifyStateIsNone(state);
                 return true;
-            } else{
+            } else {
                 existsOneThatStays = true;
             }
         }
@@ -679,7 +703,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         for (Compostate<State, Action> child : state.getChildrenExploredThroughUncontrollable()){
             if(isError(child)){
                 return true;
-            } else {
+            } else if(child != state){
                 existsActionLeadingToNoneOrGoal = true;
             }
         }
@@ -690,7 +714,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         for (Compostate<State, Action> child : state.getChildrenExploredThroughControllable()){
-            if(!isError(child)) existsActionLeadingToNoneOrGoal = true;
+            if(!isError(child)/* && child != state*/) existsActionLeadingToNoneOrGoal = true;
         }
 
         heuristic.notifyStateIsNone(state);
@@ -701,7 +725,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 //-----------------------------------------------
 
     private boolean closingALoop(Compostate<State, Action> parent, Compostate<State, Action> child) {
-        if (parent.wasExpanded() || parent == child) { // if the parent has already been considered then we might be closing a loop
+        if (child.wasExpanded()) { // if the child has already been considered then we might be closing a loop
             buildAncestorsDAG(child, parent);
             return !dag.getK(child).isEmpty(); // if we closed a loop
         } else {
@@ -761,6 +785,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Marks a given state as a goal. */
     private void setGoal(Compostate<State, Action> state, HAction<State, Action> action) {
         assertFalse(isError(state));
+        boolean wasGoal = isGoal(state);
 
         if(action == null){
             // fixme: tiene sentido tener esto y también a potentially good transition? (tomi)
@@ -780,15 +805,16 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         broadcastNewClosedChildToParents(state, Status.GOAL);
         int distance = state.getChildDistance(action);
         if (distance < INF) distance++;
-        // System.err.println(state + "marked as goal with distance " + distance);
+        //System.err.printLn(state + "marked as goal with distance " + distance);
         if (distance < state.getDistance())
             state.setDistance(distance);
-        setFinal(state);
+        if(!wasGoal)
+            setFinal(state);
     }
 
     /** Marks a given state as an error. */
     public void setError(Compostate<State, Action> state) {
-        assertFalse(isGoal(state));
+        assert(isNone(state));
 
         state.setStatus(Status.ERROR);
         broadcastNewClosedChildToParents(state, Status.ERROR);
@@ -890,7 +916,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     private void assertGoodDirector(LTSImpl<Long, Action> result, Set<Compostate<State, Action>> directStates, Set<Compostate<State, Action>> directMarked){
-        // System.err.println("Director check is enabled and could be slowing down the solution");
+        //System.err.printLn("Director check is enabled and could be slowing down the solution");
         Map<Long, BinaryRelation<Action, Long>> trans = result.getTransitions();
         for(Long k : trans.keySet()){
             int c = 0;
@@ -926,7 +952,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     /** This enum lists the available abstractions. */
     public enum HeuristicMode {
-        Monotonic, Ready, Dummy, BFS, Debugging, Random, Interactive
+        Monotonic, Ready, Dummy, BFS, Debugging, TrainedAgent
     }
 
 

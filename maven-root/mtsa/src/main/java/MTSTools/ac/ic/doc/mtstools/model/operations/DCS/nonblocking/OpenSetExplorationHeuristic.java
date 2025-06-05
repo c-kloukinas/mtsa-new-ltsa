@@ -4,10 +4,15 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.*;
 
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
+import java.util.Set;
 
 import static java.util.Collections.emptyList;
+
+import java.util.ArrayList;
 
 public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
@@ -18,6 +23,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     Abstraction<State,Action> abstraction;
 
     DirectedControllerSynthesisNonBlocking<State,Action> dcs;
+    private final Comparator<Compostate<State, Action>> compostateRanker;
+
+    private List<Set<State>> knownMarked;
+    private List<Set<State>> goals;
 
     public OpenSetExplorationHeuristic(
             DirectedControllerSynthesisNonBlocking<State,Action> dcs,
@@ -25,6 +34,12 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
         Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
         this.dcs = dcs;
+        this.knownMarked = new ArrayList<>(dcs.ltssSize);
+        this.goals = new ArrayList<>(dcs.ltssSize);
+        for (int lts = 0; lts < dcs.ltssSize; ++lts){
+            this.knownMarked.add(new HashSet<>());
+            this.goals.add(new HashSet<>());
+        }
 
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         switch (mode){
@@ -46,8 +61,8 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                 // System.err.println("Heuristic mode: Debugging");
                 break;
         }
-
-        open = new PriorityQueue<>(compostateRanker);
+        this.compostateRanker = compostateRanker;
+        open = new PriorityQueue<>(this.compostateRanker);
     }
 
     public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
@@ -55,7 +70,9 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         while(fullyExplored(state) || !state.isLive()/* || state.getStates() == null*/){
             state = getNextState();
         }
-        return new Pair<>(state, state.nextRecommendation().getAction());
+        Recommendation<State, Action> recommendation = state.nextRecommendation();
+        // System.out.println(recommendation.getEstimate());
+        return new Pair<>(state, recommendation.getAction());
     }
 
     public Compostate<State,Action> getNextState() {
@@ -96,11 +113,28 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void setInitialState(Compostate<State, Action> state) {
-        if (state.marked)
+        open(state);
+        newState(state, null);
+    }
+
+    public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
+        if(parent != null){
+            state.setTargets(parent.getTargets());
+        }
+        if (state.marked) {
             state.addTargets(state);
-        newState(state);
-        if(!fullyExplored(state))
-            open(state);
+            for (int lts = 0; lts < dcs.ltssSize; ++lts)
+                this.knownMarked.get(lts).add(state.getStates().get(lts));
+        }
+        abstraction.eval(state, this.knownMarked, this.goals);
+    }
+
+    public void notifyExpandingState(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> state) {
+        if(state.wasExpanded()){ // todo: understand this, i am copying the behavior of the code pre refactor
+            state.setTargets(parent.getTargets());
+            if (state.marked)
+                state.addTargets(state);
+        }
     }
 
     public void notifyStateIsNone(Compostate<State, Action> state) {
@@ -108,19 +142,13 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             open(state);
     }
 
-    public void newState(Compostate<State, Action> state) {
-        abstraction.eval(state);
-    }
-
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
         state.live = false;
         state.clearRecommendations();
-    }
-
-    public void notifyExpandingState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
-        childCompostate.setTargets(compostate.getTargets());
-        if (childCompostate.marked)
-            childCompostate.addTargets(childCompostate);
+        if (state.isStatus(Status.GOAL)) {
+            for (int lts = 0; lts < dcs.ltssSize; ++lts)
+                this.goals.get(lts).add(state.getStates().get(lts));
+        }
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {

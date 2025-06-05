@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Vector;
 
 import MTSSynthesis.controller.model.ControllerGoal;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
 public class CompositeState{
@@ -45,6 +45,7 @@ public class CompositeState{
 	public boolean isHeuristic = false;
 	public boolean isCompositional = false;
 	public boolean isMonolithicDirector = false;
+	public boolean isPartialOrderReduction = false;
 	public Vector<String> actionsToErrorSet;
 	
 	public Hashtable<String,Object> controlStackEnvironments;
@@ -232,6 +233,11 @@ public class CompositeState{
 		}
 		if (isMonolithicDirector) {
 			TransitionSystemDispatcher.monolithicDirectorSynthesis(this, output, stats);
+			applyHiding();
+		}
+		if (isPartialOrderReduction) {
+			TransitionSystemDispatcher.partialOrderReductionSynthesis(this, output, stats);
+			//invocar a mi funcion de sintesis que usa POR
 			applyHiding();
 		}
         /*if (isProperty) //removed in merge ***
@@ -507,8 +513,7 @@ public class CompositeState{
 	 * initialise the alphaStop process
 	 */
 	protected void initAlphaStop() {
-    alphaStop = new CompactState();
-    alphaStop.name = name;
+    alphaStop = new CompactState(name);
     alphaStop.maxStates = 1;
     alphaStop.states = new EventState[alphaStop.maxStates]; // statespace for STOP process
     alphaStop.states[0] = null;
@@ -602,6 +607,7 @@ public class CompositeState{
     c.isProbabilistic= isProbabilistic;
     c.isHeuristic = isHeuristic;
     c.isMonolithicDirector = isMonolithicDirector;
+	c.isPartialOrderReduction = isPartialOrderReduction;
 	  return c;
 	}
 	

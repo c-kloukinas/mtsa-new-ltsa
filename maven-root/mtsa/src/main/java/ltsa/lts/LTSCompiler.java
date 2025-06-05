@@ -517,6 +517,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.COMPOSITIONAL
 
                         || current.kind == Symbol.MONOLITHIC_DIRECTOR
+                        || current.kind == Symbol.PARTIAL_ORDER_REDUCTION
                         ) {
                     // TODO: refactor needed. Some of the operations can be combined, however
                     // the parser does not allow some valid combinations. Also the order of the operations
@@ -544,6 +545,7 @@ public class LTSCompiler {
                     boolean isHeuristic = false;
                     boolean isCompositional = false;
                     boolean isMonolithicDirector = false;
+                    boolean isPartialOrderReduction = false;
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
 
@@ -631,6 +633,10 @@ public class LTSCompiler {
                         isMonolithicDirector = true;
                         next_symbol();
                     }
+                    if (current.kind == Symbol.PARTIAL_ORDER_REDUCTION) {
+                        isPartialOrderReduction = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.ENACTMENT) {
                         isEnactment = true;
                         next_symbol();
@@ -704,6 +710,7 @@ public class LTSCompiler {
                         c.isHeuristic = isHeuristic;
                         c.isCompositional = isCompositional;
                         c.isMonolithicDirector = isMonolithicDirector;
+                        c.isPartialOrderReduction = isPartialOrderReduction;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
 
@@ -2144,10 +2151,15 @@ public class LTSCompiler {
     private void processActionSet(ActionSet actionLabels, Set<ActionName> addLabels) {
         ActionSet actionSet = actionLabels;
         for (Iterator<String> it = actionSet.getActions(null, null).iterator(); it.hasNext(); ) {
-            String actionLabel = it.next();
-            actionLabel = getOpositeActionLabel(actionLabel);
+            String actionName = it.next();
+            String name = getMaybeAction(actionName);
+            ActionName tempActionName1 = new ActionName(new Symbol(Symbol.STRING_VALUE, name));
+            //tempActionName1.follower = actionName.follower;
+            addLabels.add(tempActionName1);
+
+            actionName = getOpositeActionLabel(name);
             addLabels.add(new ActionName(new Symbol(Symbol.STRING_VALUE,
-                    actionLabel)));
+                    actionName)));
         }
     }
 

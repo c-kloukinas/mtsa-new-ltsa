@@ -3,6 +3,7 @@ package MTSSynthesis.controller;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -23,6 +24,7 @@ import MTSSynthesis.controller.util.GRGameBuilder;
 import MTSSynthesis.controller.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
+import ltsa.lts.CompactState;
 
 public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesiser<S,A> {
 
@@ -31,7 +33,6 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 	/* (non-Javadoc)
 	 * @see controller.LTSControllerSynthesiser#synthesise(ac.ic.doc.mtstools.model.MTS, controller.model.ControllerGoal)
 	 */
-
 	@Override
 	public MTS<StrategyState<S, Integer>, A> synthesiseGR(MTS<S, A> plant, ControllerGoal<A> goal) {
 
@@ -51,23 +52,14 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			gSolver = new PerfectInfoGRGameSolver<S>(game, system);
 			solver = gSolver;
 		}
-
-		long startReal = System.currentTimeMillis();
+		
 		solver.solveGame();
-		long endReal = System.currentTimeMillis();
-		long timeReal  = (endReal-startReal);
-		System.currentTimeMillis();
 
-
+		GRGameSolver<S> grSolver = gSolver;
+		MTS<StrategyState<S, Integer>, A> result = null;
 
 		if (solver.isWinning(plant.getInitialState())) {
-
-			long startStrat = System.currentTimeMillis();
 			Strategy<S, Integer> strategy = solver.buildStrategy();
-			long endStrat = System.currentTimeMillis();
-			long timeStrat  = (endStrat-startStrat);
-			System.currentTimeMillis();
-
 			//TODO refactor permissive
 			GRGameSolver<S> grSolver = (GRGameSolver<S>) gSolver;
 			Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = grSolver.getWorseRank();
@@ -90,6 +82,8 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 
 				}
 			}
+
+			result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
 
 			result.removeUnreachableStates();
 			return result;

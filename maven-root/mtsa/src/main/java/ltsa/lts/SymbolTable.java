@@ -112,6 +112,7 @@ public class SymbolTable {
         addSymbols("monolithicDirector", Symbol.MONOLITHIC_DIRECTOR);
         addSymbols("marking", Symbol.MARKING);
         addSymbols("disturbances", Symbol.DISTURBANCE);
+        addSymbols("partialOrderReduction", Symbol.PARTIAL_ORDER_REDUCTION);
     }
 
     private static void addSymbols(String key, Integer elem) {

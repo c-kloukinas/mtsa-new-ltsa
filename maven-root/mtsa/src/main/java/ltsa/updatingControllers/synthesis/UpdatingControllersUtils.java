@@ -261,7 +261,7 @@ public class UpdatingControllersUtils {
 				}
 			}
 		}
-		cs.composition = MTSToAutomataConverter.getInstance().convert(resultMts, cs.composition.getName(), false);
+		cs.composition = MTSToAutomataConverter.getInstance().convert(resultMts, cs.composition.getName(), false, true);
 
 	}
 

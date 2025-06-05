@@ -2,16 +2,18 @@ package ltsa.lts;
 
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
-import java.math.BigDecimal;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Vector;
 
-import static ltsa.lts.CompactStateUtils.convertToProbabilistic;
+import java.util.TreeSet;
+
 import static ltsa.lts.util.MTSUtils.*;
 
 class StateMachine {
 
+    public HashMap<Integer, String> stateToRole = new HashMap<>();
     String name;
     String kludgeName;
     Hashtable<String, Integer> alphabet = new Hashtable<String, Integer>();
@@ -75,6 +77,42 @@ class StateMachine {
         renumber();
         // compute transitions
         spec.transition(this);
+
+        // states to submachine map
+        // information for ROLES feature for ML //TODO refactor!
+        // TODO maybe move to another place, ex. when the transitions are added, to make it more efficient
+        //for each k, v in the explicit states, add the v to the stateToRole map with k as the value
+        // iterate over the explicit states in alphabetical order
+        HashMap<Integer, TreeSet<String>> stateToRoleSet = new HashMap<>();
+        for (String k : new TreeSet<>(explicit_states.keySet())) {
+            int v = explicit_states.get(k);
+            TreeSet<String> rolesSet = stateToRoleSet.containsKey(v) ? stateToRoleSet.get(v) : new TreeSet<>();
+            rolesSet.add(k); //add the new role
+            stateToRoleSet.put(v, rolesSet);
+        }
+        // iterate over the stateToRoleSet and extract the submachine names
+        for (Integer v : stateToRoleSet.keySet()) {
+            TreeSet<String> rolesSet = stateToRoleSet.get(v);
+            String submachineName = spec.name.toString() + "_" + String.join("-", rolesSet);
+            stateToRole.put(v, submachineName);
+        }
+
+        // make a copy of transitions
+        Vector<Transition> transitionsCopy = new Vector<>(transitions);
+        while(!transitionsCopy.isEmpty()){
+            Vector<Transition> transitionsAdded = new Vector<>();
+            for(Transition t : transitionsCopy){
+                if(stateToRole.containsKey(t.from)) {
+                    if(!stateToRole.containsKey(t.to)) {
+                        String submachineName = stateToRole.get(t.from);
+                        stateToRole.put(t.to, submachineName);
+                    }
+                    transitionsAdded.add(t);
+                }
+            }
+            transitionsCopy.removeAll(transitionsAdded);
+        }
+
         // alphabet extensions
         spec.addAlphabet(this);
         // alphabet relabels;
@@ -100,8 +138,9 @@ class StateMachine {
     }
 
     public CompactState makeCompactState() {
-        CompactState c = new CompactState();
-        c.name = kludgeName;
+        // state to submachine map for ROLES feature definitions for ML
+        CompactState c = new CompactState(kludgeName, stateToRole);
+
         c.maxStates = stateLabel.lastLabel().intValue();
         Integer ii = (Integer) explicit_states.get("END");
         if (ii != null) c.endseq = ii.intValue();
@@ -113,6 +152,7 @@ class StateMachine {
             if (s.equals("@")) s = "@" + c.name;
             c.alphabet[j] = s;
         }
+
         if (!isProperty) {
             c.alphabet = getAlphabetWithMaybes(c.getTransitionsLabels());
             //THIS IS WHERE THE SIN OCCURS ***

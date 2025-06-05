@@ -4,12 +4,9 @@ import static java.util.Collections.emptySet;
 import static java.util.Collections.sort;
 import static org.junit.Assert.assertTrue;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
+import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -41,6 +38,16 @@ public class Compostate<State, Action> {
 
     /** Depth at which this state has been expanded. */
     private int depth;
+   
+    /** An identifier used by CompleteFrontierExplorationHeuristic to know how old the values of the estimates are, and whether they need to be recomputed */
+    public Integer seq = -1;
+
+    // These 3 fields are used by the Ready Abstraction as a cache, to avoid recomputing the graph every time
+    /** Set of vertices in the RA graph. */
+    public Set<HAction<State, Action>> vertices;
+    /** Edges in the RA graph. */
+    public BidirectionalMap<HAction<State, Action>, HAction<State, Action>> edges;
+    public Map<HAction<State, Action>, Set<Integer>> readyInLTS;
 
     /** Indicates whether the state is marked, that is, every contained state is marked. */
     final boolean marked;
@@ -103,7 +110,7 @@ public class Compostate<State, Action> {
     /** Indicates that the state has a uncontrollable conflincting action */
     public boolean heuristicStronglySuggestsIsError = false;
 
-    // Variables for FrontierListExplorationHeuristic --------------------
+    // Variables for FeatureBasedExplorationHeuristic --------------------
 
     /** Number of uncontrollable transitions */
     public int uncontrollableTransitions;
@@ -113,6 +120,11 @@ public class Compostate<State, Action> {
 
     /** Number of uncontrollable transitions that were not yet expanded by DCS */
     int uncontrollableUnexploredTransitions;
+
+    /** Estimates of transitions, only used when using ra feature **/
+    HashMap<HAction<State, Action>, HEstimate<State, Action>> estimates;
+    public final Integer uncontrollablesCount;
+
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {
@@ -132,6 +144,7 @@ public class Compostate<State, Action> {
         this.marked = marked;
         this.transitions = buildTransitions();
         dcs.heuristic.initialize(this);
+        this.uncontrollablesCount = countUncontrollables();
     }
 
     /** Returns the states that conform this composed state. */
@@ -167,7 +180,7 @@ public class Compostate<State, Action> {
 
     /** Sets this state's status. */
     public void setStatus(Status status) {
-        //System.err.println(this + " status was: " + this + " now is: " + status);
+        // System.err.println(this + " status was: " + this.status + " now is: " + status);
         if (this.status != Status.ERROR || status == Status.ERROR)
             this.status = status;
     }
@@ -316,7 +329,13 @@ public class Compostate<State, Action> {
         wasExpanded = true;
     }
 
-    // Methods used by OpenSetExplorationHeuristic -------------------
+    public HEstimate<State, Action> getEstimate(HAction<State, Action> action) {
+        return estimates.get(action);
+    }
+
+    public void addEstimate(HAction<State, Action> action, HEstimate<State, Action> estimate) {
+        estimates.put(action, estimate);
+    }
 
     public HEstimate<State, Action> getEstimate() {
         return estimate;
@@ -438,4 +457,17 @@ public class Compostate<State, Action> {
     public boolean isControlled() {
         return controlled;
     }
+
+    private Integer countUncontrollables() {
+        Integer result = 0;
+        for (HAction<State, Action> a : this.transitions) {
+            if (!a.isControllable()) result++;
+        }
+        return result;
+    }
+
+    public Integer getControllablesExpandedCount() {
+        return childrenExploredThroughControllable.size();
+    }
+        
 }

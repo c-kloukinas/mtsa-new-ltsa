@@ -154,7 +154,7 @@ public class Analyser implements Animator, Automata {
         actionName = new String[alphabet.size()];
         actionCount = new int[alphabet.size()];
         explorerContext.actionCount = actionCount;
-        explorerContext.actionName = actionName;
+        explorerContext.actionNames = actionName;
         // output.outln("Alphabet:");
         e = alphabet.keys();
         while (e.hasMoreElements()) {
@@ -250,9 +250,27 @@ public class Analyser implements Animator, Automata {
         long start = System.currentTimeMillis();
         //TODO (for epavese) why this is not being used?
         int ret = newState_compose();
+
+        // information for ROLES feature for ML  # TODO refactor
+        HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates = null;
+        HashMap<Integer, int[]> stateToComponentStates = null;
+        CompactState[] components = null;
+        if (explorerContext.statePlusActionToComponentStates == null || explorerContext.statePlusActionToComponentStates.isEmpty()) {
+            //it's a composition of one machine (entire Plant), the info is lost we need to recover it from the Plant
+            if(cs != null && cs.env!=null){ // TODO see WHEN they are null and fix
+                stateToComponentStates = cs.env.stateToComponentStates;
+                statePlusActionToComponentStates = cs.env.statePlusActionToComponentStates;
+                components = cs.env.components;
+            }
+        } else {
+            stateToComponentStates = explorerContext.stateToComponentStates;
+            statePlusActionToComponentStates = explorerContext.statePlusActionToComponentStates;
+            components = explorerContext.sm;
+        }
+
         CompactState c = new CompactState(explorerContext.stateCount, cs.name,
-                compositionEngine.getExploredStates(), compTrans, actionName,
-                explorerContext.endSequence);
+                compositionEngine.getExploredStates(), compTrans, actionName, explorerContext.endSequence, coder,
+                statePlusActionToComponentStates, components, stateToComponentStates);
         if (dohiding) {
             if (cs.hidden != null) {
                 if (!cs.exposeNotHide)
@@ -451,21 +469,6 @@ public class Analyser implements Animator, Automata {
         else
             return mergeAsterisk(transitions, asteriskTransitions);
     }
-
-    /*
-    private int getStateForComposite(int actionNo, int currentState, CompactState composition) {
-        EventState es = composition.states[currentState];
-        while (es != null) {
-            if (es.event == actionNo) {
-                return es.next;
-            } else {
-                es = es.list;
-            }
-        }
-
-        return  actionNo;
-    }
-    */
 
     private void computeTauTransitions(EventState first, int[] state, List v) {
         EventState down = first;
