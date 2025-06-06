@@ -69,9 +69,7 @@ public class SyntEquivalence {
                 allInitiatingActions.add(stringAction);
             }
         }
-
         localLabels.removeAll(allInitiatingActions);
-        // localLabels.removeAll(uncontrollableLabels);
 
         // partition = List < (splitlist, states) >
         List<Pair<Set<Long>, Set<Long>>> partition
@@ -143,6 +141,40 @@ public class SyntEquivalence {
         /** lines 12-16 of SplitOn paper's algorithm **/
         int idx = 0;
         boolean partitionChangeHappens = false;
+        int partitionSize = partition.size();
+
+        for (; idx < partitionSize; idx++) {
+            Pair<Set<Long>, Set<Long>> eqClass = partition.get(idx);
+            Set<Long> splitList = eqClass.getFirst();
+            Set<Long> stateSet = eqClass.getSecond();
+
+            int splitSize = splitList.size();
+            if (splitSize == 0 || splitSize == stateSet.size()) {
+                continue; // trivial case, skip
+            }
+
+            // Non-trivial split — perform partitioning
+            Pair<Set<Long>, Set<Long>> newClass = new Pair<>(new HashSet<>(), new HashSet<>(splitList));
+
+            for (Long s : splitList) {
+                referenceStateToClass.put(s, (long) partition.size());
+            }
+
+            // remove split states from original class
+            stateSet.removeAll(splitList);
+            splitList.clear();
+
+            partition.add(newClass);
+            partitionChangeHappens = true;
+        }
+
+// Always clear splitLists after — keep memory footprint low
+        for (int i = 0; i < partition.size(); i++) {
+            partition.get(i).getFirst().clear();
+        }
+
+        return partitionChangeHappens;
+        /* boolean partitionChangeHappens = false;
 
         for( Pair<Set<Long>, Set<Long>> equivalenceClass : new ArrayList<>(partition) ){
 
@@ -173,7 +205,7 @@ public class SyntEquivalence {
             classPartition.getFirst().clear();
         }
 
-        return partitionChangeHappens;
+        return partitionChangeHappens; */
 
     }
 
