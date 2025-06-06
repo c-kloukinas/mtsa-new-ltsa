@@ -244,7 +244,7 @@ public class CompositionExpression {
                 flatmachines.addElement((CompactState) o);
             else {
                 CompositeState cs = (CompositeState) o;
-                if (isHeuristic) { // avoid computing the parallel composition in heuristic analysis
+                if (isHeuristic || isCompositional) { // avoid computing the parallel composition in heuristic analysis
 					flatmachines.addAll(cs.getMachines());
 				} else {
 	                // if (MTSUtils.isMTSRepresentation(cs)) {
@@ -350,7 +350,7 @@ public class CompositionExpression {
                 || c.isHeuristic || c.isMonolithicDirector || c.isCompositional || c.isPartialOrderReduction) {
             this.buildAndSetGoal(c);
         }
-        c.setComponentAlphabet(computeAlphabet(this.getComponentAlphabet()));
+        c.setComponentAlphabet((Set<String>) computeAlphabet(this.getComponentAlphabet()));
         return c;
     }
 

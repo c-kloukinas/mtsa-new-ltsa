@@ -10,7 +10,7 @@ import static org.junit.Assert.*;
 
 public class SubSystemSelectionHeuristics {
     /** returns < machinesToCompose, <alphabetOfMachines, localAlphabetOfMachines> > */
-    static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> selectSubSystemWithHeuristic(Vector<CompactState> machines,
+    static Pair<Vector<CompactState>, Pair<Set<String>, Set<String>>> selectSubSystemWithHeuristic(Vector<CompactState> machines,
                                                                                                          CandidateSelectionHeuristic candidateSelection,
                                                                                                          CompositionOrderHeuristic compositionOrder, ControllerGoal<String> originalGoal){
 
@@ -24,7 +24,7 @@ public class SubSystemSelectionHeuristics {
 
     }
 
-    public static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> postprocessSelectedCandidate(Set<CompactState> minCandidate,Vector<CompactState> machines) {
+    public static Pair<Vector<CompactState>, Pair<Set<String>, Set<String>>> postprocessSelectedCandidate(Set<CompactState> minCandidate,Vector<CompactState> machines) {
         // now i have to extract localLabels from minStatesOfCandidate
         Set<String> sharedAlphabet = new HashSet<>();
         Set<String> localAlphabet = new HashSet<>();
@@ -45,7 +45,7 @@ public class SubSystemSelectionHeuristics {
         Vector<String> sharedAlphabetV = new Vector<>(sharedAlphabet);
         Vector<String> localAlphabetV = new Vector<>(localAlphabet);
 
-        return new Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>>(new Vector<>(minCandidate), new Pair(sharedAlphabetV, localAlphabetV));
+        return new Pair<Vector<CompactState>, Pair<Set<String>, Set<String>>>(new Vector<>(minCandidate), new Pair(sharedAlphabet, localAlphabet));
     }
 
 }

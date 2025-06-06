@@ -24,6 +24,7 @@ import MTSSynthesis.controller.util.GRGameBuilder;
 import MTSSynthesis.controller.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.CompactState;
 
 public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesiser<S,A> {
@@ -58,7 +59,23 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 		GRGameSolver<S> grSolver = gSolver;
 		MTS<StrategyState<S, Integer>, A> result = null;
 
-		if (solver.isWinning(plant.getInitialState())) {
+		if(!solver.isWinning(plant.getInitialState())){
+			return null;
+		}else{
+			MTSImpl<?, ?> mtsImplOfPlant = (MTSImpl<?, ?>) plant;
+
+			// Set winning states in plant
+			Set<Long> winningStatesOfPlant = new HashSet<Long>();
+			Set<Long> winningStatesOfOriginalEnv = new HashSet<>();
+			for(S stateInPlant : plant.getStates()){
+				if(solver.isWinning(stateInPlant)){
+					winningStatesOfPlant.add((Long) stateInPlant);
+					winningStatesOfOriginalEnv.add((long) ((MTSImpl<S, A>) plant).getStateToComponentStates().get(Math.toIntExact((Long) stateInPlant))[0]);
+				}
+			}
+			plant.setWinningStatesOfOriginalEnv(winningStatesOfOriginalEnv);
+			plant.setWinningStates(winningStatesOfPlant);
+
 			Strategy<S, Integer> strategy = solver.buildStrategy();
 			//TODO refactor permissive
 			Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = grSolver.getWorseRank();
@@ -83,13 +100,11 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			}
 
 			result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
-
 			result.removeUnreachableStates();
+
 			return result;
-		} else {
-			return null;
 		}
-	}
+    }
 
 	
 

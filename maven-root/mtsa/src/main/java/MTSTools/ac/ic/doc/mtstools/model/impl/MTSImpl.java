@@ -19,6 +19,8 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 	//---------------------------------------------------------------------------------------
 
 	private EnumMap<TransitionType, Map<State, BinaryRelation<Action, State>>> transitionsByType;
+	private Set<Long> winningStates = new HashSet<>();
+	private Set<Long> winningStatesOfOriginalEnv = new HashSet<>();
 
 	public MTSImpl(State initialState, CompactState automata) {
 		super(initialState);
@@ -227,7 +229,19 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 		return s;
 	}
 
-	// ROLES feature for Monolithic
+	public void setWinningStates(Set<Long> winningStatesOfPlant){
+		winningStates = winningStatesOfPlant;
+	}
+
+    public void setWinningStatesOfOriginalEnv(Set<Long> winningStates) {
+		winningStatesOfOriginalEnv = winningStates;
+    }
+
+	public Set<Long> getWinningStatesOfOriginalEnv() {
+		return winningStatesOfOriginalEnv;
+	}
+
+    // ROLES feature for Monolithic
 	public HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> getStatePlusActionToComponentStates() {
 		return statePlusActionToComponentStates;
 	}

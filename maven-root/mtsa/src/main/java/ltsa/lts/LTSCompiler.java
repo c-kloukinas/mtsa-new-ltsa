@@ -515,7 +515,6 @@ public class LTSCompiler {
                         || current.kind == Symbol.RTC_ANALYSIS_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
                         || current.kind == Symbol.COMPOSITIONAL
-
                         || current.kind == Symbol.MONOLITHIC_DIRECTOR
                         || current.kind == Symbol.PARTIAL_ORDER_REDUCTION
                         ) {

@@ -386,6 +386,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 		} else {
 			String fileTxt = readFile(filenameValue);
+			process(fileTxt, controllerValue, outputValue);
 
 
 

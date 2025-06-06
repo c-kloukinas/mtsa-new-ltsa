@@ -218,6 +218,7 @@ public class TransitionSystemDispatcher {
 
     private static void compose(CompositeState toCompose, LTSOutput ltsOutput) {
         int compositionType = toCompose.getCompositionType();
+
         switch (compositionType) {
             case Symbol.MERGE:
                 merge(toCompose, ltsOutput);
@@ -2658,7 +2659,7 @@ public class TransitionSystemDispatcher {
         if (compositeState.getComposition() != null) {
             if (compositeState.getComponentAlphabet() != null) {
                 compositeState.setComposition(getComponentModel(compositeState.getComposition(),
-                        compositeState.getComponentAlphabet(), output));
+                        (Vector<String>) compositeState.getComponentAlphabet(), output));
             } else {
                 StringBuffer errorMsg = new StringBuffer("The alphabet for component ");
                 errorMsg.append(compositeState.getName()).append(" is missing");

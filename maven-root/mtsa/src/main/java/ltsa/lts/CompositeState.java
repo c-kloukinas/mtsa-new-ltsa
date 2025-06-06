@@ -4,6 +4,7 @@ import static ltsa.lts.util.MTSUtils.computeHiddenAlphabet;
 
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 
 import MTSSynthesis.controller.model.ControllerGoal;
@@ -71,7 +72,7 @@ public class CompositeState{
 	 * this alphabet is one of the component. It must be a subset of the process
 	 * alphabet.
 	 */
-	private Vector<String> componentAlphabet;
+	private Set<String> componentAlphabet;
 
 	public CompositeState(){
 		
@@ -85,11 +86,11 @@ public class CompositeState{
 		this.makeComponent = makeComponent;
 	}
 
-	public Vector<String> getComponentAlphabet() {
+	public Set<String> getComponentAlphabet() {
 		return componentAlphabet;
 	}
 
-	public void setComponentAlphabet(Vector<String> componentAlphabet) {
+	public void setComponentAlphabet(Set<String> componentAlphabet) {
 		this.componentAlphabet = componentAlphabet;
 	}
 

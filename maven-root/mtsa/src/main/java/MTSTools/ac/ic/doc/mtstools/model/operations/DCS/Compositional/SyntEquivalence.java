@@ -7,10 +7,9 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.LTSOutput;
-import org.ejml.data.DMatrixRMaj;
-import org.javatuples.Triplet;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
-import javax.swing.plaf.nimbus.State;
+
 import java.util.*;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
@@ -23,7 +22,9 @@ public class SyntEquivalence {
     private HashMap<Long, Long> referenceStateToClass;
     private HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel;
     private BitSet[] existUncontrollableLocalPathMatrix;
-    private Set<Long> repeatedTriplets = new HashSet<Long>();
+    // private Set<Long> repeatedTriplets = new HashSet<Long>();
+    LongOpenHashSet repeatedTriplets = new LongOpenHashSet(16384);
+
     private boolean weak = false;
     private Map<Long, Map<Long, Boolean>>  existUncontrollableLocalPath;
 
@@ -51,11 +52,11 @@ public class SyntEquivalence {
      * @throws Exception
      */
     public List<Pair<Set<Long>, Set<Long>>> WSOE(MTS<Long, String> env,
-                                                 Pair<Vector<String>, Vector<String>> labels,
+                                                 Pair<Set<String>, Set<String>> labels,
                                                  Set<String> controllableActions,
                                                  Set<Fluent> fluents, LTSOutput output) throws Exception {
-        Vector<String> allLabels = labels.getFirst();
-        Vector<String> localLabels = labels.getSecond();
+        Set<String> allLabels = labels.getFirst();
+        Set<String> localLabels = labels.getSecond();
 
         Set<String> uncontrollableLabels = new HashSet<>(allLabels);
         uncontrollableLabels.removeAll(controllableActions);
@@ -109,7 +110,7 @@ public class SyntEquivalence {
         return partition;
     }
 
-    private boolean SplitOn(MTS<Long, String> env, List<Pair<Set<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels, HashSet<String> allInitiatingActions) throws Exception {
+    private boolean SplitOn(MTS<Long, String> env, List<Pair<Set<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Set<String> localLabels, HashSet<String> allInitiatingActions) throws Exception {
 
         Set<String> uncontrollableActions = new HashSet<>(envActions);
         uncontrollableActions.removeAll(controllableActions);
@@ -121,7 +122,7 @@ public class SyntEquivalence {
             for(Long end : splitter){
                 // lines 3 to 5 algorithm2
                 //Set<Long> sourcesByUncontrollableLocalPath = sourceWithLabel.get(end).getOrDefault(action, new HashSet<>());
-                Set<Long> sourcesByUncontrollableLocalPath = getSourcesByUncontrollableLocalPath2(end, action, isLocalAction);
+                Set<Long> sourcesByUncontrollableLocalPath = getSourcesByUncontrollableLocalPath(end, action, isLocalAction);
                 for(Long source : sourcesByUncontrollableLocalPath){
                     // line 4 of algorithm
                     // 4: move src to split list in [src]
@@ -252,13 +253,14 @@ public class SyntEquivalence {
         return (packed & 0xFFFFFFFFL) - OFFSET;
     }
 
-    private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Vector<String> localLabels, MTS<Long, String> env, Set<String> controllableActions, HashSet<String> allInitiatingActions) {
+    ArrayDeque<Long> queue = new ArrayDeque<>();
+
+    private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Set<String> localLabels, MTS<Long, String> env, Set<String> controllableActions, HashSet<String> allInitiatingActions) {
 
         long OFFSET = 1_000_000_000L; // offset to make signed longs non-negative (31 bits safe)
 
         long noneStartClass = -1;
 
-        ArrayDeque<Long> queue = new ArrayDeque<>();
         long encoded = encodeTriple(end, true, noneStartClass);
         queue.add(encoded);
         while(!queue.isEmpty()){ // main loop 3rd line of algorithm
@@ -269,12 +271,6 @@ public class SyntEquivalence {
             boolean searchInSecondPartOfThePath = isInSecondPart(packedTriple);
             long startClass = getStartClass(packedTriple);
 
-
-
-            /* long currentState = currentTriple.getValue0();
-            boolean searchInSecondPartOfThePath = currentTriple.getValue1();
-            long startClass = currentTriple.getValue2(); */
-
             if(!searchInSecondPartOfThePath){ // line 5 of algorithm
 
                 boolean startClassIsNone = (startClass == noneStartClass);
@@ -283,14 +279,13 @@ public class SyntEquivalence {
 
                 if(startClassIsNone || startClassEqualsCurrentStateClass){ // line 6 of BS Algorithm
                     // Line7: move currentState to split list in [currentState]
-                    Pair<Set<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(currentState)));
+                    Pair<Set<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(currentStateClass));
                     equivalenceClassOfSrc.getFirst().add(currentState);
                 }
 
                 // for of line9
                 HashMap<String, Set<Long>> sourcesOfCurrent = sourceWithLabel.computeIfAbsent(currentState, k -> null);
                 assertNotNull(sourcesOfCurrent);
-
                 for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
                     String sourceLabel = source.getKey();
                     if(localLabels.contains(sourceLabel)){
@@ -300,7 +295,6 @@ public class SyntEquivalence {
                         if(!controllableActions.contains(sourceLabel)){
                             // line 11
                             for(Long sourceState : sourceStates){
-
                                 addedTriple = encodeTriple (sourceState, false, startClass);
                                 // addedTriple = new StateTriple(sourceState, false, startClass);
                                 if (repeatedTriplets.add(addedTriple)) {
@@ -311,9 +305,7 @@ public class SyntEquivalence {
                         }else if(startClassIsNone || startClassEqualsCurrentStateClass){
                             // line 13
                             for(Long sourceState : sourceStates) {
-                                // addedTriple = new StateTriple(sourceState, false, referenceStateToClass.get(sourceState));
                                 addedTriple = encodeTriple (sourceState, false, referenceStateToClass.get(sourceState));
-                                // addedTriple = ((sourceState+OFFSET) << 33) | 0L | (referenceStateToClass.get(sourceState) + OFFSET);
                                 if (repeatedTriplets.add(addedTriple)) {
                                     queue.add(addedTriple);
                                 }
@@ -336,7 +328,7 @@ public class SyntEquivalence {
                     //lines 34-39
 
                     //Set<Long> sourcesOfCurrent = getSourcesOf(currentState);
-                    HashMap<String, Set<Long>> sourcesOfCurrent = sourceWithLabel.computeIfAbsent(currentState, k -> new HashMap<>());
+                    HashMap<String, Set<Long>> sourcesOfCurrent = sourceWithLabel.computeIfAbsent(currentState, k -> null);
 
                     for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
                         if(source.getKey().equals(action)){
@@ -355,57 +347,7 @@ public class SyntEquivalence {
         } // end while line 42
     }
 
-
-    /*
     private Set<Long> getSourcesByUncontrollableLocalPath(Long end, String action, boolean isLocalAction) {
-
-        /** we have two options:
-         * 1) if isLocalAction, the sources will be all local/uncontrollable paths
-         * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
-
-
-        Set<Long> sources = new HashSet<>();
-        if(isLocalAction){
-            // * 1) if isLocalAction, the sources will be all local/uncontrollable paths
-            for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
-                if(sourceByLocalUncontrollable.getValue().containsKey(end)){
-                    sources.add(sourceByLocalUncontrollable.getKey());
-                }
-            }
-        }else{
-            // * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
-            HashSet<Long> intermediateSources = new HashSet<Long>();
-            for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
-                if(sourceByLocalUncontrollable.getValue().containsKey(end)){
-                    intermediateSources.add(sourceByLocalUncontrollable.getKey());
-                }
-            }
-
-            // now we want to check if intermediateSources have a predecessor taking "action" label
-            for(Long intermediateSource : intermediateSources){
-                if(sourceWithLabel.get(intermediateSource).containsKey(action)){
-                    sources.addAll(sourceWithLabel.get(intermediateSource).get(action));
-                }
-            }
-
-            // now i want to add all sources of actual sources by unc/loc paths
-            Set<Long> finalSources = new HashSet<Long>();
-            for(Long source : sources){
-                for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
-                    if(sourceByLocalUncontrollable.getValue().containsKey(source) && source!= sourceByLocalUncontrollable.getKey()){
-                        finalSources.add(sourceByLocalUncontrollable.getKey());
-                    }
-                }
-            }
-            sources.addAll(finalSources);
-        }
-
-        return sources;
-    } */
-
-
-
-    private Set<Long> getSourcesByUncontrollableLocalPath2(Long end, String action, boolean isLocalAction) {
 
         /** we have two options:
          * 1) if isLocalAction, the sources will be all local/uncontrollable paths
@@ -471,7 +413,7 @@ public class SyntEquivalence {
 
 
     public MTS<Long, String> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition,
-                                                   MTS<Long, String> env, Vector<String> localAlphabet, HashSet<String> translatedControllableLabels, Map<String, String> translatorControllable) {
+                                                   MTS<Long, String> env, Set<String> localAlphabet, HashSet<String> translatedControllableLabels, Map<String, String> translatorControllable) {
 
 
         MTS<Long, String> result = new MTSImpl<Long, String>(0L);

@@ -467,6 +467,11 @@
             <artifactId>jgrapht-core</artifactId>
             <version>1.5.2</version>
         </dependency>
+        <dependency>
+            <groupId>it.unimi.dsi</groupId>
+            <artifactId>fastutil</artifactId>
+            <version>8.5.12</version> <!-- or latest -->
+        </dependency>
 
         <dependency>
             <groupId>com.microsoft.onnxruntime</groupId>

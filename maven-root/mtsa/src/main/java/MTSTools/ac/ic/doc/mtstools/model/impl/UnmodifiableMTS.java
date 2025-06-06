@@ -118,4 +118,13 @@ public class UnmodifiableMTS<State, Action> implements MTS<State, Action> {
   public int getNumberOfTransitions() {
 		return this.wrappedMts.getNumberOfTransitions();
   }
+
+  public void setWinningStates(Set<Long> winningStatesOfPlant){
+	  throw new UnsupportedOperationException("This operation is not supported.");
+  }
+  public void setWinningStatesOfOriginalEnv(Set<Long> winningStates){
+		throw new UnsupportedOperationException("This operation is not supported."); }
+
+  public Set<Long> getWinningStatesOfOriginalEnv() { throw new UnsupportedOperationException("This operation is not supported."); }
+
 }

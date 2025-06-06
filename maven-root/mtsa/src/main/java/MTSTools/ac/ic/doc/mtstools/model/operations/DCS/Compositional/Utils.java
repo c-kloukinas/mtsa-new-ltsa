@@ -127,7 +127,7 @@ public class Utils {
         return result;
     }
 
-    public static CompositeState getCompositeState(Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToCompose, LTSOutput output) {
+    public static CompositeState getCompositeState(Pair<Vector<CompactState>, Pair<Set<String>, Set<String>>> machinesToCompose, LTSOutput output) {
         CompositeState compState = new CompositeState();
         compState.setMachines(machinesToCompose.getFirst());
         compState.setComponentAlphabet(machinesToCompose.getSecond().getFirst());

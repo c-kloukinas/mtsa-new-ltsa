@@ -168,7 +168,7 @@ public class CompositionalApproach<State, Action> {
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
             long startHeuristic = System.currentTimeMillis();
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys;
+            Pair<Vector<CompactState>, Pair<Set<String>, Set<String>>> subsys;
             if (k > originalNumberOfMachines || !enabledWarmupMinimization) {
                  subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic,originalGoal);
             } else {
