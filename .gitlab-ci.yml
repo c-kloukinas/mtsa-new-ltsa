@@ -32,4 +32,4 @@ copy-artifact:
     - echo "Packaging with tests skipped"
     - mvn package -DskipTests
     - echo "Copying JAR file to /var/www/mtsa/download"
-    - cp maven-root/mtsa/target/*.jar /var/www/mtsa/download/release/
+    - cp target/*.jar /var/www/mtsa/download/release/
