@@ -256,6 +256,27 @@ public class Utils {
                 return printGraph(graph);
             }
 
+        },
+
+        LTSResume {
+            String sensePlantArchitecture(CompositeState compositeState) {
+                StringBuilder result = new StringBuilder();
+                for (CompactState machine : compositeState.getMachines()) {
+                    MTS<Long, String> lts = AutomataToMTSConverter.getInstance().convert(machine);
+                    int n_states = lts.getStates().size();
+                    int n_transitions = lts.getNumberOfTransitions();
+                    Map<String,Long> transitions_for_action = new HashMap<>();
+                    for (Long state : lts.getStates()){
+                        BinaryRelation<String, Long> transitions
+                                = lts.getTransitions(state, MTS.TransitionType.REQUIRED);
+                        for (Pair<String,Long> transition : transitions) {
+                            long value = transitions_for_action.getOrDefault(transition.getFirst(),0L)+1;
+                            transitions_for_action.put(transition.getFirst(),value);
+                        }
+                    }
+                }
+                return result.toString();
+            }
         };
 
         abstract String sensePlantArchitecture(CompositeState compositeState);
@@ -281,12 +302,7 @@ public class Utils {
             return result.toString();
         }
             /**
-             * Returns a String representation of the graph,
-             * idéntico al de tu implementación con adjList:
-             * – Siempre imprime “-> [”
-             * – Para cada arista añade {"target":"X", "weight":W},
-             *   dejando la coma final aunque sea la última entrada
-             * – Cierra con “]\n”
+             * Returns a String representation of the graph
              */
         public static String printGraph(org.jgrapht.Graph<String, DefaultWeightedEdge> graph) {
             StringBuilder sb = new StringBuilder();
