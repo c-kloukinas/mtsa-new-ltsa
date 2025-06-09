@@ -561,6 +561,10 @@ public class Analyser implements Animator, Automata {
 
         boolean deadlockReported = false;
         while (!compositionEngine.getExploredStates().empty()) {
+
+            if (Thread.interrupted()) {
+            	return 0;
+            }
             if (compositionEngine.nextStateIsMarked()) {
                 compositionEngine.removeNextState();
             } else {

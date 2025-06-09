@@ -886,7 +886,7 @@ public class HPWindow extends JFrame implements Runnable {
     
     
     private static final int DO_BISIMULATION = 26;
-
+    
     private int theAction = 0;
     private Thread executer;
 
@@ -1706,32 +1706,8 @@ public class HPWindow extends JFrame implements Runnable {
     class StopAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             if (executer != null) {
-                //executer = null;
-//                executer.interrupt();
                 ltsOutput.outln("\n\t-- stop requested");
-                executer.stop();
-                // throw new RuntimeException("Stop Requested");
-//                int attempts = 0;
-//                while (attempts++ < 20 && executer.isAlive()) {
-//                    try {
-//                        ltsOutput.outln(".");
-//                        Thread.sleep(500);
-//                    } catch (InterruptedException e1) {
-//                        break;
-//                    }
-//                }
-//                ltsOutput.outln("\n");
-                // if (executer != null && executer.isAlive()) {
-                // executer.stop();
-                // menuEnable(true);
-                // check_stop.setEnabled(false);
-                // stopTool.setEnabled(false);
-                // outln("\n\t-- process was killed");
-                // executer = null;
-                // } {
-                // outln("\n\t-- process stopped by itself");
-                // }
-
+                executer.interrupt();
             }
         }
     }
@@ -1938,7 +1914,7 @@ public class HPWindow extends JFrame implements Runnable {
         layouts.setCurrentState(current_states);
         return true;
     }
-
+    
     /* AMES: promoted visibility from private to implement lts.LTSOutput */
 
 
