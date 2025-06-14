@@ -24,6 +24,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPathsWithMatrix;
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.selfLoopRemoval;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
 import static org.junit.Assert.*;
 
@@ -64,7 +65,8 @@ public class CompositionalApproach<State, Action> {
     public static String sensePlantArchitecture = null;
     public static boolean spectraEngine = false;
     public static boolean strixEngine = false;
-    public static boolean enabledWarmupMinimization = true;
+    public static boolean enabledWarmupMinimization = false;
+    private Map<Long, Set<Long>> sourcesWithUncontrollablePath;
 
     public static void setCandidateSelectionHeuristic(String heuristic) {
         candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);
@@ -159,7 +161,7 @@ public class CompositionalApproach<State, Action> {
             }
             statistics.startNewIteration(k);
             /* Statistics  */
-            // machines = selfLoopRemoval(machines);
+            selfLoopRemoval(machines);
 
             /** Selecting sybsystem
              // subsys will return  < subsys, <alphabetOfMachines, localAlphabetOfMachines> >
@@ -340,6 +342,12 @@ public class CompositionalApproach<State, Action> {
             }
             statistics.registerControlablePathStates(t);
             statistics.registerCountTransitions(countTransitions);
+
+            if(countTransitions > 50000){
+                machines.add(localController);
+                controlled.add(localController);
+                continue;
+            }
             long started = System.currentTimeMillis();
             Set<String> relevantLabelsFromFormula = FormulaUtils.getRelevantLabelsFrom(adaptedGoal);
 
@@ -363,6 +371,7 @@ public class CompositionalApproach<State, Action> {
             // now i have to remove all initiating labels from fluents in formula
             allowedLabels.removeAll(relevantLabelsFromFormula);
             existUncontrollableLocalPathMatrix = searchPathsWithMatrix(localControllerMTS, allowedLabels, output);
+            sourcesWithUncontrollablePath = getSourcesWithUncontrollablePath(existUncontrollableLocalPathMatrix);
             end = System.currentTimeMillis();
             if (!justCSV) {
                 System.out.print("findPaths method finishes in " + (end - started) + "ms" + "\n");
@@ -371,7 +380,7 @@ public class CompositionalApproach<State, Action> {
             statistics.registerFindPathMS(end-started);
 
             started = System.currentTimeMillis();
-            SyntEquivalence syntEq = new SyntEquivalence(totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix, existUncontrollableLocalPath, output);
+            SyntEquivalence syntEq = new SyntEquivalence(totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix, sourcesWithUncontrollablePath, existUncontrollableLocalPath, output);
             List<Pair<Set<Long>, Set<Long>>> partition = syntEq.WSOE(localControllerMTS, subsys.getSecond(), translatedControllableLabels, goal.getFluents(), output);
             referenceStateToClass = syntEq.getReferenceStateToClass();
             end = System.currentTimeMillis();
@@ -455,6 +464,22 @@ public class CompositionalApproach<State, Action> {
 
          */
 
+
+    }
+
+    private Map<Long, Set<Long>> getSourcesWithUncontrollablePath(BitSet[] existUncontrollableLocalPathMatrix) {
+        Map<Long, Set<Long>> sources = new HashMap<Long, Set<Long>>();
+        int n = existUncontrollableLocalPathMatrix.length;
+
+        for(long possibleDst = 0; possibleDst<n; possibleDst++){
+            sources.putIfAbsent(possibleDst, new HashSet<>());
+            for (long possibleSource = 0; possibleSource < n; possibleSource++) {
+                if (existUncontrollableLocalPathMatrix[Math.toIntExact(possibleSource)].get((int) possibleDst)) {
+                    sources.get(possibleDst).add(possibleSource);
+                }
+            }
+        }
+        return sources;
 
     }
 

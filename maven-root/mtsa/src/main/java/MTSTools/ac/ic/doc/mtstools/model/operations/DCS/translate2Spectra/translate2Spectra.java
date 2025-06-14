@@ -33,7 +33,11 @@ public class translate2Spectra<State, Action> {
     private HashSet<FluentPropositionalVariable> fluentsG = new HashSet<FluentPropositionalVariable>();
     private HashSet<Action> allUncontrollableLabels  = new HashSet<>();
 
-    public void translate(List<LTS<State,Action>> ltss, Set<Action> controllable, HashSet<Formula> formulasAss, HashSet<Formula> formulasGar) {
+    public void translate(List<LTS<State,Action>> ltss,
+                          Set<Action> controllable,
+                          HashSet<Formula> formulasAss,
+                          HashSet<Formula> formulasGar) {
+
         System.out.print("Translating ..");
 
         String problem = "CM";

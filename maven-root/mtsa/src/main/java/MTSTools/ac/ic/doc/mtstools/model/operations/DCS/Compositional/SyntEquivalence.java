@@ -19,6 +19,7 @@ import static org.junit.Assert.assertTrue;
 public class SyntEquivalence {
 
     private final Vector<HashMap<String, String>> totalTranslator;
+    private final Map<Long, Set<Long>> sourcesWithUncontrollablePath;
     private HashMap<Long, Long> referenceStateToClass;
     private HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel;
     private BitSet[] existUncontrollableLocalPathMatrix;
@@ -31,10 +32,11 @@ public class SyntEquivalence {
 
     public SyntEquivalence(Vector<HashMap<String, String>> totalTranslator,
                            HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel,
-                           BitSet[] existUncontrollableLocalPathMatrix, Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath, LTSOutput output) {
+                           BitSet[] existUncontrollableLocalPathMatrix, Map<Long, Set<Long>> sourcesWithUncontrollablePath, Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath, LTSOutput output) {
         this.totalTranslator = totalTranslator;
         this.sourceWithLabel = sourceWithLabel;
         this.existUncontrollableLocalPath = existUncontrollableLocalPath;
+        this.sourcesWithUncontrollablePath = sourcesWithUncontrollablePath;
         this.existUncontrollableLocalPathMatrix = existUncontrollableLocalPathMatrix;
     }
 
@@ -400,21 +402,24 @@ public class SyntEquivalence {
                     }
                 }
             } */
+            sources = sourcesWithUncontrollablePath.get(adjustedEnd);
+            /* sources.clear();
             for (int possibleSource = 0; possibleSource < n; possibleSource++) {
                 if (existUncontrollableLocalPathMatrix[possibleSource].get(adjustedEnd.intValue())) {
                         sources.add((long) possibleSource);
                 }
-            }
+            } */
 
         }else{
             // * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
             Set<Long> intermediateSources = new HashSet<>();
+            intermediateSources = sourcesWithUncontrollablePath.get(adjustedEnd);
 
-            for (int possibleSource = 0; possibleSource < n; possibleSource++) {
+            /* for (int possibleSource = 0; possibleSource < n; possibleSource++) {
                 if (existUncontrollableLocalPathMatrix[possibleSource].get(adjustedEnd.intValue())) {
                         intermediateSources.add((long) possibleSource);
                 }
-            }
+            } */
 
             // Step: Find states with 'action' leading to intermediateSources
             for (Long intermediateSource : intermediateSources) {
@@ -429,11 +434,12 @@ public class SyntEquivalence {
             // Step: Add all states that can reach sources via unc/loc paths
             Set<Long> finalSources = new HashSet<>();
             for (Long source : sources) {
-                for (int possibleSource = 0; possibleSource < n; possibleSource++) {
+                finalSources.addAll(sourcesWithUncontrollablePath.get(source));
+                /* for (int possibleSource = 0; possibleSource < n; possibleSource++) {
                     if (existUncontrollableLocalPathMatrix[possibleSource].get(source.intValue())) {
                         finalSources.add((long) possibleSource);
                     }
-                }
+                } */
             }
 
             sources.addAll(finalSources);
@@ -497,8 +503,8 @@ public class SyntEquivalence {
                         }else{
                             translatorControllable.put(translatedLabel, label);
                         }
-                        result.addAction(translatedLabel);
-                        result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
+                        // result.addAction(translatedLabel);
+                        // result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
                     }
                 }
             }
