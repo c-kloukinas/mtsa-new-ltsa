@@ -1,3 +1,8 @@
+# IMPORTANT NOTE! - June 2025
+This repository was moved to [Exactas Gitlab](https://git.exactas.uba.ar/lafhis/mtsa). Please update your bookmarks and visit the new repository for the latest updates.
+
+
+
 # MTSA #
 
 *Modal Transition System Analyser*
