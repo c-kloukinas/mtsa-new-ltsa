@@ -343,11 +343,6 @@ public class CompositionalApproach<State, Action> {
             statistics.registerControlablePathStates(t);
             statistics.registerCountTransitions(countTransitions);
 
-            if(countTransitions > 50000){
-                machines.add(localController);
-                controlled.add(localController);
-                continue;
-            }
             long started = System.currentTimeMillis();
             Set<String> relevantLabelsFromFormula = FormulaUtils.getRelevantLabelsFrom(adaptedGoal);
 

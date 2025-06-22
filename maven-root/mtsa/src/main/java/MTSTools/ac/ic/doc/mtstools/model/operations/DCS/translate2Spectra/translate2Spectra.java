@@ -36,27 +36,18 @@ public class translate2Spectra<State, Action> {
     public void translate(List<LTS<State,Action>> ltss,
                           Set<Action> controllable,
                           HashSet<Formula> formulasAss,
-                          HashSet<Formula> formulasGar) {
+                          HashSet<Formula> formulasGar,
+                          String filename) {
 
         System.out.print("Translating ..");
 
-        String problem = "CM";
-        HashSet<String> filenames = new HashSet<>();
-        for (int i = 1; i < 6; i++) {
-            for (int k = 1; k < 6; k++) {
-                filenames.add(problem+"-"+i+"-"+k);
-            }
-        }
-        
-        
+        // TODO: usar filename de parámetro
         File myObj = new File("/tmp/"+"filename"+".txt");
 
         try {
             if (myObj.createNewFile()) {}
             FileWriter myWriter = new FileWriter(myObj);
             this.writerFile = myWriter;
-
-
         }catch (IOException e) {
             System.out.println("An error occurred.");
             e.printStackTrace();
@@ -92,10 +83,10 @@ public class translate2Spectra<State, Action> {
                 Set<Action> cleanControllable = new HashSet<>();
 
                 for (Action uAction : uncontrollable){
-                    cleanUncontrollable.add((Action) uAction.toString().replace(".", ""));
+                    cleanUncontrollable.add((Action) cleanActionString(uAction));
                 }
                 for (Action cAction : controllable){
-                    cleanControllable.add((Action) cAction.toString().replace(".", ""));
+                    cleanControllable.add((Action) cleanActionString(cAction));
                 }
 
                 uncontrollable = cleanUncontrollable;
@@ -105,6 +96,7 @@ public class translate2Spectra<State, Action> {
                 l_e_actions.addAll(controllable);
                 l_e_actions.addAll(uncontrollable);
                 l_e_actions.removeIf(a -> a.equals("tau"));
+
                 // VARIABLE L_c
                 l_c_actions.addAll(controllable);
 
@@ -124,7 +116,7 @@ public class translate2Spectra<State, Action> {
                     Set<Action> ltsActions = new HashSet<>();
                     for(Action actionOfLts : lts.getActions()){
                         if(actionOfLts!="tau"){
-                            ltsActions.add((Action) actionOfLts.toString().replace(".", ""));
+                            ltsActions.add((Action) cleanActionString(actionOfLts));
                         }
                     }
                     labelsByLts.put(ltsNumber, ltsActions);
@@ -133,10 +125,10 @@ public class translate2Spectra<State, Action> {
                     Set<Action> uncontrollableLabels = new HashSet<>();
 
                     for(Action actionCheck : lts.getActions()){
-                        if(controllable.contains(actionCheck.toString().replace(".", ""))){
-                            controllableLabels.add((Action) actionCheck.toString().replace(".", ""));
-                        }else if(uncontrollable.contains(actionCheck.toString().replace(".", ""))){
-                            uncontrollableLabels.add((Action) actionCheck.toString().replace(".", ""));
+                        if(controllable.contains(cleanActionString(actionCheck))){
+                            controllableLabels.add((Action) cleanActionString(actionCheck));
+                        }else if(uncontrollable.contains(cleanActionString(actionCheck))){
+                            uncontrollableLabels.add((Action) cleanActionString(actionCheck));
                         }
                     }
 
@@ -144,45 +136,77 @@ public class translate2Spectra<State, Action> {
                     controllableLabelsByLts.put(ltsNumber, controllableLabels);
                     uncontrollableLabelsByLts.put(ltsNumber, uncontrollableLabels);
 
-                    //transitionsLTS.isEmpty();
-/*
-                    Iterator<BinaryRelation<Action, State>> itTransitions = transitionsLTS.values().iterator();
-                     */
                 }
-                /* else if (classN.equals("MarkedLTSImpl")) {
-                    // Caso de LTS que representan los Fluents con estructura de estados marcados
-                    ltsNumber=3;
-                } */
-
-
                 ltsNumber++;
             }
 
             /******************************************/
             // Imprimo acciones L_e
-            Iterator<Action> actionsIt = l_e_actions.iterator();
-            writerFile.write("env { " + actionsIt.next());
-            while(actionsIt.hasNext()){
-                writerFile.write(", " + actionsIt.next());
+            writerFile.write("// Environment variables \n");
+            writerFile.write("env { " + String.join((CharSequence) ", ", (CharSequence) l_e_actions) + " } l_e; \n");
+
+            // Seteo las variables que representan a los estados de cada LTS
+            for (Map.Entry<Integer, Set<State>> entry : statesIndexes.entrySet()) {
+                String states = entry.getValue().stream()
+                        .map(state -> "s" + state)
+                        .collect(Collectors.joining(", "));
+                writerFile.write("env { " + states + "} states_" + entry.getKey() + ";\n");
             }
-            writerFile.write(" } l_e; \n");
+
 
             // Imprimo acciones L_c
-            Iterator<Action> controllableActionsIt = l_c_actions.iterator();
-            writerFile.write("sys { None, " + controllableActionsIt.next());
-            while(controllableActionsIt.hasNext()){
-                writerFile.write(", " + controllableActionsIt.next());
-            }
-            writerFile.write(" } l_c; \n");
+            writerFile.write("// System variables \n");
+            writerFile.write("sys { None, " + String.join((CharSequence) ", ", (CharSequence) l_c_actions) + " } l_c; \n");
 
             // Imprimo estados iniciales
             for(Map.Entry<Integer, State> initState : initialStates.entrySet()) {
                 writerFile.write("asm ini states_" + initState.getKey() + " = s" + initState.getValue() + "; \n");
             }
 
+            // Agarro fórmulas Assumptions y extraigo todos sus fluents
+            for(Formula formG : formulasAss){
+                if (formG instanceof FluentPropositionalVariable) {
+                    fluentsG.add(((FluentPropositionalVariable) formG));
+                }
+                writeEnvVarFluent(formG);
+            }
+            // Agarro fórmulas Guarantees y extraigo todos sus fluents
+            for(Formula formG : formulasGar){
+                if (formG instanceof FluentPropositionalVariable) {
+                    fluentsG.add(((FluentPropositionalVariable) formG));
+                }
+                writeEnvVarFluent(formG);
+            }
+
             // Estados iniciales del sistema
-            writerFile.write("//// *************************\n" +
-                    "//// Estados iniciales del Controlador");
+            boolean initialOnlyControllable = true;
+            writerFile.write("// System initial states");
+            for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS :
+                    transitionsByLts.entrySet()) {
+                Integer LTSKey = transitionsLTS.getKey();
+                State initialStateLTS = ltss.get(LTSKey).getInitialState();
+                Set<Action> uncontrollableLabelsInLts = uncontrollableLabelsByLts.get(LTSKey);
+
+                BinaryRelation<Action, State> transitionsFromInitial = transitionsLTS.getValue().get(initialStateLTS);
+
+                if (transitionsFromInitial != null) {
+                    for (Pair<Action, State> transition : transitionsFromInitial) {
+                        if (uncontrollableLabelsInLts.contains(transition.getFirst())) {
+                            // Me fijo si es una transición posible en la composición
+                            if(isCompositionTransition(LTSKey, transition.getFirst(), transitionsByLts, labelsByLts)){
+                                initialOnlyControllable = false;
+                                break;
+                            }
+
+                            System.out.println("LTS " + LTSKey + " tiene transición incontrolable desde el estado inicial: " + transition.getFirst());
+                            break; // si solo te interesa saber si existe al menos una
+                        }
+                    }
+                }
+
+
+            }
+
             Set<Action> possibleInitalSystemActions = new HashSet<>();
 
             for(Map.Entry<Integer, Map<State, BinaryRelation<Action, State>>> transitionsLTS : transitionsByLts.entrySet()){
@@ -192,8 +216,8 @@ public class translate2Spectra<State, Action> {
 
                 // Agrego todas las transiciones controlables del LTS que estoy chequeando
                 for(Pair<Action, State> transitionInState : transitionsLTS.getValue().get(initialStateLTS)){
-                    if(controllable.contains(transitionInState.getFirst().toString().replace(".",""))){
-                        possibleInitalSystemActions.add((Action) transitionInState.getFirst().toString().replace(".",""));
+                    if(controllable.contains(cleanActionString(transitionInState.getFirst()))){
+                        possibleInitalSystemActions.add((Action) cleanActionString(transitionInState.getFirst()));
                     }
                 }
                 Set<Action> removeInitialActions = new HashSet<>();
@@ -206,7 +230,7 @@ public class translate2Spectra<State, Action> {
                             Set<Action> controllableLabelsInOtherLts = controllableLabelsByLts.get(otherLTS);
                             boolean possibleInitInOtherInitialState = false;
                             for(Pair<Action, State> transitionInState : transitionsByLts.get(otherLTS).get(initialStateOtherLTS)){
-                                if(possibleInit.equals(transitionInState.getFirst().toString().replace(".",""))) {
+                                if(possibleInit.equals(cleanActionString(transitionInState.getFirst()))) {
                                     possibleInitInOtherInitialState=true;
                                 }
                             }
@@ -255,32 +279,10 @@ public class translate2Spectra<State, Action> {
                 writeLine();
             }*/
 
-            // Seteo las variables que representan a los estados de cada LTS
-            for(Map.Entry<Integer, Set<State>> indexState : statesIndexes.entrySet()){
-                writerFile.write("env {" );
-                Iterator<State> stateIt = indexState.getValue().iterator();
-                writerFile.write("s"+stateIt.next());
-                while(stateIt.hasNext()){
-                    writerFile.write(", s" + stateIt.next());
-                }
-                writerFile.write("} " +  "states_" + indexState.getKey() + ";" + "\n");
-            }
 
 
-            // Agarro fórmulas Assumptions y extraigo todos sus fluents
-            for(Formula formG : formulasAss){
-                if (formG instanceof FluentPropositionalVariable) {
-                    fluentsG.add(((FluentPropositionalVariable) formG));
-                }
-                writeEnvVarFluent(formG);
-            }
-            // Agarro fórmulas Guarantees y extraigo todos sus fluents
-            for(Formula formG : formulasGar){
-                if (formG instanceof FluentPropositionalVariable) {
-                    fluentsG.add(((FluentPropositionalVariable) formG));
-                }
-                writeEnvVarFluent(formG);
-            }
+
+
 
             writeLine();
 
@@ -298,7 +300,7 @@ public class translate2Spectra<State, Action> {
                         if(labelToCheck!="tau"){
                             boolean enabledLabel = false;
                             for(Pair<Action, State> transitionRelation : transition.getValue()){
-                                if(!transitionRelation.getSecond().toString().equals("-1") && labelToCheck.equals(transitionRelation.getFirst().toString().replace(".",""))){
+                                if(!transitionRelation.getSecond().toString().equals("-1") && labelToCheck.equals(cleanActionString(transitionRelation.getFirst()))){
                                     // Agrego etiqueta de transición
                                     enabledLabel = true;
                                     writerFile.write("asm always (states_" + LTSKey + "=s" + stateToCheck + " & next(l_e=" + labelToCheck +")) -> next(states_" + LTSKey +"=s"+transitionRelation.getSecond()+");");
@@ -369,7 +371,7 @@ public class translate2Spectra<State, Action> {
                         boolean hasTransition = false;
                         for(Pair<Action, State> transitionInState : transitionsLTS.getValue().get(stateToCheck)){
 
-                            if(!transitionInState.getSecond().toString().equals("-1") && controllableAction.equals(transitionInState.getFirst().toString().replace(".",""))){ hasTransition=true; }
+                            if(!transitionInState.getSecond().toString().equals("-1") && controllableAction.equals(cleanActionString(transitionInState.getFirst()))){ hasTransition=true; }
                         }
 
                         if(!hasTransition){
@@ -425,7 +427,7 @@ public class translate2Spectra<State, Action> {
                         Map<State, BinaryRelation<Action, State>> transitionOfLTS = transitionsLTS.getValue();
                         for(Map.Entry<State, BinaryRelation<Action, State>> transition : transitionOfLTS.entrySet()){
                             for(Pair<Action, State> transitionDest : transition.getValue()){
-                                if(transitionDest.getFirst().toString().replace(".","").equals(uncontrollableAction)){
+                                if(cleanActionString(transitionDest.getFirst()).equals(uncontrollableAction)){
                                     Set<State> conjStates = LTS_StatesFromUnc.get(LTSKey);
                                     conjStates.add(transition.getKey());
                                 }
@@ -510,6 +512,14 @@ public class translate2Spectra<State, Action> {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private boolean isCompositionTransition(Integer ltsKey, Action first, HashMap<Integer, Map<State, BinaryRelation<Action,State>>> transitionsByLts, HashMap<Integer, Set<Action>> labelsByLts) {
+        return true;
+    }
+
+    private static <Action> String cleanActionString(Action cAction) {
+        return cAction.toString().replace(".", "");
     }
 
     public void translateComposedPlant(MTS<Long, String> plant, ControllerGoal goal){
