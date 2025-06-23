@@ -41,10 +41,7 @@ public class Utils {
                     }
                 }
             }
-
         }
-
-        return;
     }
 
     private static Set<String> getLocalLabelsOfMachineWRT(CompactState machine, Vector<CompactState> machines) {

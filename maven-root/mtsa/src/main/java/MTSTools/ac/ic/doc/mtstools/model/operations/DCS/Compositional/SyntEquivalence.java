@@ -360,22 +360,23 @@ public class SyntEquivalence {
                     }
                 }else{
                     //lines 34-39
-
-                    //Set<Long> sourcesOfCurrent = getSourcesOf(currentState);
-                    HashMap<String, Set<Long>> sourcesOfCurrent = sourceWithLabel.computeIfAbsent(currentState, k -> null);
-
-                    for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
-                        if(source.getKey().equals(action)){
-                            for(Long sourceState : source.getValue()){
-                                // StateTriple addedTriple = new StateTriple(sourceState, false, noneStartClass);
-                                // long addedTriple = ((sourceState+OFFSET) << 33) | 0 | (noneStartClass+OFFSET);
-                                long addedTriple = encodeTriple(sourceState, false, noneStartClass);
-                                if (repeatedTriplets.add(addedTriple)) {
-                                    queue.add(addedTriple);
+                    HashMap<String, Set<Long>> sourcesOfCurrent = sourceWithLabel.getOrDefault(currentState, null);
+                            // .computeIfAbsent(currentState, k -> null);
+                    if(sourcesOfCurrent != null){
+                        for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
+                            if(source.getKey().equals(action)){
+                                for(Long sourceState : source.getValue()){
+                                    // StateTriple addedTriple = new StateTriple(sourceState, false, noneStartClass);
+                                    // long addedTriple = ((sourceState+OFFSET) << 33) | 0 | (noneStartClass+OFFSET);
+                                    long addedTriple = encodeTriple(sourceState, false, noneStartClass);
+                                    if (repeatedTriplets.add(addedTriple)) {
+                                        queue.add(addedTriple);
+                                    }
                                 }
                             }
                         }
                     }
+
                 } // end if line 40
             } // end if line 41
         } // end while line 42
@@ -476,35 +477,15 @@ public class SyntEquivalence {
                     if(!classIndex.equals(dstClass) || !localAlphabet.contains(label)){
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
-
-
-                        // i want to check if there is a c_{label} in this state, in that case return NULL
-                        /* for(Pair<String, Long> transitionToCheck : result.getTransitions(classIndex, MTS.TransitionType.REQUIRED)){
-                            if(translatorControllable.containsKey(transitionToCheck.getFirst())){
-                                if(translatorControllable.get(transitionToCheck.getFirst()).equals(label)){
-                                    return null;
-                                }
-                            }
-                        } */
-
                     }else {
-
-
-                        // i want to check if there is a {label} transition in this state, in that case return NULL
-                        /* for(Pair<String, Long> transitionToCheck : result.getTransitions(classIndex, MTS.TransitionType.REQUIRED)){
-                            if(transitionToCheck.getFirst().equals(label)){
-                                return null;
-                            }
-                        } */
-
                         String translatedLabel = "c_" + label;
                         if(translatorControllable.containsKey(label)){
                             translatedLabel = label;
                         }else{
                             translatorControllable.put(translatedLabel, label);
                         }
-                        // result.addAction(translatedLabel);
-                        // result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
+                        result.addAction(translatedLabel);
+                        result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
                     }
                 }
             }

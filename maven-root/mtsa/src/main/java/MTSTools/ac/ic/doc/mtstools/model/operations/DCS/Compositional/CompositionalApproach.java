@@ -209,7 +209,6 @@ public class CompositionalApproach<State, Action> {
             statistics.registerCompositionStates(composedSubSys.composition.maxStates);
             /* Statistics */
 
-
             /** Applying Local Synthesis **/
             // translate controllable goal events
             translatedControllableLabels = new HashSet<>();

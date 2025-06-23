@@ -218,9 +218,7 @@ public class TransitiveClosureUtils {
 
         for(Long state : states){
             sourceLocal.put(state, new HashMap<String, Set<Long>>());
-            for(String label : lts.getActions()){
-                sourceLocal.get(state).put(label, new HashSet<>());
-            }
+
         }
         for(Long state : states){
             BinaryRelation<String, Long> transitions
@@ -229,6 +227,7 @@ public class TransitiveClosureUtils {
             for(Pair<String, Long> transition : transitions){
                 String label = transition.getFirst();
                 Long dst = transition.getSecond();
+                sourceLocal.get(dst).putIfAbsent(label, new HashSet<>());
 
                 sourceLocal.get(dst).get(label).add(state);
             }
