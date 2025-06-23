@@ -231,7 +231,6 @@ public class CompositionExpression {
         if (!makeControlStack) {// there is no body 
         	try {
             	body.compose(this, machines, locals);
-        		
         	} catch (StackOverflowError e) {
         		Diagnostics.fatal("recursive expression while parallel composing (2): " + name, name);
 			}

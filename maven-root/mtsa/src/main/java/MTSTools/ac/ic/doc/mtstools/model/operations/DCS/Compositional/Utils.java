@@ -22,6 +22,45 @@ import java.util.*;
 
 public class Utils {
 
+    public static void selfLoopRemoval(Vector<CompactState> machines){
+
+        for(CompactState machine : machines){
+            Set<String> localLabelsOfMachine = getLocalLabelsOfMachineWRT(machine, machines);
+            MTS<Long, String> lts = AutomataToMTSConverter.getInstance().convert(machine);
+            Set<Long> states = lts.getStates();
+            for(Long state : states){
+                BinaryRelation<String, Long> transitions
+                        = lts.getTransitions(state, MTS.TransitionType.REQUIRED);
+                Iterator<Pair<String, Long>> transitionsIt = transitions.iterator();
+                while(transitionsIt.hasNext()){
+                    Pair<String, Long> transition = transitionsIt.next();
+                    String label = transition.getFirst();
+                    Long dst = transition.getSecond();
+                    if(state == dst && localLabelsOfMachine.contains(label)){
+                        transitionsIt.remove();
+                    }
+                }
+            }
+
+        }
+
+        return;
+    }
+
+    private static Set<String> getLocalLabelsOfMachineWRT(CompactState machine, Vector<CompactState> machines) {
+        Set<String> totalAlphabet = new HashSet<>(List.of(machine.getAlphabet()));
+        Set<String> symbolsToRemove = new HashSet<>();
+        for (String symbol : totalAlphabet) {
+            for(CompactState anotherMachine : machines){
+                if(anotherMachine.equals(machine)) continue;
+                if(anotherMachine.getAlphabetV().contains(symbol)){
+                    symbolsToRemove.add(symbol);
+                };
+            }
+        }
+        totalAlphabet.removeAll(symbolsToRemove);
+        return totalAlphabet;
+    }
 
     /**
      * this function returns the set of transtaled actions from label

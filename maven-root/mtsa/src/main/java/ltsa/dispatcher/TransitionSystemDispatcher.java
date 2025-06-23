@@ -2789,7 +2789,7 @@ public class TransitionSystemDispatcher {
 
             long started = System.currentTimeMillis();
             TranslateToSpectra<Long, String> translator = new TranslateToSpectra<Long, String>();
-            translator.translate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
+            // translator.translate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
             long ended = System.currentTimeMillis();
             System.out.println("\nTime translating Spectra: " + (ended-started) + "\n");
             stats.registerTimeToReduce(ended-started);
