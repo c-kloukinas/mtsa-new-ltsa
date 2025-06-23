@@ -7,12 +7,16 @@ import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
 import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.graph.DefaultWeightedEdge;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.PropertyAccessor;
 
 import java.util.*;
 
@@ -259,13 +263,21 @@ public class Utils {
         },
 
         LTSResume {
-            String sensePlantArchitecture(CompositeState compositeState) {
-                StringBuilder result = new StringBuilder();
-                for (CompactState machine : compositeState.getMachines()) {
+            class LTSDescription{
+                private String name;
+                private int n_states;
+                private int n_transitions;
+                private String[] alphabet;
+                private boolean isGoal = false;
+                private Map<String,Long> transitions_for_action = new HashMap<>();
+
+
+                public LTSDescription(CompactState machine){
                     MTS<Long, String> lts = AutomataToMTSConverter.getInstance().convert(machine);
-                    int n_states = lts.getStates().size();
-                    int n_transitions = lts.getNumberOfTransitions();
-                    Map<String,Long> transitions_for_action = new HashMap<>();
+                    n_states = lts.getStates().size();
+                    n_transitions = lts.getNumberOfTransitions();
+                    name = machine.getName();
+                    alphabet = machine.getAlphabet();
                     for (Long state : lts.getStates()){
                         BinaryRelation<String, Long> transitions
                                 = lts.getTransitions(state, MTS.TransitionType.REQUIRED);
@@ -275,7 +287,25 @@ public class Utils {
                         }
                     }
                 }
-                return result.toString();
+
+                public LTSDescription(ControllerGoal<String> goal) {
+                    FormulaUtils.getActivationEventsGoal(goal).forEach(e -> transitions_for_action.put(e,1L));
+                    name = "Goal";
+                    isGoal = true;
+                }
+            }
+            String sensePlantArchitecture(CompositeState compositeState) {
+                Vector<LTSDescription> res = new Vector<>();
+                compositeState.getMachines().forEach(machine -> res.add(new LTSDescription(machine)));
+                res.add(new LTSDescription(compositeState.goal));
+
+                ObjectMapper mapper = new ObjectMapper();
+                mapper.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY);
+                try {
+                    return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(res);
+                } catch (JsonProcessingException e) {
+                    return null;
+                }
             }
         };
 
