@@ -890,7 +890,8 @@ public class LTSCompiler {
 
     private void relabelBoth(Vector<RelabelDefn> v, RelabelDefn relabelDefn) {
         v.addElement(relabelDefn);
-        this.relabelMTS(v, relabelDefn);
+        if (relabelDefn.defns == null)
+        	this.relabelMTS(v, relabelDefn);
     }
 
     private RelabelDefn relabelDefn() {
