@@ -33,9 +33,10 @@ copy-artifact:
     - mvn package -DskipTests
     - echo "Copying JAR file to /var/www/mtsa/download"
     - TIMESTAMP=$(date +%Y%m%d%H%M%S)
-    - cp target/mtsa-1.0-SNAPSHOT.jar /var/www/mtsa/download/releases/mtsa-build.{TIMESTAMP}.jar
+    - cp target/mtsa-1.0-SNAPSHOT.jar /var/www/mtsa/download/releases/mtsa-build.${TIMESTAMP}.jar
     - echo "Creating symlink to latest.jar"
-    - ln -s /var/www/mtsa/download/releases/mtsa-build.{TIMESTAMP}.jar /var/www/mtsa/download/mtsa-latest.jar
+    - rm -f /var/www/mtsa/download/mtsa-latest.jar
+    - ln -s /var/www/mtsa/download/releases/mtsa-build.${TIMESTAMP}.jar /var/www/mtsa/download/mtsa-latest.jar
 
 deploy_tag:
   stage: deploy
