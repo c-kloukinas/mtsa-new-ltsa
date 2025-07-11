@@ -141,7 +141,7 @@ public class CompositionalApproach<State, Action> {
         }
 
         Vector<CompactState> controlled = new Vector<>();
-        CompactState livenessController = null;
+        CompactState livenessController;
 
         HashSet<String> totalAlphabet = new HashSet<>();
         for(CompactState machine : machines){

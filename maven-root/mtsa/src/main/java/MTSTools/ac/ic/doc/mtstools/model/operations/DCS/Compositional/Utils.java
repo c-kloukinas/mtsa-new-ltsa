@@ -190,8 +190,27 @@ public class Utils {
         }
     }
 
-    public org.jgrapht.Graph<Long, LabeledEdge> compactStateToLTSGraph(CompactState machine) {
-        MTS<Long, String> lts = AutomataToMTSConverter.getInstance().convert(machine);
+    public static org.jgrapht.graph.DirectedPseudograph<Long, LabeledEdge> MTSToLTSGraphRestricted(MTS<Long, String> lts,Set<String> availableActions) {
+        org.jgrapht.graph.DirectedPseudograph<Long, Utils.LabeledEdge> grafo = new org.jgrapht.graph.DirectedPseudograph<>(Utils.LabeledEdge.class);
+        Set<Long> states = lts.getStates();
+            for (long state : lts.getStates()){
+            grafo.addVertex(state);
+        }
+            for(Long state : states){
+            BinaryRelation<String, Long> transitions
+                    = lts.getTransitions(state, MTS.TransitionType.REQUIRED);
+            for(Pair<String, Long> transition : transitions){
+                if (availableActions.contains(transition.getFirst())){
+                    String label = transition.getFirst();
+                    Long dst = transition.getSecond();
+                    grafo.addEdge(state,dst,new Utils().new LabeledEdge(label));
+                }
+            }
+        }
+        return grafo;
+    }
+
+    public org.jgrapht.Graph<Long, LabeledEdge> MTSToLTSGraph(MTS<Long, String> lts) {
         org.jgrapht.Graph<Long, LabeledEdge> grafo = new org.jgrapht.graph.DirectedPseudograph<>(LabeledEdge.class);
         Set<Long> states = lts.getStates();
         for (long state : lts.getStates()){
@@ -207,6 +226,11 @@ public class Utils {
             }
         }
         return grafo;
+    }
+
+    public org.jgrapht.Graph<Long, LabeledEdge> compactStateToLTSGraph(CompactState machine) {
+        MTS<Long, String> lts = AutomataToMTSConverter.getInstance().convert(machine);
+        return MTSToLTSGraph(lts);
     }
 
     public Map<CompactState,org.jgrapht.Graph<Long, LabeledEdge>> compactStatesToLTSGraph(Collection<CompactState> machines) {

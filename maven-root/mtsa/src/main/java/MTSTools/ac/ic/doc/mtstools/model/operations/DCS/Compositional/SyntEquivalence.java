@@ -8,6 +8,7 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.LTSOutput;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import org.jgrapht.graph.DefaultEdge;
 
 
 import java.util.*;
@@ -44,6 +45,20 @@ public class SyntEquivalence {
         return referenceStateToClass;
     }
 
+//    private MTS<Long, String> WSOEPreprocess(MTS<Long, String> env,
+//                          Set<String> localLabels,
+//                          Set<String> uncontrollableActions) {
+//        Set<String> uncontrollableLocal = new HashSet<>(uncontrollableActions);
+//        uncontrollableLocal.retainAll(localLabels);
+//        org.jgrapht.graph.DirectedPseudograph<Long, Utils.LabeledEdge> lts = Utils.MTSToLTSGraphRestricted(env, uncontrollableLocal);
+//        org.jgrapht.alg.connectivity.GabowStrongConnectivityInspector<Long, Utils.LabeledEdge> connected_components = new org.jgrapht.alg.connectivity.GabowStrongConnectivityInspector<>(lts);
+//
+//        List<Set<Long>> sccs = connected_components.stronglyConnectedSets();
+//        if (sccs.size() == lts.vertexSet().size()) { // Do not reconstruct if no minimization, avoid paying the cost
+//            return env;
+//        }
+//        }
+
     /**
      *
      * @param env
@@ -72,6 +87,8 @@ public class SyntEquivalence {
             }
         }
         localLabels.removeAll(allInitiatingActions);
+
+        //env = WSOEPreprocess(env, localLabels, uncontrollableLabels);
 
         // partition = List < (splitlist, states) >
         List<Pair<Set<Long>, Set<Long>>> partition
