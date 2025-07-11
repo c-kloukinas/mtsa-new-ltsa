@@ -76,11 +76,15 @@ public class SyntEquivalence {
             return env;
         }
         Map<Long, Long> repMap = new HashMap<>();
+        long newName = 0;
         for (Set<Long> comp : components) {
-            Long rep = comp.iterator().next();
             for (Long v : comp) {
-                repMap.put(v, rep);
+                if (v == -1){
+                    repMap.put(v,-1L);
+                }
+                repMap.put(v, newName);
             }
+            newName++;
         }
 
         // 3. Crea el grafo condensado y añade los vértices representantes
@@ -141,7 +145,7 @@ public class SyntEquivalence {
         referenceStateToClass = new HashMap<>();
         // initializing
         for(Long state : env.getStates()){
-            referenceStateToClass.put(state, Long.valueOf(0));
+            referenceStateToClass.put(state, 0L);
         }
 
         boolean partitionHappens = false;
@@ -450,7 +454,7 @@ public class SyntEquivalence {
          */
 
         int n = existUncontrollableLocalPathMatrix.length;
-        Long adjustedEnd = (end == -1) ? Long.valueOf(n ) : end;
+        Long adjustedEnd = (end == -1) ? Long.valueOf(n -1) : end;
 
         Set<Long> sources = new HashSet<>();
 
@@ -459,8 +463,7 @@ public class SyntEquivalence {
             sources = sourcesWithUncontrollablePath.get(adjustedEnd);
         }else{
             // * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
-            Set<Long> intermediateSources = new HashSet<>();
-            intermediateSources = sourcesWithUncontrollablePath.get(adjustedEnd);
+            Set<Long> intermediateSources = sourcesWithUncontrollablePath.get(adjustedEnd);
             // Step: Find states with 'action' leading to intermediateSources
             for (Long intermediateSource : intermediateSources) {
                 if (sourceWithLabel.containsKey(intermediateSource)) {
