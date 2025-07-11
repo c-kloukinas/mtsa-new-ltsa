@@ -32,7 +32,6 @@ public class TransitiveClosureUtils {
         // First, i have to prepare graph of transitions
         Set<Long> states = env.getStates();
         int n = env.getStates().size();
-        int n1= n+1;
         BitSet[] closure = new BitSet[n+1];
         for (int i = 0; i < n+1; i++) {
             closure[i] = new BitSet(n+1);

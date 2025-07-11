@@ -427,9 +427,7 @@ public class SyntEquivalence {
                     if(sourcesOfCurrent != null){
                         for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
                             if(source.getKey().equals(action)){
-                                Set<Long> sources = source.getValue();
-                                sources.remove(currentState); // REMOVE SELF LOOPS
-                                for(Long sourceState : sources){
+                                for(Long sourceState : source.getValue()){
                                     // StateTriple addedTriple = new StateTriple(sourceState, false, noneStartClass);
                                     // long addedTriple = ((sourceState+OFFSET) << 33) | 0 | (noneStartClass+OFFSET);
                                     long addedTriple = encodeTriple(sourceState, false, noneStartClass);
@@ -454,7 +452,7 @@ public class SyntEquivalence {
          */
 
         int n = existUncontrollableLocalPathMatrix.length;
-        Long adjustedEnd = (end == -1) ? Long.valueOf(n -1) : end;
+        Long adjustedEnd = (end == -1) ? Long.valueOf(n-1) : end;
 
         Set<Long> sources = new HashSet<>();
 
@@ -483,7 +481,7 @@ public class SyntEquivalence {
             sources.addAll(finalSources);
         }
 
-
+        sources.remove(Long.valueOf(n-1));
         return sources;
     }
 
