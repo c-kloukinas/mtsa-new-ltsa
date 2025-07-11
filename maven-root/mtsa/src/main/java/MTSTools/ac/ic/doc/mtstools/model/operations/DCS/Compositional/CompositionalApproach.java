@@ -333,6 +333,9 @@ public class CompositionalApproach<State, Action> {
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
             int countTransitions = Utils.countTransitions(localControllerMTS);
             localControllerMTS.removeAction("tau");
+            // PREPROCESS
+            localControllerMTS = SyntEquivalence.WSOEPreprocess(localControllerMTS,subsys.getSecond(),translatedControllableLabels,goal.getFluents(),totalTranslator);
+            statistics.registerPreprocessMinimizationStates(localControllerMTS.getStates().size());
 
             statistics.startTransitiveClosure();
             int t = localControllerMTS.getStates().size();

@@ -45,19 +45,60 @@ public class SyntEquivalence {
         return referenceStateToClass;
     }
 
-//    private MTS<Long, String> WSOEPreprocess(MTS<Long, String> env,
-//                          Set<String> localLabels,
-//                          Set<String> uncontrollableActions) {
-//        Set<String> uncontrollableLocal = new HashSet<>(uncontrollableActions);
-//        uncontrollableLocal.retainAll(localLabels);
-//        org.jgrapht.graph.DirectedPseudograph<Long, Utils.LabeledEdge> lts = Utils.MTSToLTSGraphRestricted(env, uncontrollableLocal);
-//        org.jgrapht.alg.connectivity.GabowStrongConnectivityInspector<Long, Utils.LabeledEdge> connected_components = new org.jgrapht.alg.connectivity.GabowStrongConnectivityInspector<>(lts);
-//
-//        List<Set<Long>> sccs = connected_components.stronglyConnectedSets();
-//        if (sccs.size() == lts.vertexSet().size()) { // Do not reconstruct if no minimization, avoid paying the cost
-//            return env;
-//        }
-//        }
+    public static MTS<Long, String> WSOEPreprocess(MTS<Long, String> env,
+                                                   Pair<Set<String>, Set<String>> labels,
+                                                   Set<String> controllableActions,
+                                                   Set<Fluent> fluents,Vector<HashMap<String, String>> totalTranslator
+                                                   ) {
+        Set<String> allLabels = labels.getFirst();
+        Set<String> localLabels = labels.getSecond();
+
+        Set<String> uncontrollableLabels = new HashSet<>(allLabels);
+        uncontrollableLabels.removeAll(controllableActions);
+
+        HashSet<String> allInitiatingActions = new HashSet<>();
+        for(Fluent fluent : fluents) {
+            for (Symbol initiatingAction : fluent.getInitiatingActions()) {
+                allInitiatingActions.addAll(translateFromOriginal(initiatingAction.toString(), totalTranslator));
+                String stringAction = initiatingAction.toString();
+                allInitiatingActions.add(stringAction);
+            }
+        }
+        localLabels.removeAll(allInitiatingActions);
+
+        Set<String> uncontrollableLocal = new HashSet<>(uncontrollableLabels);
+        uncontrollableLocal.retainAll(localLabels);
+        org.jgrapht.graph.DirectedPseudograph<Long, Utils.LabeledEdge> lts = Utils.MTSToLTSGraphRestricted(env, uncontrollableLocal);
+        org.jgrapht.alg.connectivity.GabowStrongConnectivityInspector<Long, Utils.LabeledEdge> connected_components = new org.jgrapht.alg.connectivity.GabowStrongConnectivityInspector<>(lts);
+
+        List<Set<Long>> components = connected_components.stronglyConnectedSets();
+        if (components.size() == lts.vertexSet().size()) { // Do not reconstruct if no minimization, avoid paying the cost
+            return env;
+        }
+        Map<Long, Long> repMap = new HashMap<>();
+        for (Set<Long> comp : components) {
+            Long rep = comp.iterator().next();
+            for (Long v : comp) {
+                repMap.put(v, rep);
+            }
+        }
+
+        // 3. Crea el grafo condensado y añade los vértices representantes
+        MTS<Long, String> condensed =
+                new MTSImpl<>(repMap.get(env.getInitialState()));
+        condensed.addStates(new HashSet<>(repMap.values()));
+        condensed.setInitialState(repMap.get(env.getInitialState()));
+        // 4. Recorre cada arista original y la transfiere
+        //    al grafo condensado, preservando la etiqueta
+        for (Utils.LabeledEdge e : lts.edgeSet()) {
+            Long srcRep = repMap.get(lts.getEdgeSource(e));
+            Long tgtRep = repMap.get(lts.getEdgeTarget(e));
+            // crear una nueva arista con la misma etiqueta
+            condensed.addTransition(srcRep, e.getLabel() ,tgtRep, MTS.TransitionType.REQUIRED);
+        }
+
+        return condensed;
+        }
 
     /**
      *
@@ -342,7 +383,7 @@ public class SyntEquivalence {
                     if(localLabels.contains(sourceLabel)){
                         long addedTriple;
                         Set<Long> sourceStates = source.getValue();
-
+                        sourceStates.remove(currentState); // REMOVE SELF LOOPS
                         if(!controllableActions.contains(sourceLabel)){
                             // line 11
                             for(Long sourceState : sourceStates){
@@ -382,7 +423,9 @@ public class SyntEquivalence {
                     if(sourcesOfCurrent != null){
                         for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
                             if(source.getKey().equals(action)){
-                                for(Long sourceState : source.getValue()){
+                                Set<Long> sources = source.getValue();
+                                sources.remove(currentState); // REMOVE SELF LOOPS
+                                for(Long sourceState : sources){
                                     // StateTriple addedTriple = new StateTriple(sourceState, false, noneStartClass);
                                     // long addedTriple = ((sourceState+OFFSET) << 33) | 0 | (noneStartClass+OFFSET);
                                     long addedTriple = encodeTriple(sourceState, false, noneStartClass);
@@ -413,32 +456,11 @@ public class SyntEquivalence {
 
         if(isLocalAction){
             // * 1) if isLocalAction, the sources will be all local/uncontrollable paths
-            /* for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
-                if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(adjustedEnd))>0){
-                    if(possibleSources!=existUncontrollableLocalPathMatrix.getNumRows()-1){
-                        sources.add(Long.valueOf(possibleSources));
-                    }
-                }
-            } */
             sources = sourcesWithUncontrollablePath.get(adjustedEnd);
-            /* sources.clear();
-            for (int possibleSource = 0; possibleSource < n; possibleSource++) {
-                if (existUncontrollableLocalPathMatrix[possibleSource].get(adjustedEnd.intValue())) {
-                        sources.add((long) possibleSource);
-                }
-            } */
-
         }else{
             // * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
             Set<Long> intermediateSources = new HashSet<>();
             intermediateSources = sourcesWithUncontrollablePath.get(adjustedEnd);
-
-            /* for (int possibleSource = 0; possibleSource < n; possibleSource++) {
-                if (existUncontrollableLocalPathMatrix[possibleSource].get(adjustedEnd.intValue())) {
-                        intermediateSources.add((long) possibleSource);
-                }
-            } */
-
             // Step: Find states with 'action' leading to intermediateSources
             for (Long intermediateSource : intermediateSources) {
                 if (sourceWithLabel.containsKey(intermediateSource)) {
@@ -453,11 +475,6 @@ public class SyntEquivalence {
             Set<Long> finalSources = new HashSet<>();
             for (Long source : sources) {
                 finalSources.addAll(sourcesWithUncontrollablePath.get(source));
-                /* for (int possibleSource = 0; possibleSource < n; possibleSource++) {
-                    if (existUncontrollableLocalPathMatrix[possibleSource].get(source.intValue())) {
-                        finalSources.add((long) possibleSource);
-                    }
-                } */
             }
 
             sources.addAll(finalSources);
