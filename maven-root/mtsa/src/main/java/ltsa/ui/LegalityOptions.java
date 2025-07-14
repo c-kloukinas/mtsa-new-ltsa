@@ -1,5 +1,6 @@
 package ltsa.ui;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Enumeration;
 import java.util.Hashtable;
@@ -16,10 +17,26 @@ public class LegalityOptions {
     public Vector<CompactState> machines;
     private Hashtable<String, LabelSet> labelSetConstants;
     public String actionSet;
+    public ArrayList<String> labels;
     
     public LegalityOptions(Vector<CompactState> machines, Hashtable<String,LabelSet> labelSetConstants) {
         this.machines =  machines;
         this.labelSetConstants = labelSetConstants;
+        
+        this.labels = new ArrayList<String>();
+        // for each machine
+        for (CompactState machine : machines) {
+            // for each label set in the machine
+            String[] alphabet = machine.alphabet;
+
+            // remove strings ending with ? and tau
+            for (String label : alphabet) {
+                if (!label.endsWith("?") && !label.equals("tau") && !this.labels.contains(label)) {
+                	// add label to the list
+                    this.labels.add(label);
+                }
+            }
+        }
     }
 
     public boolean isValid() {

@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Vector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
+import java.util.ArrayList;
+import javax.swing.JList;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -38,7 +39,7 @@ public class LegalityWindow extends JDialog { //JFrame {
     public LegalityWindow(HPWindow window, LegalityOptions options) {
     	super(window, true);
     	Vector<String>  a = new Vector<>(Collections.list(options.getLabelSetNames()));
-    	initComponents(options.machines, a);
+    	initComponents(options.machines, options.labels);
     	this.legalityOptions = options;
     }
 
@@ -54,7 +55,7 @@ public class LegalityWindow extends JDialog { //JFrame {
     }
 
     	    
-    protected void initComponents(Vector<CompactState> machines, Vector<String> labels) {
+    protected void initComponents(Vector<CompactState> machines, ArrayList<String> labels) {
     	jCheckBox1 = new javax.swing.JCheckBox();
     	jPanel2 = new JPanel();
     	actionsComboBox = new JComboBox();
@@ -65,6 +66,11 @@ public class LegalityWindow extends JDialog { //JFrame {
         jPanel1 = new JPanel();
         comboRefinementSemantics = new JComboBox();
         labelActions = new JLabel();
+
+        // init a list of checkboxes
+        JList actionList = new javax.swing.JList<String>(labels.toArray(new String[0]));
+
+
         
         //Until we define different semantics properly.
         comboRefinementSemantics.setVisible(true);
@@ -77,7 +83,7 @@ public class LegalityWindow extends JDialog { //JFrame {
 
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
-        actionsComboBox.setModel(new DefaultComboBoxModel(labels));
+        //actionsComboBox.setModel(new DefaultComboBoxModel(labels));
 
         comboSourceMachine.setModel(new DefaultComboBoxModel(machineNames.toArray()));
 
@@ -137,7 +143,7 @@ public class LegalityWindow extends JDialog { //JFrame {
                 .add(15, 15, 15)
                 .add(labelActions, GroupLayout.PREFERRED_SIZE, 100, GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(LayoutStyle.RELATED)
-                .add(actionsComboBox, GroupLayout.PREFERRED_SIZE, 150, GroupLayout.PREFERRED_SIZE)
+                .add(actionList, GroupLayout.PREFERRED_SIZE, 150, GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(120, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -146,7 +152,7 @@ public class LegalityWindow extends JDialog { //JFrame {
                 .add(15, 15, 15)
                 .add(jPanel1Layout.createParallelGroup(GroupLayout.BASELINE)
                     .add(labelActions)
-                    .add(actionsComboBox, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
+                    .add(actionList, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(15, Short.MAX_VALUE))
         );
 
