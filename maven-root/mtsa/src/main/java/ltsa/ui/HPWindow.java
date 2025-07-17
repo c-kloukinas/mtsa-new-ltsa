@@ -2614,13 +2614,14 @@ public class HPWindow extends JFrame implements Runnable {
             legalityWindow.pack();
             legalityWindow.setVisible(true);
             if (legalityOptions.isValid()) {
-            	LabelSet actionSet = labelSetConstants.get(legalityOptions.actionSet);
+            	//LabelSet actionSet = labelSetConstants.get(legalityOptions.actionSet);
+                Vector<String> controlledActions = new Vector<>(legalityOptions.actionSet);
 
                 showOutput();
                 ltsOutput.outln("==== Legality check ====");
-                List<String> actions = (List<String>) actionSet.actions;
+                //List<String> actions = (List<String>) actionSet.actions;
 
-                LegalityAnalyser a = new LegalityAnalyser(current, ltsOutput, legalityOptions.source, legalityOptions.target, actions);
+                LegalityAnalyser a = new LegalityAnalyser(current, ltsOutput, legalityOptions.source, legalityOptions.target, controlledActions);
                 a.composeNoHide();
 
                 String resultMessage;

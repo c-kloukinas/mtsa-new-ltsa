@@ -9,12 +9,15 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.ArrayList;
 import javax.swing.JList;
+import javax.swing.BoxLayout;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.WindowConstants;
 
 import org.jdesktop.layout.GroupLayout;
@@ -34,8 +37,6 @@ public class LegalityWindow extends JDialog { //JFrame {
     private LegalityOptions legalityOptions;
 
     
-    
-    
     public LegalityWindow(HPWindow window, LegalityOptions options) {
     	super(window, true);
     	Vector<String>  a = new Vector<>(Collections.list(options.getLabelSetNames()));
@@ -49,8 +50,14 @@ public class LegalityWindow extends JDialog { //JFrame {
     	//checkLegality(refinesModel, refinedModel);
     	this.legalityOptions.source = source;
     	this.legalityOptions.target = target;
-    	this.legalityOptions.actionSet = (String) actionsComboBox.getSelectedItem();
-    	
+    	//this.legalityOptions.actionSet = (String) actionsComboBox.getSelectedItem();
+
+        //actionCheckBoxes
+        this.legalityOptions.actionSet = actionCheckBoxes.stream()
+                .filter(JCheckBox::isSelected)
+                .map(JCheckBox::getText)
+                .collect(Collectors.toSet());
+
     	this.dispose();
     }
 
@@ -58,7 +65,7 @@ public class LegalityWindow extends JDialog { //JFrame {
     protected void initComponents(Vector<CompactState> machines, ArrayList<String> labels) {
     	jCheckBox1 = new javax.swing.JCheckBox();
     	jPanel2 = new JPanel();
-    	actionsComboBox = new JComboBox();
+    	//actionsComboBox = new JComboBox();
         comboSourceMachine = new JComboBox();
         comboTargetMachine = new JComboBox();
        // jLlabelModelsToCheck = new JLabel();
@@ -68,7 +75,27 @@ public class LegalityWindow extends JDialog { //JFrame {
         labelActions = new JLabel();
 
         // init a list of checkboxes
-        JList actionList = new javax.swing.JList<String>(labels.toArray(new String[0]));
+        //JList actionList = new javax.swing.JList<String>(labels.toArray(new String[0]));
+        //actionList.setBorder(javax.swing.BorderFactory.createLineBorder(java.awt.Color.GRAY));
+
+        // checkbox version
+        JPanel actionsPanel = new JPanel();
+        actionsPanel.setLayout(new BoxLayout(actionsPanel, BoxLayout.Y_AXIS));
+        actionsPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Select Actions"));
+
+        // Wrap actionsPanel in a JScrollPane
+        JScrollPane actionsScrollPane = new JScrollPane(actionsPanel);
+        actionsScrollPane.setPreferredSize(new java.awt.Dimension(150, 200)); // Adjust height as needed
+
+
+
+
+        actionCheckBoxes = new ArrayList<>();
+        for (String label : labels) {
+            JCheckBox checkBox = new JCheckBox(label);
+            actionsPanel.add(checkBox);
+            actionCheckBoxes.add(checkBox);
+        }
 
 
         
@@ -143,7 +170,7 @@ public class LegalityWindow extends JDialog { //JFrame {
                 .add(15, 15, 15)
                 .add(labelActions, GroupLayout.PREFERRED_SIZE, 100, GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(LayoutStyle.RELATED)
-                .add(actionList, GroupLayout.PREFERRED_SIZE, 150, GroupLayout.PREFERRED_SIZE)
+                .add(actionsScrollPane, GroupLayout.PREFERRED_SIZE, 150, GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(120, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -152,7 +179,7 @@ public class LegalityWindow extends JDialog { //JFrame {
                 .add(15, 15, 15)
                 .add(jPanel1Layout.createParallelGroup(GroupLayout.BASELINE)
                     .add(labelActions)
-                    .add(actionList, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
+                    .add(actionsScrollPane, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(15, Short.MAX_VALUE))
         );
 
@@ -213,7 +240,8 @@ public class LegalityWindow extends JDialog { //JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private JButton buttonCheck;
-    private JComboBox actionsComboBox;
+    //private JComboBox actionsComboBox;
+    ArrayList<JCheckBox> actionCheckBoxes;
     private JComboBox comboSourceMachine;
     private JComboBox comboTargetMachine;
     private JComboBox comboRefinementSemantics;
