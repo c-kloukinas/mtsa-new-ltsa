@@ -304,7 +304,7 @@ public class CompositionalApproach<State, Action> {
             }
 
             long mtsaStartTime = System.currentTimeMillis();
-            CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output, statistics, spectraEngine, strixEngine);
+            MTS<Long, String> localControllerMTS = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output, statistics, spectraEngine, strixEngine);
             long mtsaEndTime = System.currentTimeMillis();
 
             statistics.registerLocalControllerTime(mtsaEndTime-mtsaStartTime);
@@ -316,7 +316,7 @@ public class CompositionalApproach<State, Action> {
 
             composedSubSys.goal = adaptedGoal;
             TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
-
+            CompactState localController = MTSToAutomataConverter.getInstance().convert(localControllerMTS, "LocalController", false);
             if (checkLocalControllerNotNull(localController, statistics)) return;
 
             /* Statistics */
@@ -328,12 +328,11 @@ public class CompositionalApproach<State, Action> {
 
             goal = (ControllerGoal<String>) originalGoal.clone();
 
-            MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
             int countTransitions = Utils.countTransitions(localControllerMTS);
             localControllerMTS.removeAction("tau");
             // PREPROCESS
-            localControllerMTS = SyntEquivalence.WSOEPreprocess(localControllerMTS,subsys.getSecond(),translatedControllableLabels,goal.getFluents(),totalTranslator);
-            statistics.registerPreprocessMinimizationStates(localControllerMTS.getStates().size());
+//            localControllerMTS = SyntEquivalence.WSOEPreprocess(localControllerMTS,subsys.getSecond(),translatedControllableLabels,goal.getFluents(),totalTranslator);
+//            statistics.registerPreprocessMinimizationStates(localControllerMTS.getStates().size());
 
             statistics.startTransitiveClosure();
             int t = localControllerMTS.getStates().size();

@@ -39,19 +39,19 @@ public class LocalSynt {
      * @return winning states of local synthesis
      * @throws CloneNotSupportedException
      */
-    public static CompactState localSynthesis(CompositeState composedSubSys,
-                                              ControllerGoal<String> goal,
-                                              Set<String> localAlphabet,
-                                              Set<String> totalAlphabet,
-                                              HashSet<String> translatedControllableLabels,
-                                              Vector<HashMap<String, String>> totalTranslator,
-                                              LTSOutput output, Statistics statistics, boolean spectraEngine, boolean strixEngine) throws CloneNotSupportedException {
+    public static MTS<Long, String> localSynthesis(CompositeState composedSubSys,
+                                                   ControllerGoal<String> goal,
+                                                   Set<String> localAlphabet,
+                                                   Set<String> totalAlphabet,
+                                                   HashSet<String> translatedControllableLabels,
+                                                   Vector<HashMap<String, String>> totalTranslator,
+                                                   LTSOutput output, Statistics statistics, boolean spectraEngine, boolean strixEngine) throws CloneNotSupportedException {
 
         ControllerGoal<String> localGoal = (ControllerGoal<String>) goal.clone();
         // projectGoal(localGoal, composedSubSys.composition, localAlphabet, totalAlphabet, translatedControllableLabels);
 
         if (localGoal.getFluents().isEmpty())
-            return composedSubSys.composition;
+            return AutomataToMTSConverter.getInstance().convert(composedSubSys.composition);
 
         assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
@@ -80,7 +80,7 @@ public class LocalSynt {
         }
         partialControllerName.append(")^C) ");
 
-        return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, partialControllerName.toString(), false);
+        return winningStatesFromEnv;
     }
 
 
@@ -229,18 +229,29 @@ public class LocalSynt {
 
         // adding winning states and original transitions to result
         result.addActions(env.getActions());
+        Long newState = 0L;
+        Map<Long, Long> oldToNewStates = new HashMap<Long, Long>();
         for(Long winningState : winningStatesOfEnv ) {
-            result.addState(winningState);
+            if(!oldToNewStates.containsKey(winningState)) {
+                oldToNewStates.put(winningState, newState);
+                newState++;
+            }
+            result.addState(oldToNewStates.get(winningState));
             BinaryRelation<String, Long> transitionsFromWinningState = env.getTransitions(winningState, MTS.TransitionType.REQUIRED);
             for(Pair<String, Long> transition : transitionsFromWinningState){
                 String label = transition.getFirst();
                 Long dstState = transition.getSecond();
                 if(winningStatesOfEnv.contains(dstState)){
-                    result.addState(dstState);
-                    result.addRequired(winningState, label, dstState);
+                    if(!oldToNewStates.containsKey(dstState)){
+                        oldToNewStates.put(dstState, newState);
+                        newState++;
+                    }
+                    result.addState(oldToNewStates.get(dstState));
+                    result.addRequired(oldToNewStates.get(winningState), label, oldToNewStates.get(dstState));
                 }
             }
         }
+
 
         assertTrue("Result could not be bigger than original environment.",
                 result.getNumberOfTransitions()<=env.getNumberOfTransitions() && result.getStates().size()<=env.getStates().size());
