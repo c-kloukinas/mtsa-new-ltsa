@@ -1,7 +1,10 @@
-iteration;machineStates;compositionStates;localControllerStates;controlablePathStates;countTransitions;controllablePathms;findPathMS;minimizedStates;totalTimeMS;wsoeTimeMS;localControllerMS;heuristicRunningTimeMS
-1;[4, 3];12;12;13;80;3;0;10;-1;31;1;3
-2;[10, 5];50;50;51;271;1;1;38;-1;55;0;0
-3;[38, 5];190;190;191;974;2;3;131;-1;113;0;0
-4;[5, 131];655;655;656;3114;7;16;374;-1;614;0;0
-5;[374, 7];366;207;207;714;2;1;184;-1;146;355;0
-6;[7, 184];42;-1;-1;-1;-1;-1;-1;1776;-1;-1;0
+iteration;machineStates;compositionStates;localControllerStates;controlablePathStates;countTransitions;controllablePathms;findPathMS;minimizedStates;totalTimeMS;wsoeTimeMS;localControllerMS;heuristicRunningTimeMS;preprocessMinimizationStates;preprocessMinimizationMS;lastIterationMS
+1;[5, 2];6;6;6;28;1;0;5;-1;21;169;11;6;-1;-1
+2;[3, 5];15;15;15;160;0;1;15;-1;13;71;2;15;-1;-1
+3;[14, 5];16;16;16;27;0;0;9;-1;8;41;2;16;-1;-1
+4;[5, 16];18;18;18;29;0;1;11;-1;5;31;1;18;-1;-1
+5;[5, 16];18;18;18;66;0;1;11;-1;6;33;1;18;-1;-1
+6;[9, 15];125;125;125;1226;3;5;95;-1;324;147;1;125;-1;-1
+7;[11, 95];428;428;428;4290;5;12;201;-1;743;382;1;428;-1;-1
+8;[11, 201];864;864;864;11015;11;16;311;-1;3392;517;1;864;-1;-1
+9;[16, 311];293;-1;-1;-1;-1;-1;-1;7719;-1;-1;1;-1;-1;510

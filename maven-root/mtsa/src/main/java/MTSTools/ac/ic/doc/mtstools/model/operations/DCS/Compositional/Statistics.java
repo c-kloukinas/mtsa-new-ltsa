@@ -38,6 +38,8 @@ public class Statistics {
     public static String csvFile = null;
     private long timeToReduce = 0;
     public static String controllerFile = null;
+    private long startLastIteration = 0;
+    private long endLastIteration = 0;
 
     public void registerControlablePathStates(int controlablePathStates) {
         current_iteration.controlablePathStates = controlablePathStates;
@@ -104,6 +106,7 @@ public class Statistics {
         public long heuristicRunningTimeMS = -1;
         public long preprocessMinimizationStates = -1;
         public long preprocessMinimizationMS = -1;
+        public long lastIterationMS = -1;
     }
 
     /**
@@ -142,6 +145,14 @@ public class Statistics {
         accumTransitiveClosure += (endedTransitiveClosure - startedTransitiveClosure);
     }
 
+    public void startLastIteration(){
+        startLastIteration = System.currentTimeMillis();
+    }
+    public void endLastIteration(){
+        endLastIteration = System.currentTimeMillis();
+        current_iteration.lastIterationMS = (endLastIteration-startLastIteration);
+    }
+
 
     /**
      * Indicates if the heuristic procedure is running.
@@ -163,16 +174,30 @@ public class Statistics {
      * Returns a string with the statistic data.
      */
     public String toString(PrintWriter writer) {
+        long WSOETime = 0; long SyntTime=0;
+        for(Iteration i : iterations_history) {
+            WSOETime += i.wsoeTimeMS;
+            SyntTime+=i.localControllerMS;
+        }
         writer.write("\n\n");
         writer.write(
-                "Elapsed in Synthesis: " + (ended - started) + " ms\n" +
-                        "Elapsed in Transitive Closure: " + accumTransitiveClosure + " ms\n");
+                "Elapsed in Total: " + (ended - started) + " ms\n" +
+                        "Elapsed in Local Synt: " + SyntTime + " ms\n" +
+                        "Elapsed in WSOE: " + WSOETime + " ms\n");
         return "";
     }
 
     public String toString() {
+        long WSOETime = 0; long SyntTime=0;
+        for(Iteration i : iterations_history) {
+            WSOETime += i.wsoeTimeMS;
+            SyntTime+=i.localControllerMS;
+        }
+        long lastIterationMS = iterations_history.get(iterations_history.size() - 1).lastIterationMS;
         return "Elapsed in Comp. Synthesis: " + (ended - started) + " ms\n" +
-                "Elapsed in Transitive Closure: " + accumTransitiveClosure + " ms\n";
+                "Elapsed in Last Synt: " + lastIterationMS + " ms\n" +
+                "Elapsed in WSOE: " + WSOETime + " ms\n" +
+                "Elapsed in Local Synt: " + SyntTime + " ms\n";
     }
 
     public void startNewIteration(long k) {

@@ -454,7 +454,7 @@ public class SyntEquivalence {
          */
 
         int n = existUncontrollableLocalPathMatrix.length;
-        Long adjustedEnd = (end == -1) ? Long.valueOf(n -1) : end;
+        Long adjustedEnd = (end == -1) ? Long.valueOf(n-1) : end;
 
         Set<Long> sources = new HashSet<>();
 

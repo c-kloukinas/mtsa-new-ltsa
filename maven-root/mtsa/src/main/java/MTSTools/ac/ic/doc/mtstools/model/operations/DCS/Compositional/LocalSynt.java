@@ -48,12 +48,10 @@ public class LocalSynt {
                                               LTSOutput output, Statistics statistics, boolean spectraEngine, boolean strixEngine) throws CloneNotSupportedException {
 
         ControllerGoal<String> localGoal = (ControllerGoal<String>) goal.clone();
-        projectGoal(localGoal, composedSubSys.composition, localAlphabet, totalAlphabet, totalTranslator, translatedControllableLabels, output);
+        // projectGoal(localGoal, composedSubSys.composition, localAlphabet, totalAlphabet, translatedControllableLabels);
 
         if (localGoal.getFluents().isEmpty())
             return composedSubSys.composition;
-
-
 
         assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
@@ -91,18 +89,13 @@ public class LocalSynt {
      * @param machineToControl
      * @param localAlphabet
      * @param totalAlphabet
-     * @param totalTranslator
      * @param translatedControllableLabels
-     * @param output                       modify goal in this way:
-     *                                     1) controllable labels will be previous controllable labels and shared alphabet
-     *                                     2) liveness formula will be projected according existing initiating actions of each fluent
      */
     private static void projectGoal(ControllerGoal<String> goal,
                                     CompactState machineToControl,
                                     Set<String> localAlphabet,
                                     Set<String> totalAlphabet,
-                                    Vector<HashMap<String, String>> totalTranslator, HashSet<String> translatedControllableLabels,
-                                    LTSOutput output) {
+                                    HashSet<String> translatedControllableLabels) {
 
 
         Set<String> newControllableActions = new HashSet<String>();
@@ -114,6 +107,7 @@ public class LocalSynt {
         Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
         sharedAlphabet.removeAll(localAlphabet);
         newControllableActions.addAll(sharedAlphabet);
+        newControllableActions.retainAll(machineToControl.getAlphabetV());
         goal.setControllableActions(newControllableActions);
 
     }

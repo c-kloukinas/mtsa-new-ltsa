@@ -5,7 +5,6 @@ import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.lts.CompactState;
 import org.javatuples.Pair;
-import org.javatuples.Tuple;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -78,11 +77,30 @@ public class FormulaUtils {
      * @param goal
      * @param translator
      * @param translatorControllable
+     * @param translatedControllableLabels
+     * @param localAlphabet
      * @return
      */
-    public static ControllerGoal<String> adaptGoal(CompactState machine, ControllerGoal<String> goal, Vector<HashMap<String, String>> translator, Map<String, String> translatorControllable) throws CloneNotSupportedException {
+    public static ControllerGoal<String> adaptGoal(CompactState machine,
+                                                   ControllerGoal<String> goal,
+                                                   Vector<HashMap<String, String>> translator,
+                                                   Map<String, String> translatorControllable,
+                                                   HashSet<String> translatedControllableLabels,
+                                                   Set<String> localAlphabet)
+            throws CloneNotSupportedException {
+
 
         ControllerGoal<String> resultGoal = (ControllerGoal<String>) goal.clone();
+
+        // Firstly, I want to add new controllable actions to goal
+        // the new controllable actions will be also shared uncontrollable actions
+        Set<String> newControllableActions = new HashSet<String>(translatedControllableLabels);
+
+        Set<String> sharedAlphabet = new HashSet<>(machine.getAlphabetV());
+        sharedAlphabet.removeAll(localAlphabet);
+        newControllableActions.addAll(sharedAlphabet);
+        newControllableActions.retainAll(machine.getAlphabetV());
+        resultGoal.setControllableActions(newControllableActions);
 
         List<Formula> adaptedAssumptions = new ArrayList<>();
         List<Formula> adaptedGuarantees = new ArrayList<>();
@@ -139,7 +157,6 @@ public class FormulaUtils {
 
             if(isFluentPropositionalVariable(formula)) {
                 Fluent atomicFluent = ((FluentPropositionalVariable) formula).getFluent();
-                boolean fluentHasAction = true;
 
                 Set<Symbol> fluentInitiatingActions = atomicFluent.getInitiatingActions();
 
@@ -147,7 +164,7 @@ public class FormulaUtils {
                 Set<String> translatedInitiatingActions = Utils.translateFromOriginalSet(fluentInitiatingActionsStr, translator);
 
                 Set<String> machineAlphabet = new HashSet<>(machine.getAlphabetV());
-                fluentHasAction = machineAlphabet.containsAll(translatedInitiatingActions);
+                boolean fluentHasAction = machineAlphabet.containsAll(translatedInitiatingActions);
 
                 if(!fluentHasAction)
                     return Formula.TRUE_FORMULA;
@@ -155,13 +172,6 @@ public class FormulaUtils {
                 Set<String> fluentTerminatingActionsStr = Utils.symbolToString(atomicFluent.getTerminatingActions());
                 Set<String> translatedTerminatingActions = Utils.translateFromOriginalSet(fluentTerminatingActionsStr, translator);
 
-                /*
-                for(Map.Entry<String, String> translateCont : translatorControllable.entrySet()){
-                    if(fluentTerminatingActionsStr.contains(translateCont.getValue())){
-                        translatedTerminatingActions.add(translateCont.getKey());
-                    }
-                }
-                */
                 translatedTerminatingActions.retainAll(machineAlphabet);
 
                 FluentPropositionalVariable fluentToAdd = new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(),

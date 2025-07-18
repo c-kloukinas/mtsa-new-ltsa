@@ -201,6 +201,7 @@ public class CompositionalApproach<State, Action> {
             String CompositionName = "CompositionIteration" + k;
             composedSubSys.composition.name = CompositionName;
             statistics.registerComposition(composedSubSys,k);
+            Set<String> localAlphabet = subsys.getSecond().getSecond();
 
             /* Statistics */
             if (!justCSV) {
@@ -216,7 +217,7 @@ public class CompositionalApproach<State, Action> {
 
             // translatorControllable is the uncontrollable self-loop renaming
             translatedControllableLabels.addAll(translatorControllable.keySet());
-            ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator, translatorControllable);
+            ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator, translatorControllable, translatedControllableLabels, localAlphabet);
 
             if(lastIteration) {
 
@@ -232,6 +233,7 @@ public class CompositionalApproach<State, Action> {
                     return;
                 }
 
+                statistics.startLastIteration();
                 composedSubSys.compose(output);
                 HashSet<String> newControllables = new HashSet<>(originalGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
@@ -264,6 +266,8 @@ public class CompositionalApproach<State, Action> {
 
                 composedSubSys.goal = adaptedGoal;
                 TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
+                statistics.endLastIteration();
+
                 statistics.end();
                 if (!justCSV) {
                     System.out.print(statistics.toString() + "\n");
@@ -313,13 +317,7 @@ public class CompositionalApproach<State, Action> {
             composedSubSys.goal = adaptedGoal;
             TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
 
-            if(localController==null){
-                System.err.print("There is no solution for local Controller" + "\n");
-                statistics.end();
-                statistics.saveCSV();
-                statistics.saveGraph();
-                return;
-            }
+            if (checkLocalControllerNotNull(localController, statistics)) return;
 
             /* Statistics */
             if (!justCSV) {
@@ -462,6 +460,17 @@ public class CompositionalApproach<State, Action> {
          */
 
 
+    }
+
+    private static boolean checkLocalControllerNotNull(CompactState localController, Statistics statistics) {
+        if(localController ==null){
+            System.err.print("There is no solution for local Controller" + "\n");
+            statistics.end();
+            statistics.saveCSV();
+            statistics.saveGraph();
+            return true;
+        }
+        return false;
     }
 
     private Map<Long, Set<Long>> getSourcesWithUncontrollablePath(BitSet[] existUncontrollableLocalPathMatrix) {
