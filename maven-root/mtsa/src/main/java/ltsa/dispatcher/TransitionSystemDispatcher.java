@@ -2774,27 +2774,31 @@ public class TransitionSystemDispatcher {
         }
 
         // ltss
-        List<LTS<Long, String>> ltss = new ArrayList<>();
+        List<MTS<Long, String>> ltss = new ArrayList<>();
         Set<String> actions = new HashSet<>();
         for (CompactState automata : compositeState.getMachines()) {
-            LTS<Long, String> lts = new LTSAdapter<>(
-                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+            MTS<Long, String> lts =
+                    AutomataToMTSConverter.getInstance().convert(automata);
             actions.addAll(lts.getActions());
             ltss.add(lts);
         }
 
+//        compositeState.compose(output);
+//        ltss = new ArrayList<>(
+//                Collections.singleton(
+//                        AutomataToMTSConverter.getInstance().convert(compositeState.getComposition())));
 
         assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
         if(spectraEngine){
 
             long started = System.currentTimeMillis();
             TranslateToSpectra<Long, String> translator = new TranslateToSpectra<Long, String>();
-            // translator.translate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
+            translator.translate(ltss, goal.getControllableActions(), new ArrayList<>(goal.getAssumptions()), new ArrayList<>(goal.getGuarantees()));
             long ended = System.currentTimeMillis();
             System.out.println("\nTime translating Spectra: " + (ended-started) + "\n");
             stats.registerTimeToReduce(ended-started);
             // Creates a file named /tmp/filename.spectra
-            String command = "java -jar /home/hernan/Desktop/compositional/mtsa/spectra-cli.jar -i /tmp/filename.spectra -s";
+            String command = "java -jar /home/hernan/Escritorio/compositional/mtsa/spectra-cli.jar -i /tmp/filename.spectra";
             // Split the command into arguments
             List<String> commandList = Arrays.asList(command.split("\\s+"));
             ProcessBuilder processBuilder = new ProcessBuilder(commandList);
@@ -2813,59 +2817,59 @@ public class TransitionSystemDispatcher {
 
 
         }else if(strixEngine){
-            TranslateToStrix<Long, String> translator = new TranslateToStrix<Long, String>();
-            String strixTranslationFormula = translator.binaryTranslate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
-            String strixVariablesForCommand = translator.getVariablesOfCommandForStrix(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
-
-            // Create a temporary file in /tmp directory
-            File tmpFile = null;
-            try {
-                tmpFile = File.createTempFile("spec", ".strix", new File("/tmp"));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-
-            // Write the string to the temporary file
-            try (FileWriter writer = new FileWriter(tmpFile)) {
-                writer.write(strixTranslationFormula
-                                .replace("| ()",""));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-
-            String command= "strix -F " + tmpFile + " " + strixVariablesForCommand;
-            // Split the command into arguments
-            List<String> commandList = Arrays.asList(command.split("\\s+"));
-            ProcessBuilder processBuilder = new ProcessBuilder(commandList);
-
-            // Start the process
-            Process process = null;
-            try {
-                process = processBuilder.start();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-
-            // Capture the output
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            String line;
-            System.out.println("Output:");
-            while (true) {
-                try {
-                    if (!((line = reader.readLine()) != null)) break;
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-
-            // Wait for the process to complete and get the exit value
-            int exitCode = 0;
-            try {
-                exitCode = process.waitFor();
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-            System.out.println("Exit Code: " + exitCode);
+//            TranslateToStrix<Long, String> translator = new TranslateToStrix<Long, String>();
+//            String strixTranslationFormula = translator.binaryTranslate(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
+//            String strixVariablesForCommand = translator.getVariablesOfCommandForStrix(ltss, goal.getControllableActions(), new HashSet<>(goal.getAssumptions()), new HashSet<>(goal.getGuarantees()));
+//
+//            // Create a temporary file in /tmp directory
+//            File tmpFile = null;
+//            try {
+//                tmpFile = File.createTempFile("spec", ".strix", new File("/tmp"));
+//            } catch (IOException e) {
+//                throw new RuntimeException(e);
+//            }
+//
+//            // Write the string to the temporary file
+//            try (FileWriter writer = new FileWriter(tmpFile)) {
+//                writer.write(strixTranslationFormula
+//                                .replace("| ()",""));
+//            } catch (IOException e) {
+//                throw new RuntimeException(e);
+//            }
+//
+//            String command= "strix -F " + tmpFile + " " + strixVariablesForCommand;
+//            // Split the command into arguments
+//            List<String> commandList = Arrays.asList(command.split("\\s+"));
+//            ProcessBuilder processBuilder = new ProcessBuilder(commandList);
+//
+//            // Start the process
+//            Process process = null;
+//            try {
+//                process = processBuilder.start();
+//            } catch (IOException e) {
+//                throw new RuntimeException(e);
+//            }
+//
+//            // Capture the output
+//            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+//            String line;
+//            System.out.println("Output:");
+//            while (true) {
+//                try {
+//                    if (!((line = reader.readLine()) != null)) break;
+//                } catch (IOException e) {
+//                    throw new RuntimeException(e);
+//                }
+//            }
+//
+//            // Wait for the process to complete and get the exit value
+//            int exitCode = 0;
+//            try {
+//                exitCode = process.waitFor();
+//            } catch (InterruptedException e) {
+//                throw new RuntimeException(e);
+//            }
+//            System.out.println("Exit Code: " + exitCode);
 
         }
     }

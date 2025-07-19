@@ -57,10 +57,16 @@ public class LocalSynt {
 
         composedSubSys.goal = localGoal;
         try {
+            long spectraStartTime = System.currentTimeMillis();
             TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
+            long spectraEndTime = System.currentTimeMillis();
+            if (spectraEngine) {
+                System.out.print("Spectra Controller Synt time: " + (spectraEndTime-spectraStartTime) + "ms" + "\n");
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+
 
         long mtsaStartTime = System.currentTimeMillis();
         output.outln("Building winning states from Local Synthesis ..");

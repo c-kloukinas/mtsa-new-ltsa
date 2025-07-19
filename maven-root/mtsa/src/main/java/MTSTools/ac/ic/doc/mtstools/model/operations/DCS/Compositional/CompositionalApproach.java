@@ -220,7 +220,7 @@ public class CompositionalApproach<State, Action> {
             ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator, translatorControllable, translatedControllableLabels, localAlphabet);
 
             if(lastIteration) {
-
+                spectraEngine=true;
                 if(spectraEngine || strixEngine){
                     composedSubSys.goal = adaptedGoal;
                     TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
@@ -303,19 +303,12 @@ public class CompositionalApproach<State, Action> {
 
             }
 
-            long mtsaStartTime = System.currentTimeMillis();
             MTS<Long, String> localControllerMTS = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output, statistics, spectraEngine, strixEngine);
-            long mtsaEndTime = System.currentTimeMillis();
-
-            statistics.registerLocalControllerTime(mtsaEndTime-mtsaStartTime);
-
-            if(spectraEngine || strixEngine)
-                statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
 
             assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
             composedSubSys.goal = adaptedGoal;
-            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
+
             CompactState localController = MTSToAutomataConverter.getInstance().convert(localControllerMTS, "LocalController", false);
             if (checkLocalControllerNotNull(localController, statistics)) return;
 
@@ -336,6 +329,8 @@ public class CompositionalApproach<State, Action> {
 
             statistics.startTransitiveClosure();
             int t = localControllerMTS.getStates().size();
+
+
             if (!justCSV) {
                 System.out.print("controllable path paths method with " + t + " states and " + countTransitions + " transitions." + "\n");
             }
@@ -411,7 +406,7 @@ public class CompositionalApproach<State, Action> {
                 machines = inverseRenaming(machines, distinguisher.getValue0(), output);
                 controlled = inverseRenaming(controlled, distinguisher.getValue0(), output);
 
-                machines.add(0, MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), CompositionName, false));
+                machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), CompositionName, false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
                 for(Set<String> renamedLabels : statesToBeFixed.values()){
@@ -424,7 +419,7 @@ public class CompositionalApproach<State, Action> {
             }else{
                 //deterministic reduction
                 // machines.add(localController);
-                machines.add(0, MTSToAutomataConverter.getInstance().convert(minimisedEnv, CompositionName, false));
+                machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, CompositionName, false));
                 controlled.add(localController);
             }
         }

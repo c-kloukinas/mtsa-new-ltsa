@@ -245,7 +245,7 @@ public class TranslateToSpectra<State, Action> {
                             if (!enabledLabel) {
                                 writerFile.write(
                                         "asm always (states_" + LTSKey + "=s" + stateToCheck +
-                                                " & next(l_e!=" + labelCheckSanitized + "));"
+                                                " -> next(l_e!=" + labelCheckSanitized + "));"
                                 );
                                 writeLine();
                             }
@@ -314,8 +314,10 @@ public class TranslateToSpectra<State, Action> {
             }
 
             // SÃ³lo puede proponer None cuando hay una no controlable en ese estado.
+            Map<Integer, Set<Long>> statesWithOnlyControllableByLTS = new HashMap<>();
             for(Map.Entry<Integer, Map<Long, BinaryRelation<String, Long>>> transitionsLTS :
                     transitionsByLts.entrySet()){
+                statesWithOnlyControllableByLTS.put(transitionsLTS.getKey(), new HashSet<>());
                 for(Map.Entry<Long, BinaryRelation<String, Long>> entry : transitionsLTS.getValue().entrySet()){
                     Long stateNumber = entry.getKey();
                     BinaryRelation<String, Long> transitionsFromState = entry.getValue();
@@ -324,17 +326,51 @@ public class TranslateToSpectra<State, Action> {
                     Set<String> controllableActions = controllable;
 
                     while(transitionsFromStateIt.hasNext()){
-                        if(!controllableActions.contains(transitionsFromStateIt.next().getFirst())){
+                        if(!controllableActions.contains(transitionsFromStateIt.next().getFirst().replace(".", ""))){
                             stateHasUncontrollable = true;
                             break;
                         }
                     }
                     if(!stateHasUncontrollable){
-                        writerFile.write("gar always states_" + transitionsLTS.getKey() + "=s" + stateNumber + " -> l_c!=None;");
-                        writeLine();
+                        statesWithOnlyControllableByLTS.get(transitionsLTS.getKey()).add(stateNumber);
+//                        writerFile.write("gar always states_" + transitionsLTS.getKey() + "=s" + stateNumber + " -> l_c!=None;");
+//                        writeLine();
                     }
                 }
             }
+
+            StringBuilder rule2Gar = new StringBuilder();
+            boolean firstClause = true;
+
+            rule2Gar.append("gar always (");
+
+            for (Map.Entry<Integer, Set<Long>> mapStates : statesWithOnlyControllableByLTS.entrySet()) {
+                Integer ltsKey = mapStates.getKey();
+                Set<Long> statesWithOnlyCont = mapStates.getValue();
+
+                if (!statesWithOnlyCont.isEmpty()) {
+                    if (!firstClause) {
+                        rule2Gar.append(" & ");
+                    } else {
+                        firstClause = false;
+                    }
+
+                    rule2Gar.append("(");
+                    Iterator<Long> itStatesWithOnlyCont = statesWithOnlyCont.iterator();
+                    while (itStatesWithOnlyCont.hasNext()) {
+                        rule2Gar.append("(states_").append(ltsKey).append("=s").append(itStatesWithOnlyCont.next()).append(")");
+                        if (itStatesWithOnlyCont.hasNext()) {
+                            rule2Gar.append(" | ");
+                        }
+                    }
+                    rule2Gar.append(")");
+                }
+            }
+
+            rule2Gar.append(" -> (l_c!=None));");
+            writerFile.write(rule2Gar.toString());
+            writeLine();
+
 
                         // Regla LIVENESS
             writerFile.write("//// *************************\n" +
@@ -362,33 +398,7 @@ public class TranslateToSpectra<State, Action> {
             replaceAll("/tmp/"+"filename"+".spectra", "or ;", ";");
 
 
-//            // Regla 2
-//            writerFile.write("//// *************************\n" +
-//                    "//// Regla 2 -> Controlador");
-//            writeLine();
-//
-//            // SÃ³lo puede proponer None cuando hay una no controlable en ese estado.
-//            /*
-//            for(Map.Entry<Long, BinaryRelation<String, Long>> entry : transitionsByState.entrySet()){
-//                Long stateNumber = entry.getKey();
-//                BinaryRelation<String, Long> transitionsFromState = entry.getValue();
-//                Iterator<Pair<String, Long>> transitionsFromStateIt = transitionsFromState.iterator();
-//                Set controllableActions = new HashSet(goal.getControllableActions());
-//                Boolean stateHasUncontrollable = false;
-//
-//                while(transitionsFromStateIt.hasNext()){
-//                    if(!controllableActions.contains(transitionsFromStateIt.next().getFirst())){
-//                        stateHasUncontrollable = true;
-//                        break;
-//                    }
-//                }
-//
-//                if(!stateHasUncontrollable){
-//                    writerFile.write("gar always state=s"+stateNumber+" -> l_c!=None;");
-//                    writeLine();
-//                }
-//            }
-//            */
+
 //
 //
 //
