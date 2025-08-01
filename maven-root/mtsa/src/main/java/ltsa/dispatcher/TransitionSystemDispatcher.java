@@ -2140,8 +2140,6 @@ public class TransitionSystemDispatcher {
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
             MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
-
-
             // If we are solving BGR
             if (goal.getBuchi().size() > 0) {
                 BGRControlProblem<Long, String> cp = new BGRControlProblem<>(plant, goal);
@@ -2180,6 +2178,10 @@ public class TransitionSystemDispatcher {
                     GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
                     MTS<Long, String> plainController = transformer.transform(synthesised);
 
+                    /* in this case i have to reintroduce selfloops transitions */
+                    if(!goal.getSelfLoopsUncontrollable().isEmpty()){
+                        reintroduceSelfLoopTransitionsIntoController(plainController, plant, goal.getSelfLoopsUncontrollable());
+                    }
                     recordControllerStateLabels(transformer.getStateMapping(), facade.getGame(), goal); // needed
                     // for
                     // MDP
@@ -2258,6 +2260,54 @@ public class TransitionSystemDispatcher {
                         compositeState.getName(), true);
                 controller.setMtsControlProblemAnswer("SOME");
                 return controller;
+            }
+        }
+    }
+
+    /*
+        this method reintroduce self-loop transitions of plant contained in selfLoopsUncontrollable set
+        into plainController controller
+     */
+    private static void reintroduceSelfLoopTransitionsIntoController(MTS<Long, String> plainController,
+                                                                     MTS<Long, String> plant,
+                                                                     Set<String> selfLoopsUncontrollable) {
+
+        Queue<Pair<Long, Long>> queue = new LinkedList<>();
+        Set<Pair<Long, Long>> visited = new HashSet<>();
+
+        queue.add(new Pair(0L, 0L));
+        visited.add(new Pair(0L, 0L));
+
+        while (!queue.isEmpty()) {
+            Pair<Long, Long> current = queue.poll();
+            Long controllerState = current.getFirst();
+            Long plantState = current.getSecond();
+
+            // Reintroducir self-loops incontrolables del estado correspondiente en plant
+            for (Pair<String, Long> trans : plant.getTransitions(plantState, TransitionType.REQUIRED)) {
+                String action = trans.getFirst();
+                Long dest = trans.getSecond();
+                if (selfLoopsUncontrollable.contains(action) && dest.equals(plantState)) {
+                    // Reintroducir el self-loop en el controller
+                    plainController.addTransition(controllerState, action, controllerState, TransitionType.REQUIRED);
+                }
+            }
+
+            // Avanzar a los estados hijos en ambas estructuras
+            for (Pair<String, Long> controllerTrans : plainController.getTransitions(controllerState, TransitionType.REQUIRED)) {
+                String action = controllerTrans.getFirst();
+                Long nextControllerState = controllerTrans.getSecond();
+
+                // Buscar en plant una transición con la misma acción desde plantState
+                for (Pair<String, Long> plantTrans : plant.getTransitions(plantState, TransitionType.REQUIRED)) {
+                    if (plantTrans.getFirst().equals(action)) {
+                        Long nextPlantState = plantTrans.getSecond();
+                        Pair<Long, Long> nextPair = new Pair(nextControllerState, nextPlantState);
+                        if (visited.add(nextPair)) {
+                            queue.add(nextPair);
+                        }
+                    }
+                }
             }
         }
     }
