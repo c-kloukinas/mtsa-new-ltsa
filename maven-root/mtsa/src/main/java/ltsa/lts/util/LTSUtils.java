@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import ltsa.lts.ModelExplorerContext;
 import ltsa.lts.Symbol;
 
 public class LTSUtils {
@@ -61,5 +62,20 @@ public class LTSUtils {
 
 	public static <S, A> LTS<S, A> toLts(MTS<S, A> mts) {
 		return new LTSAdapter<S, A>(mts, MTS.TransitionType.REQUIRED);
+	}
+
+	public static Object stateToString(int[] state, ModelExplorerContext ctx, int sourceMachineIndex) {
+		//ctx.sm[sourceMachineIndex].alphabet
+		StringBuilder sb = new StringBuilder();
+		sb.append("[");
+		for (int i = 0; i < state.length-1; i++) {
+			if (i > 0) {
+				sb.append(", ");
+			}
+			sb.append(ctx.sm[i].name + ": " + state[i]);
+			//sb.append(state[i]);
+		}
+		sb.append("]");
+		return sb.toString();
 	}
 }

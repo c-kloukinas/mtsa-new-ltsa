@@ -81,7 +81,7 @@ public class LegalityWindow extends JDialog { //JFrame {
         // checkbox version
         JPanel actionsPanel = new JPanel();
         actionsPanel.setLayout(new BoxLayout(actionsPanel, BoxLayout.Y_AXIS));
-        actionsPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Select Actions"));
+        actionsPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Select controllable actions"));
 
         // Wrap actionsPanel in a JScrollPane
         JScrollPane actionsScrollPane = new JScrollPane(actionsPanel);
@@ -160,17 +160,16 @@ public class LegalityWindow extends JDialog { //JFrame {
 
         //comboRefinementSemantics.setModel(new DefaultComboBoxModel() {});
 
-        labelActions.setText("Actions:");
-
+        
         GroupLayout jPanel1Layout = new GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(GroupLayout.LEADING)
             .add(jPanel1Layout.createSequentialGroup()
                 .add(15, 15, 15)
-                .add(labelActions, GroupLayout.PREFERRED_SIZE, 100, GroupLayout.PREFERRED_SIZE)
+                //.add(labelActions, GroupLayout.PREFERRED_SIZE, 100, GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(LayoutStyle.RELATED)
-                .add(actionsScrollPane, GroupLayout.PREFERRED_SIZE, 150, GroupLayout.PREFERRED_SIZE)
+                .add(actionsScrollPane, GroupLayout.PREFERRED_SIZE, 300, GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(120, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -178,7 +177,7 @@ public class LegalityWindow extends JDialog { //JFrame {
             .add(jPanel1Layout.createSequentialGroup()
                 .add(15, 15, 15)
                 .add(jPanel1Layout.createParallelGroup(GroupLayout.BASELINE)
-                    .add(labelActions)
+                    //.add(labelActions)
                     .add(actionsScrollPane, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(15, Short.MAX_VALUE))
         );
