@@ -1478,7 +1478,7 @@ public class HPWindow extends JFrame implements Runnable {
     class ExportFileAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             String pp = textIO.getTitleAt(textIO.getSelectedIndex());
-            if (pp.equals("Edit") || pp.equals("Transitions"))
+            if (pp.equals("Edit") || pp.equals("Transitions") || pp.equals("Output"))
                 exportFile();
         }
     }
