@@ -30,7 +30,6 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSy
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionalApproach;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.TranslateToSpectra;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.TranslateToStrix;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.DirectedControllerSynthesisPartialOrderReduction;
@@ -62,6 +61,7 @@ import org.junit.Assert;
 import java.io.*;
 import java.util.*;
 import java.util.Map.Entry;
+import java.util.stream.Collectors;
 
 import static org.junit.Assert.*;
 
@@ -2179,8 +2179,13 @@ public class TransitionSystemDispatcher {
                     MTS<Long, String> plainController = transformer.transform(synthesised);
 
                     /* in this case i have to reintroduce selfloops transitions */
+                    Set<String> cleanedLabels = goal.getSelfLoopsUncontrollable().stream()
+                            .filter(label -> label.startsWith("c_"))
+                            .map(label -> label.substring(2)) // Eliminar "c_"
+                            .collect(Collectors.toSet());
+
                     if(!goal.getSelfLoopsUncontrollable().isEmpty()){
-                        reintroduceSelfLoopTransitionsIntoController(plainController, plant, goal.getSelfLoopsUncontrollable());
+                        reintroduceSelfLoopTransitionsIntoController(plainController, plant, goal.getSelfLoopsUncontrollable(), cleanedLabels);
                     }
                     recordControllerStateLabels(transformer.getStateMapping(), facade.getGame(), goal); // needed
                     // for
@@ -2270,7 +2275,7 @@ public class TransitionSystemDispatcher {
      */
     private static void reintroduceSelfLoopTransitionsIntoController(MTS<Long, String> plainController,
                                                                      MTS<Long, String> plant,
-                                                                     Set<String> selfLoopsUncontrollable) {
+                                                                     Set<String> selfLoopsUncontrollable, Set<String> cleanedLabels) {
 
         Queue<Pair<Long, Long>> queue = new LinkedList<>();
         Set<Pair<Long, Long>> visited = new HashSet<>();
@@ -2286,8 +2291,10 @@ public class TransitionSystemDispatcher {
             // Reintroducir self-loops incontrolables del estado correspondiente en plant
             for (Pair<String, Long> trans : plant.getTransitions(plantState, TransitionType.REQUIRED)) {
                 String action = trans.getFirst();
+                if(action.startsWith("c_"))
+                    action = action.substring(2);
                 Long dest = trans.getSecond();
-                if (selfLoopsUncontrollable.contains(action) && dest.equals(plantState)) {
+                if (dest.equals(plantState) && cleanedLabels.contains(action)) {
                     // Reintroducir el self-loop en el controller
                     plainController.addTransition(controllerState, action, controllerState, TransitionType.REQUIRED);
                 }

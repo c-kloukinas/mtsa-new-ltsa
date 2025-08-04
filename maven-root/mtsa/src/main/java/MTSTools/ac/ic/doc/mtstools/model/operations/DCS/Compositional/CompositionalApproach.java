@@ -245,10 +245,30 @@ public class CompositionalApproach<State, Action> {
 
                 if(!spectraEngine && !strixEngine){
                     long mtsaStartTime = System.currentTimeMillis();
-
-                    livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
-                    PrintTransitions printer = new PrintTransitions(livenessController);
+                    PrintTransitions printer = new PrintTransitions(composedSubSys.composition);
                     String lastToControl = printer.getFSP(99999999);
+                    livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
+
+                    MTS<Long, String> livenessControllerMTS = AutomataToMTSConverter.getInstance().convert(livenessController);
+//
+//                    Set<String> finalAlphabet = new HashSet<>();
+//                    for(Long state : livenessControllerMTS.getStates()){
+//                        BinaryRelation<String, Long> transitionsFromState = livenessControllerMTS.getTransitions(state, MTS.TransitionType.REQUIRED);
+//                        Iterator<Pair<String, Long>> transitionsFromStateIt = transitionsFromState.iterator();
+//                        while(transitionsFromStateIt.hasNext()){
+//                            Pair<String, Long> transition = transitionsFromStateIt.next();
+//                            if(controllableLabels.contains(transition.getFirst()) && state.equals(transition.getSecond())){
+//                                finalAlphabet.add(transition.getFirst());
+//                                livenessControllerMTS.removeRequired(state, transition.getFirst(), transition.getSecond());
+//                            }else{
+//                                finalAlphabet.remove(transition.getFirst());
+//                            }
+//                        }
+//                    }
+//                    for(String toRemove : finalAlphabet)
+//                        livenessControllerMTS.removeAction(toRemove);
+
+
                     if(livenessController==null) {
                         System.out.println("There is no live controller");
                         statistics.end();
@@ -260,7 +280,7 @@ public class CompositionalApproach<State, Action> {
                         assertNotNull(livenessController);
                         return;
                     }
-                    controlled.add(livenessController);
+                    controlled.add(MTSToAutomataConverter.getInstance().convert(livenessControllerMTS, "liveCont", true));
                     long mtsaEndTime = System.currentTimeMillis();
                 }
 
@@ -533,12 +553,8 @@ public class CompositionalApproach<State, Action> {
                                     }else{
                                         specialSelfLoop.putIfAbsent(stateFrom, new HashSet<>());
                                         specialSelfLoop.get(stateFrom).add(actionToRename);
-                                        System.currentTimeMillis();
                                     }
                                 }
-
-                                    //toRemoveTransitions.addTransition(stateFrom, renamedAction, stateDst, MTS.TransitionType.REQUIRED);
-
                                 transitionsFromState.remove();
                             }
                         }
@@ -548,13 +564,9 @@ public class CompositionalApproach<State, Action> {
                 assertFalse("There are remaining self loop "+actionToRename+" transitions", toRemoveTransitions.getActions().contains(actionToRename));
             }
 
-            fixLoopOfNonControllableWithOutgoingTransition(toRemoveTransitions);
             newControlled.add(MTSToAutomataConverter.getInstance().convert(toRemoveTransitions, "machineComposed", false));
         }
         return newControlled;
-    }
-
-    private void fixLoopOfNonControllableWithOutgoingTransition(MTS<Long, String> toRemoveTransitions) {
     }
 
     private void checkTranslationsOf(Vector<CompactState> controlled) {

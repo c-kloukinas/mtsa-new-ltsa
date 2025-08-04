@@ -512,7 +512,7 @@ public class SyntEquivalence {
                     Long dstState = transition.getSecond();
                     Long dstClass = referenceStateToClass.get(dstState);
 
-                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label)){
+                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label) || translatedControllableLabels.contains(label)){
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
                     }else {

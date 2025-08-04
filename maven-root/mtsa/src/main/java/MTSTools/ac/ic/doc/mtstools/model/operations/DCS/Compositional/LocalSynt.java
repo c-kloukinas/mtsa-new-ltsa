@@ -52,43 +52,41 @@ public class LocalSynt {
 
         if (localGoal.getFluents().isEmpty())
             return AutomataToMTSConverter.getInstance().convert(composedSubSys.composition);
-        else
-            return AutomataToMTSConverter.getInstance().convert(composedSubSys.composition);
 
-//        assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
-//
-//        composedSubSys.goal = localGoal;
-//        try {
-//            long spectraStartTime = System.currentTimeMillis();
-//            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
-//            long spectraEndTime = System.currentTimeMillis();
-//            if (spectraEngine) {
-//                System.out.print("Spectra Controller Synt time: " + (spectraEndTime-spectraStartTime) + "ms" + "\n");
-//            }
-//        } catch (IOException e) {
-//            throw new RuntimeException(e);
-//        }
-//
-//
-//        long mtsaStartTime = System.currentTimeMillis();
-//        output.outln("Building winning states from Local Synthesis ..");
-//        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatedControllableLabels, localAlphabet, output);
-//        long mtsaEndTime = System.currentTimeMillis();
-//
-//        if(spectraEngine || strixEngine)
-//            statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
-//
-//        if (winningStatesFromEnv == null)
-//            return null;
-//
-//        StringBuilder partialControllerName = new StringBuilder(" (");
-//        for(CompactState machine : composedSubSys.getMachines()){
-//            partialControllerName.append(machine.getName());
-//            partialControllerName.append("||");
-//        }
-//        partialControllerName.append(")^C) ");
-//
-//        return winningStatesFromEnv;
+        assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
+
+        composedSubSys.goal = localGoal;
+        try {
+            long spectraStartTime = System.currentTimeMillis();
+            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
+            long spectraEndTime = System.currentTimeMillis();
+            if (spectraEngine) {
+                System.out.print("Spectra Controller Synt time: " + (spectraEndTime-spectraStartTime) + "ms" + "\n");
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+
+        long mtsaStartTime = System.currentTimeMillis();
+        output.outln("Building winning states from Local Synthesis ..");
+        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatedControllableLabels, localAlphabet, output);
+        long mtsaEndTime = System.currentTimeMillis();
+
+        if(spectraEngine || strixEngine)
+            statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
+
+        if (winningStatesFromEnv == null)
+            return null;
+
+        StringBuilder partialControllerName = new StringBuilder(" (");
+        for(CompactState machine : composedSubSys.getMachines()){
+            partialControllerName.append(machine.getName());
+            partialControllerName.append("||");
+        }
+        partialControllerName.append(")^C) ");
+
+        return winningStatesFromEnv;
     }
 
 
@@ -219,7 +217,7 @@ public class LocalSynt {
         /** result mtsimpl**/
 
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
-        goal.setPermissive(true);
+//        goal.setPermissive(true);
         MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
 
 

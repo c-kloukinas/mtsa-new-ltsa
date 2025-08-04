@@ -164,8 +164,8 @@ public class FormulaUtils {
                 Set<String> translatedInitiatingActions = Utils.translateFromOriginalSet(fluentInitiatingActionsStr, translator);
 
                 Set<String> machineAlphabet = new HashSet<>(machine.getAlphabetV());
-                boolean fluentHasAction = machineAlphabet.containsAll(translatedInitiatingActions);
-
+                boolean fluentHasAction = translatedInitiatingActions.stream()
+                        .anyMatch(machineAlphabet::contains);
                 if(!fluentHasAction)
                     return Formula.TRUE_FORMULA;
 
