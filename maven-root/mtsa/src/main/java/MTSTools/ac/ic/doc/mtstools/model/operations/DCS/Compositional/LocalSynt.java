@@ -79,7 +79,7 @@ public class LocalSynt {
             partialControllerName.append("||");
         }
         partialControllerName.append(")^C) ");
-
+        assertEquals(winningStatesFromEnv.getActions().size(), composedSubSys.composition.getAlphabetV().size());
         return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, partialControllerName.toString(), false);
     }
 

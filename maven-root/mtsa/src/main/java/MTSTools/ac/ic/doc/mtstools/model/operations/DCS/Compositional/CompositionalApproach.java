@@ -60,8 +60,8 @@ public class CompositionalApproach<State, Action> {
     private Map<String, String> translatorControllable = new HashMap<>();
     private boolean checkRealizability = false;
 
-    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.MinT;
-    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.MaxC;
+    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.Simple;
+    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.Simple;
     public static String sensePlantArchitecture = null;
     public static boolean spectraEngine = false;
     public static boolean strixEngine = false;
