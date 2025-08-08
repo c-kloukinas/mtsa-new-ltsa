@@ -138,7 +138,7 @@ public class SyntEquivalence {
         // partition = List < (splitlist, states) >
         List<Pair<Set<Long>, Set<Long>>> partition
                 = new ArrayList(Collections.singleton(new Pair<Set<Long>, Set<Long>>(new HashSet<>(), (new HashSet<>(env.getStates())))));
-        Set<String> alphabet = env.getActions();
+        Set<String> alphabet = new HashSet<>(env.getActions());
         boolean stablePartitionReached = false;
 
         // map state -> equivalence class
@@ -147,7 +147,7 @@ public class SyntEquivalence {
         for(Long state : env.getStates()){
             referenceStateToClass.put(state, 0L);
         }
-
+        alphabet.removeIf(s -> s.startsWith("c_"));
         boolean partitionHappens = false;
         while(true){
             partitionHappens = false;
@@ -194,8 +194,9 @@ public class SyntEquivalence {
                 }
             }
         }else{
-            // lines 8 to 11
+//             lines 8 to 11
             repeatedTriplets.clear();
+
             for(Long end : splitter){
                 BS(action, end, partition, localLabels, env, controllableActions, allInitiatingActions);
             }
@@ -509,7 +510,7 @@ public class SyntEquivalence {
                     Long dstState = transition.getSecond();
                     Long dstClass = referenceStateToClass.get(dstState);
 
-                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label)){
+                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label) || translatedControllableLabels.contains(label)){
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
                     }else {

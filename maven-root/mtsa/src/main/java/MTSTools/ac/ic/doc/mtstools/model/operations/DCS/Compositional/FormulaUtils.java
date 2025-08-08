@@ -78,11 +78,30 @@ public class FormulaUtils {
      * @param goal
      * @param translator
      * @param translatorControllable
+     * @param translatedControllableLabels
+     * @param localAlphabet
      * @return
      */
-    public static ControllerGoal<String> adaptGoal(CompactState machine, ControllerGoal<String> goal, Vector<HashMap<String, String>> translator, Map<String, String> translatorControllable) throws CloneNotSupportedException {
+    public static ControllerGoal<String> adaptGoal(CompactState machine,
+                                                   ControllerGoal<String> goal,
+                                                   Vector<HashMap<String, String>> translator,
+                                                   Map<String, String> translatorControllable,
+                                                   HashSet<String> translatedControllableLabels,
+                                                   Set<String> localAlphabet)
+            throws CloneNotSupportedException {
+
 
         ControllerGoal<String> resultGoal = (ControllerGoal<String>) goal.clone();
+
+        // Firstly, I want to add new controllable actions to goal
+        // the new controllable actions will be also shared uncontrollable actions
+        Set<String> newControllableActions = new HashSet<String>(translatedControllableLabels);
+
+        Set<String> sharedAlphabet = new HashSet<>(machine.getAlphabetV());
+        sharedAlphabet.removeAll(localAlphabet);
+        newControllableActions.addAll(sharedAlphabet);
+        newControllableActions.retainAll(machine.getAlphabetV());
+        resultGoal.setControllableActions(newControllableActions);
 
         List<Formula> adaptedAssumptions = new ArrayList<>();
         List<Formula> adaptedGuarantees = new ArrayList<>();
@@ -131,9 +150,14 @@ public class FormulaUtils {
         } else if (isNotFormula(formula)) {
             return new NotFormula(copyFormula(((NotFormula) formula).getFormula(), adaptedFluents));
         }
-        if(isFluentPropositionalVariable(formula)) {
+        if(isAndFormula(formula)) {
+            Formula leftFormula = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), machine, adaptedFluents, translator, translatorControllable);
+            Formula rightFormula = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), machine, adaptedFluents, translator, translatorControllable);
+            return new AndFormula(leftFormula, rightFormula);
+        }else{
+
+            if(isFluentPropositionalVariable(formula)) {
                 Fluent atomicFluent = ((FluentPropositionalVariable) formula).getFluent();
-                boolean fluentHasAction = true;
 
                 Set<Symbol> fluentInitiatingActions = atomicFluent.getInitiatingActions();
 
@@ -141,7 +165,8 @@ public class FormulaUtils {
                 Set<String> translatedInitiatingActions = Utils.translateFromOriginalSet(fluentInitiatingActionsStr, translator);
 
                 Set<String> machineAlphabet = new HashSet<>(machine.getAlphabetV());
-                fluentHasAction = machineAlphabet.containsAll(translatedInitiatingActions);
+                boolean fluentHasAction = translatedInitiatingActions.stream()
+                        .anyMatch(machineAlphabet::contains);
                 fluentHasAction = translatedInitiatingActions.stream()
                     .anyMatch(machineAlphabet::contains);
 
@@ -162,7 +187,7 @@ public class FormulaUtils {
             }else{
                 return Formula.TRUE_FORMULA;
             }
-
+        }
     }
     /**
      * @return the first component are fluent activation events and the second fluent deactivation

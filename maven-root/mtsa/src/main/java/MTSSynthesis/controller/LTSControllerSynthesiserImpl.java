@@ -80,26 +80,6 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			//TODO refactor permissive
 			Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = grSolver.getWorseRank();
 			result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
-
-			Set<StrategyState<S, Integer>> resultStates = result.getStates();
-			for(StrategyState<S, Integer> resultState : resultStates){
-				for(String unContLoop : goal.getSelfLoopsUncontrollable()){
-					for(Pair<A, S> transition : plant.getTransitions(resultState.getState(), MTS.TransitionType.REQUIRED)){
-						if(transition.getFirst().equals(unContLoop)){
-							boolean check = true;
-							for(Pair<A, StrategyState<S, Integer>> transitionsCheck : result.getTransitions(resultState, MTS.TransitionType.REQUIRED)){
-								if(transitionsCheck.getFirst().equals((A) unContLoop) )
-									check = false;
-							}
-							if(check)
-								result.addTransition(resultState, (A) unContLoop, resultState, MTS.TransitionType.REQUIRED);
-						}
-					}
-
-				}
-			}
-
-			result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
 			result.removeUnreachableStates();
 
 			return result;

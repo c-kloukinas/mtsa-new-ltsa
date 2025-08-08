@@ -48,42 +48,39 @@ public class LocalSynt {
                                               LTSOutput output, Statistics statistics, boolean spectraEngine, boolean strixEngine) throws CloneNotSupportedException {
 
         ControllerGoal<String> localGoal = (ControllerGoal<String>) goal.clone();
-        projectGoal(localGoal, composedSubSys.composition, localAlphabet, totalAlphabet, totalTranslator, translatedControllableLabels, output);
+        projectGoal(localGoal, composedSubSys.composition, localAlphabet, totalAlphabet, translatedControllableLabels);
 
         if (localGoal.getFluents().isEmpty())
             return composedSubSys.composition;
 
-        return composedSubSys.composition;
 
 
-//        assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
-//
-//        composedSubSys.goal = localGoal;
-//        try {
-//            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
-//        } catch (IOException e) {
-//            throw new RuntimeException(e);
-//        }
-//
-//        long mtsaStartTime = System.currentTimeMillis();
-//        output.outln("Building winning states from Local Synthesis ..");
-//        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatedControllableLabels, localAlphabet, output);
-//        long mtsaEndTime = System.currentTimeMillis();
-//
-//        if(spectraEngine || strixEngine)
-//            statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
-//
-//        if (winningStatesFromEnv == null)
-//            return null;
-//
-//        StringBuilder partialControllerName = new StringBuilder(" (");
-//        for(CompactState machine : composedSubSys.getMachines()){
-//            partialControllerName.append(machine.getName());
-//            partialControllerName.append("||");
-//        }
-//        partialControllerName.append(")^C) ");
-//
-//        return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, partialControllerName.toString(), false);
+        assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
+
+        composedSubSys.goal = localGoal;
+        try {
+            TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        long mtsaStartTime = System.currentTimeMillis();
+        output.outln("Building winning states from Local Synthesis ..");
+        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatedControllableLabels, localAlphabet, output);
+        long mtsaEndTime = System.currentTimeMillis();
+
+
+        if (winningStatesFromEnv == null)
+            return null;
+
+        StringBuilder partialControllerName = new StringBuilder(" (");
+        for(CompactState machine : composedSubSys.getMachines()){
+            partialControllerName.append(machine.getName());
+            partialControllerName.append("||");
+        }
+        partialControllerName.append(")^C) ");
+
+        return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, partialControllerName.toString(), false);
     }
 
 
@@ -92,18 +89,13 @@ public class LocalSynt {
      * @param machineToControl
      * @param localAlphabet
      * @param totalAlphabet
-     * @param totalTranslator
      * @param translatedControllableLabels
-     * @param output                       modify goal in this way:
-     *                                     1) controllable labels will be previous controllable labels and shared alphabet
-     *                                     2) liveness formula will be projected according existing initiating actions of each fluent
      */
     private static void projectGoal(ControllerGoal<String> goal,
                                     CompactState machineToControl,
                                     Set<String> localAlphabet,
                                     Set<String> totalAlphabet,
-                                    Vector<HashMap<String, String>> totalTranslator, HashSet<String> translatedControllableLabels,
-                                    LTSOutput output) {
+                                    HashSet<String> translatedControllableLabels) {
 
 
         Set<String> newControllableActions = new HashSet<String>();
@@ -115,6 +107,7 @@ public class LocalSynt {
         Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
         sharedAlphabet.removeAll(localAlphabet);
         newControllableActions.addAll(sharedAlphabet);
+        newControllableActions.retainAll(machineToControl.getAlphabetV());
         goal.setControllableActions(newControllableActions);
 
     }
@@ -218,7 +211,7 @@ public class LocalSynt {
         /** result mtsimpl**/
 
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
-        goal.setPermissive(true);
+//        goal.setPermissive(true);
         MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
 
 
@@ -236,18 +229,29 @@ public class LocalSynt {
 
         // adding winning states and original transitions to result
         result.addActions(env.getActions());
+        Long newState = 0L;
+        Map<Long, Long> oldToNewStates = new HashMap<Long, Long>();
         for(Long winningState : winningStatesOfEnv ) {
-            result.addState(winningState);
+            if(!oldToNewStates.containsKey(winningState)) {
+                oldToNewStates.put(winningState, newState);
+                newState++;
+            }
+            result.addState(oldToNewStates.get(winningState));
             BinaryRelation<String, Long> transitionsFromWinningState = env.getTransitions(winningState, MTS.TransitionType.REQUIRED);
             for(Pair<String, Long> transition : transitionsFromWinningState){
                 String label = transition.getFirst();
                 Long dstState = transition.getSecond();
                 if(winningStatesOfEnv.contains(dstState)){
-                    result.addState(dstState);
-                    result.addRequired(winningState, label, dstState);
+                    if(!oldToNewStates.containsKey(dstState)){
+                        oldToNewStates.put(dstState, newState);
+                        newState++;
+                    }
+                    result.addState(oldToNewStates.get(dstState));
+                    result.addRequired(oldToNewStates.get(winningState), label, oldToNewStates.get(dstState));
                 }
             }
         }
+
 
         assertTrue("Result could not be bigger than original environment.",
                 result.getNumberOfTransitions()<=env.getNumberOfTransitions() && result.getStates().size()<=env.getStates().size());
