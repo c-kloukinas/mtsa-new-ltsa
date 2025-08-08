@@ -131,13 +131,7 @@ public class FormulaUtils {
         } else if (isNotFormula(formula)) {
             return new NotFormula(copyFormula(((NotFormula) formula).getFormula(), adaptedFluents));
         }
-        if(isAndFormula(formula)) {
-            Formula leftFormula = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), machine, adaptedFluents, translator, translatorControllable);
-            Formula rightFormula = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), machine, adaptedFluents, translator, translatorControllable);
-            return new AndFormula(leftFormula, rightFormula);
-        }else{
-
-            if(isFluentPropositionalVariable(formula)) {
+        if(isFluentPropositionalVariable(formula)) {
                 Fluent atomicFluent = ((FluentPropositionalVariable) formula).getFluent();
                 boolean fluentHasAction = true;
 
@@ -148,6 +142,8 @@ public class FormulaUtils {
 
                 Set<String> machineAlphabet = new HashSet<>(machine.getAlphabetV());
                 fluentHasAction = machineAlphabet.containsAll(translatedInitiatingActions);
+                fluentHasAction = translatedInitiatingActions.stream()
+                    .anyMatch(machineAlphabet::contains);
 
                 if(!fluentHasAction)
                     return Formula.TRUE_FORMULA;
@@ -155,13 +151,6 @@ public class FormulaUtils {
                 Set<String> fluentTerminatingActionsStr = Utils.symbolToString(atomicFluent.getTerminatingActions());
                 Set<String> translatedTerminatingActions = Utils.translateFromOriginalSet(fluentTerminatingActionsStr, translator);
 
-                /*
-                for(Map.Entry<String, String> translateCont : translatorControllable.entrySet()){
-                    if(fluentTerminatingActionsStr.contains(translateCont.getValue())){
-                        translatedTerminatingActions.add(translateCont.getKey());
-                    }
-                }
-                */
                 translatedTerminatingActions.retainAll(machineAlphabet);
 
                 FluentPropositionalVariable fluentToAdd = new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(),
@@ -173,7 +162,7 @@ public class FormulaUtils {
             }else{
                 return Formula.TRUE_FORMULA;
             }
-        }
+
     }
     /**
      * @return the first component are fluent activation events and the second fluent deactivation

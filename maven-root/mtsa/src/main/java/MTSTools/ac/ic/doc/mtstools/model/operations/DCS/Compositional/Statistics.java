@@ -37,7 +37,7 @@ public class Statistics {
     public static String graphFile = null;
     public static String csvFile = null;
     private long timeToReduce = 0;
-    public static String controllerFile = null;
+    public static String controllerFile = "c.fsp";
 
     public void registerControlablePathStates(int controlablePathStates) {
         current_iteration.controlablePathStates = controlablePathStates;
