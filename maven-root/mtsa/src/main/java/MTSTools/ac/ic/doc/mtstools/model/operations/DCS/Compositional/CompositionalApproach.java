@@ -22,7 +22,12 @@ import java.util.*;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.NonDeterministicUtils.translateLabelsLastOnly;
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.OutputUtils.printIterationNumber;
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.OutputUtils.printMachinesInformation;
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.SOEUtils.getLocalUncontrollableAndFormulaLabels;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPathsWithMatrix;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.selfLoopRemoval;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
@@ -67,6 +72,7 @@ public class CompositionalApproach<State, Action> {
     public static boolean strixEngine = false;
     public static boolean enabledWarmupMinimization = false;
     private Map<Long, Set<Long>> sourcesWithUncontrollablePath;
+    private boolean justExperimentation = false;
 
     public static void setCandidateSelectionHeuristic(String heuristic) {
         candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);
@@ -94,10 +100,9 @@ public class CompositionalApproach<State, Action> {
         handler.setLevel(Level.FINEST);
 
 
-        //
+        assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
         Statistics statistics = new Statistics();
-
         statistics.start();
 
         ControllerGoal<String> goal = compositeState.goal;
@@ -105,7 +110,6 @@ public class CompositionalApproach<State, Action> {
 
         // translate controllable goal events
         Set<String> controllableLabels = originalGoal.getControllableActions();
-        HashSet<String> translatedControllableLabels = new HashSet<String>(controllableLabels);
 
         if (Utils.checkCorrectGoal(goal)) {
             System.err.print("Not correct goal." + "\n");
@@ -128,37 +132,26 @@ public class CompositionalApproach<State, Action> {
         if(machines.size()==1){
             CompositeState composedSubSys = new CompositeState("LivenesController", machines);
             composedSubSys.compose(output);
-
             CompactState livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, goal, output);
-
-            assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
             TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
-
-            // CompactState livenessControllerSpectra =
-
             compositeState.setComposition(livenessController);
             return;
         }
 
         Vector<CompactState> controlled = new Vector<>();
-        CompactState livenessController;
-
         HashSet<String> totalAlphabet = new HashSet<>();
-        for(CompactState machine : machines){
+        machines.forEach(machine -> {
             totalAlphabet.addAll(machine.getAlphabetV());
-        }
+        });
 
         int k=0;
         int originalNumberOfMachines = originalMachines.size();
         while(true){
 
             k++;
-            /* Statistics */
-            if (!justCSV){
-                System.out.print("\n\n");
-                System.out.print("--------" + "\n");
-                System.out.print(k + " composition:\n");
-            }
+            if(!justCSV)
+                printIterationNumber(k);
+
             statistics.startNewIteration(k);
             /* Statistics  */
             selfLoopRemoval(machines);
@@ -169,64 +162,56 @@ public class CompositionalApproach<State, Action> {
              // alphabetOfMachines is the total alphabet of the LTS list
              // localAlphabetOfMachines is the local alphabet of the LTS list
              **/
-            long startHeuristic = System.currentTimeMillis();
-            Pair<Vector<CompactState>, Pair<Set<String>, Set<String>>> subsys;
-            if (k > originalNumberOfMachines || !enabledWarmupMinimization) {
-                 subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic,originalGoal);
-            } else {
-                // First iterations are warmup minimizing initial machines
-                Set<CompactState> selection = new HashSet<>();
-                selection.add(originalMachines.get(k-1));
-                subsys = SubSystemSelectionHeuristics.postprocessSelectedCandidate(selection,machines);
-            }
-            long endHeuristic = System.currentTimeMillis();
-            statistics.registerHeuristicRunningMS(endHeuristic-startHeuristic);
+            Pair<Vector<CompactState>, Pair<Set<String>, Set<String>>> subsys =
+                    subsystemSelection(k, originalNumberOfMachines, machines, originalGoal, originalMachines, statistics);
 
-            /* Statistics */
-            for(CompactState machine : subsys.getFirst()){
-                if (!justCSV){
-                    System.out.print(machine.getName() + " - " + machine.maxStates + "\n");
-                }
-                statistics.registerMachineStates(machine.maxStates);
-            }
-            /* Statistics */
+            if(!justCSV)
+                printMachinesInformation(subsys, statistics);
 
             // G = G \ subsys
-            machines.removeAll(subsys.getFirst());
+            Vector<CompactState> selectedSubsystem = subsys.getFirst();
+            machines.removeAll(selectedSubsystem);
 
             boolean lastIteration = machines.isEmpty();
 
             /** Composing the selected machines **/
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
-            String CompositionName = "CompositionIteration" + k;
-            composedSubSys.composition.name = CompositionName;
-            statistics.registerComposition(composedSubSys,k);
+            CompactState subsSystemComposition = composedSubSys.composition;
+
+            subsSystemComposition.name = "CompositionIteration" + k;
+            statistics.registerComposition(composedSubSys, k);
+            Set<String> subSystemAlphabet = subsys.getSecond().getFirst();
             Set<String> localAlphabet = subsys.getSecond().getSecond();
 
             /* Statistics */
-            if (!justCSV) {
-                System.out.print("Composition: " + composedSubSys.composition.maxStates + " states" + "\n");
-            }
-            statistics.registerCompositionStates(composedSubSys.composition.maxStates);
+            if (!justCSV)
+                System.out.print("Composition: " + subsSystemComposition.maxStates + " states" + "\n");
+            statistics.registerCompositionStates(subsSystemComposition.maxStates);
             /* Statistics */
 
             /** Applying Local Synthesis **/
             // translate controllable goal events
-            translatedControllableLabels = new HashSet<>();
-            translateControllableLabels(controllableLabels, translatedControllableLabels);
+            Set<String> translatedControllableLabels = translateLabelsLastOnly(controllableLabels, totalTranslator);
 
             // translatorControllable is the uncontrollable self-loop renaming
             translatedControllableLabels.addAll(translatorControllable.keySet());
-            ControllerGoal<String> adaptedGoal = FormulaUtils.adaptGoal(composedSubSys.composition, goal, totalTranslator, translatorControllable, translatedControllableLabels, localAlphabet);
+            ControllerGoal<String> adaptedGoal =
+                    FormulaUtils.adaptGoal(subsSystemComposition,
+                                           goal,
+                                           controllableLabels,
+                                           totalTranslator,
+                                           translatorControllable,
+                                           localAlphabet);
 
+            // LAST ITERATION
             if(lastIteration) {
+                CompactState livenessController;
                 if(spectraEngine || strixEngine){
                     composedSubSys.goal = adaptedGoal;
                     TransitionSystemDispatcher.synthesiseWithAnotherEngine(composedSubSys, spectraEngine, strixEngine, output, statistics);
                     statistics.end();
-                    if (!justCSV) {
+                    if (!justCSV)
                         System.out.print(statistics.toString() + "\n");
-                    }
                     statistics.saveCSV();
                     statistics.saveGraph();
                     return;
@@ -245,45 +230,45 @@ public class CompositionalApproach<State, Action> {
 
                 if(!spectraEngine && !strixEngine){
                     long mtsaStartTime = System.currentTimeMillis();
-                    PrintTransitions printer = new PrintTransitions(composedSubSys.composition);
-                    String lastToControl = printer.getFSP(99999999);
                     livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
 
                     MTS<Long, String> livenessControllerMTS = AutomataToMTSConverter.getInstance().convert(livenessController);
 
-                    Set<String> finalAlphabet = new HashSet<>();
-                    for(Long state : livenessControllerMTS.getStates()){
-                        BinaryRelation<String, Long> transitionsFromState = livenessControllerMTS.getTransitions(state, MTS.TransitionType.REQUIRED);
-                        Iterator<Pair<String, Long>> transitionsFromStateIt = transitionsFromState.iterator();
-                        while(transitionsFromStateIt.hasNext()){
-                            Pair<String, Long> transition = transitionsFromStateIt.next();
-                            if(controllableLabels.contains(transition.getFirst()) && state.equals(transition.getSecond())){
-                                finalAlphabet.add(transition.getFirst());
-                                livenessControllerMTS.removeRequired(state, transition.getFirst(), transition.getSecond());
-                            }else{
-                                finalAlphabet.remove(transition.getFirst());
-                            }
-                        }
-                    }
-                    for(String toRemove : finalAlphabet)
-                        livenessControllerMTS.removeAction(toRemove);
+//                    Set<String> finalAlphabet = new HashSet<>();
+//                    for(Long state : livenessControllerMTS.getStates()){
+//                        BinaryRelation<String, Long> transitionsFromState = livenessControllerMTS.getTransitions(state, MTS.TransitionType.REQUIRED);
+//                        Iterator<Pair<String, Long>> transitionsFromStateIt = transitionsFromState.iterator();
+//                        while(transitionsFromStateIt.hasNext()){
+//                            Pair<String, Long> transition = transitionsFromStateIt.next();
+//                            if(controllableLabels.contains(transition.getFirst()) && state.equals(transition.getSecond())){
+//                                finalAlphabet.add(transition.getFirst());
+//                                livenessControllerMTS.removeRequired(state, transition.getFirst(), transition.getSecond());
+//                            }else{
+//                                finalAlphabet.remove(transition.getFirst());
+//                            }
+//                        }
+//                    }
+//                    for(String toRemove : finalAlphabet)
+//                        livenessControllerMTS.removeAction(toRemove);
 
 
                     if(livenessController==null) {
                         System.out.println("There is no live controller");
                         statistics.end();
-                        if (!justCSV) {
+                        if (!justCSV)
                             System.out.print(statistics.toString() + "\n");
-                        }
                         statistics.saveCSV();
                         statistics.saveGraph();
                         return;
                     }
                     controlled.add(livenessController);
-//                    controlled.add(MTSToAutomataConverter.getInstance().convert(livenessControllerMTS, "liveCont", true));
                     long mtsaEndTime = System.currentTimeMillis();
                 }
 
+                if(justExperimentation){
+                    statistics.end();
+                    return;
+                }
                 assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
 
                 composedSubSys.goal = adaptedGoal;
@@ -309,68 +294,45 @@ public class CompositionalApproach<State, Action> {
                 compositeState.compose(output);
                 CompactState controller =
                         removeControllableLoopsFromFinalController(compositeState.composition, controllableLabels, translatorControllable);
-
-                compositeState.setComposition(controller);
-//                break;
-                PrintTransitions  printer = new PrintTransitions(compositeState.composition);
-                String controllerFinal = printer.getFSP(999999);
-                /*ESTO QUE ESTÁ ACÁ SIRVE PARA IMPRIMIR LAS DOS LINEAS FINALES DEL LOG.
-                BÁSICAMENTE EL .END() CALCULA LOS MILISEGUNDOS Y GUARDA EL TIEMPO TOTAL DESDE EL .START*/
-//                statistics.end();
-//                statistics.toString();
-                break;
-
-                /*
-                ESTO QUE ESTÁ ACÁ SIRVE PARA IMPRIMIR LAS DOS LINEAS FINALES DEL LOG.
-                BÁSICAMENTE EL .END() CALCULA LOS MILISEGUNDOS Y GUARDA EL TIEMPO TOTAL DESDE EL .START
-                statistics.end();
-                statistics.toString();
+                controlledWithoutFakeSelfLoop.clear();
+                controlledWithoutFakeSelfLoop.add(controller);
+                compositeState.setMachines(controlledWithoutFakeSelfLoop);
+                compositeState.compose(output);
                 return;
-
-                ESTE RETURN ES PORQUE CUANDO QUEREMOS HACER EXPERIMENTACIÓN PODEMOS CORTAR EL FLUJO Y NO HACEMOS MODEL CHECKING QUE ES EL TESTEO
-                DEL FINAL.
-
-                */
-
             }
 
             long mtsaStartTime = System.currentTimeMillis();
-            Set<String> localLabels = subsys.getSecond().getSecond();
-            CompactState localController = LocalSynt.localSynthesis(composedSubSys, adaptedGoal, localLabels, subsys.getSecond().getFirst(), translatedControllableLabels, totalTranslator, output, statistics, spectraEngine, strixEngine);
+            CompactState localController
+                    = LocalSynt.localSynthesis(composedSubSys,
+                                               adaptedGoal,
+                    output, statistics, spectraEngine, strixEngine);
             long mtsaEndTime = System.currentTimeMillis();
-
             statistics.registerLocalControllerTime(mtsaEndTime-mtsaStartTime);
 
             if(spectraEngine || strixEngine)
                 statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
 
-            assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
-
-            composedSubSys.goal = adaptedGoal;
-
             if (checkLocalControllerNotNull(localController, statistics)) return;
 
             /* Statistics */
-            if (!justCSV) {
+            if (!justCSV)
                 System.out.print("Local Controller: " + localController.maxStates + " states" + "\n");
-            }
             statistics.registerLocalControllerStates(localController.maxStates);
-            /* Statistics */
 
             goal = (ControllerGoal<String>) originalGoal.clone();
 
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
             int countTransitions = Utils.countTransitions(localControllerMTS);
-            localControllerMTS.removeAction("tau");
+
             // PREPROCESS
 //            localControllerMTS = SyntEquivalence.WSOEPreprocess(localControllerMTS,subsys.getSecond(),translatedControllableLabels,goal.getFluents(),totalTranslator);
 //            statistics.registerPreprocessMinimizationStates(localControllerMTS.getStates().size());
 
             statistics.startTransitiveClosure();
             int t = localControllerMTS.getStates().size();
-            if (!justCSV) {
+            if (!justCSV)
                 System.out.print("controllable path paths method with " + t + " states and " + countTransitions + " transitions." + "\n");
-            }
+
             statistics.registerControlablePathStates(t);
             statistics.registerCountTransitions(countTransitions);
 
@@ -381,22 +343,23 @@ public class CompositionalApproach<State, Action> {
             // if one state has not predecessor, it will have an empty hashmap as value
             sourceWithLabel = TransitiveClosureUtils.getPredecessors(localControllerMTS);
             long end = System.currentTimeMillis();
-            if (!justCSV) {
+            if (!justCSV)
                 System.out.print("controllable path method finishes in " + (end - started) + "ms" + "\n");
-            }
             statistics.registerControllablePathms(end-started);
 
-            if (!justCSV) {
+            if (!justCSV)
                 System.out.print("Starting uncontrollable paths method with " + localControllerMTS.getStates().size() + " states." + "\n");
-            }
+
             started = System.currentTimeMillis();
+
             // i want to check uncontrollable and local paths between states
-            Set<String> uncontrollableLocalLabels = getUncontrollableLocalLabels(localLabels, translatedControllableLabels, relevantLabelsFromFormula);
-            calculatePathsForWSOE(output, localControllerMTS, uncontrollableLocalLabels);
+            Set<String> localUncontrollableAndFormulaLabels
+                    = getLocalUncontrollableAndFormulaLabels(localAlphabet, translatedControllableLabels, relevantLabelsFromFormula);
+            calculatePathsForWSOE(output, localControllerMTS, localUncontrollableAndFormulaLabels);
             end = System.currentTimeMillis();
-            if (!justCSV) {
+
+            if (!justCSV)
                 System.out.print("findPaths method finishes in " + (end - started) + "ms" + "\n");
-            }
             statistics.endTransitiveClosure();
             statistics.registerFindPathMS(end-started);
 
@@ -409,40 +372,33 @@ public class CompositionalApproach<State, Action> {
                     output);
             referenceStateToClass = syntEq.getReferenceStateToClass();
             end = System.currentTimeMillis();
-            if (!justCSV) {
+            if (!justCSV)
                 System.out.print("WSOE method finishes in " + (end - started) + "ms" + "\n");
-            }
             statistics.registerWsoeTime(end-started);
 
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
-
             MTS<Long, String> minimizationResult
-                    = syntEq.minimiseWithPartition(partition, localControllerMTS, localLabels, translatedControllableLabels, translatorControllable);
+                    = syntEq.minimiseWithPartition(partition, localControllerMTS, localAlphabet, translatedControllableLabels, translatorControllable);
 
-            MTS<Long, String> minimisedEnv = minimizationResult;
-            minimisedEnv.removeUnreachableStates();
-            statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimisedEnv, translatorControllable);
+            minimizationResult.removeUnreachableStates();
+            statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimizationResult, translatorControllable);
 
-            PrintTransitions printer = new PrintTransitions(localController);
-            String printerStr = printer.getFSP(99999);
 
-            if (!justCSV) {
-                System.out.print("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
-            }
-            statistics.registerMinimizedStates(minimisedEnv.getStates().size());
+            if (!justCSV)
+                System.out.print("Minimized by local events: " + minimizationResult.getStates().size() + " states" + "\n");
+            statistics.registerMinimizedStates(minimizationResult.getStates().size());
 
             if(!statesToBeFixed.isEmpty()){
-
                 //non-deterministic reduction
                 Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> distinguisher
-                        = NonDeterministicUtils.makeDistinguisher(minimisedEnv, localControllerMTS, partition, statesToBeFixed, totalTranslator, referenceStateToClass, output);
+                        = NonDeterministicUtils.makeDistinguisher(minimizationResult, localControllerMTS, partition, statesToBeFixed, totalTranslator, referenceStateToClass, output);
 
 
                 // apply inverse renaming to machines and controlled set
                 machines = inverseRenaming(machines, distinguisher.getValue0(), output);
                 controlled = inverseRenaming(controlled, distinguisher.getValue0(), output);
 
-                machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), CompositionName, false));
+                machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "Composition"+k, false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
                 for(Set<String> renamedLabels : statesToBeFixed.values()){
@@ -450,47 +406,31 @@ public class CompositionalApproach<State, Action> {
                         assertFalse("Label " + labelToCheck + " should not be included in renamed LTS.", distinguisher.getValue1().getActions().contains(labelToCheck));
                     }
                 }
-
-
             }else{
                 //deterministic reduction
-                // machines.add(localController);
-                machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, CompositionName, false));
+                machines.add(MTSToAutomataConverter.getInstance().convert(minimizationResult, "Composition"+k, false));
                 controlled.add(localController);
             }
         }
-
-        /** synthesise final composed plant **/
-        // check translations
-
-        /*
-        controlled.add(livenessController);  // modularController.add(lc) (pseudocódigo)
-        checkTranslationsOf(controlled);
-
-        Vector<CompactState> modularController = new Vector<CompactState>();
-        removeFakeControllableLoops(controlled, modularController); // modularControler.add(C)
-
-        // compositeState will be new composed controller
-        compositeState.setMachines(modularController); //
-
-        // set controllable goal events
-        prepareNewGoalForFinalController(compositeState, goal, originalGoal, controllableLabels, translatedControllableLabels);
-
-        // synthesis
-        compositeState.compose(output);
-
-        statistics.end();
-        if (!justCSV) {
-            System.out.print(statistics.toString() + "\n");
-        }
-        statistics.saveCSV();
-        statistics.saveGraph();
-
-
-         */
-
-
     }
+
+
+    private static Pair<Vector<CompactState>, Pair<Set<String>, Set<String>>> subsystemSelection(int k, int originalNumberOfMachines, Vector<CompactState> machines, ControllerGoal<String> originalGoal, Vector<CompactState> originalMachines, Statistics statistics) {
+        long startHeuristic = System.currentTimeMillis();
+        Pair<Vector<CompactState>, Pair<Set<String>, Set<String>>> subsys;
+        if (k > originalNumberOfMachines || !enabledWarmupMinimization) {
+             subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, candidateSelectionHeuristic, compositionOrderHeuristic, originalGoal);
+        } else {
+            // First iterations are warmup minimizing initial machines
+            Set<CompactState> selection = new HashSet<>();
+            selection.add(originalMachines.get(k -1));
+            subsys = SubSystemSelectionHeuristics.postprocessSelectedCandidate(selection, machines);
+        }
+        long endHeuristic = System.currentTimeMillis();
+        statistics.registerHeuristicRunningMS(endHeuristic-startHeuristic);
+        return subsys;
+    }
+
 
     private static boolean checkLocalControllerNotNull(CompactState localController, Statistics statistics) {
         if(localController ==null){
@@ -507,8 +447,14 @@ public class CompositionalApproach<State, Action> {
                                                                     Set<String> controllableLabels,
                                                                     Map<String, String> translatorControllable) {
 
-        Set<String> controllableFakeSelfLoops = translatorControllable.keySet();
+        Set<String> controllableFakeSelfLoops = new HashSet<>();
+        for(String label : translatorControllable.keySet()){
+            if (label.startsWith("c_")) {
+                controllableFakeSelfLoops.add(label.substring(2));
+            }
+        }
         controllableFakeSelfLoops.retainAll(controllableLabels);
+
         MTS<Long, String> toRemoveTransitions = AutomataToMTSConverter.getInstance().convert(controllerWithoutFakeSelfLoop);
         Map<Long, BinaryRelation<String, Long>> transitions = toRemoveTransitions.getTransitions(MTS.TransitionType.REQUIRED);
         for(Map.Entry<Long, BinaryRelation<String, Long>> transition : transitions.entrySet()) {
@@ -539,14 +485,6 @@ public class CompositionalApproach<State, Action> {
     private void calculatePathsForWSOE(LTSOutput output, MTS<Long, String> localControllerMTS, Set<String> uncontrollableLocalLabels) throws InterruptedException {
         existUncontrollableLocalPathMatrix = searchPathsWithMatrix(localControllerMTS, uncontrollableLocalLabels, output);
         sourcesWithUncontrollablePath = getSourcesWithUncontrollablePath(existUncontrollableLocalPathMatrix);
-    }
-
-    private static Set<String> getUncontrollableLocalLabels(Set<String> localLabels, HashSet<String> translatedControllableLabels, Set<String> relevantLabelsFromFormula) {
-        Set<String> uncontrollableLocalLabels = new HashSet<>(localLabels);
-        uncontrollableLocalLabels.removeAll(translatedControllableLabels);
-        // now i have to remove all initiating labels from fluents in formula
-        uncontrollableLocalLabels.removeAll(relevantLabelsFromFormula);
-        return uncontrollableLocalLabels;
     }
 
     private Map<Long, Set<Long>> getSourcesWithUncontrollablePath(BitSet[] existUncontrollableLocalPathMatrix) {
@@ -653,20 +591,26 @@ public class CompositionalApproach<State, Action> {
         return false;
     }
 
-    private void translateControllableLabels(Set<String> controllableLabels, HashSet<String> translatedControllableLabels) {
+    private void translateControllableLabels(
+            Set<String> controllableLabels,
+            Set<String> translatedControllableLabels) {
+
         translatedControllableLabels.clear();
         translatedControllableLabels.addAll(controllableLabels);
-        HashSet<String> translatesToAdd = new HashSet<String>();
-        for(HashMap<String, String> translatorDict : totalTranslator){
-            translatesToAdd.clear();
-            for(String contLabel : translatedControllableLabels){
-                for(Map.Entry<String, String> translate : translatorDict.entrySet()){
-                    if(contLabel.equals(translate.getValue())){
-                        translatesToAdd.add(translate.getKey());
+
+        Queue<String> toProcess = new LinkedList<>(controllableLabels);
+
+        while (!toProcess.isEmpty()) {
+            String label = toProcess.poll();
+
+            for (HashMap<String, String> translatorDict : totalTranslator) {
+                for (Map.Entry<String, String> entry : translatorDict.entrySet()) {
+                    if (label.equals(entry.getValue()) && translatedControllableLabels.add(entry.getKey())) {
+                        // only add to queue if it's new
+                        toProcess.add(entry.getKey());
                     }
                 }
             }
-            translatedControllableLabels.addAll(translatesToAdd);
         }
     }
 

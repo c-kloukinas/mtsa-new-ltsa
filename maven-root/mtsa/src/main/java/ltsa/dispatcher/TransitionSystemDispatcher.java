@@ -2304,7 +2304,10 @@ public class TransitionSystemDispatcher {
             for (Pair<String, Long> controllerTrans : plainController.getTransitions(controllerState, TransitionType.REQUIRED)) {
                 String action = controllerTrans.getFirst();
                 Long nextControllerState = controllerTrans.getSecond();
-
+                if (action.startsWith("c_")) {
+                    // Remover la transición del plainController que es fake
+                    plainController.removeRequired(controllerState, action, controllerTrans.getSecond());
+                }
                 // Buscar en plant una transición con la misma acción desde plantState
                 for (Pair<String, Long> plantTrans : plant.getTransitions(plantState, TransitionType.REQUIRED)) {
                     if (plantTrans.getFirst().equals(action)) {

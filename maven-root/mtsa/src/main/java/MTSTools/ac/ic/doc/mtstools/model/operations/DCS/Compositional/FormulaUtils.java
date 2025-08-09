@@ -5,10 +5,11 @@ import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.lts.CompactState;
 import org.javatuples.Pair;
-import org.javatuples.Tuple;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.NonDeterministicUtils.translateLabelsLastOnly;
 
 public class FormulaUtils {
 
@@ -76,17 +77,19 @@ public class FormulaUtils {
     /**
      * @param machine
      * @param goal
+     * @param controllableLabels
      * @param translator
      * @param translatorControllable
-     * @param translatedControllableLabels
      * @param localAlphabet
-     * @return
+     * @return ControllerGoal
+     * <p>
+     * this method returns a goal with the controllable set and formula modified
      */
     public static ControllerGoal<String> adaptGoal(CompactState machine,
                                                    ControllerGoal<String> goal,
+                                                   Set<String> controllableLabels,
                                                    Vector<HashMap<String, String>> translator,
                                                    Map<String, String> translatorControllable,
-                                                   HashSet<String> translatedControllableLabels,
                                                    Set<String> localAlphabet)
             throws CloneNotSupportedException {
 
@@ -95,14 +98,16 @@ public class FormulaUtils {
 
         // Firstly, I want to add new controllable actions to goal
         // the new controllable actions will be also shared uncontrollable actions
-        Set<String> newControllableActions = new HashSet<String>(translatedControllableLabels);
+        Set<String> adjustedControllableLabels = translateLabelsLastOnly(controllableLabels, translator);
 
-        Set<String> sharedAlphabet = new HashSet<>(machine.getAlphabetV());
-        sharedAlphabet.removeAll(localAlphabet);
-        newControllableActions.addAll(sharedAlphabet);
-        newControllableActions.retainAll(machine.getAlphabetV());
-        resultGoal.setControllableActions(newControllableActions);
+        Set<String> nonLocalAlphabet = new HashSet<>(machine.getAlphabetV());
+        nonLocalAlphabet.removeAll(localAlphabet);
+        adjustedControllableLabels.addAll(translatorControllable.keySet());
+        adjustedControllableLabels.addAll(nonLocalAlphabet);
+        adjustedControllableLabels.retainAll(machine.getAlphabetV());
+        resultGoal.setControllableActions(adjustedControllableLabels);
 
+        // Lastly, we have to adapt formulae
         List<Formula> adaptedAssumptions = new ArrayList<>();
         List<Formula> adaptedGuarantees = new ArrayList<>();
         Set<Fluent> adaptedFluents = new HashSet<>();
@@ -121,18 +126,23 @@ public class FormulaUtils {
         resultGoal.setGuarantees(adaptedGuarantees);
         resultGoal.setFluents(adaptedFluents);
 
-        for(Fluent fluent : adaptedFluents){
-            Set<Symbol> actionsToErase = new HashSet<>();
-            Set<Symbol> terminatingActions = fluent.getTerminatingActions();
-            for(Symbol terminatingAction : terminatingActions){
-                if(!machine.getAlphabetV().contains(terminatingAction.toString()))
-                    actionsToErase.add(terminatingAction);
-            }
-            terminatingActions.removeAll(actionsToErase);
+        for (Fluent fluent : adaptedFluents) {
+            fluent.getTerminatingActions()
+                    .removeIf(action -> !machine.getAlphabetV().contains(action.toString()));
         }
         return resultGoal;
     }
 
+
+    /**
+     *
+     * @param formula
+     * @param machine
+     * @param adaptedFluents
+     * @param translator
+     * @param translatorControllable
+     * @return
+     */
     private static Formula projectFormulaAndFluents(Formula formula,
                                                     CompactState machine,
                                                     Set<Fluent> adaptedFluents,
@@ -149,46 +159,35 @@ public class FormulaUtils {
 
         } else if (isNotFormula(formula)) {
             return new NotFormula(copyFormula(((NotFormula) formula).getFormula(), adaptedFluents));
-        }
-        if(isAndFormula(formula)) {
-            Formula leftFormula = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), machine, adaptedFluents, translator, translatorControllable);
-            Formula rightFormula = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), machine, adaptedFluents, translator, translatorControllable);
-            return new AndFormula(leftFormula, rightFormula);
-        }else{
+        } else if(isFluentPropositionalVariable(formula)) {
+            Fluent atomicFluent = ((FluentPropositionalVariable) formula).getFluent();
 
-            if(isFluentPropositionalVariable(formula)) {
-                Fluent atomicFluent = ((FluentPropositionalVariable) formula).getFluent();
+            Set<Symbol> fluentInitiatingActions = atomicFluent.getInitiatingActions();
 
-                Set<Symbol> fluentInitiatingActions = atomicFluent.getInitiatingActions();
+            Set<String> fluentInitiatingActionsStr = Utils.symbolToString(fluentInitiatingActions);
+            Set<String> translatedInitiatingActions = Utils.translateFromOriginalSet(fluentInitiatingActionsStr, translator);
 
-                Set<String> fluentInitiatingActionsStr = Utils.symbolToString(fluentInitiatingActions);
-                Set<String> translatedInitiatingActions = Utils.translateFromOriginalSet(fluentInitiatingActionsStr, translator);
+            Set<String> machineAlphabet = new HashSet<>(machine.getAlphabetV());
+            boolean fluentHasAction = translatedInitiatingActions.stream()
+                .anyMatch(machineAlphabet::contains);
 
-                Set<String> machineAlphabet = new HashSet<>(machine.getAlphabetV());
-                boolean fluentHasAction = translatedInitiatingActions.stream()
-                        .anyMatch(machineAlphabet::contains);
-                fluentHasAction = translatedInitiatingActions.stream()
-                    .anyMatch(machineAlphabet::contains);
-
-                if(!fluentHasAction)
-                    return Formula.TRUE_FORMULA;
-
-                Set<String> fluentTerminatingActionsStr = Utils.symbolToString(atomicFluent.getTerminatingActions());
-                Set<String> translatedTerminatingActions = Utils.translateFromOriginalSet(fluentTerminatingActionsStr, translator);
-
-                translatedTerminatingActions.retainAll(machineAlphabet);
-
-                FluentPropositionalVariable fluentToAdd = new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(),
-                        Utils.stringToSymbol(translatedInitiatingActions),
-                        Utils.stringToSymbol(translatedTerminatingActions), false));
-                adaptedFluents.add(fluentToAdd.getFluent());
-                return fluentToAdd;
-
-            }else{
+            if(!fluentHasAction)
                 return Formula.TRUE_FORMULA;
-            }
+
+            Set<String> fluentTerminatingActionsStr = Utils.symbolToString(atomicFluent.getTerminatingActions());
+            Set<String> translatedTerminatingActions = Utils.translateFromOriginalSet(fluentTerminatingActionsStr, translator);
+            translatedTerminatingActions.retainAll(machineAlphabet);
+
+            FluentPropositionalVariable fluentToAdd = new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(),
+                    Utils.stringToSymbol(translatedInitiatingActions),
+                    Utils.stringToSymbol(translatedTerminatingActions), false));
+            adaptedFluents.add(fluentToAdd.getFluent());
+            return fluentToAdd;
+        }else{
+            return Formula.TRUE_FORMULA;
         }
     }
+
     /**
      * @return the first component are fluent activation events and the second fluent deactivation
      */

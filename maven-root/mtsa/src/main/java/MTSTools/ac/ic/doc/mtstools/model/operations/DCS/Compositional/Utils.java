@@ -60,22 +60,52 @@ public class Utils {
     }
 
     /**
-     * this function returns the set of transtaled actions from label
-     **/
-    public static Set<String> translateFromOriginal(String label, Vector<HashMap<String, String>> translator) {
-        Set<String> translatesToAdd = new HashSet<String>();
-        HashSet<String> translatedActions = new HashSet<String>(Collections.singleton(label));
-        for (HashMap<String, String> translate : translator) {
-            translatesToAdd.clear();
-            for (String toTranslateActions : translatedActions) {
-                if (translate.values().contains(toTranslateActions)) { /** this translate has a translation for label */
-                    translatesToAdd.addAll(getTranslationsForLabel(toTranslateActions, translate));
+     * Returns the set of final translated actions reachable from the original label.
+     * Optimized with precomputed reverse maps for O(1) lookups.
+     */
+    public static Set<String> translateFromOriginal(
+            String label,
+            Vector<HashMap<String, String>> translator) {
+
+        // Precompute reverse maps: value -> list of keys
+        List<Map<String, Set<String>>> reverseMaps = new ArrayList<>();
+        for (HashMap<String, String> dict : translator) {
+            Map<String, Set<String>> reverseMap = new HashMap<>();
+            for (Map.Entry<String, String> e : dict.entrySet()) {
+                reverseMap
+                        .computeIfAbsent(e.getValue(), k -> new HashSet<>())
+                        .add(e.getKey());
+            }
+            reverseMaps.add(reverseMap);
+        }
+
+        Set<String> currentLabels = new HashSet<>(Collections.singleton(label));
+        boolean changed;
+
+        do {
+            changed = false;
+            Set<String> nextLabels = new HashSet<>();
+
+            for (String lbl : currentLabels) {
+                boolean hasTranslation = false;
+                for (Map<String, Set<String>> reverseMap : reverseMaps) {
+                    Set<String> translated = reverseMap.get(lbl);
+                    if (translated != null && !translated.isEmpty()) {
+                        nextLabels.addAll(translated);
+                        hasTranslation = true;
+                    }
+                }
+                if (!hasTranslation) {
+                    nextLabels.add(lbl);
+                } else {
+                    changed = true;
                 }
             }
-            translatedActions.addAll(translatesToAdd);
-        }
-        if (translatedActions.isEmpty()) translatedActions.add(label);
-        return translatedActions;
+
+            currentLabels = nextLabels;
+        } while (changed);
+
+        return currentLabels;
     }
 
     public static Set<String> translateFromOriginalSet(Set<String> labels, Vector<HashMap<String, String>> translator) {

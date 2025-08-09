@@ -325,5 +325,33 @@ public class NonDeterministicUtils {
         return translatedActions;
     }
 
+    public static Set<String> translateLabelsLastOnly(Set<String> labels, Vector<HashMap<String, String>> totalTranslator) {
+
+        Set<String> lastTranslatedLabels = new HashSet<>();
+
+        for (String startLabel : labels) {
+            String current = startLabel;
+            boolean foundNext;
+
+            do {
+                foundNext = false;
+                for (HashMap<String, String> translatorDict : totalTranslator) {
+                    // buscar si current es VALUE en este diccionario
+                    for (Map.Entry<String, String> entry : translatorDict.entrySet()) {
+                        if (current.equals(entry.getValue())) {
+                            current = entry.getKey(); // avanzar en la cadena
+                            foundNext = true;
+                            break;
+                        }
+                    }
+                    if (foundNext) break; // salimos para seguir la nueva traducción
+                }
+            } while (foundNext);
+
+            lastTranslatedLabels.add(current);
+        }
+        return lastTranslatedLabels;
+    }
+
 
 }

@@ -8,7 +8,6 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.LTSOutput;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import org.jgrapht.graph.DefaultEdge;
 
 
 import java.util.*;
@@ -488,7 +487,7 @@ public class SyntEquivalence {
 
 
     public MTS<Long, String> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition,
-                                                   MTS<Long, String> env, Set<String> localAlphabet, HashSet<String> translatedControllableLabels, Map<String, String> translatorControllable) {
+                                                   MTS<Long, String> env, Set<String> localAlphabet, Set<String> translatedControllableLabels, Map<String, String> translatorControllable) {
 
 
         MTS<Long, String> result = new MTSImpl<Long, String>(0L);
@@ -510,7 +509,7 @@ public class SyntEquivalence {
                     Long dstState = transition.getSecond();
                     Long dstClass = referenceStateToClass.get(dstState);
 
-                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label) || translatedControllableLabels.contains(label)){
+                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label)){
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
                     }else {
