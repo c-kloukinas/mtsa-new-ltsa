@@ -14,7 +14,6 @@ import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
-import ltsa.lts.PrintTransitions;
 import org.javatuples.Triplet;
 
 import java.io.FileWriter;
@@ -22,7 +21,6 @@ import java.util.*;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.NonDeterministicUtils.translateLabelsLastOnly;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.OutputUtils.printIterationNumber;
@@ -222,7 +220,7 @@ public class CompositionalApproach<State, Action> {
                 HashSet<String> newControllables = new HashSet<>(originalGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
                 newControllables.addAll(translatedControllableLabels);
-                adaptedGoal.setControllableActions(newControllables);
+                adaptedGoal.setControllableActions(new HashSet<>(composedSubSys.composition.getAlphabetV()));
 
                 Set<String> selfLoopUnc = new HashSet<>();
                 selfLoopUnc.addAll(translatorControllable.keySet());
@@ -391,7 +389,7 @@ public class CompositionalApproach<State, Action> {
             if(!statesToBeFixed.isEmpty()){
                 //non-deterministic reduction
                 Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> distinguisher
-                        = NonDeterministicUtils.makeDistinguisher(minimizationResult, localControllerMTS, partition, statesToBeFixed, totalTranslator, referenceStateToClass, output);
+                        = NonDeterministicUtils.makeDistinguisher(minimizationResult, localControllerMTS, statesToBeFixed, totalTranslator, referenceStateToClass);
 
 
                 // apply inverse renaming to machines and controlled set

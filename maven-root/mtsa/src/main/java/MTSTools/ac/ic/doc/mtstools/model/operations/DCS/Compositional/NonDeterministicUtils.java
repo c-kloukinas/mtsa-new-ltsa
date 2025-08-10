@@ -4,7 +4,6 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import ltsa.lts.LTSOutput;
 import org.javatuples.Triplet;
 
 import java.util.*;
@@ -38,21 +37,17 @@ public class NonDeterministicUtils {
     /**
      * @param minimised
      * @param original
-     * @param partition
      * @param statesToBeFixed
      * @param totalTranslator
      * @param referenceStateToClass
-     * @param output
      * @return
      */
     public static Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>>
         makeDistinguisher(MTS<Long, String> minimised,
                           MTS<Long, String> original,
-                          List<Pair<Set<Long>, Set<Long>>> partition,
                           HashMap<Long, Set<String>> statesToBeFixed,
                           Vector<HashMap<String, String>> totalTranslator,
-                          HashMap<Long, Long> referenceStateToClass,
-                          LTSOutput output) {
+                          HashMap<Long, Long> referenceStateToClass) {
 
         Set<Long> originalStates = original.getStates();
         Set<Long> minimisedStates = minimised.getStates();
@@ -164,48 +159,19 @@ public class NonDeterministicUtils {
 
         Set<String> transitionsToRename = statesToBeFixed.get(stateOfMinimised);
 
-        Iterator<Pair<String, Long>> transitionsIterator = transitionsFromState.iterator();
+        int k = 0;
+        for (Pair<String, Long> transition : transitionsFromState) {
+            String label = transition.getFirst();
+            Long dstState = transition.getSecond();
 
-        int k=0;
-        while(transitionsIterator.hasNext()){
-            Pair<String, Long> transitionToRename = transitionsIterator.next();
-            String label = transitionToRename.getFirst();
-            Long dstState = transitionToRename.getSecond();
-
-            if(transitionsToRename.contains(label)) {
+            if (transitionsToRename.contains(label)) {
                 String renamedLabel = "r_" + k + label;
                 renamed.addAction(renamedLabel);
                 renamed.addTransition(stateOfMinimised, renamedLabel, dstState, MTS.TransitionType.REQUIRED);
                 translator.put(renamedLabel, label);
                 k++;
             }
-            /* else{
-                renamed.addAction(label);
-                renamed.addTransition(stateOfMinimised, label, dstState, MTS.TransitionType.REQUIRED);
-            } */
         }
-
-        /*
-        transitionsIterator = transitionsFromState.iterator();
-        // now i'll use translator to rename all possible renaming
-        while(transitionsIterator.hasNext()){
-            Pair<String, Long> transitionToRename = transitionsIterator.next();
-            String label = transitionToRename.getFirst();
-            Long dstState = transitionToRename.getSecond();
-
-            // if label has no translation
-            if(!transitionsToRename.contains(label)){
-                // label has a translation
-                for(Map.Entry<String, String> translation : translator.entrySet()){
-                    if(translation.getValue().equals(label)){
-                        renamed.addAction(translation.getKey());
-                        renamed.addRequired(stateOfMinimised, translation.getKey(), dstState);
-                        renamed.removeRequired(stateOfMinimised, translation.getValue(), dstState);
-                    }
-                }
-            }
-        } */
-
         return translator;
     }
 
