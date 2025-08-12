@@ -14,6 +14,7 @@ import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
+import ltsa.lts.PrintTransitions;
 import org.javatuples.Triplet;
 
 import java.io.FileWriter;
@@ -219,8 +220,12 @@ public class CompositionalApproach<State, Action> {
                 composedSubSys.compose(output);
                 HashSet<String> newControllables = new HashSet<>(originalGoal.getControllableActions());
                 newControllables.addAll(translatorControllable.keySet());
+
+                for(HashMap<String, String> translator : totalTranslator){
+                    newControllables.addAll(translator.keySet());
+                }
                 newControllables.addAll(translatedControllableLabels);
-                adaptedGoal.setControllableActions(new HashSet<>(composedSubSys.composition.getAlphabetV()));
+                adaptedGoal.setControllableActions(newControllables);
 
                 Set<String> selfLoopUnc = new HashSet<>();
                 selfLoopUnc.addAll(translatorControllable.keySet());
@@ -231,24 +236,6 @@ public class CompositionalApproach<State, Action> {
                     livenessController = TransitionSystemDispatcher.synthesise(composedSubSys, adaptedGoal, output);
 
                     MTS<Long, String> livenessControllerMTS = AutomataToMTSConverter.getInstance().convert(livenessController);
-
-//                    Set<String> finalAlphabet = new HashSet<>();
-//                    for(Long state : livenessControllerMTS.getStates()){
-//                        BinaryRelation<String, Long> transitionsFromState = livenessControllerMTS.getTransitions(state, MTS.TransitionType.REQUIRED);
-//                        Iterator<Pair<String, Long>> transitionsFromStateIt = transitionsFromState.iterator();
-//                        while(transitionsFromStateIt.hasNext()){
-//                            Pair<String, Long> transition = transitionsFromStateIt.next();
-//                            if(controllableLabels.contains(transition.getFirst()) && state.equals(transition.getSecond())){
-//                                finalAlphabet.add(transition.getFirst());
-//                                livenessControllerMTS.removeRequired(state, transition.getFirst(), transition.getSecond());
-//                            }else{
-//                                finalAlphabet.remove(transition.getFirst());
-//                            }
-//                        }
-//                    }
-//                    for(String toRemove : finalAlphabet)
-//                        livenessControllerMTS.removeAction(toRemove);
-
 
                     if(livenessController==null) {
                         System.out.println("There is no live controller");
@@ -278,20 +265,35 @@ public class CompositionalApproach<State, Action> {
                     System.out.print(statistics.toString() + "\n");
                 }
                 statistics.saveCSV();
-
                 statistics.saveGraph();
 
-//                Vector<CompactState> controlledWithoutFakeSelfLoop = new Vector<CompactState>();
-                Vector<CompactState> controlledWithoutFakeSelfLoop = removeFakeControllableLoops(controlled);
+                Vector<CompactState> controlledWithoutFakeSelfLoop = controlled;
+                        // removeFakeControllableLoops(controlled);
                 statistics.saveController(controlledWithoutFakeSelfLoop);
 
                 // compositeState will be new composed controller
                 compositeState.setMachines(controlledWithoutFakeSelfLoop); //
 
                 // synthesis
+                PrintTransitions printer;
+                for(CompactState toCompose : compositeState.machines){
+                    printer = new PrintTransitions(toCompose);
+                    if(toCompose.getAlphabetV().contains("purchase.1") || toCompose.getAlphabetV().contains("c_purchase.1"))
+                        System.currentTimeMillis();
+                    isNonDeterministic(AutomataToMTSConverter.getInstance().convert(toCompose));
+                    String toComposeStr = printer.getFSP(999999);
+                    System.out.println(toComposeStr);
+                }
                 compositeState.compose(output);
-                CompactState controller =
-                        removeControllableLoopsFromFinalController(compositeState.composition, controllableLabels, translatorControllable);
+                CompactState controller = removeFakeControllableLoops(new Vector<>(Collections.singleton(compositeState.composition))).get(0);
+
+                isNonDeterministic(AutomataToMTSConverter.getInstance().convert(controller));
+
+                controller =
+                        removeControllableLoopsFromFinalController(controller, controllableLabels, translatorControllable);
+                printer = new PrintTransitions(controller);
+                String controllerFinalAfterRenaming = printer.getFSP(999999);
+                controller = directRenaming(controller, totalTranslator, false);
                 controlledWithoutFakeSelfLoop.clear();
                 controlledWithoutFakeSelfLoop.add(controller);
                 compositeState.setMachines(controlledWithoutFakeSelfLoop);
@@ -393,8 +395,8 @@ public class CompositionalApproach<State, Action> {
 
 
                 // apply inverse renaming to machines and controlled set
-                machines = inverseRenaming(machines, distinguisher.getValue0(), output);
-                controlled = inverseRenaming(controlled, distinguisher.getValue0(), output);
+                machines = inverseRenaming(machines, distinguisher.getValue0());
+                controlled = inverseRenaming(controlled, distinguisher.getValue0());
 
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "Composition"+k, false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
@@ -411,6 +413,96 @@ public class CompositionalApproach<State, Action> {
             }
         }
     }
+
+
+    private boolean isNonDeterministic(MTS<Long, String> mts) {
+        for (Long state : mts.getStates()) {
+            // Map: etiqueta -> conjunto de destinos
+            Map<String, Set<Long>> labelTargets = new HashMap<>();
+
+            BinaryRelation<String, Long> transitions =
+                    mts.getTransitions(state, MTS.TransitionType.REQUIRED);
+
+            for (Pair<String, Long> t : transitions) {
+                String label = t.getFirst();
+                Long target = t.getSecond();
+
+                labelTargets.putIfAbsent(label, new HashSet<>());
+                Set<Long> targets = labelTargets.get(label);
+
+                targets.add(target);
+
+                // Si hay más de un destino para la misma etiqueta => no determinístico
+                if (targets.size() > 1) {
+                    return true;
+                }
+            }
+        }
+        return false; // determinístico
+    }
+
+
+    private CompactState directRenaming(CompactState machine, Vector<HashMap<String, String>> totalTranslator, boolean inverse) {
+        MTS<Long, String> machineMTS = AutomataToMTSConverter.getInstance().convert(machine);
+        MTSImpl<Long, String> renamed = new MTSImpl<>(machineMTS.getInitialState());
+
+        // Traducir todas las acciones
+        Set<String> renamedActions = new HashSet<>();
+        for (String action : machineMTS.getActions()) {
+            renamedActions.add(applyChain(action, totalTranslator, inverse));
+        }
+        renamed.addActions(renamedActions);
+
+        // Copiar estados
+        renamed.addStates(machineMTS.getStates());
+
+        // Traducir todas las transiciones
+        for (Long originalState : machineMTS.getStates()) {
+            BinaryRelation<String, Long> transitions =
+                    machineMTS.getTransitions(originalState, MTS.TransitionType.REQUIRED);
+
+            for (Pair<String, Long> transition : transitions) {
+                String label = transition.getFirst();
+                Long dstState = transition.getSecond();
+
+                String newLabel = applyChain(label, totalTranslator, inverse);
+                renamed.addTransition(originalState, newLabel, dstState, MTS.TransitionType.REQUIRED);
+            }
+        }
+
+        String prefix = inverse ? "inv_" : "dir_";
+        return MTSToAutomataConverter.getInstance().convert(renamed, prefix + machine.getName(), false);
+    }
+
+    /**
+     * Aplica todas las traducciones encadenadas.
+     * Si inverse=true, busca por valores y reemplaza por keys (ρ⁻¹).
+     * Si inverse=false, busca por keys y reemplaza por valores (ρ).
+     */
+    private String applyChain(String label,
+                              Vector<HashMap<String, String>> totalTranslator,
+                              boolean inverse) {
+
+        String result = label;
+        for (HashMap<String, String> translator : totalTranslator) {
+            if (inverse) {
+                // inversa: value → key
+                for (Map.Entry<String, String> e : translator.entrySet()) {
+                    if (e.getValue().equals(result)) {
+                        result = e.getKey();
+                        break;
+                    }
+                }
+            } else {
+                // directa: key → value
+                if (translator.containsKey(result)) {
+                    result = translator.get(result);
+                }
+            }
+        }
+        return result;
+    }
+
 
 
     private static Pair<Vector<CompactState>, Pair<Set<String>, Set<String>>> subsystemSelection(int k, int originalNumberOfMachines, Vector<CompactState> machines, ControllerGoal<String> originalGoal, Vector<CompactState> originalMachines, Statistics statistics) {
@@ -583,7 +675,7 @@ public class CompositionalApproach<State, Action> {
         for(Pair<String, Long> transition : stateEnvTransitions){
             String labelTransition = transition.getFirst();
             Long dstState = transition.getSecond();
-            if(labelTransition.equals(label) && !state.equals(dstState))
+            if((labelTransition.equals(label) || labelTransition.equals("c_"+label)) && !state.equals(dstState))
                 return true;
             }
         return false;
@@ -697,8 +789,7 @@ public class CompositionalApproach<State, Action> {
     // this method translate from Sigma_1 to Sigma_2
     // implements this function ρ−1(→) = { (x, σ, y) | x ρ(σ) −−−→ y }.
     private Vector<CompactState> inverseRenaming(Vector<CompactState> machines,
-                                                 HashMap<String, String> translator,
-                                                 LTSOutput output) {
+                                                 HashMap<String, String> translator) {
 
         // MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(machineToControl);
         Vector<CompactState> renamedMachines = new Vector<>();

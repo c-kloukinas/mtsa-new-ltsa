@@ -2296,6 +2296,7 @@ public class TransitionSystemDispatcher {
                 Long dest = trans.getSecond();
                 if (dest.equals(plantState) && cleanedLabels.contains(action)) {
                     // Reintroducir el self-loop en el controller
+                    plainController.addAction(action);
                     plainController.addTransition(controllerState, action, controllerState, TransitionType.REQUIRED);
                 }
             }
