@@ -519,8 +519,8 @@ public class SyntEquivalence {
                         }else{
                             translatorControllable.put(translatedLabel, label);
                         }
-                        result.addAction(translatedLabel);
-                        result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
+                        result.addAction(label);
+                        result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
                     }
                 }
             }

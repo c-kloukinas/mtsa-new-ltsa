@@ -291,6 +291,42 @@ public class NonDeterministicUtils {
         return translatedActions;
     }
 
+
+    public static Set<String> translateLabelsAllLast(
+            Set<String> labels,
+            Vector<HashMap<String, String>> totalTranslator) {
+
+        Set<String> results = new HashSet<>();
+
+        for (String startLabel : labels) {
+            // usamos una pila para explorar todas las traducciones posibles
+            Deque<String> stack = new ArrayDeque<>();
+            stack.push(startLabel);
+
+            while (!stack.isEmpty()) {
+                String current = stack.pop();
+                boolean foundNext = false;
+
+                for (HashMap<String, String> translatorDict : totalTranslator) {
+                    for (Map.Entry<String, String> entry : translatorDict.entrySet()) {
+                        if (current.equals(entry.getValue())) {
+                            stack.push(entry.getKey());
+                            foundNext = true;
+                        }
+                    }
+                }
+
+                // si no encontramos más traducciones para current, es un "último"
+                if (!foundNext) {
+                    results.add(current);
+                }
+            }
+        }
+
+        return results;
+    }
+
+
     public static Set<String> translateLabelsLastOnly(Set<String> labels, Vector<HashMap<String, String>> totalTranslator) {
 
         Set<String> lastTranslatedLabels = new HashSet<>();

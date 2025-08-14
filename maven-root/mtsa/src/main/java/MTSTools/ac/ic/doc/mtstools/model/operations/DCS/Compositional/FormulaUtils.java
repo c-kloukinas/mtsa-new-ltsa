@@ -9,6 +9,7 @@ import org.javatuples.Pair;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.NonDeterministicUtils.translateLabelsAllLast;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.NonDeterministicUtils.translateLabelsLastOnly;
 
 public class FormulaUtils {
@@ -98,13 +99,13 @@ public class FormulaUtils {
 
         // Firstly, I want to add new controllable actions to goal
         // the new controllable actions will be also shared uncontrollable actions
-        Set<String> adjustedControllableLabels = translateLabelsLastOnly(controllableLabels, translator);
+        Set<String> adjustedControllableLabels = translateLabelsAllLast(controllableLabels, translator);
 
         Set<String> nonLocalAlphabet = new HashSet<>(machine.getAlphabetV());
         nonLocalAlphabet.removeAll(localAlphabet);
-        adjustedControllableLabels.addAll(translatorControllable.keySet());
         adjustedControllableLabels.addAll(nonLocalAlphabet);
         adjustedControllableLabels.retainAll(machine.getAlphabetV());
+        adjustedControllableLabels.addAll(translatorControllable.keySet());
         resultGoal.setControllableActions(adjustedControllableLabels);
 
         // Lastly, we have to adapt formulae

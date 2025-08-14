@@ -27,6 +27,7 @@ public class LocalSynt {
      * @param goal
      * @param output
      * @param statistics
+     * @param translatorControllable
      * @param spectraEngine
      * @param strixEngine
      * @return winning states of local synthesis
@@ -35,7 +36,7 @@ public class LocalSynt {
     public static CompactState localSynthesis(CompositeState composedSubSys,
                                               ControllerGoal<String> goal,
                                               LTSOutput output, Statistics statistics,
-                                              boolean spectraEngine, boolean strixEngine) throws CloneNotSupportedException {
+                                              Map<String, String> translatorControllable, boolean spectraEngine, boolean strixEngine) throws CloneNotSupportedException {
 
         ControllerGoal<String> localGoal = (ControllerGoal<String>) goal.clone();
         composedSubSys.goal = localGoal;
@@ -47,7 +48,7 @@ public class LocalSynt {
         synthesiseWithRSEngine(composedSubSys, output, statistics, spectraEngine, strixEngine);
 
         output.outln("Building winning states from Local Synthesis ..");
-        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, output);
+        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatorControllable, output);
         if (winningStatesFromEnv == null)
             return null;
 
@@ -60,27 +61,40 @@ public class LocalSynt {
         int filteredSize = (int) winningStatesFromEnv.getActions().stream()
                 .filter(action -> !action.equals("tau"))
                 .count();
-        assertEquals(filteredSize, composedSubSys.composition.getAlphabetV().size());
-
         return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, partialControllerName, false);
     }
 
 
     /**
-     *
      * @param compositeState
      * @param goal
+     * @param translatorControllable
      * @param output
      * @return winning states with permissive transitions
      */
     public static MTS<Long, String>
         getWinningStatesFromEnv(CompositeState compositeState,
                                 ControllerGoal<String> goal,
-                                LTSOutput output) {
+                                Map<String, String> translatorControllable, LTSOutput output) {
 
         CompactState c = compositeState.composition;
 
         MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+
+        // I have to change the self-loop local transitions to "c"_{label}
+        for(Long envState : env.getStates()){
+            Iterator<Pair<String, Long>> transitionsFromEnvIterator = env.getTransitions(envState, MTS.TransitionType.REQUIRED).iterator();
+            while(transitionsFromEnvIterator.hasNext()){
+                Pair<String, Long> transition = transitionsFromEnvIterator.next();
+                boolean isFakeSelfLoop = translatorControllable.values().contains(transition.getFirst()) && envState.equals(transition.getSecond());
+                if(isFakeSelfLoop){
+                    env.addAction("c_"+transition.getFirst());
+                    env.addRequired(envState, "c_"+transition.getFirst(), transition.getSecond());
+                    transitionsFromEnvIterator.remove();
+                }
+            }
+        }
+
         MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
         /** result mtsimpl**/
@@ -96,14 +110,30 @@ public class LocalSynt {
         assertTrue(env.getStates().containsAll(winningStatesOfEnv));
 
         // If all states are winning, we return Env.
-        if(winningStatesOfEnv.size()==env.getStates().size())
+        if(winningStatesOfEnv.size()==env.getStates().size()){
+            // i have to change "c_{label}" transitions by "{label}"
+            for(Long envState : env.getStates()){
+                Iterator<Pair<String, Long>> transitionsFromEnvIterator = env.getTransitions(envState, MTS.TransitionType.REQUIRED).iterator();
+                while(transitionsFromEnvIterator.hasNext()){
+                    Pair<String, Long> transition = transitionsFromEnvIterator.next();
+                    boolean isFakeSelfLoop = transition.getFirst().startsWith("c_") && envState.equals(transition.getSecond());
+                    if(isFakeSelfLoop){
+                        env.addRequired(envState, transition.getFirst().substring(2), transition.getSecond());
+                        transitionsFromEnvIterator.remove();
+                    }
+                }
+            }
+            Set<String> actionsToRemove = new HashSet<>(env.getActions());
+            actionsToRemove.removeIf(e -> !e.startsWith("c_"));
+            for(String action : actionsToRemove)
+                env.removeAction(action);
             return env;
+        }
 
         // If winning states is a smaller subset, we have to remove losing states of Env.
         MTSImpl<Long, String> result = new MTSImpl<>(env.getInitialState());
 
         // adding winning states and original transitions to result
-        result.addActions(env.getActions());
         Long newState = 0L;
         Map<Long, Long> oldToNewStates = new HashMap<Long, Long>();
         for(Long winningState : winningStatesOfEnv ) {
@@ -122,14 +152,21 @@ public class LocalSynt {
                         newState++;
                     }
                     result.addState(oldToNewStates.get(dstState));
-                    result.addRequired(oldToNewStates.get(winningState), label, oldToNewStates.get(dstState));
+                    result.addAction(normalizeLabel(label));
+                    result.addRequired(oldToNewStates.get(winningState), normalizeLabel(label), oldToNewStates.get(dstState));
                 }
             }
         }
         assertTrue("Result could not be bigger than original environment.",
                 result.getNumberOfTransitions()<=env.getNumberOfTransitions() && result.getStates().size()<=env.getStates().size());
-
         return result;
+    }
+
+    private static String normalizeLabel(String label) {
+        if(label.startsWith("c_")){
+            return label.substring(2);
+        }
+        return label;
     }
 
 }

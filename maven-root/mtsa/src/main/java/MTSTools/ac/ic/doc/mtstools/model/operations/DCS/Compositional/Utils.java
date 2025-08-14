@@ -22,6 +22,30 @@ import java.util.*;
 
 public class Utils {
 
+    public static boolean isControllableThroughTranslations(
+            String label,
+            Vector<HashMap<String, String>> totalTranslator,
+            Map<String, String> translatorControllable) {
+
+        String current = label;
+
+        // Seguimos traduciendo mientras haya traducción disponible
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Map<String, String> translator : totalTranslator) {
+                if (translator.containsKey(current)) {
+                    current = translator.get(current);
+                    changed = true;
+                    break; // volvemos a empezar desde el primer traductor
+                }
+            }
+        }
+
+        // Cuando ya no hay más traducciones, vemos si la forma final es controlable
+        return translatorControllable.values().contains(current);
+    }
+
     public static void selfLoopRemoval(Vector<CompactState> machines){
 
         for(CompactState machine : machines){
