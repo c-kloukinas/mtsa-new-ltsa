@@ -81,14 +81,10 @@ public class Statistics {
         current_iteration.localControllerMS = l;
     }
 
-    public void registerPreprocessMinimizationStates(int states) {
+    public void registerPreprocessMinimizationStates(int states, long time) {
         current_iteration.preprocessMinimizationStates = states;
+        current_iteration.preprocessMinimizationMS = time;
     }
-
-    public void registerPreprocessMinimizationMS(long duration) {
-        current_iteration.preprocessMinimizationMS = duration;
-    }
-
 
     class Iteration {
         public long iteration = -1;

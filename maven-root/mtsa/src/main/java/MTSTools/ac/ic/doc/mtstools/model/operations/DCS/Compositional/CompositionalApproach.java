@@ -334,8 +334,10 @@ public class CompositionalApproach<State, Action> {
             int countTransitions = Utils.countTransitions(localControllerMTS);
 
             // PREPROCESS
-//            localControllerMTS = SyntEquivalence.WSOEPreprocess(localControllerMTS,subsys.getSecond(),translatedControllableLabels,goal.getFluents(),totalTranslator);
-//            statistics.registerPreprocessMinimizationStates(localControllerMTS.getStates().size());
+            long WSOEPreprocessBeginTime = System.currentTimeMillis();
+            localControllerMTS = SyntEquivalence.WSOEPreprocess(localControllerMTS,subsys.getSecond(),translatedControllableLabels,goal.getFluents(),totalTranslator);
+            long WSOEPreprocessEndTime = System.currentTimeMillis();
+            statistics.registerPreprocessMinimizationStates(localControllerMTS.getStates().size(),WSOEPreprocessEndTime-WSOEPreprocessBeginTime);
 
             statistics.startTransitiveClosure();
             int t = localControllerMTS.getStates().size();
