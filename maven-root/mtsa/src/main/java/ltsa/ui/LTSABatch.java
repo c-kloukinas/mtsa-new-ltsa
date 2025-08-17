@@ -1,6 +1,8 @@
 package ltsa.ui;
 
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
 
@@ -10,10 +12,11 @@ import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.lang.reflect.Field;
 import java.util.*;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking.HeuristicMode;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
@@ -222,7 +225,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 	private static void showUsage() {
 		String usage= "MTSA usage:\n" +
-			"\tmtsa.jar -i <FSP FILE> -c <CONTROLLER> -o <OUTPUT FILE> [-m|-d|-g] \n\n" +
+			"\tmtsa.jar -i <FSP FILE> -c <CONTROLLER> -o <OUTPUT FILE> [-m|-d|-g|--coh <HEURISTIC>|--csh <HEURISTIC>] \n\n" +
 			"Options:\n\n" +
 			"-c <CONTROLLER>: Specifies the controller goal in use. \n\n" +
 			"-o <OUTPUT FILE>: Specifies the output format (*.aut for Aldebaran, " +
@@ -230,7 +233,22 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"*.xml for a Supremica project, *.smv for MBP, and *.py for Party-elli).\n\n" +
 			"-m: Use monotonic abstraction during directed synthesis (ready abstraction by default).\n\n" +
 			"-d: Skips synthesis during compositional translation.\n\n" +
-			"-g: Launches the IDE.\n\n";
+			"-g: Launches the IDE.\n\n" +
+			"--coh <HEURISTIC>: Composition order heuristic.\n\n" +
+			"--csh <HEURISTIC>: Candidate selection heuristic.\n\n" +
+			"--CSVfile: Saves performance information to specified CSV file.\n\n" +
+			"--controllerFile: Saves controller information to specified fsp file.\n\n" +
+			"--graphfile: Saves composition graph to specified file as a list of edges.\n\n" +
+			"--listdontcombineh: List heuristics marked as dont combine, those are intended to be run only in combination with themselves (ie both heuristics should have the same name).\n\n" +
+			"--listcoh: List all available options for coh.\n\n" +
+			"--listcsh: List all available options for csh.\n\n" +
+			"--listPlantSensers: Lists all available plant sensers.\n\n " +
+			"--sensePlantArchitecture: Filepath to save plant architecture graph, must be used with plantSenser.\n\n" +
+			"--plantSenser: Plant senser to use, must be used with sensePlantArchitecture.\n\n" +
+			"--spectraEngine: Use Spectra engine to perform synthesis.\n\n" +
+			"--strixEngine: Use Strix engine to perform synthesis.\n\n" +
+			"--disableWarmupMinimization: Disable minimization before starting algorithm run.\n\n"	;
+
 		System.out.print(usage);
 	}
 
@@ -251,6 +269,20 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
+		Option compositionOrderHeuristic = cmdParser.addStringOption("coh");
+		Option candidateSelectionHeuristic = cmdParser.addStringOption("csh");
+		Option listCompositionOrderHeuristic = cmdParser.addBooleanOption("listcoh");
+		Option listCandidateSelectionHeuristic = cmdParser.addBooleanOption("listcsh");
+		Option listDontCombineHeuristics = cmdParser.addBooleanOption("listdontcombineh");
+		Option disableWarmupMinimization = cmdParser.addBooleanOption("disableWarmupMinimization");
+		Option fileCSV = cmdParser.addStringOption("CSVfile");
+		Option controllerFSP = cmdParser.addStringOption("controllerFile");
+		Option fileGraph = cmdParser.addStringOption("graphfile");
+		Option sensePlantArchitecture = cmdParser.addStringOption("sensePlantArchitecture");
+		Option plantSenser = cmdParser.addStringOption("plantSenser");
+		Option listPlantSensers = cmdParser.addBooleanOption("listPlantSensers");
+		Option spectraEngine = cmdParser.addBooleanOption("spectraEngine");
+		Option strixEngine = cmdParser.addBooleanOption("strixEngine");
 
 		try {
 			cmdParser.parse(args);
@@ -272,6 +304,65 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean interactiveValue = (Boolean)cmdParser.getOptionValue(interactive);
 		Boolean randomValue = (Boolean)cmdParser.getOptionValue(random);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
+		String compositionOrderHeuristicValue = (String)cmdParser.getOptionValue(compositionOrderHeuristic);
+		String candidateSelectionHeuristicValue = (String)cmdParser.getOptionValue(candidateSelectionHeuristic);
+		Boolean listCandidateSelectionHeuristicValue = (Boolean)cmdParser.getOptionValue(listCandidateSelectionHeuristic);
+		Boolean listCompositionOrderHeuristicValue = (Boolean)cmdParser.getOptionValue(listCompositionOrderHeuristic);
+		String fileCSVValue = (String)cmdParser.getOptionValue(fileCSV);
+		String controllerFSPValue = (String)cmdParser.getOptionValue(controllerFSP);
+		String fileGraphValue = (String)cmdParser.getOptionValue(fileGraph);
+		String sensePlantArchitectureValue = (String)cmdParser.getOptionValue(sensePlantArchitecture);
+		String plantSenserValue = (String)cmdParser.getOptionValue(plantSenser);
+		Boolean listPlantSensersValue = (Boolean)cmdParser.getOptionValue(listPlantSensers);
+		Boolean listDontCombineHeuristicsValue = (Boolean)cmdParser.getOptionValue(listDontCombineHeuristics);
+		Boolean disableWarmupMinimizationValue = (Boolean)cmdParser.getOptionValue(disableWarmupMinimization);
+
+
+		Boolean spectraEngineValue = (Boolean)cmdParser.getOptionValue(spectraEngine);
+		Boolean strixEngineValue = (Boolean)cmdParser.getOptionValue(strixEngine);
+
+		if (listDontCombineHeuristicsValue != null && listDontCombineHeuristicsValue) {
+			for (Field field : CandidateSelectionHeuristic.class.getDeclaredFields()) {
+				if (field.isAnnotationPresent(DontCombine.class)) {
+						System.out.println(field.getName());
+				}
+			}
+
+			System.exit(0);
+		}
+
+		if (listCandidateSelectionHeuristicValue != null && listCandidateSelectionHeuristicValue) {
+			for(CandidateSelectionHeuristic c : CandidateSelectionHeuristic.values())
+				System.out.println(c);
+			System.exit(0);
+		}else if (listCompositionOrderHeuristicValue != null && listCompositionOrderHeuristicValue) {
+			for(CompositionOrderHeuristic c : CompositionOrderHeuristic.values())
+				System.out.println(c);
+			System.exit(0);
+		}else if (listPlantSensersValue != null && listPlantSensersValue) {
+			for(Utils.PlantSensers p : Utils.PlantSensers.values())
+				System.out.println(p);
+			System.exit(0);
+		}
+
+		CompositionalApproach.justCSV = false;
+		CompositionalApproach.sensePlantArchitecture = sensePlantArchitectureValue;
+		CompositionalApproach.plantSenser = plantSenserValue;
+		CompositionalApproach.enabledWarmupMinimization = disableWarmupMinimizationValue == null || !disableWarmupMinimizationValue;
+
+		if(spectraEngineValue==null)
+			spectraEngineValue=false;
+
+		if(strixEngineValue==null)
+			strixEngineValue=false;
+
+		CompositionalApproach.spectraEngine = spectraEngineValue;
+		CompositionalApproach.strixEngine = strixEngineValue;
+
+		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.graphFile = fileGraphValue;
+		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.controllerFile = controllerFSPValue;
+
+		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.csvFile = fileCSVValue;
 
 		if (helpValue != null && helpValue) {
 			showUsage();
@@ -281,36 +372,23 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		if (controllerValue == null || controllerValue.isEmpty())
 			guiValue = true; // if no controller is selected open gui
 
+		if (compositionOrderHeuristicValue == null || compositionOrderHeuristicValue.isEmpty())
+			compositionOrderHeuristicValue = "MaxL";
+		if (candidateSelectionHeuristicValue == null || candidateSelectionHeuristicValue.isEmpty())
+			candidateSelectionHeuristicValue = "MaxS";
+
+		CompositionalApproach.setCompositionOrderHeuristic(compositionOrderHeuristicValue);
+		CompositionalApproach.setCandidateSelectionHeuristic(candidateSelectionHeuristicValue);
+
 		if (guiValue != null && guiValue) {
 			String[] arg = {filenameValue};
 			HPWindow.main(arg);
 
 		} else {
 			String fileTxt = readFile(filenameValue);
-
-			if (dummyValue != null && dummyValue) { // skip synthesis (useful for problem translation).
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Dummy;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Dummy;
-			}else if (monotonicValue != null && monotonicValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Monotonic;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Monotonic;
-			}else if (readyValue != null && readyValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Ready;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Ready;
-			}else if (bfsValue != null && bfsValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.BFS;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.BFS;
-			}else if (debuggingValue != null && debuggingValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Debugging;
-			}else if (interactiveValue != null && interactiveValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Interactive;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Interactive;
-			}else if (randomValue != null && randomValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Random;
-				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Random;
-			}
 			process(fileTxt, controllerValue, outputValue);
+
+
 
 			System.exit(0);
 		}
@@ -405,6 +483,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 		String currentDirectory = (new File(".")).getCanonicalPath();
 		LTSCompiler compiler = new LTSCompiler( input , ignoreOutput , currentDirectory );
+
 		//lts.SymbolTable.init();
 		compiler.compile();
 		CompositeState c = compiler.continueCompilation(modelName);

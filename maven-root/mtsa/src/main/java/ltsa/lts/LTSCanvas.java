@@ -8,6 +8,7 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseEvent;
+import java.util.Arrays;
 
 import javax.swing.JPanel;
 import javax.swing.Scrollable;
@@ -117,9 +118,12 @@ public class LTSCanvas extends JPanel implements Scrollable {
         if (drawing[id]==null) {
            drawing[id] = new DrawMachine
                       (m, this, nameFont, labelFont, displayName, newLabelFormat, SEPARATION,ARCINC);
+           if (!singleMode) {
+               setEmptyPosition(id);
+           }
         }
         if (singleMode) focus = drawing[id];
-
+        
         drawing[id].select(last,current,name);
         Dimension d = drawing[id].getSize();
         Dimension e = getPreferredSize();
@@ -129,15 +133,34 @@ public class LTSCanvas extends JPanel implements Scrollable {
         repaint();
     }
 
-    public void draw_composite(int id, CompactState m, int last, int current, String name) {
+    private void setEmptyPosition(int drawingId) {
+        int y = 0;
+        
+        for (int i = 0; i < drawing.length; i++) {
+            if (i!=drawingId && drawing[i] != null) {
+                DrawMachine draw = drawing[i];
+                Dimension d = draw.size;
+                y += d.height;
+            }
+        }
+
+        drawing[drawingId].setPos(0, y);
+    }
+
+    public void draw_composite(int id, CompactState m, int[] last, int[] current, String name) {
         if (m == null || id>=drawing.length) {drawing = null; repaint(); return;}
         if (drawing[id]==null) {
            drawing[id] = new DrawCompositeMachine
                       (m, this, nameFont, labelFont, displayName, newLabelFormat, SEPARATION,ARCINC);
+           if (!singleMode) setEmptyPosition(id);
+           
         }
         if (singleMode) focus = drawing[id];
+        
+        int ls = last == null? 0: m.getCompositionStateFrom(last);
+        int cs = current == null ? 0 : m.getCompositionStateFrom(current);
 
-        drawing[id].select(last,current,name);
+        drawing[id].select(ls, cs, name);
         Dimension d = drawing[id].getSize();
         Dimension e = getPreferredSize();
         setPreferredSize
@@ -147,6 +170,9 @@ public class LTSCanvas extends JPanel implements Scrollable {
     }    
     
     public void clear(int id) {
+        if (drawing[id] == focus) {
+            focus = null;
+        }
         drawing[id] = null;
         repaint();
     }
@@ -192,9 +218,19 @@ public class LTSCanvas extends JPanel implements Scrollable {
     public void select(int n, int last[], int current[], String name) {
       if (drawing == null) return;
       for (int i=0; i<n; i++) {
-        if (drawing[i]!=null) {
+    	DrawMachine drawMachine = drawing[i];
+        if (drawMachine!=null) {
            int ls = last!=null? last[i]:0;
            int cs = current!=null?current[i]:0;
+           if (drawMachine.getClass() == DrawCompositeMachine.class) {
+        	   
+               if ((drawMachine.selected == 0) && (cs == 0)) {
+               	
+               } else {
+                   ls = ((DrawCompositeMachine) drawMachine).getMachine().getCompositionStateFrom(last);
+                   cs = ((DrawCompositeMachine) drawMachine).getMachine().getCompositionStateFrom(current);
+               }
+           }
            drawing[i].select(ls,cs,name);
         }
       }

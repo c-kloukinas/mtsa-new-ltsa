@@ -1,7 +1,5 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
-import MTSSynthesis.ar.dc.uba.model.condition.*;
-import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.ControllerGoal;
@@ -15,279 +13,160 @@ import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
-import ltsa.lts.PrintTransitions;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.RSEngineUtils.synthesiseWithRSEngine;
+import static org.junit.Assert.*;
 
 public class LocalSynt {
 
     /**
-     *
      * @param composedSubSys
      * @param goal
-     * @param localAlphabet
-     * @param totalAlphabet
-     * @param translatedControllableLabels
-     * @param totalTranslator
      * @param output
-     *
+     * @param statistics
+     * @param translatorControllable
+     * @param spectraEngine
+     * @param strixEngine
      * @return winning states of local synthesis
-     *
      * @throws CloneNotSupportedException
      */
     public static CompactState localSynthesis(CompositeState composedSubSys,
-                                        ControllerGoal<String> goal,
-                                        Vector<String> localAlphabet,
-                                        Vector<String> totalAlphabet,
-                                        HashSet<String> translatedControllableLabels,
-                                              Vector<HashMap<String, String>> totalTranslator,
-                                        LTSOutput output) throws CloneNotSupportedException {
+                                              ControllerGoal<String> goal,
+                                              LTSOutput output, Statistics statistics,
+                                              Map<String, String> translatorControllable, boolean spectraEngine, boolean strixEngine) throws CloneNotSupportedException {
 
         ControllerGoal<String> localGoal = (ControllerGoal<String>) goal.clone();
-        projectGoal(localGoal, composedSubSys.composition, localAlphabet, totalAlphabet, totalTranslator, translatedControllableLabels, output);
+        composedSubSys.goal = localGoal;
 
         if (localGoal.getFluents().isEmpty())
             return composedSubSys.composition;
 
-        output.outln("Building winning states from Local Synthesis ..");
-        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatedControllableLabels, localAlphabet, output);
+        // if spectraEngine/strixEngine is on
+        synthesiseWithRSEngine(composedSubSys, output, statistics, spectraEngine, strixEngine);
 
+        output.outln("Building winning states from Local Synthesis ..");
+        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatorControllable, output);
         if (winningStatesFromEnv == null)
             return null;
 
-        return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, "machineComposed", false);
+        String partialControllerName = " (" +
+                composedSubSys.getMachines().stream()
+                        .map(CompactState::getName)
+                        .collect(Collectors.joining("||")) +
+                ")^C) ";
+
+        int filteredSize = (int) winningStatesFromEnv.getActions().stream()
+                .filter(action -> !action.equals("tau"))
+                .count();
+        return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, partialControllerName, false);
     }
 
 
     /**
-     * @param goal
-     * @param machineToControl
-     * @param localAlphabet
-     * @param totalAlphabet
-     * @param totalTranslator
-     * @param translatedControllableLabels
-     * @param output                       modify goal in this way:
-     *                                     1) controllable labels will be previous controllable labels and shared alphabet
-     *                                     2) liveness formula will be projected according existing initiating actions of each fluent
-     */
-    private static void projectGoal(ControllerGoal<String> goal,
-                                    CompactState machineToControl,
-                                    Vector<String> localAlphabet,
-                                    Vector<String> totalAlphabet,
-                                    Vector<HashMap<String, String>> totalTranslator, HashSet<String> translatedControllableLabels,
-                                    LTSOutput output) {
-
-
-        Set<String> newControllableActions = new HashSet<String>();
-
-        /**  I want to set new controllable actions **/
-        // the new controllable actions will be also shared uncontrollable actions
-        newControllableActions.addAll(translatedControllableLabels);
-
-        Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
-        sharedAlphabet.removeAll(localAlphabet);
-        newControllableActions.addAll(sharedAlphabet);
-        goal.setControllableActions(newControllableActions);
-
-        /*
-        totalAlphabet.retainAll(machineToControl.getAlphabetV());
-
-
-        Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
-        Set<String> uncontrollableLocalAlphabet = new HashSet<>(localAlphabet);
-        uncontrollableLocalAlphabet.removeAll(translatedControllableLabels);
-        sharedAlphabet.removeAll(uncontrollableLocalAlphabet);
-        newControllableActions.addAll(sharedAlphabet); */
-
-        // translating controllable actions
-        //newControllableActions.retainAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl)));
-
-    }
-
-    private static Set<String> getLabelsOfActiveTransitions(MTS<Long, String> env) {
-
-        Set<String> labels = new HashSet<String>();
-        Set<Long> toConvertStates = env.getStates();
-
-        for(Long state : toConvertStates){
-            BinaryRelation<String, Long> transitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
-            for(Pair<String, Long> transition : transitions){
-                labels.add(transition.getFirst());
-            }
-        }
-
-        return labels;
-    }
-
-    /**
-     *
-     * @param formula
-     * @param machineToControl
-     * @param localAlphabet
-     * @param totalAlphabet
-     * @param totalTranslator
-     * @param goal
-     * @param output
-     * @return
-     */
-    private static Formula
-        projectFormula(Formula formula, CompactState machineToControl,
-                       Vector<String> localAlphabet,
-                       Vector<String> totalAlphabet,
-                       Vector<HashMap<String, String>> totalTranslator, ControllerGoal<String> goal, LTSOutput output) {
-
-        if(formula.getClass().getSimpleName().equals("AndFormula")) {
-            Formula leftFormula = projectFormula(((AndFormula) formula).getLeftFormula(), machineToControl, localAlphabet, totalAlphabet, totalTranslator, goal, output);
-            Formula rightFormula = projectFormula(((AndFormula) formula).getRightFormula(), machineToControl, localAlphabet, totalAlphabet, totalTranslator, goal, output);
-            return new AndFormula(leftFormula, rightFormula);
-        }else{
-
-            if(formula.getClass().getSimpleName().equals("FluentPropositionalVariable")) {
-                Fluent atomicFluent = ((FluentPropositionalVariable) formula).getFluent();
-                boolean fluentHasAction = true;
-
-                Set<Symbol> fluentInitiatingActions = atomicFluent.getInitiatingActions();
-
-                Set<String> fluentInitiatingActionsStr = Utils.symbolToString(fluentInitiatingActions);
-                Set<String> translatedInitiatingActions = Utils.translateFromOriginalSet(fluentInitiatingActionsStr, totalTranslator);
-
-                Set<String> machineAlphabet
-                        = new HashSet<>(machineToControl.getAlphabetV());
-
-                fluentHasAction = machineAlphabet.containsAll(translatedInitiatingActions);
-
-                if(!fluentHasAction)
-                    return Formula.TRUE_FORMULA;
-
-
-                Set<String> fluentTerminatingActionsStr = Utils.symbolToString(atomicFluent.getTerminatingActions());
-                Set<String> translatedTerminatingActions = Utils.translateFromOriginalSet(fluentTerminatingActionsStr, totalTranslator);
-                // Filter the set to include only strings that start with "c_"
-                Set<String> filteredStrings = totalAlphabet.stream()
-                        .filter(s -> s.startsWith("c_"))
-                        .collect(Collectors.toSet());
-                translatedTerminatingActions.addAll(filteredStrings);
-
-                return new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(),
-                        Utils.stringToSymbol(translatedInitiatingActions),
-                        Utils.stringToSymbol(translatedTerminatingActions), false));
-
-            }else{
-                return Formula.TRUE_FORMULA;
-            }
-
-        }
-    }
-
-    /**
-     *
      * @param compositeState
      * @param goal
-     * @param generalControllables
-     * @param localAlphabet
+     * @param translatorControllable
      * @param output
      * @return winning states with permissive transitions
      */
     public static MTS<Long, String>
         getWinningStatesFromEnv(CompositeState compositeState,
                                 ControllerGoal<String> goal,
-                                Set<String> generalControllables,
-                                Vector<String> localAlphabet,
-                                LTSOutput output) {
+                                Map<String, String> translatorControllable, LTSOutput output) {
 
         CompactState c = compositeState.composition;
 
         MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+
+        // I have to change the self-loop local transitions to "c"_{label}
+        for(Long envState : env.getStates()){
+            Iterator<Pair<String, Long>> transitionsFromEnvIterator = env.getTransitions(envState, MTS.TransitionType.REQUIRED).iterator();
+            while(transitionsFromEnvIterator.hasNext()){
+                Pair<String, Long> transition = transitionsFromEnvIterator.next();
+                boolean isFakeSelfLoop = translatorControllable.values().contains(transition.getFirst()) && envState.equals(transition.getSecond());
+                if(isFakeSelfLoop){
+                    env.addAction("c_"+transition.getFirst());
+                    env.addRequired(envState, "c_"+transition.getFirst(), transition.getSecond());
+                    transitionsFromEnvIterator.remove();
+                }
+            }
+        }
+
         MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
         /** result mtsimpl**/
-
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
-        goal.setPermissive(true);
         MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
 
-
-        if(synthesised==null){
+        if(synthesised == null)
             return null;
-        }else{
-            MTSImpl<Long, String> result = new MTSImpl<>(env.getInitialState());
-            // get both initial states
-            Long initialLTS = env.getInitialState();
-            StrategyState<Long, Integer> initialStrategy = synthesised.getInitialState();
 
-            result.addActions(synthesised.getActions());
+        Set<Long> winningStatesOfEnv = plant.getWinningStatesOfOriginalEnv();
 
-            Deque<Pair<StrategyState<Long, Integer>, Long>> toVisitStrategy = new ArrayDeque<>();
-            toVisitStrategy.add(new Pair<>(initialStrategy, initialLTS));
-            HashMap<Long, HashSet<String>> enabledLTSTransitions = new HashMap<>();
+        // Winning States of Env must be a subset of environment states
+        assertTrue(env.getStates().containsAll(winningStatesOfEnv));
 
-            Long actualLTSState = initialLTS;
-            StrategyState<Long, Integer> actualStrategyState = initialStrategy;
-            HashSet<Pair<StrategyState<Long, Integer>, Long>> visitedStrategyStates = new HashSet<>();
-
-            // while keeps strategy states to visit
-            while(!toVisitStrategy.isEmpty()){
-
-                Pair<StrategyState<Long, Integer>, Long> toCheck = toVisitStrategy.remove();
-                actualLTSState = toCheck.getSecond();
-                actualStrategyState = toCheck.getFirst();
-
-                BinaryRelation<String, StrategyState<Long, Integer>> actualStrategyTransitions
-                        = synthesised.getTransitions(actualStrategyState, MTS.TransitionType.REQUIRED);
-
-                for(Pair<String, StrategyState<Long, Integer>> strategyTransition : actualStrategyTransitions) {
-                    enabledLTSTransitions
-                            .computeIfAbsent(actualLTSState, k -> new HashSet<>())
-                            .add(strategyTransition.getFirst());
-
-                    Set<Long> dstLTSStates = env.getTransitions(actualLTSState, MTS.TransitionType.REQUIRED).getImage(strategyTransition.getFirst());
-
-                    for(Long dstLTSState : dstLTSStates){
-                        Pair<StrategyState<Long, Integer>, Long> toVisit = new Pair<>(strategyTransition.getSecond(), dstLTSState);
-                        if(!visitedStrategyStates.contains(toVisit)){
-                            toVisitStrategy.add(toVisit);
-                            visitedStrategyStates.add(toVisit);
-                        }
-                    }
-
-                }
-            }
-
-            assertTrue(enabledLTSTransitions.containsKey(env.getInitialState()));
-
-            // rebuild MTSImpl result with a reduced LTS
-            for(Long originalState : env.getStates()){
-                if(enabledLTSTransitions.containsKey(originalState)){
-                    result.addState(originalState);
-                    BinaryRelation<String, Long> transitionsFromOriginalState
-                            = env.getTransitions(originalState, MTS.TransitionType.REQUIRED);
-                    HashSet<String> enabledTransitionsOfState
-                            = enabledLTSTransitions.get(originalState);
-
-                    for(Pair<String, Long> transitionFromOriginalState : transitionsFromOriginalState){
-                        String transitionLabelToAdd = transitionFromOriginalState.getFirst();
-                        Long destinationState = transitionFromOriginalState.getSecond();
-                        if(enabledTransitionsOfState.contains(transitionLabelToAdd)){
-
-                            result.addState(destinationState);
-                            result.addAction(transitionLabelToAdd);
-                            result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
-                        }else{
-                            if(!generalControllables.contains(transitionLabelToAdd)){
-                                Long errorState = (long) -1;
-                                result.addState(errorState);
-                                result.addAction(transitionLabelToAdd);
-                                result.addTransition(originalState, transitionLabelToAdd, errorState, MTS.TransitionType.REQUIRED);
-                            }
-                        }
+        // If all states are winning, we return Env.
+        if(winningStatesOfEnv.size()==env.getStates().size()){
+            // i have to change "c_{label}" transitions by "{label}"
+            for(Long envState : env.getStates()){
+                Iterator<Pair<String, Long>> transitionsFromEnvIterator = env.getTransitions(envState, MTS.TransitionType.REQUIRED).iterator();
+                while(transitionsFromEnvIterator.hasNext()){
+                    Pair<String, Long> transition = transitionsFromEnvIterator.next();
+                    boolean isFakeSelfLoop = transition.getFirst().startsWith("c_") && envState.equals(transition.getSecond());
+                    if(isFakeSelfLoop){
+                        env.addRequired(envState, transition.getFirst().substring(2), transition.getSecond());
+                        transitionsFromEnvIterator.remove();
                     }
                 }
             }
-            return result;
+            Set<String> actionsToRemove = new HashSet<>(env.getActions());
+            actionsToRemove.removeIf(e -> !e.startsWith("c_"));
+            for(String action : actionsToRemove)
+                env.removeAction(action);
+            return env;
         }
+
+        // If winning states is a smaller subset, we have to remove losing states of Env.
+        MTSImpl<Long, String> result = new MTSImpl<>(env.getInitialState());
+
+        // adding winning states and original transitions to result
+        Long newState = 0L;
+        Map<Long, Long> oldToNewStates = new HashMap<Long, Long>();
+        for(Long winningState : winningStatesOfEnv ) {
+            if(!oldToNewStates.containsKey(winningState)) {
+                oldToNewStates.put(winningState, newState);
+                newState++;
+            }
+            result.addState(oldToNewStates.get(winningState));
+            BinaryRelation<String, Long> transitionsFromWinningState = env.getTransitions(winningState, MTS.TransitionType.REQUIRED);
+            for(Pair<String, Long> transition : transitionsFromWinningState){
+                String label = transition.getFirst();
+                Long dstState = transition.getSecond();
+                if(winningStatesOfEnv.contains(dstState)){
+                    if(!oldToNewStates.containsKey(dstState)){
+                        oldToNewStates.put(dstState, newState);
+                        newState++;
+                    }
+                    result.addState(oldToNewStates.get(dstState));
+                    result.addAction(normalizeLabel(label));
+                    result.addRequired(oldToNewStates.get(winningState), normalizeLabel(label), oldToNewStates.get(dstState));
+                }
+            }
+        }
+        assertTrue("Result could not be bigger than original environment.",
+                result.getNumberOfTransitions()<=env.getNumberOfTransitions() && result.getStates().size()<=env.getStates().size());
+        return result;
+    }
+
+    private static String normalizeLabel(String label) {
+        if(label.startsWith("c_")){
+            return label.substring(2);
+        }
+        return label;
     }
 
 }

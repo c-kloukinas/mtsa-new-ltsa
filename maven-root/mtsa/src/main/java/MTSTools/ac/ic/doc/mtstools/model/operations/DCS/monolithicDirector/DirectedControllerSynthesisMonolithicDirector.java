@@ -1,13 +1,10 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector;
 
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 
 import java.util.*;
 

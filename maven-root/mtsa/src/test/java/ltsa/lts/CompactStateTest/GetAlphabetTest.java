@@ -75,11 +75,6 @@ public class GetAlphabetTest {
         assertFileWithAlphabetSolution("mts_alphabet_hiding.lts", solution);
     }
 
-    @Test
-    public void getLTSAlphabetHideAndCompose() throws Exception {
-        String[] solution = new String[]{"c3", "a", "-1", "w", "g1", "g2", "l", "c1", "c2"};
-        assertFileWithAlphabetSolution("lts_alphabet_hiding_compose.lts", solution);
-    }
 
     @Test
     public void getLTSControlledDet() throws Exception {

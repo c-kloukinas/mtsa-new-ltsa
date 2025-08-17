@@ -85,6 +85,10 @@ public class DFSCompositionEngine implements CompositionEngine {
 		int[] state = coder.decode(getNextState());
 		analysed.markNextState(ctx.stateCount++);
 
+		// TODO check this is a real transition or just "state"?
+		// add information for ROLES feature of ML to context
+		ctx.addStateToComponentStates(ctx.stateCount - 1, state);
+
 		// determine eligible transitions
 		List transitions = ModelExplorer.eligibleTransitions(ctx, state);
 		if (transitions == null) {
@@ -132,8 +136,8 @@ public class DFSCompositionEngine implements CompositionEngine {
 	public void pruneUnfinishedStates() {
 		// TODO can be improved.
 		int tauIndex= 0;
-		for (int i= 0; i < ctx.actionName.length; i++) {
-			if (ctx.actionName[i].equals("tau")) {
+		for (int i = 0; i < ctx.actionNames.length; i++) {
+			if (ctx.actionNames[i].equals("tau")) {
 				tauIndex= i;
 				break;
 			}

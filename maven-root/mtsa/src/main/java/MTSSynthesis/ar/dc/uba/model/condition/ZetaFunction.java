@@ -104,7 +104,7 @@ public class ZetaFunction implements Valuation {
 		
 		public FluentValuationTuple(Fluent fluent) {
 			this.fluent = fluent;
-			this.currentValue = fluent.isInitialValue();
+			this.currentValue = fluent.getInitialValue();
 		}
 		
 		public boolean getCurrentValue() {

@@ -514,7 +514,9 @@ public class LTSCompiler {
                         || current.kind == Symbol.RTC_CONTROLLER
                         || current.kind == Symbol.RTC_ANALYSIS_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
+                        || current.kind == Symbol.COMPOSITIONAL
                         || current.kind == Symbol.MONOLITHIC_DIRECTOR
+                        || current.kind == Symbol.PARTIAL_ORDER_REDUCTION
                         ) {
                     // TODO: refactor needed. Some of the operations can be combined, however
                     // the parser does not allow some valid combinations. Also the order of the operations
@@ -540,7 +542,9 @@ public class LTSCompiler {
                     boolean makePlant = false;
                     boolean makeControlledDet = false;
                     boolean isHeuristic = false;
+                    boolean isCompositional = false;
                     boolean isMonolithicDirector = false;
+                    boolean isPartialOrderReduction = false;
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
 
@@ -620,8 +624,16 @@ public class LTSCompiler {
     					isHeuristic = true;
     					next_symbol();
     				}
+                    if (current.kind == Symbol.COMPOSITIONAL) {
+                        isCompositional = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.MONOLITHIC_DIRECTOR) {
                         isMonolithicDirector = true;
+                        next_symbol();
+                    }
+                    if (current.kind == Symbol.PARTIAL_ORDER_REDUCTION) {
+                        isPartialOrderReduction = true;
                         next_symbol();
                     }
                     if (current.kind == Symbol.ENACTMENT) {
@@ -695,7 +707,9 @@ public class LTSCompiler {
                         c.isPlant = makePlant;
                         c.isControlledDet = makeControlledDet;
                         c.isHeuristic = isHeuristic;
+                        c.isCompositional = isCompositional;
                         c.isMonolithicDirector = isMonolithicDirector;
+                        c.isPartialOrderReduction = isPartialOrderReduction;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
 
@@ -2136,10 +2150,15 @@ public class LTSCompiler {
     private void processActionSet(ActionSet actionLabels, Set<ActionName> addLabels) {
         ActionSet actionSet = actionLabels;
         for (Iterator<String> it = actionSet.getActions(null, null).iterator(); it.hasNext(); ) {
-            String actionLabel = it.next();
-            actionLabel = getOpositeActionLabel(actionLabel);
+            String actionName = it.next();
+            String name = getMaybeAction(actionName);
+            ActionName tempActionName1 = new ActionName(new Symbol(Symbol.STRING_VALUE, name));
+            //tempActionName1.follower = actionName.follower;
+            addLabels.add(tempActionName1);
+
+            actionName = getOpositeActionLabel(name);
             addLabels.add(new ActionName(new Symbol(Symbol.STRING_VALUE,
-                    actionLabel)));
+                    actionName)));
         }
     }
 

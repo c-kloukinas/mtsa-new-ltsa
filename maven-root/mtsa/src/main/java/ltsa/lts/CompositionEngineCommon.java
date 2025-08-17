@@ -27,12 +27,15 @@ public class CompositionEngineCommon {
 			// TODO compTrans is only nondeterministic, need to create some probabilistic transitions
 			if (next instanceof int[]) {
 				ctx.compTrans.add(ctx.stateCount - 1, code, nextState[ctx.Nmach]);
+
+				// information for ROLES features for ML
+				ctx.addStatePlusActionToComponentStates(ctx.stateCount - 1, nextState, code);
 			} else {
 				ctx.compTrans.add(ctx.stateCount - 1, code, nextState[ctx.Nmach],
 								  ProbabilisticTransition.composeBundles(nextProbTr.sourceStates, nextProbTr.sourceBundles),
 								  ProbabilisticTransition.composeProbs(nextProbTr.sourceProbs));
 			}
-				
+
 			if (code == null) {
 				int i= 0;
 				while (nextState[i] >= 0)
@@ -45,6 +48,7 @@ public class CompositionEngineCommon {
 				ctx.violated[i]= true;
 			} else if (!analysed.contains(code)) {
 				analysed.add(code);
+
 			}
 		}
 	}

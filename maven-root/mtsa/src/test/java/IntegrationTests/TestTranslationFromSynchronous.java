@@ -63,7 +63,7 @@ public class TestTranslationFromSynchronous {
 //
 //            assertTrue(areRefinement);
 //        }
-        //End of TestBisimilarity. Begin TestBlocking for both properties
+        //End of TestBisimilarity. Begin TestGR1 for both properties
 
         boolean isControllable = noAsterisk.composition != null;
         assertTrue("One FSP is controllable and the other is not",

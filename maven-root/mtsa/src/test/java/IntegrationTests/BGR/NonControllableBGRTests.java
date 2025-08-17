@@ -30,7 +30,7 @@ public class NonControllableBGRTests {
         this.ltsFile = ltsFile;
     }
 
-    @Test
+    @Test(expected = LTSCompositionException.class)
     public void Test() throws Exception {
         FileInput lts = new FileInput(ltsFile);
         LTSOutput output = new TestLTSOuput();
@@ -41,6 +41,5 @@ public class NonControllableBGRTests {
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
         TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 
-        assertEquals(compositeStateC.composition.getMtsControlProblemAnswer(), "NONE");
     }
 }

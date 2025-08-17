@@ -147,7 +147,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
      * @see controller.GameSolver#getWinningStates()
      */
     public Set<S> getWinningStates() {
-        Set<S> winning = new HashSet<S>();
+        Set<S> winning = new HashSet<>();
         if (isGameSolved()) {
             for (S state : this.getGameStates()) {
                 if (isWinning(state)) {
@@ -155,6 +155,8 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
                 }
             }
         }
+        System.err.println("Game state size:" + this.getGameStates().size());
+        System.err.println("Winning state size:" + winning.size());
         return winning;
 
     }

@@ -3,10 +3,11 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction
 import static java.util.Collections.sort;
 
 import java.util.Comparator;
+import java.util.Set;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Recommendation;
-
+import java.util.List;
 
 public class DebuggingAbstraction<State, Action> extends Abstraction<State, Action> {
     /** This is a mock Abstraction, we only want to make the compostates usable
@@ -17,7 +18,7 @@ public class DebuggingAbstraction<State, Action> extends Abstraction<State, Acti
     }
 
     @Override
-    public void eval(Compostate<State, Action> compostate) {
+    public void eval(Compostate<State, Action> compostate, List<Set<State>> knownMarked, List<Set<State>> goals) {
         //this needs to set "recommendations", "recommendations", "recommendit" so the compostate can work as usual
         if (!compostate.isEvaluated()) {
             compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates

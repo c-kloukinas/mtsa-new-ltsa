@@ -56,7 +56,7 @@ public class FluentImpl implements Fluent {
 	public void setTerminatingActions(Set<Symbol> actions) { this.terminatingActions = actions; }
 
 	@Override
-	public boolean isInitialValue() {
+	public boolean getInitialValue() {
 		return this.initialValue;
 	}
 
@@ -64,7 +64,7 @@ public class FluentImpl implements Fluent {
 		StringBuffer result = new StringBuffer();
 		result.append(this.getName()).append(" = <").
 			append(this.getInitiatingActions()).append(" , ").
-				append(this.getTerminatingActions()).append(" > initially ").append(this.isInitialValue());
+				append(this.getTerminatingActions()).append(" > initially ").append(this.getInitialValue());
 		return result.toString();
 	}
 	

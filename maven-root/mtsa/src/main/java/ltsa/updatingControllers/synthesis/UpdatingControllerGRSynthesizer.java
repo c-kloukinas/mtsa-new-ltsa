@@ -93,7 +93,7 @@ public class UpdatingControllerGRSynthesizer {
             MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Set<Long>, Integer>, String>().transform(synthesised);
 
             output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
-            CompactState compactState = MTSToAutomataConverter.getInstance().convert(plainController, uccs.getName(), false);
+            CompactState compactState = MTSToAutomataConverter.getInstance().convert(plainController, uccs.getName(), false, true);
             uccs.setComposition(compactState);
         } else {
             output.outln("There is no controller for model " + uccs.name + " for the given setting.");
@@ -176,7 +176,7 @@ public class UpdatingControllerGRSynthesizer {
                 MTS<Long, String> plainController = transformer.transform(result);
 
                 output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
-                CompactState convert = MTSToAutomataConverter.getInstance().convert(plainController, uccs.getName());
+                CompactState convert = MTSToAutomataConverter.getInstance().convert(plainController, uccs.getName(), true);
                 uccs.setComposition(convert);
             }
         } else {

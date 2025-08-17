@@ -138,8 +138,8 @@ public class RandomCompositionEngine implements CompositionEngine {
 	public void pruneUnfinishedStates() {
 		// TODO can be improved.
 		int tauIndex= 0;
-		for (int i= 0; i < ctx.actionName.length; i++) {
-			if (ctx.actionName[i].equals("tau")) {
+		for (int i = 0; i < ctx.actionNames.length; i++) {
+			if (ctx.actionNames[i].equals("tau")) {
 				tauIndex= i;
 				break;
 			}
