@@ -50,6 +50,10 @@ import java.net.URL;
 import java.util.*;
 import java.util.List;
 
+import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import java.io.File;
+
 public class HPWindow extends JFrame implements Runnable {
     private static final String VERSION = "j1.2 v14-10-99, amimation support";
     private static final String DEFAULT = "DEFAULT";
@@ -1225,8 +1229,108 @@ public class HPWindow extends JFrame implements Runnable {
     }
 
     // -------------------------------------------------------------------------
-
     private void exportFile() {
+        if (current == null || (!current.isHeuristic && current.composition == null)) {
+            JOptionPane.showMessageDialog(this, "No target composition to export");
+            return;
+        }
+
+        JFileChooser fileChooser = new JFileChooser(currentDirectory);
+        fileChooser.setDialogTitle("Export as format");
+
+        // Agregar filtros
+        FileNameExtensionFilter xmlFilter = new FileNameExtensionFilter("XML (*.xml)", "xml");
+        FileNameExtensionFilter autFilter = new FileNameExtensionFilter("Aldebaran (*.aut)", "aut");
+        FileNameExtensionFilter smvFilter = new FileNameExtensionFilter("SMV (*.smv)", "smv");
+        FileNameExtensionFilter slugsFilter = new FileNameExtensionFilter("Slugs (*.slugs)", "slugs");
+        FileNameExtensionFilter pyFilter = new FileNameExtensionFilter("Python (*.py)", "py");
+        FileNameExtensionFilter pddlFilter = new FileNameExtensionFilter("PDDL (*.pddl)", "pddl");
+        FileNameExtensionFilter fspFilter = new FileNameExtensionFilter("FSP (*.fsp)", "fsp");
+        FileNameExtensionFilter dotFilter = new FileNameExtensionFilter("DOT (*.dot)", "dot");
+
+        fileChooser.addChoosableFileFilter(xmlFilter);
+        fileChooser.addChoosableFileFilter(autFilter);
+        fileChooser.addChoosableFileFilter(smvFilter);
+        fileChooser.addChoosableFileFilter(slugsFilter);
+        fileChooser.addChoosableFileFilter(pyFilter);
+        fileChooser.addChoosableFileFilter(pddlFilter);
+        fileChooser.addChoosableFileFilter(fspFilter);
+        fileChooser.addChoosableFileFilter(dotFilter);
+
+        // Establecer el filtro por defecto
+        FileNameExtensionFilter defaultFilter = current.isHeuristic ? xmlFilter : autFilter;
+        fileChooser.setFileFilter(defaultFilter);
+
+        // Establecer nombre sugerido
+        String fname = current.composition == null ? current.name : current.composition.name;
+        String defaultExt = current.isHeuristic ? ".xml" : ".aut";
+        fileChooser.setSelectedFile(new File(fname + defaultExt));
+
+        // Listener para cambiar el nombre sugerido cuando se cambia el filtro
+        fileChooser.addPropertyChangeListener(JFileChooser.FILE_FILTER_CHANGED_PROPERTY, evt -> {
+            FileNameExtensionFilter newFilter = (FileNameExtensionFilter) fileChooser.getFileFilter();
+            String newExt = newFilter.getExtensions()[0];
+
+            String baseName = fname;
+            File currentFile = fileChooser.getSelectedFile();
+            if (currentFile != null) {
+                String currentName = currentFile.getName();
+                int dotIndex = currentName.lastIndexOf('.');
+                if (dotIndex > 0) {
+                    baseName = currentName.substring(0, dotIndex);
+                }
+            }
+
+            fileChooser.setSelectedFile(new File(baseName + "." + newExt));
+        });
+        
+        
+        int userSelection = fileChooser.showSaveDialog(this);
+        if (userSelection != JFileChooser.APPROVE_OPTION) return;
+
+        File file = fileChooser.getSelectedFile();
+        String selectedExt = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0];
+
+        // Agregar la extensión si no está
+        if (!file.getName().toLowerCase().endsWith("." + selectedExt)) {
+            file = new File(file.getAbsolutePath() + "." + selectedExt);
+        }
+
+        // Guardar directorio actual
+        currentDirectory = file.getParent();
+
+        try (FileOutputStream fout = new FileOutputStream(file);
+             PrintStream myOutput = new PrintStream(fout)) {
+
+            AbstractTranslator translator = null;
+            String extension = "." + selectedExt.toLowerCase();
+
+            switch (extension) {
+                case ".xml":   translator = new XMLTranslator(); break;
+                case ".smv":   translator = new SMVTranslator(); break;
+                case ".slugs": translator = new SlugsTranslator(); break;
+                case ".py":    translator = new CTLPYTranslator(); break;
+                case ".pddl":  translator = new PDDLTranslator(); break;
+                case ".fsp":   translator = new FSPTranslator(); break;
+                case ".dot":   translator = new DOTTranslator(); break;
+            }
+
+            if (translator != null) {
+                translator.translate(current, myOutput);
+            } else {
+                current.composition.printAUT(myOutput);
+            }
+
+            ltsOutput.outln("Exported to: " + file.getAbsolutePath());
+
+        } catch (IOException e) {
+            ltsOutput.outln("Error exporting file: " + e);
+        }
+    }
+
+    
+    
+    private void exportFileBak() {
         String message = "Export as Aldebaran format (.aut) to:";
         FileDialog fd = new FileDialog(this, message, FileDialog.SAVE);
         if (current == null || (!current.isHeuristic && current.composition == null)) {
@@ -1377,7 +1481,7 @@ public class HPWindow extends JFrame implements Runnable {
     class ExportFileAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             String pp = textIO.getTitleAt(textIO.getSelectedIndex());
-            if (pp.equals("Edit") || pp.equals("Transitions"))
+            if (pp.equals("Edit") || pp.equals("Transitions") || pp.equals("Output"))
                 exportFile();
         }
     }
