@@ -38,6 +38,8 @@ import static org.junit.Assert.*;
 public class CompositionalApproach<State, Action> {
 
     public static Boolean justCSV = false;
+    public static boolean justExperimentation = false;
+
     public static String plantSenser;
     private  Map<Long, Set<Long>> sourcesOf = new HashMap<>();
     private  HashSet<Long> alreadyCheckedSource = new HashSet<>();
@@ -72,7 +74,6 @@ public class CompositionalApproach<State, Action> {
     public static boolean strixEngine = false;
     public static boolean enabledWarmupMinimization = false;
     private Map<Long, Set<Long>> sourcesWithUncontrollablePath;
-    private boolean justExperimentation = false;
 
     public static void setCandidateSelectionHeuristic(String heuristic) {
         candidateSelectionHeuristic = CandidateSelectionHeuristic.valueOf(heuristic);

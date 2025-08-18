@@ -275,6 +275,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option listCandidateSelectionHeuristic = cmdParser.addBooleanOption("listcsh");
 		Option listDontCombineHeuristics = cmdParser.addBooleanOption("listdontcombineh");
 		Option disableWarmupMinimization = cmdParser.addBooleanOption("disableWarmupMinimization");
+		Option justExperimentation = cmdParser.addBooleanOption("justExperimentation");
 		Option fileCSV = cmdParser.addStringOption("CSVfile");
 		Option controllerFSP = cmdParser.addStringOption("controllerFile");
 		Option fileGraph = cmdParser.addStringOption("graphfile");
@@ -304,6 +305,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean interactiveValue = (Boolean)cmdParser.getOptionValue(interactive);
 		Boolean randomValue = (Boolean)cmdParser.getOptionValue(random);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
+		Boolean justExperimentationValue = (Boolean)cmdParser.getOptionValue(justExperimentation);
 		String compositionOrderHeuristicValue = (String)cmdParser.getOptionValue(compositionOrderHeuristic);
 		String candidateSelectionHeuristicValue = (String)cmdParser.getOptionValue(candidateSelectionHeuristic);
 		Boolean listCandidateSelectionHeuristicValue = (Boolean)cmdParser.getOptionValue(listCandidateSelectionHeuristic);
@@ -346,6 +348,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		}
 
 		CompositionalApproach.justCSV = false;
+		CompositionalApproach.justExperimentation = false;
 		CompositionalApproach.sensePlantArchitecture = sensePlantArchitectureValue;
 		CompositionalApproach.plantSenser = plantSenserValue;
 		CompositionalApproach.enabledWarmupMinimization = disableWarmupMinimizationValue == null || !disableWarmupMinimizationValue;
@@ -356,6 +359,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		if(strixEngineValue==null)
 			strixEngineValue=false;
 
+		if(justExperimentationValue==null)
+			justExperimentationValue=false;
+
+		CompositionalApproach.justExperimentation = justExperimentationValue;
 		CompositionalApproach.spectraEngine = spectraEngineValue;
 		CompositionalApproach.strixEngine = strixEngineValue;
 

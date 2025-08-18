@@ -2188,10 +2188,10 @@ public class TransitionSystemDispatcher {
                         reintroduceSelfLoopTransitionsIntoController(plainController, plant, goal.getSelfLoopsUncontrollable(), cleanedLabels);
                     }
                     recordControllerStateLabels(transformer.getStateMapping(), facade.getGame(), goal); // needed
+
                     // for
                     // MDP
                     // translation
-
                     output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
                     output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
                     CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
