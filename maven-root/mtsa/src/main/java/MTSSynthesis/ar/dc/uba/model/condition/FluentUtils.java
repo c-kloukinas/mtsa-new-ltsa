@@ -163,7 +163,7 @@ public class FluentUtils {
 			MTS<State, Action> mts, FluentStateValuation<State> relation) {
 
 		for (Fluent fluent : fluents) {
-			if (fluent.isInitialValue()) {
+			if (fluent.getInitialValue()) {
 				relation.addHoldingFluent(mts.getInitialState(), fluent);
 			}
 		}

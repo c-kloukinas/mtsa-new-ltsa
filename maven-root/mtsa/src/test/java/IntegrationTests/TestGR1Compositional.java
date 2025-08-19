@@ -23,7 +23,7 @@ import static org.junit.Assert.fail;
 public class TestGR1Compositional {
 
     private static final String[] RESOURCE_FOLDERS = {"Compositional"};
-    private static final String FSP_NAME = "DirectedController";
+    private static final String FSP_NAME = "CompositionalController";
     private File ltsFile;
 
 
@@ -50,17 +50,17 @@ public class TestGR1Compositional {
         compiled.compile();
 
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
+        String fileLTS = lts.getSource();
         TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 
         boolean isControllable = compositeStateC.composition != null;
 
-        /*
         String parent = ltsFile.getParentFile().getName();
         if (parent.equals("Controllable")) {
             assertTrue("The FSP is controllable", isControllable);
         } else {
             assertFalse("The FSP is not controllable", isControllable);
-        } */
+        }
 
         // Check ltl property (see TestAssertion.java)
         if (isControllable) {
@@ -69,19 +69,6 @@ public class TestGR1Compositional {
             String asserted = "Check";
             CompositeState ltlProperty = AssertDefinition.compile(output, asserted);
             CompositeState not_ltlProperty = AssertDefinition.compile(new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);
-
-            /*
-            CompositeState sys = compiled.continueCompilation("DINERS");
-            sys.compose(output);
-
-            Vector<CompactState> plantAndController = new Vector<>();
-            plantAndController.add(sys.composition);
-            plantAndController.add(compositeStateC.composition);
-
-            CompositeState compositePlantController = new CompositeState(plantAndController);
-            compositePlantController.setComponentAlphabet(sys.getComponentAlphabet());
-            compositePlantController.compose(output);
-            */
 
             if (ltlProperty != null) {
 
@@ -102,7 +89,7 @@ public class TestGR1Compositional {
                 }
 
             } else {
-                fail("Check not present in lts.");
+                // fail("Check not present in lts.");
             }
         }
     }

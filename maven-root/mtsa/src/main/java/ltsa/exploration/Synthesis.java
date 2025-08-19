@@ -74,8 +74,7 @@ public class Synthesis
         // Order in referee
         if (needOrder)
         {
-            CompactState order = new CompactState();
-            order.name = "ORDER";
+            CompactState order = new CompactState("ORDER");
             order.alphabet = Arrays.copyOf(allActions.toArray(new String[allActions.size()]), allActions.size());
             order.maxStates = mts[0].states.length - 1;
             if (order.maxStates < 2)

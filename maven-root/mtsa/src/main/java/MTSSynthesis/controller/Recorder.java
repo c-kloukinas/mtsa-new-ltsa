@@ -18,7 +18,7 @@ public class Recorder implements TransformationRecorder {
 
     public <State,Action> void record(MTS<State, Action> mts, String name) {
         CompactState record = MTSToAutomataConverter.getInstance()
-                .convert(new GenericMTSToLongStringMTSConverter<State, Action>().transform(mts), name);
+                .convert(new GenericMTSToLongStringMTSConverter<State, Action>().transform(mts), name, true);
         records.add(record.myclone());
     }
 

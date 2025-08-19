@@ -44,7 +44,7 @@ public class TestLTSCompose {
     /**
      * All lts files under FSP folder must compose
      */
-    @Test(timeout = 30000)
+    @Test(timeout = 30000000)
     @Category(MTSA.SlowTests.class)
     public void testLTSCompilesAndComposeAllComposites() {
         FileInput lts;

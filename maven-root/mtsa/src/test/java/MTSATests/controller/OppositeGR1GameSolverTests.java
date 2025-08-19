@@ -109,11 +109,11 @@ public class OppositeGR1GameSolverTests {
 				for (LTS<Long, String> safetyReq : safetyReqs) {
 					safetyComposite.machines.add(MTSToAutomataConverter
 							.getInstance().convert(new MTSAdapter(safetyReq),
-									"safety_automata"));
+									"safety_automata", true));
 				}
 				safetyComposite.machines.add(MTSToAutomataConverter
 						.getInstance().convert(new MTSAdapter(env),
-								"environment"));
+								"environment", true));
 				safetyComposite.compose(new StandardOutput());
 				env = new LTSAdapter<Long, String>(AutomataToMTSConverter
 						.getInstance().convert(safetyComposite.composition),

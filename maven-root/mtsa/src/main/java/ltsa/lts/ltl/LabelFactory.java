@@ -208,8 +208,7 @@ public class LabelFactory {
 	}
 	
 	CompactState makePropProcess(PredicateDefinition p, int m) {
-		CompactState cs = new CompactState();
-		cs.name = p.name.toString();
+		CompactState cs = new CompactState(p.name.toString());
 		cs.maxStates = 2;
 		cs.states = new EventState[cs.maxStates];
 		BitSet trueTrans = new BitSet();
@@ -240,8 +239,7 @@ public class LabelFactory {
 	
 		  	   
 	CompactState makeSyncProcess() {
-		CompactState cs = new CompactState();
-		cs.name = "SYNC";
+		CompactState cs = new CompactState("SYNC");
 		cs.maxStates = 2;
 		cs.states = new EventState[cs.maxStates];
 		String [] propA = makeAlphabet(); 

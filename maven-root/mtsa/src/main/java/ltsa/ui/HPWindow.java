@@ -1258,6 +1258,7 @@ public class HPWindow extends JFrame implements Runnable {
 					case ".slugs": translator = new SlugsTranslator(); break;
 					case ".py":    translator = new CTLPYTranslator(); break;
 					case ".pddl":  translator = new PDDLTranslator(); break;
+                    case ".fsp":   translator = new FSPTranslator(); break;
 				}
 				if (translator != null)
 					translator.translate(current, myOutput);
@@ -1376,10 +1377,8 @@ public class HPWindow extends JFrame implements Runnable {
     class ExportFileAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             String pp = textIO.getTitleAt(textIO.getSelectedIndex());
-            if (pp.equals("Edit"))
+            if (pp.equals("Edit") || pp.equals("Transitions"))
                 exportFile();
-            else if (pp.equals("Transitions"))
-                prints.saveFile(currentDirectory, ".aut");
         }
     }
 
@@ -1955,6 +1954,10 @@ public class HPWindow extends JFrame implements Runnable {
 
             cs = comp.continueCompilation((String) targetChoice.getSelectedItem());
 
+        } catch (LTSCompositionException x) {
+            ltsOutput.outln("Construction of " + targetChoice.getSelectedItem() + " aborted.");
+            cs = null;
+            return cs;
         } catch (LTSException x) {
             cs = null;
             displayError(x, ltsInputString.getMarker());
@@ -2096,10 +2099,25 @@ public class HPWindow extends JFrame implements Runnable {
     // ------------------------------------------------------------------------
 
     private void doComposition() {
+        EnvConfiguration.getInstance().setOpenFileName(openFile);
+
         ltsOutput.clearOutput();
         compileIfChange();
         if (current != null) {
-            TransitionSystemDispatcher.applyComposition(current, ltsOutput);
+            try {
+                TransitionSystemDispatcher.applyComposition(current, ltsOutput);
+                
+            } catch (LTSCompositionException e) {
+                return;
+            }
+            
+            boolean isControllable = current.composition != null;
+            if (!isControllable) {
+                return;
+                //throw new LTSException("Composition not controllable.");
+                
+            }
+            
             postState(current);
             int[] current_states = new int[current.machines.size() + 1];
             for (int i = 0; i < current.machines.size() + 1; i++)
@@ -2872,7 +2890,7 @@ public class HPWindow extends JFrame implements Runnable {
                     JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
             textIO.addTab("Manual", mm);
             swapto(textIO.indexOfTab("Manual"));
-            URL man = this.getClass().getResource("doc/User-manual.html");
+            URL man = this.getClass().getClassLoader().getResource("doc/User-manual.html");
             try {
                 manual.setPage(man);
                 // outln("URL: "+man);
@@ -2892,9 +2910,12 @@ public class HPWindow extends JFrame implements Runnable {
             if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
                 JEditorPane pane = (JEditorPane) e.getSource();
                 try {
-                    URL u = e.getURL();
+                    java.net.URL u = e.getURL();
                     // outln("URL: "+u);
-                    pane.setPage(u);
+                    if (u.toString().startsWith("http")) {
+                    	Desktop.getDesktop().browse(u.toURI());
+                    } else
+                    	pane.setPage(u);
                 } catch (Throwable t) {
                     ltsOutput.outln("" + e);
                 }

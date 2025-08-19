@@ -24,7 +24,7 @@ public class MarkedCompactState extends CompactState {
 	}
 
 	public MarkedCompactState(MTS<Long, String> mts, Set<Long> terminalSet, String name) {
-		CompactState cs = MTSToAutomataConverter.getInstance().convert(mts, name);
+		CompactState cs = MTSToAutomataConverter.getInstance().convert(mts, name, true);
 		super.alphabet = cs.alphabet;
 		super.endseq = cs.endseq;
 		super.maxStates = cs.maxStates;

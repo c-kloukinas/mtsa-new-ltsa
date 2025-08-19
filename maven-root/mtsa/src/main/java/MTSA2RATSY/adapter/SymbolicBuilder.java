@@ -222,9 +222,9 @@ public class SymbolicBuilder {
 			
 			//define current and next node (states)
 			currentNode	= new BinaryNode(equalOperator, stateSignals.get(FLUENT_PREFIX + fluent.getName())
-					, new SignalNode(fluent.isInitialValue() ? trueSignal : falseSignal));
+					, new SignalNode(fluent.getInitialValue() ? trueSignal : falseSignal));
 			nextNode	= new BinaryNode(equalOperator, stateSignals.get(FLUENT_PREFIX + fluent.getName())
-					, new SignalNode(fluent.isInitialValue() ? falseSignal : trueSignal));
+					, new SignalNode(fluent.getInitialValue() ? falseSignal : trueSignal));
 			
 			//add initial formulas
 			specification.addSystemInitialFormula(new Formula("init sys fluent " + fluent.getName() + " formula", initialFormula(currentNode, initiatingSignals, fluentActionSignals)

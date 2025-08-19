@@ -3,6 +3,7 @@ package MTSATests.controller;
 import static MTSAClient.ac.ic.doc.mtsa.MTSCompiler.getInstance;
 import static org.junit.Assert.assertTrue;
 import ltsa.lts.CompositeState;
+import ltsa.lts.LTSCompositionException;
 
 import org.junit.Test;
 
@@ -31,13 +32,10 @@ public class MTSControllerSynthesisTests {
 		assertTrue("The answer is not Some", testLTSOuput.toString().contains("Some implementations of C_Some can be controlled and some cannot."));
 	}
 	
-	@Test
+	@Test(expected = LTSCompositionException.class)
 	public void testNone() throws Exception {
 		TestLTSOuput testLTSOuput = new TestLTSOuput();
-		CompositeState model = getInstance().compileCompositeState("C_None", TestConstants.fileFrom("mts-control.lts"), testLTSOuput);
-		String name = model.getComposition().name;
-		assertTrue("There is no controller for C", name.contains(ControlConstants.NO_CONTROLLER));
-		assertTrue("The answer is not All", testLTSOuput.toString().contains("No implementation of C_None can be controlled"));
+		CompositeState model = getInstance().compileCompositeState("C_None", TestConstants.fileFrom("mts-control.lts"), testLTSOuput);		
 	}
 
 }

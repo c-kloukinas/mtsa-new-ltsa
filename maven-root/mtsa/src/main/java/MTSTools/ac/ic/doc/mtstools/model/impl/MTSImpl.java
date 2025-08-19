@@ -2,6 +2,8 @@ package MTSTools.ac.ic.doc.mtstools.model.impl;
 
 import java.util.*;
 
+import MTSSynthesis.controller.MonolithicFeatureCalculator;
+import ltsa.lts.CompactState;
 import org.apache.commons.lang.Validate;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
@@ -9,8 +11,24 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 
 public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Action> implements MTS<State, Action> {
+	// for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
+	private CompactState[] components;
+	private HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates;
+	private HashMap<Integer, int[]> stateToComponentStates;
+	private HashMap<Integer, String> stateToRole;
+	//---------------------------------------------------------------------------------------
 
 	private EnumMap<TransitionType, Map<State, BinaryRelation<Action, State>>> transitionsByType;
+	private Set<Long> winningStates = new HashSet<>();
+	private Set<Long> winningStatesOfOriginalEnv = new HashSet<>();
+
+	public MTSImpl(State initialState, CompactState automata) {
+		super(initialState);
+		this.components = automata.components;
+		this.statePlusActionToComponentStates = automata.statePlusActionToComponentStates;
+		this.stateToComponentStates = automata.stateToComponentStates;
+		this.stateToRole = automata.getStateToRoleMap();
+	}
 
 	public MTSImpl(State initialState) {
 		super(initialState);
@@ -209,5 +227,78 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 			s += v.size();
 		}
 		return s;
+	}
+
+	public void setWinningStates(Set<Long> winningStatesOfPlant){
+		winningStates = winningStatesOfPlant;
+	}
+
+    public void setWinningStatesOfOriginalEnv(Set<Long> winningStates) {
+		winningStatesOfOriginalEnv = winningStates;
+    }
+
+	public Set<Long> getWinningStatesOfOriginalEnv() {
+		return winningStatesOfOriginalEnv;
+	}
+
+    // ROLES feature for Monolithic
+	public HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> getStatePlusActionToComponentStates() {
+		return statePlusActionToComponentStates;
+	}
+
+	public HashMap<Integer, String> buildStateToRoleMap() {
+		if(!this.isComposition()){
+			return stateToRole;
+		}
+
+		HashMap<Integer, String> buildedStateToRoleMap = new HashMap<>();
+		// for each state, get the component states and build the submachine name
+		for (Map.Entry<Integer, int[]> entry : stateToComponentStates.entrySet()) {
+			int state = entry.getKey();
+			int[] componentStatesTo = entry.getValue();
+
+			String role = CompactState.buildRole(components, null, null, componentStatesTo);
+			buildedStateToRoleMap.put(state, role);
+		}
+
+		// do the same for the trap states (deadlocks) for this we need the fromState and action
+
+		// first define a hashmap that is the inverse of stateToComponentStates to quickly retrieve toState
+		HashMap<String, Integer> componentStatesToState = new HashMap<>();
+		for (Integer state : stateToComponentStates.keySet()) {
+			int[] componentStates = stateToComponentStates.get(state);
+			componentStatesToState.put(Arrays.toString(componentStates), state);
+		}
+
+		// now we can build the role for the trap states
+		for (AbstractMap.SimpleEntry<Integer, String> mapKey : statePlusActionToComponentStates.keySet()) {
+			int fromState = mapKey.getKey();
+			int[] componentStatesFrom = stateToComponentStates.get(fromState);
+			String action = mapKey.getValue();
+			int[] componentStatesTo = statePlusActionToComponentStates.get(mapKey);
+			int toState = componentStatesToState.get(Arrays.toString(componentStatesTo));
+
+			String role = CompactState.buildRole(components, componentStatesFrom, action, componentStatesTo);
+			buildedStateToRoleMap.put(toState, role);
+			// TODO toState always exists on componentStatesToState?
+		}
+
+		return buildedStateToRoleMap;
+	}
+
+	public HashMap<Integer, int[]> getStateToComponentStates() {
+		return stateToComponentStates;
+	}
+
+	public CompactState[] getComponents() {
+		return components;
+	}
+
+	public void setComponents(CompactState[] components) {
+		this.components = components;
+	}
+
+	public Boolean isComposition() {
+		return this.components != null && this.components.length > 0;
 	}
 }

@@ -66,7 +66,7 @@ public class SelfLoopRemoval {
                 }
                 Utils.removeUnusedActions(env, labelsWithoutTransitionsForEachMachine.get(machineId));
 
-                newMachines.add(MTSToAutomataConverter.getInstance().convert(env, envCompact.getName()));
+                newMachines.add(MTSToAutomataConverter.getInstance().convert(env, envCompact.getName(), true));
                 machineId++;
             }
         }else{

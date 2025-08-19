@@ -91,7 +91,7 @@ public class ControlStackSynthesiser
         {
           output.outln("Adding taus to new initial states "+initialStates);
           setInitialStates(env, envWithInitialTrace.getName(), initialStates);
-          envModel = MTSToAutomataConverter.getInstance().convert(env, envWithInitialTrace.getName());
+          envModel = MTSToAutomataConverter.getInstance().convert(env, envWithInitialTrace.getName(), true);
         }
         else
         {
@@ -115,7 +115,7 @@ public class ControlStackSynthesiser
         
         output.outln("Adding taus to new initial states "+upperInitialStates);
         setInitialStates(upperEnv, envModel.getName(), upperInitialStates);
-        envModel = MTSToAutomataConverter.getInstance().convert(upperEnv, envModel.getName());
+        envModel = MTSToAutomataConverter.getInstance().convert(upperEnv, envModel.getName(), true);
       }
       
       //push out a Prism representation
@@ -241,7 +241,7 @@ public class ControlStackSynthesiser
         toRemove.add(a);
     for (String a : toRemove)
       m2.removeAction(a);
-    return MTSToAutomataConverter.getInstance().convert(m2, machine.name, false);
+    return MTSToAutomataConverter.getInstance().convert(m2, machine.name, false, true);
   }
   
   private static CompactState solveSafety(CompactState envModel, Collection<CompactState> safetyMachines, LTSOutput output)
@@ -265,7 +265,7 @@ public class ControlStackSynthesiser
     controller2 = addControllerExceptions(tier, controller2, controlledActions); //was called with controller not controller2 -> inf loop, why never happened before?
     //had to change type of method below to MTS
     
-    return MTSToAutomataConverter.getInstance().convert(controller2, controller.name, false);
+    return MTSToAutomataConverter.getInstance().convert(controller2, controller.name, false, true);
   }
   
   public static MTS<Long,String> addControllerExceptions(int tier, MTS<Long,String> controller, List<String> controlledActions)

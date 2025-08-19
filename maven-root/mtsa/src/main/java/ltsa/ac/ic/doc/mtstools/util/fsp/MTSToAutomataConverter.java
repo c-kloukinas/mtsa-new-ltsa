@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.CompactState;
 import ltsa.lts.MyHashStack;
 import ltsa.lts.MyList;
@@ -31,7 +32,7 @@ public class MTSToAutomataConverter {
 		return instance;
 	}
 
-	public CompactState convert(MTS<Long, String> mts, String name) {
+	public CompactState convert(MTS<Long, String> mts, String name, boolean transferRolesInfo) {
 		/*Set<Long> states = mts.getStates();
 		int size = (states.contains(-1L))? states.size()-1 : states.size();
 		int endState = -9999;
@@ -49,32 +50,49 @@ public class MTSToAutomataConverter {
 		this.addTransitions(mts, indexToAction, TransitionType.MAYBE, automataTransitionsList, indexToState);
 		this.addTransitions(mts, indexToAction, TransitionType.REQUIRED, automataTransitionsList, indexToState);
 		return new CompactState(size, name, statemap, automataTransitionsList, alphabet, endState);*/
-	  return convert(mts, name, true);
+	  return convert(mts, name, true, transferRolesInfo);
 	}
 	
-	public CompactState convert(MTS<Long, String> mts, String name, boolean includeMaybes) {
-    Set<Long> states = mts.getStates();
-    int size = (states.contains(-1L))? states.size()-1 : states.size();
-    int endState = -9999;
+	public CompactState convert(MTS<Long, String> mts, String name, boolean includeMaybes, boolean transferRolesInfo) {
+		Set<Long> states = mts.getStates();
+		int size = (states.contains(-1L))? states.size()-1 : states.size();
+		int endState = -9999;
 
-    Map<Long, Long> indexToState = buildIndexToState(mts.getStates(), mts.getInitialState());
-    MyHashStack statemap = this.buildStateMap(states, size, indexToState);
-    Map<String, Integer> indexToAction = new HashMap<String, Integer>();
+		Map<Long, Long> indexToState = buildIndexToState(mts.getStates(), mts.getInitialState());
+		MyHashStack statemap = this.buildStateMap(states, size, indexToState);
+		Map<String, Integer> indexToAction = new HashMap<String, Integer>();
 
-    String[] alphabet;
-    if (includeMaybes)
-      alphabet = this.buildAlphabet(mts.getActions(), indexToAction);
-    else
-      alphabet = this.buildAlphabetNoMaybes(mts.getActions(), indexToAction);
-    
-    // ver que pasa con que una vez que tengo las rel binarias ya no se el
-    // tipo
-    MyList automataTransitionsList = new MyList();
-    if (includeMaybes)
-      this.addTransitions(mts, indexToAction, TransitionType.MAYBE, automataTransitionsList, indexToState);
-    this.addTransitions(mts, indexToAction, TransitionType.REQUIRED, automataTransitionsList, indexToState);
-    return new CompactState(size, name, statemap, automataTransitionsList, alphabet, endState);
-  }
+		String[] alphabet;
+		if (includeMaybes)
+		  alphabet = this.buildAlphabet(mts.getActions(), indexToAction);
+		else
+		  alphabet = this.buildAlphabetNoMaybes(mts.getActions(), indexToAction);
+
+		// ver que pasa con que una vez que tengo las rel binarias ya no se el
+		// tipo
+		MyList automataTransitionsList = new MyList();
+		if (includeMaybes)
+		  this.addTransitions(mts, indexToAction, TransitionType.MAYBE, automataTransitionsList, indexToState);
+		this.addTransitions(mts, indexToAction, TransitionType.REQUIRED, automataTransitionsList, indexToState);
+		CompactState result = new CompactState(size, name, statemap, automataTransitionsList, alphabet, endState);
+
+		// information for ROLES feature for ML //TODO refactor
+		if (transferRolesInfo) {
+			try {
+				MTSImpl<?, ?> mtsImpl = (MTSImpl<?, ?>) mts;
+				if (mtsImpl.isComposition()) {
+					result.components = mtsImpl.getComponents();
+					result.statePlusActionToComponentStates = mtsImpl.getStatePlusActionToComponentStates();
+					result.stateToComponentStates = mtsImpl.getStateToComponentStates();
+				}
+			} catch (Exception e) {
+				System.err.println("Error while trying to transfer roles information to the automata with type: ["
+						+ mts.getClass().getName() + "] error: " + e.getMessage());
+			}
+		}
+
+		return result;
+	}
 
 	private HashMap<Long, Long> buildIndexToState(Set<Long> states, Long initialState) {
 		HashMap<Long, Long> result = new HashMap<Long, Long>();
