@@ -387,7 +387,7 @@ public class SyntEquivalence {
                     if(localLabels.contains(sourceLabel)){
                         long addedTriple;
                         Set<Long> sourceStates = source.getValue();
-                        sourceStates.remove(currentState); // REMOVE SELF LOOPS
+                        //sourceStates.remove(currentState); // REMOVE SELF LOOPS
                         if(!controllableActions.contains(sourceLabel)){
                             // line 11
                             for(Long sourceState : sourceStates){
