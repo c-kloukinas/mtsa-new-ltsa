@@ -279,6 +279,8 @@ public class CompositionalApproach<State, Action> {
 
                 if(justExperimentation){
                     statistics.end();
+                    statistics.saveCSV();
+                    statistics.saveGraph();
                     return;
                 }
                 // Spectra/Strix engines
