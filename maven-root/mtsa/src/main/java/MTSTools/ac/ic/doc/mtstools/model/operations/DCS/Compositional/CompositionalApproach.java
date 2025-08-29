@@ -176,8 +176,11 @@ public class CompositionalApproach<State, Action> {
             boolean lastIteration = machines.isEmpty();
 
             /** Composing the selected machines **/
+            long compStart = System.currentTimeMillis();
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
             CompactState subsSystemComposition = composedSubSys.composition;
+            long compEnd = System.currentTimeMillis();
+            statistics.registerCompositionMS(compEnd-compStart);
 
             subsSystemComposition.name = "CompositionIteration" + k;
             statistics.registerComposition(composedSubSys, k);
