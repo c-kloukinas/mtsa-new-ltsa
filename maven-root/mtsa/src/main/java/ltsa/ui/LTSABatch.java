@@ -252,6 +252,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option bfs = cmdParser.addBooleanOption('b', "bfs");
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option ml_model = cmdParser.addStringOption('x', "ml_model");
+		Option seed = cmdParser.addStringOption('s', "seed");
 		Option ml_model_same_origin = cmdParser.addStringOption('y', "ml_model_same_origin");
 		Option ml_model_diff_origin = cmdParser.addStringOption('z', "ml_model_diff_origin");
 		Option thresholdOption = cmdParser.addStringOption('t', "threshold");
@@ -274,6 +275,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean bfsValue = (Boolean)cmdParser.getOptionValue(bfs);
 		Boolean debuggingValue = (Boolean)cmdParser.getOptionValue(debugging);
 		String ml_modelValue = (String)cmdParser.getOptionValue(ml_model);
+		String seedValue = (String)cmdParser.getOptionValue(seed);
 		String ml_model_same_originValue = (String)cmdParser.getOptionValue(ml_model_same_origin);
 		String ml_model_diff_originValue = (String)cmdParser.getOptionValue(ml_model_diff_origin);
 		String thresholdValue = (String)cmdParser.getOptionValue(thresholdOption);
@@ -309,7 +311,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			else if (debuggingValue != null && debuggingValue)
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
 
-			// for GR(1) //TODO: clean up the options depending on the synthesis mode (gr1/non-blocking)
+			// for GR(1)
+			// TODO: clean up the options depending on the synthesis mode (gr1/non-blocking)
+			//  or have two different LTSABatch classes?
 			if (ml_modelValue != null && !ml_modelValue.isEmpty()) {
 				DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
 				DirectedControllerSynthesisGR1.ml_modelPath = ml_modelValue.toString();
@@ -334,6 +338,16 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 				System.out.println("Using Two ML models with model paths: " +
 						DirectedControllerSynthesisGR1.ml_sameOrigin_modelPath + " and " +
 						DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath);
+			} else if (seedValue != null && !seedValue.isEmpty()) {
+				DirectedControllerSynthesisGR1.mode = AbstractionMode.Random;
+				try {
+					DirectedControllerSynthesisGR1.seed = Long.parseLong(seedValue);
+				} catch (NumberFormatException e) {
+					// if the seed is not a valid long, we use a random value
+					long random_seed = System.currentTimeMillis();
+					System.out.println("Invalid seed value. Using random value: " + random_seed);
+					DirectedControllerSynthesisGR1.seed = random_seed;
+				}
 			}
 
 			// explorationTraceOutputFile = outputValue but without extension or "_controller"

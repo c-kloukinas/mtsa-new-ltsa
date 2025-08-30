@@ -190,6 +190,9 @@ public class CompactState implements Automata {
                 componentStatesTo = getComponentStates(fromState, actionName, toState);
             }
             role = buildRole(components, componentStatesFrom, actionName, componentStatesTo);
+            if(role.contains("Service_Booking--ServiceMonitor_QueryFail--")) {
+                role = role;
+            }
         } else {
             role = stateToRole.get(toState);
         }

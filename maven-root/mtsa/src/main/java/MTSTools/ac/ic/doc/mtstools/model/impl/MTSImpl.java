@@ -16,12 +16,15 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 	private HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates;
 	private HashMap<Integer, int[]> stateToComponentStates;
 	private HashMap<Integer, String> stateToRole;
+
+	private String name = null;
 	//---------------------------------------------------------------------------------------
 
 	private EnumMap<TransitionType, Map<State, BinaryRelation<Action, State>>> transitionsByType;
 
 	public MTSImpl(State initialState, CompactState automata) {
 		super(initialState);
+		this.name = automata.getName();
 		this.components = automata.components;
 		this.statePlusActionToComponentStates = automata.statePlusActionToComponentStates;
 		this.stateToComponentStates = automata.stateToComponentStates;
@@ -30,6 +33,10 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 
 	public MTSImpl(State initialState) {
 		super(initialState);
+	}
+
+	public String getName() {
+		return name;
 	}
 
 	public boolean addPossible(State from, Action label, State to) {
@@ -254,7 +261,11 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 			int[] componentStatesFrom = stateToComponentStates.get(fromState);
 			String action = mapKey.getValue();
 			int[] componentStatesTo = statePlusActionToComponentStates.get(mapKey);
-			int toState = componentStatesToState.get(Arrays.toString(componentStatesTo));
+
+			int toState = -1; // default to -1 (trap state)
+			String componentStatesToAsString = Arrays.toString(componentStatesTo);
+			if(componentStatesToState.containsKey(componentStatesToAsString))
+				toState = componentStatesToState.get(componentStatesToAsString);
 
 			String role = CompactState.buildRole(components, componentStatesFrom, action, componentStatesTo);
 			buildedStateToRoleMap.put(toState, role);

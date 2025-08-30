@@ -1,8 +1,10 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.DCSFeatureCalculator;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.PairwiseAbstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.Transition;
 
+import java.util.HashSet;
 import java.util.List;
 
 public class TransitionComparisonMultipleModelsHeuristic<State, Action> extends TransitionComparisonHeuristic<State, Action> {
@@ -12,9 +14,10 @@ public class TransitionComparisonMultipleModelsHeuristic<State, Action> extends 
     public TransitionComparisonMultipleModelsHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs,
                                                        String sameOriginModelPath,
                                                        String differentOriginModelPath, float threshold) {
-        super(dcs, sameOriginModelPath, threshold);
+        super(dcs);
+        this.model = null;
+        // TODO move shared logic to a common base class and split TransitionComparisonHeuristic and TransitionComparisonMultipleModelsHeuristic
 
-        this.model = null; // set to null to avoid confusion
         System.err.println("setup SAME origin model:");
         modelSameOrigin = loadModel(sameOriginModelPath, threshold);
         System.err.println("setup DIFFERENT origin model:");

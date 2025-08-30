@@ -45,8 +45,19 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                 abstraction = new DebuggingAbstraction<>();
                 System.err.println("Using DebuggingAbstraction");
                 break;
+            case Random:
+                abstraction = new RandomAbstraction<>(dcs.seed);
+                System.err.println("Using RandomAbstraction with seed: " + dcs.seed);
+                break;
         }
         open = new PriorityQueue<>(compostateRanker);
+    }
+
+    public OpenSetExplorationHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs,
+                                       String mlModelPath) {
+        this(dcs, AbstractionMode.ML_model);
+        abstraction = new MLOneCompostateModelAbstraction<>(dcs, mlModelPath);
+        System.err.println("Using MLOneCompostateModelAbstraction with model: " + mlModelPath);
     }
 
     public Pair<Compostate<State,Action>, HAction<Action>> getNextStep() {
@@ -56,6 +67,13 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public Compostate<State,Action> getNextState() {
+        // Remove all the states that do not have a valid recommendation (are already fully explored)
+        // TODO ok to solve it this way?
+        while (!open.isEmpty() && !open.peek().hasValidRecommendation()) {
+            Compostate<State, Action> state = open.remove();
+            state.inExplorationList = false;
+            // we don't change the state.live to false here since we don't have any verdict about it yet
+        }
         Compostate<State,Action> state = open.remove();
         state.inExplorationList = false;
         return state;

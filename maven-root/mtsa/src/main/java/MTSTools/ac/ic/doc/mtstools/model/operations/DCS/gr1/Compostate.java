@@ -35,6 +35,7 @@ public class Compostate<State, Action> {
 
     /** A ranking of the outgoing transitions from this state. */
     public List<Recommendation<State, Action>> recommendations;
+    // TODO: make the recommendations private and add the necessary methods to access them
 
     /** An iterator for the ranking of recommendations. */
     private Iterator<Recommendation<State, Action>> recommendit;
@@ -366,6 +367,26 @@ public class Compostate<State, Action> {
     /** Returns the set of actions enabled from this composed state. */
     public Set<HAction<Action>> getAvailableActions() {
         return availableActions;
+    }
+
+    public Set<HAction<Action>> getControllableActions() {
+        Set<HAction<Action>> result = new HashSet<>();
+        for (HAction<Action> action : availableActions){
+            if(action.isControllable()){
+                result.add(action);
+            }
+        }
+        return result;
+    }
+
+    public Set<HAction<Action>> getUncontrollableActions() {
+        Set<HAction<Action>> result = new HashSet<>();
+        for (HAction<Action> action : availableActions){
+            if(!action.isControllable()){
+                result.add(action);
+            }
+        }
+        return result;
     }
 
     /** Initializes the set of actions enabled from this composed state. */

@@ -7,11 +7,10 @@ import java.util.HashMap;
 
 public abstract class PairwiseAbstraction<State, Action> {
     final DirectedControllerSynthesisGR1<State, Action> dcs;
-    final DCSFeatureCalculator<State, Action> featureCalculator;
+    DCSFeatureCalculator<State, Action> featureCalculator;
 
     public PairwiseAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs) {
         this.dcs = dcs;
-        this.featureCalculator = new DCSFeatureCalculator<>(dcs);
     }
 
     public abstract Boolean isSmaller(Transition<State, Action> t1, Transition<State, Action> t2);

@@ -86,7 +86,8 @@ public class MTSToAutomataConverter {
 					result.stateToComponentStates = mtsImpl.getStateToComponentStates();
 				}
 			} catch (Exception e) {
-				System.err.println("Error while trying to transfer roles information to the automata with type: " + mts.getClass().getName());
+				System.err.println("Error while trying to transfer roles information to the automata with type: ["
+						+ mts.getClass().getName() + "] error: " + e.getMessage());
 			}
 		}
 

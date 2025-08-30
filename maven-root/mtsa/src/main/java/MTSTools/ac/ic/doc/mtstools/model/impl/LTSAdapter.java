@@ -83,4 +83,8 @@ public class LTSAdapter<State, Action> implements LTS<State, Action> {
   {
     mts.setInitialState(state);
   }
+
+	public String getName() {
+		return ((MTSImpl<State, Action>) mts).getName();
+	}
 }

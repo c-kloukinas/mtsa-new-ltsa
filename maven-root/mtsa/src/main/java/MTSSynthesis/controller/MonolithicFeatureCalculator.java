@@ -46,9 +46,9 @@ public class MonolithicFeatureCalculator<S, A> {
         header = new String[]{"state", "action", "child",
                 "state_rank", "child_rank",
                 "abstract_state", "abstract_child",
-                "state_comp_states", "child_comp_states",
+                "state_comp_states", "child_comp_states", "component_names",
                 "is_controllable_action", "action_has_index",
-                "child_is_deadlock", "is_uncontrollable_state", "is_uncontrollable_child",
+                "child_is_deadlock", "child_is_error", "is_uncontrollable_state", "is_uncontrollable_child",
         };
 
         stateToRoles = new HashMap<>();
@@ -100,10 +100,25 @@ public class MonolithicFeatureCalculator<S, A> {
         row.add("\""+Arrays.toString(primitiveStatesFrom)+"\""); // state_comp_states
         row.add("\""+Arrays.toString(primitiveStatesTo)+"\""); // child_comp_states
 
+        // TODO: add a row that shows the order of the components in the plant (their names)
+        ArrayList<String> componentNames = new ArrayList<>();
+        // add the components of the composition first
+        CompactState fspComposition = plantComponents[0];
+        for (CompactState component : fspComposition.components){
+            componentNames.add(component.getName().replace("Plant.", ""));
+        }
+        // then the rest of the components
+        for (int i = 1; i < plantComponents.length; i++) {
+            CompactState component = plantComponents[i];
+            componentNames.add(component.getName());
+        }
+        row.add("\""+String.join(",", componentNames)+"\""); // component names
+
         row.add(goal.getControllableActions().contains(actionName) ? "true" : "false"); // is controllable action
         row.add(actionName.toString().matches(".*\\d.*") ? "true" : "false"); // action has index
 
         row.add(isDeadlock(child) ? "true" : "false"); // child is deadlock
+        row.add(child.toString().contains("-1") ? "true" : "false"); // child is error state
         row.add(grSolver.getGame().isUncontrollable(state) ? "true" : "false"); // is uncontrollable state
         row.add(grSolver.getGame().isUncontrollable(child) ? "true" : "false"); // is uncontrollable child
 

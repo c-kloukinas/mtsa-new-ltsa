@@ -17,6 +17,7 @@ public class RankingBased<State, Action> extends PairwiseAbstraction<State, Acti
 
     public RankingBased(DirectedControllerSynthesisGR1<State, Action> dcs) {
         super(dcs);
+        this.featureCalculator = new DCSFeatureCalculator<>(dcs);
 
         // load ranking information from csv
         String openFileName = EnvConfiguration.getInstance().getOpenFileName();
@@ -27,6 +28,7 @@ public class RankingBased<State, Action> extends PairwiseAbstraction<State, Acti
 
     public RankingBased(DirectedControllerSynthesisGR1<State, Action> dcs, String ranking_info_path) {
         super(dcs);
+        this.featureCalculator = new DCSFeatureCalculator<>(dcs);
         componentstatesToRanking = loadCSV(ranking_info_path);
     }
 

@@ -7,7 +7,7 @@ import java.util.Comparator;
 public class DebuggingAbstraction<State, Action>  implements OneCompostateAbstraction<State, Action> {
     /**
      * This is a mock Abstraction, we only want to make the compostates usable
-     * But we dont want to have a good heuristic, we want to order the recommedations as we see fit.
+     * But we don't want to have a good heuristic, we want to order the recommendations as we see fit.
      * Everything else the other Abstractions have, we are omitting it here
      */
     public DebuggingAbstraction() {
@@ -41,7 +41,7 @@ public class DebuggingAbstraction<State, Action>  implements OneCompostateAbstra
     }
 
     /**
-     * Ranker that doesnt care if the action is controllable or not, it only returns lexicografical order.
+     * Ranker that doesn't care if the action is controllable or not, it only returns lexicografical order.
      */
     private class DebuggingRanker implements Comparator<Recommendation<State, Action>> {
 

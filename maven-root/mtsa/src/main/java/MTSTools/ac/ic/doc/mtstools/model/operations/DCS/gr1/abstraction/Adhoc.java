@@ -1,15 +1,23 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import ltsa.ui.EnvConfiguration;
 
 import java.util.HashMap;
 
 public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Action> {
-    private final boolean useDiff;
+
+    private final String problemName;
 
     public Adhoc(DirectedControllerSynthesisGR1<State, Action> dcs) {
         super(dcs, "", 0.5f, true);
-        this.useDiff = true;
+        // get problem name from env
+        String openFileName = EnvConfiguration.getInstance().getOpenFileName();
+        String instanceName = openFileName.split("\\.")[0];
+        String problemName = instanceName.split("-")[0];
+
+        this.problemName = problemName;
+        System.out.println("Adhoc abstraction for problem: " + problemName);
     }
 
     @Override
@@ -25,16 +33,15 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
             }
         }
 
-        if(useDiff){
-            //calculate difference between features and create a new hashmap with feature_name: (value1 - value2)
-            HashMap<String, Float> diff = new HashMap<>();
-            for(String feature : features1.keySet()){
-                diff.put(feature, features1.get(feature) - features2.get(feature));
-            }
-            return isSmallerUsingDiff(diff);
+        // GENERAL META HEURISTICS ---------------------------------------------------------------------
+        // if it's a controllable action that leads to an error we want to explore it last
+        if (features1.get("is_controllable_action") == 1 && features1.get("child_is_error") == 1) {
+            return false;
+        } else if (features2.get("is_controllable_action") == 1 && features2.get("child_is_error") == 1) {
+            return true;
         }
 
-        // META HEURISTICS FOR OUR SPECIFIC BENCHMARK -----------------------------------------------------------
+        // META HEURISTICS FOR OUR BENCHMARK -----------------------------------------------------------
         // if at some point we see F_s1 then the child is a goal, we want to explore it first
         if(features1.get("abstract_child_local__F_s1") == 1){
             return true;
@@ -42,7 +49,52 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
             return false;
         }
 
-        // DINNING PHILOSOPHERS HEURISTICS ----------------------------------------------------------------------
+        // Specific problem heuristic ----------------------------------------------------------------------
+        boolean result = true;
+        if (problemName.contains("DP_monitored")) {
+            result = isSmallerDP_monitored(features1, features2);
+        }
+        else if (problemName.contains("BW")) {
+            result = isSmallerBW(features1, features2);
+        }
+        else if (problemName.contains("TA")) {
+            result = isSmallerTA(features1, features2);
+        }
+
+        return result;
+    }
+
+    // TRAVEL AGENT HEURISTIC --------------------------------------------------------------------------
+    private boolean isSmallerTA(HashMap<String, Float> features1, HashMap<String, Float> features2) {
+        // controllable actions: cancel[Amenity],purchase[Amenity], agency.succ, agency.fail
+
+        // TODO compare between cancel and purchase actions
+        // if its a cancel action return true # TODO try this, is it always better?
+        if(features1.get("abstract_action_cancel") > features2.get("abstract_action_cancel")){
+            return true;
+        } else if(features1.get("abstract_action_cancel") < features2.get("abstract_action_cancel")){
+            return false;
+        }
+        return true;
+    }
+
+
+    // BIDDING WORKFLOW HEURISTIC ----------------------------------------------------------------------
+    private boolean isSmallerBW(HashMap<String, Float> features1, HashMap<String, Float> features2) {
+        // controllable actions: assign[Team], refuse, approve
+
+        // if this assign "makes a team work" (i.e., they are not 'Pending' and are 'Assigned') we want to explore it first
+        if(features1.get("abstract_child_local__Crew_Assigned") > features2.get("abstract_child_local__Crew_Assigned")){
+            return true;
+        } else if(features1.get("abstract_child_local__Crew_Assigned") < features2.get("abstract_child_local__Crew_Assigned")){
+            return false;
+        }
+        return true;
+    }
+
+
+    // DINNING PHILOSOPHERS HEURISTIC ----------------------------------------------------------------------
+    private boolean isSmallerDP_monitored(HashMap<String, Float> features1, HashMap<String, Float> features2) {
         // monitor||phil composed version:
         // if the child has "more people eating" we want to explore it first
         if(features1.get("abstract_child__Philosopher_Eating--Monitor_Monitor--") >
@@ -74,7 +126,6 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
         } else if(isATakeActionOfSomeoneNotDone(features2)){
             return false;
         }
-
         return true;
     }
 
@@ -87,7 +138,7 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
 
     private boolean isATakeActionThatMakesSomeoneFinishEtiquette(HashMap<String, Float> features) {
         if(features.get("abstract_action_take") > 0){
-            return features.get("abstract_child_local__Philosopher_Ready-Etiquete--Monitor_Monitor--") > 0;
+            return features.get("abstract_child_local__Philosopher_Etiquete-Ready--Monitor_Monitor--") > 0;
         }
         return false;
     }
@@ -97,62 +148,5 @@ public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Acti
             return features.get("abstract_child_local__Philosopher_Hungry--Monitor_Monitor--") > 0;
         }
         return false;
-    }
-
-    // with diff ---------------------------------------------------------------------------------
-
-    private Boolean isSmallerUsingDiff(HashMap<String, Float> featureDiffs) {
-        // META HEURISTICS FOR OUR SPECIFIC BENCHMARK -----------------------------------------------------------
-        // if at some point we see F_s1 then the child is a goal, we want to explore it first
-        // this can be: 1-1 => 0, 1-0 => 1, 0-1 => -1, 0-0 => 0
-        if(featureDiffs.get("abstract_child_local__F_s1") == 1){
-            return true;
-        } else if(featureDiffs.get("abstract_child_local__F_s1") == -1){
-            return false;
-        }
-
-        // DINNING PHILOSOPHERS HEURISTICS ----------------------------------------------------------------------
-        // each role feature is [0,1,2] then the combinations of diff are:
-        // 0-0 => 0,    0-1 => -1,  0-2 => -2,
-        // 1-0 => 1,    1-1 => 0,   1-2 => -1,
-        // 2-0 => 2,    2-1 => 1,   2-2 => 0
-
-        // monitor||phil composed version:
-        // if the child has "more people eating" we want to explore it first
-        if(featureDiffs.get("abstract_child__Philosopher_Eating--Monitor_Monitor--") > 0){
-            return true;
-        } else if(featureDiffs.get("abstract_child__Philosopher_Eating--Monitor_Monitor--") < 0){
-            return false;
-        }
-
-        // for take action we have:
-        // 1-1 => 0, meaning BOTH are take actions              <- this is problematic
-        // 1-0 => 1, only the first one is take action
-        // 0-1 => -1, only the second one is take action
-        // 0-0 => 0, meaning NONE are take actions              <- this is problematic
-
-        // if the action is "take" and HAS MORE philosopher about to eat, we want to explore it first
-        if(featureDiffs.get("abstract_child_local__Philosopher_Eating--Monitor_Monitor--") > 0){
-            return true;
-        } else if (featureDiffs.get("abstract_child_local__Philosopher_Eating--Monitor_Monitor--") < 0){
-            return false;
-        }
-
-        // if it's a take action and HAS MORE philosopher finishing etiquette, we want to explore it first
-        if(featureDiffs.get("abstract_child_local__Philosopher_Ready-Etiquete--Monitor_Monitor--") > 0){
-            return true;
-        } else if (featureDiffs.get("abstract_child_local__Philosopher_Ready-Etiquete--Monitor_Monitor--") < 0){
-            return false;
-        }
-
-        // if it's a take action AND HAS MORE that is not done, we want to explore it first (even if it's not about to eat)
-        // explanation: it's better to advance 'some' that is not done, even if it's not about to eat
-        if(featureDiffs.get("abstract_child_local__Philosopher_Hungry--Monitor_Monitor--") > 0){
-            return true;
-        } else if (featureDiffs.get("abstract_child_local__Philosopher_Hungry--Monitor_Monitor--") < 0){
-            return false;
-        }
-
-        return true;
     }
 }

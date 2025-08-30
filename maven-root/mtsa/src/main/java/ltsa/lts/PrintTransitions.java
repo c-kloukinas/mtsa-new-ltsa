@@ -39,6 +39,12 @@ public class PrintTransitions {
     int linecount = 0;
     StringBuilder fsp = new StringBuilder();
 
+    // fail safe //FIXME
+    if (sm == null || sm.name == null || sm.name.isEmpty()) {
+      fsp.append("Error: Invalid CompactState provided.\n");
+      return fsp.toString();
+    }
+
     fsp.append(sm.name).append(" = Q0,");
     fsp.append("\n");
 

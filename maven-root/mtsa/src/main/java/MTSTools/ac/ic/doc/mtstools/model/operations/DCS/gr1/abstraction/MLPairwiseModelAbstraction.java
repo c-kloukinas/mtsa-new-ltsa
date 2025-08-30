@@ -12,6 +12,8 @@ import java.util.*;
 public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstraction<State, Action> {
     final float threshold;
     private final boolean concatenation;
+    private final String modelPath;
+    private final String modelName;
 
     OrtEnvironment ortEnv;
     OrtSession.SessionOptions opts;
@@ -23,12 +25,16 @@ public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstracti
         ortEnv = null;
         opts = null;
         session = null;
+        this.modelPath = modelPath;
+        modelName = modelPath.substring(modelPath.lastIndexOf("/") + 1);
         loadModelFromPath(modelPath);
 
         this.threshold = threshold;
         this.concatenation = concatenation;
 
         cache = new HashMap<>();
+
+        this.featureCalculator = new DCSFeatureCalculator<>(dcs, session, modelName);
     }
 
     private void loadModelFromPath(String modelPath) {

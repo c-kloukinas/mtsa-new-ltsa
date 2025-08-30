@@ -21,6 +21,10 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
     // notEvaluatedStates = states that have been created but not expanded yet
     Boolean openingAState = false;
 
+    public TransitionComparisonHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs) {
+        this.dcs = dcs;
+    }
+
     public TransitionComparisonHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold) {
         this.dcs = dcs;
         model = loadModel(modelPath, threshold);

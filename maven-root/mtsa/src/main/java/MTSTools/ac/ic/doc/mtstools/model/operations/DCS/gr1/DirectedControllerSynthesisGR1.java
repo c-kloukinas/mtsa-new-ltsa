@@ -3,6 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1;
 import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
@@ -62,6 +63,9 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     /** Last states used to update the allowed transitions. */
     public List<State> facilitators;
 
+    /** Seed used to generate the random numbers (if applicable). */
+    public static Long seed;
+
     /** Abstraction used to rank the transitions from a state. */
     private ExplorationHeuristic<State, Action> heuristic;
 
@@ -106,6 +110,9 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     /** Contains the marked states per LTS. */
     public List<Set<State>> defaultTargets;
+
+    /** List of component names */
+    ArrayList<String> componentNames;
 
     /** Initial state. */
     private Compostate<State, Action> initial;
@@ -163,6 +170,20 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         this.ltssSize = ltss.size();
         this.controllable = controllable;
         /** Indicates whether the procedure tries to reach a goal state (by default we look for live controllers). */
+
+        componentNames = new ArrayList<>();
+        for (LTS<State, Action> lts : ltss) {
+            String name;
+            if (lts instanceof LTSAdapter) {
+                name = ((LTSAdapter<State, Action>) lts).getName().replace("Plant.", "");
+            } else if (lts instanceof MarkedLTSImpl) {
+                name = ((MarkedLTSImpl<State, Action>) lts).getFluent().getName();
+            } else {
+                logger.warning("LTS " + lts + " does not have a name, using default name.");
+                name = "LTS_" + ltss.indexOf(lts);
+            }
+            componentNames.add(name);
+        }
 
         statistics.clear();
         statistics.start();
@@ -236,11 +257,17 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     private void setupHeuristic() {
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
 //        mode = AbstractionMode.Two_ML_models;
+//        mode = AbstractionMode.ML_model;
+//        ml_modelPath = "src/main/resources/models/DP_dqn_agent_v0.onnx";
         if (mode == AbstractionMode.ML_model){
-            heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
+            heuristic = new OpenSetExplorationHeuristic<>(this, ml_modelPath);
+            //TODO divide between RL and ML models (OpenSet / TransitionComparison)
+//            heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
         } else if (mode == AbstractionMode.Two_ML_models) {
-//            ml_sameOrigin_modelPath = "src/main/resources/models/DP-3-3_pairwise_same_origin_12_05_2025_RF.onnx";
-//            ml_differentOrigin_modelPath = "src/main/resources/models/DP-3-3_pairwise_diff_origin_12_05_2025_RF.onnx";
+//            DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath =
+//                    "src/main/resources/models/BW-3-3_pairwise_diff_origin_02_06_2025_RF.onnx";
+//            DirectedControllerSynthesisGR1.ml_sameOrigin_modelPath =
+//                    "src/main/resources/models/BW-3-3_pairwise_same_origin_02_06_2025_RF.onnx";
             heuristic = new TransitionComparisonMultipleModelsHeuristic<>(this, ml_sameOrigin_modelPath,
                     ml_differentOrigin_modelPath, threshold);
         } else {
@@ -756,6 +783,10 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         }
 
         logger.finer("Propagated error to: " + propagatedErrors.toString());
+    }
+
+    public ArrayList<String> getComponentNames() {
+        return componentNames;
     }
 
     private Set<Compostate<State, Action>> ambientCanForceLoseMax(Set<Compostate<State, Action>> c, boolean unexploredAreGoals) {
