@@ -67,8 +67,8 @@ public class CompositionalApproach<State, Action> {
     private Map<String, String> translatorControllable = new HashMap<>();
     private boolean checkRealizability = false;
 
-    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.Simple;
-    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.Simple;
+    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.MinT;
+    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.MaxC;
     public static String sensePlantArchitecture = null;
     public static boolean spectraEngine = false;
     public static boolean strixEngine = false;
@@ -320,14 +320,17 @@ public class CompositionalApproach<State, Action> {
             long mtsaStartTime = System.currentTimeMillis();
             CompactState localController
                     = LocalSynt.localSynthesis(composedSubSys,
-                                               adaptedGoal, output, statistics, translatorControllable, spectraEngine, strixEngine);
+                                               adaptedGoal, output, statistics, translatorControllable, spectraEngine, strixEngine, totalTranslator);
             long mtsaEndTime = System.currentTimeMillis();
             statistics.registerLocalControllerTime(mtsaEndTime-mtsaStartTime);
 
             if(spectraEngine || strixEngine)
                 statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
 
-            if (checkLocalControllerNotNull(localController, statistics)) return;
+            if (checkLocalControllerNotNull(localController, statistics)) {
+
+                return;
+            }
 
             /* Statistics */
             if (!justCSV)
