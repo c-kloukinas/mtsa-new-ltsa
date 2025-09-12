@@ -106,6 +106,7 @@ public class FormulaUtils {
         adjustedControllableLabels.addAll(nonLocalAlphabet);
         adjustedControllableLabels.retainAll(machine.getAlphabetV());
         adjustedControllableLabels.addAll(translatorControllable.keySet());
+
         resultGoal.setControllableActions(adjustedControllableLabels);
 
         // Lastly, we have to adapt formulae

@@ -17,6 +17,7 @@ import ltsa.lts.LTSOutput;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.NonDeterministicUtils.translateLabelsAllLast;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.RSEngineUtils.synthesiseWithRSEngine;
 import static org.junit.Assert.*;
 
@@ -30,13 +31,14 @@ public class LocalSynt {
      * @param translatorControllable
      * @param spectraEngine
      * @param strixEngine
+     * @param totalTranslator
      * @return winning states of local synthesis
      * @throws CloneNotSupportedException
      */
     public static CompactState localSynthesis(CompositeState composedSubSys,
                                               ControllerGoal<String> goal,
                                               LTSOutput output, Statistics statistics,
-                                              Map<String, String> translatorControllable, boolean spectraEngine, boolean strixEngine) throws CloneNotSupportedException {
+                                              Map<String, String> translatorControllable, boolean spectraEngine, boolean strixEngine, Vector<HashMap<String, String>> totalTranslator) throws CloneNotSupportedException {
 
         ControllerGoal<String> localGoal = (ControllerGoal<String>) goal.clone();
         composedSubSys.goal = localGoal;
@@ -48,7 +50,7 @@ public class LocalSynt {
         synthesiseWithRSEngine(composedSubSys, output, statistics, spectraEngine, strixEngine);
 
         output.outln("Building winning states from Local Synthesis ..");
-        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatorControllable, output);
+        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatorControllable, totalTranslator, output);
         if (winningStatesFromEnv == null)
             return null;
 
@@ -69,32 +71,44 @@ public class LocalSynt {
      * @param compositeState
      * @param goal
      * @param translatorControllable
+     * @param totalTranslator
      * @param output
      * @return winning states with permissive transitions
      */
     public static MTS<Long, String>
         getWinningStatesFromEnv(CompositeState compositeState,
                                 ControllerGoal<String> goal,
-                                Map<String, String> translatorControllable, LTSOutput output) {
+                                Map<String, String> translatorControllable, Vector<HashMap<String, String>> totalTranslator, LTSOutput output) {
 
         CompactState c = compositeState.composition;
 
         MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
-
+        Set<String> controllableActionsOfGoal = goal.getControllableActions();
         // I have to change the self-loop local transitions to "c"_{label}
-        for(Long envState : env.getStates()){
-            Iterator<Pair<String, Long>> transitionsFromEnvIterator = env.getTransitions(envState, MTS.TransitionType.REQUIRED).iterator();
-            while(transitionsFromEnvIterator.hasNext()){
-                Pair<String, Long> transition = transitionsFromEnvIterator.next();
-                boolean isFakeSelfLoop = translatorControllable.values().contains(transition.getFirst()) && envState.equals(transition.getSecond());
-                if(isFakeSelfLoop){
-                    env.addAction("c_"+transition.getFirst());
-                    env.addRequired(envState, "c_"+transition.getFirst(), transition.getSecond());
-                    transitionsFromEnvIterator.remove();
+        Set<String> translatorControllableValuesSet = new HashSet<>(translatorControllable.values());
+        Set<String> translatorControllableTranslatedByRenaming = translateLabelsAllLast(translatorControllableValuesSet, totalTranslator);
+        translatorControllableTranslatedByRenaming.addAll(translatorControllable.values());
+
+        if(!translatorControllableValuesSet.isEmpty()){
+            for(Long envState : env.getStates()){
+                Iterator<Pair<String, Long>> transitionsFromEnvIterator = env.getTransitions(envState, MTS.TransitionType.REQUIRED).iterator();
+                while(transitionsFromEnvIterator.hasNext()){
+                    Pair<String, Long> transition = transitionsFromEnvIterator.next();
+
+                    boolean isFakeSelfLoop =
+                            translatorControllableTranslatedByRenaming.contains(transition.getFirst())
+                                    && envState.equals(transition.getSecond());
+                    if(isFakeSelfLoop){
+                        env.addAction("c_"+transition.getFirst());
+                        controllableActionsOfGoal.add("c_"+transition.getFirst());
+                        env.addRequired(envState, "c_"+transition.getFirst(), transition.getSecond());
+                        transitionsFromEnvIterator.remove();
+                    }
                 }
             }
         }
 
+        goal.setControllableActions(controllableActionsOfGoal);
         MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
         /** result mtsimpl**/
@@ -102,7 +116,9 @@ public class LocalSynt {
         MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
 
         if(synthesised == null)
-            return null;
+        {
+            return  null;
+        }
 
         Set<Long> winningStatesOfEnv = plant.getWinningStatesOfOriginalEnv();
 

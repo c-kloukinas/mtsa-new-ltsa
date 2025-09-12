@@ -1,0 +1,19 @@
+A = (a -> AS1 | c -> ERROR | u -> AS2),
+AS1 = (b -> A),
+AS2 = (b -> A).
+
+B = (b -> B).
+
+fluent F = <b, {a,c,u}>
+assert Goal = F
+
+controllerSpec ControlSpec = {
+        safety = {}
+        assumption = {}
+        liveness = {Goal}
+        controllable = {{c}}
+}
+
+||Environment = (A || B).
+compositional ||Controller = Environment~{ControlSpec}.
+assert Check = ([]<>Goal)

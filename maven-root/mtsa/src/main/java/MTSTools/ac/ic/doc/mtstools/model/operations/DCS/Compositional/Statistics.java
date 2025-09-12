@@ -86,6 +86,10 @@ public class Statistics {
         current_iteration.preprocessMinimizationMS = time;
     }
 
+    public void registerCompositionMS(long time) {
+        current_iteration.compositionMS = time;
+    }
+
     class Iteration {
         public long iteration = -1;
         public Vector<Integer> machineStates = new Vector<>();
@@ -103,6 +107,7 @@ public class Statistics {
         public long preprocessMinimizationStates = -1;
         public long preprocessMinimizationMS = -1;
         public long lastIterationMS = -1;
+        public long compositionMS = -1;
     }
 
     /**

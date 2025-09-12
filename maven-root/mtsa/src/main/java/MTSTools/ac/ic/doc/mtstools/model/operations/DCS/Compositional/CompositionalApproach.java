@@ -67,8 +67,8 @@ public class CompositionalApproach<State, Action> {
     private Map<String, String> translatorControllable = new HashMap<>();
     private boolean checkRealizability = false;
 
-    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.Simple;
-    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.Simple;
+    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.MinT;
+    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.MaxC;
     public static String sensePlantArchitecture = null;
     public static boolean spectraEngine = false;
     public static boolean strixEngine = false;
@@ -176,8 +176,11 @@ public class CompositionalApproach<State, Action> {
             boolean lastIteration = machines.isEmpty();
 
             /** Composing the selected machines **/
+            long compStart = System.currentTimeMillis();
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
             CompactState subsSystemComposition = composedSubSys.composition;
+            long compEnd = System.currentTimeMillis();
+            statistics.registerCompositionMS(compEnd-compStart);
 
             subsSystemComposition.name = "CompositionIteration" + k;
             statistics.registerComposition(composedSubSys, k);
@@ -279,6 +282,8 @@ public class CompositionalApproach<State, Action> {
 
                 if(justExperimentation){
                     statistics.end();
+                    statistics.saveCSV();
+                    statistics.saveGraph();
                     return;
                 }
                 // Spectra/Strix engines
@@ -315,14 +320,17 @@ public class CompositionalApproach<State, Action> {
             long mtsaStartTime = System.currentTimeMillis();
             CompactState localController
                     = LocalSynt.localSynthesis(composedSubSys,
-                                               adaptedGoal, output, statistics, translatorControllable, spectraEngine, strixEngine);
+                                               adaptedGoal, output, statistics, translatorControllable, spectraEngine, strixEngine, totalTranslator);
             long mtsaEndTime = System.currentTimeMillis();
             statistics.registerLocalControllerTime(mtsaEndTime-mtsaStartTime);
 
             if(spectraEngine || strixEngine)
                 statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
 
-            if (checkLocalControllerNotNull(localController, statistics)) return;
+            if (checkLocalControllerNotNull(localController, statistics)) {
+
+                return;
+            }
 
             /* Statistics */
             if (!justCSV)
@@ -335,11 +343,11 @@ public class CompositionalApproach<State, Action> {
             int countTransitions = Utils.countTransitions(localControllerMTS);
 
             // PREPROCESS
-            long WSOEPreprocessBeginTime = System.currentTimeMillis();
+            /*long WSOEPreprocessBeginTime = System.currentTimeMillis();
             localControllerMTS = SyntEquivalence.WSOEPreprocess(localControllerMTS,subsys.getSecond(),translatedControllableLabels,goal.getFluents(),totalTranslator);
             long WSOEPreprocessEndTime = System.currentTimeMillis();
             statistics.registerPreprocessMinimizationStates(localControllerMTS.getStates().size(),WSOEPreprocessEndTime-WSOEPreprocessBeginTime);
-
+            */
             statistics.startTransitiveClosure();
             int t = localControllerMTS.getStates().size();
             if (!justCSV)

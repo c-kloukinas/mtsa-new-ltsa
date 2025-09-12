@@ -231,12 +231,15 @@ public class TranslateToSpectra<State, Action> {
                                 String targetStr = transitionRelation.getSecond().toString();
                                 String transitionLabel = transitionRelation.getFirst().replace(".", "");
 
-                                if (!"-1".equals(targetStr) && labelCheckSanitized.equals(transitionLabel)) {
+                                if (labelCheckSanitized.equals(transitionLabel)) {
                                     enabledLabel = true;
+                                    if ("-1".equals(targetStr)){
+                                        targetStr = "e";
+                                    }
                                     writerFile.write(
                                             "asm always (states_" + LTSKey + "=s" + stateToCheck +
                                                     " & next(l_e=" + labelCheckSanitized + ")) -> next(states_" +
-                                                    LTSKey + "=s" + transitionRelation.getSecond() + ");"
+                                                    LTSKey + "=s" + targetStr + ");"
                                     );
                                     writeLine();
                                 }
