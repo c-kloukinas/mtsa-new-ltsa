@@ -32,7 +32,6 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Compositio
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.TranslateToSpectra;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.translate2Spectra.TranslateToStrix;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.DirectedControllerSynthesisPartialOrderReduction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
