@@ -261,7 +261,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 //        ml_modelPath = "src/main/resources/models/DP_dqn_agent_v0.onnx";
         if (mode == AbstractionMode.ML_model){
             heuristic = new OpenSetExplorationHeuristic<>(this, ml_modelPath);
-            //TODO divide between RL and ML models (OpenSet / TransitionComparison)
+            //TODO divide between OpenSet / TransitionComparison models (sort transitions by something / comparison)
 //            heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
         } else if (mode == AbstractionMode.Two_ML_models) {
 //            DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath =

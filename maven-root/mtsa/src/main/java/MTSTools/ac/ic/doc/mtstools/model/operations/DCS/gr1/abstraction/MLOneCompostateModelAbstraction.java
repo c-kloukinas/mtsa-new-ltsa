@@ -8,7 +8,7 @@ import java.util.*;
 
 public class MLOneCompostateModelAbstraction<State, Action> implements OneCompostateAbstraction<State, Action> {
     private final DirectedControllerSynthesisGR1<State, Action> dcs;
-//    private final DCSFeatureCalculator<State, Action> featureCalculator;
+    private final DCSFeatureCalculator<State, Action> featureCalculator;
     private final String modelName;
     private final HashMap<String, Integer> actionEncoder;
     private final HashMap<Integer, String> actionDecoder;
@@ -25,7 +25,7 @@ public class MLOneCompostateModelAbstraction<State, Action> implements OneCompos
         loadModelFromPath(modelPath);
 
         this.dcs = dcs;
-//        this.featureCalculator = new DCSFeatureCalculator<>(dcs, session, modelName);
+        this.featureCalculator = new DCSFeatureCalculator<>(dcs, session, modelName);
         this.actionEncoder = createActionEncoder();
         this.actionDecoder = new HashMap<>();
         for (Map.Entry<String, Integer> entry : actionEncoder.entrySet()) {
