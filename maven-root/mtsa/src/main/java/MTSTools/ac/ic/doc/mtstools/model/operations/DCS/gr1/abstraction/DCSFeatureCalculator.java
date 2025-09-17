@@ -259,6 +259,37 @@ public class DCSFeatureCalculator<State, Action> {
         return features;
     }
 
+    public ArrayList<Float> getCompostateRolesAbstraction(Compostate<State, Action> compostate){
+        ArrayList<String> featureNames = new ArrayList<>();
+        ArrayList<Float> features = new ArrayList<>();
+
+        // ternary binned abstract roles for parent ************
+        // for each lts get the submachine (role) for the parent
+        ArrayList<String> roles_parent = new ArrayList<>();
+
+        for (int i = 0; i < ltsRoles.size(); i++) {
+            HashMap<Integer, String> stateToRole = ltsRoles.get(i);
+
+            String stateRole = stateToRole.get(getIntStateOfSubmachine(compostate, i));
+            roles_parent.add(stateRole);
+        }
+
+        ArrayList<Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state",
+                featureNames, stateRolesEncoder);
+        features.addAll(encodedRoles_parent);
+
+        featureNamesForDebug = featureNames;
+
+        if (printFeatures){ // print only once # TODO move to constructor
+            System.out.println("Model: " + modelName);
+            System.out.println("Compostate Roles Features: " + featureNames);
+            System.out.println("#Features (per compostate): " + featureNames.size());
+            printFeatures = false;
+        }
+
+        return features;
+    }
+
     private HashMap<String, Float> extractTransitionBasicFeatures(Transition<State, Action> transition) {
         HashMap<String, Float> basicFeatures = new HashMap<>();
 

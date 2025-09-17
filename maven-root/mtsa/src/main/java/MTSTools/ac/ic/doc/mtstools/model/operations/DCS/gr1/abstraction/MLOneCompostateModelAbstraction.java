@@ -100,15 +100,19 @@ public class MLOneCompostateModelAbstraction<State, Action> implements OneCompos
         // get the available controllable actions and encode them
         ArrayList<Integer> encodedControllableActions = encodeActions(compostate.getControllableActions());
 
+        // concrete state
         List<State> componentStates = compostate.getStates();
         float[][] componentStatesVector = new float[1][componentStates.size()];
         for (int i = 0; i < componentStates.size(); i++) {
             componentStatesVector[0][i] = ((Number) componentStates.get(i)).floatValue();
         }
 
+        // abstract state
+        ArrayList<Float> features = featureCalculator.getCompostateRolesAbstraction(compostate);
+
         try{
             //convert to tensor and call the model
-            OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, componentStatesVector);
+            OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, features);
             OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("input", inputTensor)).get(0);
             float[][] res = (float[][])tRes.getValue();
             float[] predictedRewards = res[0];
