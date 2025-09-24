@@ -6,14 +6,15 @@ B = (b -> B).
 
 fluent F = <b, {a,c,u}>
 assert Goal = F
+assert Goal2 = (F && F)
 
 controllerSpec ControlSpec = {
         safety = {}
         assumption = {}
-        liveness = {Goal}
-        controllable = {{c}}
+        liveness = {Goal, Goal2}
+        controllable = {{b,c}}
 }
 
 ||Environment = (A || B).
 compositional ||Controller = Environment~{ControlSpec}.
-assert Check = ([]<>Goal)
+assert Check = ([]<>Goal && []<>(Goal && Goal))
