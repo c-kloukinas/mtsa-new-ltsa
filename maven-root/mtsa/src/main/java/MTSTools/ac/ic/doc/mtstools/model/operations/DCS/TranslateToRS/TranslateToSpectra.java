@@ -225,43 +225,51 @@ public class TranslateToSpectra<State, Action> {
                 Map<Long, BinaryRelation<String, Long>> ltsTransitions = transitionsLTS.getValue();
 
                 for (Map.Entry<Long, BinaryRelation<String, Long>> transition : ltsTransitions.entrySet()) {
-                    Long stateToCheck = transition.getKey();
+                    Long stateFrom = transition.getKey();
                     BinaryRelation<String, Long> relations = transition.getValue();
 
-                    for (String labelToCheck : labelsLTS) {
-                        if (!"tau".equals(labelToCheck)) {
-                            boolean enabledLabel = false;
-                            String labelCheckSanitized = labelToCheck;
+                    // --- Paso 1: calcular etiquetas habilitadas ---
+                    Set<String> enabledLabels = new HashSet<>();
+                    for (Pair<String, Long> rel : relations) {
+                        String label = rel.getFirst().replace(".", "");
+                        enabledLabels.add(label);
 
-                            for (Pair<String, Long> transitionRelation : relations) {
-                                String targetStr = transitionRelation.getSecond().toString();
-                                String transitionLabel = transitionRelation.getFirst().replace(".", "");
-
-                                if (labelCheckSanitized.equals(transitionLabel)) {
-                                    enabledLabel = true;
-                                    if ("-1".equals(targetStr)){
-                                        targetStr = "e";
-                                    }
-                                    writerFile.write(
-                                            "asm always (states_" + LTSKey + "=s" + stateToCheck +
-                                                    " & next(l_e=" + labelCheckSanitized + ")) -> next(states_" +
-                                                    LTSKey + "=s" + targetStr + ");"
-                                    );
-                                    writeLine();
-                                }
-                            }
-
-                            if (!enabledLabel) {
-                                writerFile.write(
-                                        "asm always (states_" + LTSKey + "=s" + stateToCheck +
-                                                " -> next(l_e!=" + labelCheckSanitized + "));"
-                                );
-                                writeLine();
-                            }
+                        String targetStr = rel.getSecond().toString();
+                        if ("-1".equals(targetStr)) {
+                            targetStr = "e";  // estado especial
+                        } else {
+                            targetStr = "s" + targetStr;
                         }
+
+                        // Regla de transición válida
+                        writerFile.write(
+                                "asm always (states_" + LTSKey + "=s" + stateFrom +
+                                        " & next(l_e=" + label + ")) -> next(states_" + LTSKey + "=" + targetStr + ");"
+                        );
+                        writeLine();
+                    }
+
+                    // --- Paso 2: calcular etiquetas prohibidas ---
+                    Set<String> disabledLabels = new HashSet<>(labelsLTS);
+                    disabledLabels.remove("tau");
+                    disabledLabels.removeAll(enabledLabels);
+
+                    if (!disabledLabels.isEmpty()) {
+                        // Construyo la conjunción l_e!=a & l_e!=b & ...
+                        StringJoiner joiner = new StringJoiner(" & ");
+                        for (String lbl : disabledLabels) {
+                            joiner.add("l_e!=" + lbl);
+                        }
+
+                        writerFile.write(
+                                "asm always (states_" + LTSKey + "=s" + stateFrom +
+                                        " -> next(" + joiner.toString() + "));"
+                        );
+                        writeLine();
                     }
                 }
             }
+
 
             // La decisi´on que toma el ambiente es una transici´on no contro-
             //lable o una transici´on controlable que haya propuesto el sistema
@@ -275,16 +283,24 @@ public class TranslateToSpectra<State, Action> {
            // Si un aut´omata no contiene en su alfabeto la etiqueta que se
            // decide tomar, entonces no cambia de estado
             writeLine();
-            for(Map.Entry<Integer, Map<Long, BinaryRelation<String, Long>>> transitionsLTS :
-                    transitionsByLts.entrySet()){
+            for (Map.Entry<Integer, Map<Long, BinaryRelation<String, Long>>> transitionsLTS : transitionsByLts.entrySet()) {
                 Integer LTSKey = transitionsLTS.getKey();
                 Set<Long> statesLTS = statesIndexes.get(LTSKey);
                 Set<String> labelsNotInLTS = new HashSet<>(l_e_actions);
                 labelsNotInLTS.removeAll(labelsByLts.get(LTSKey));
 
-                for(Long stateToCheck : statesLTS){
-                    for(String labelNotInLTS : labelsNotInLTS){
-                        writerFile.write("asm always states_" + LTSKey + "=s" + stateToCheck + " & next(l_e=" + labelNotInLTS +") -> next(states_" + LTSKey +"=s"+stateToCheck+");");
+                if (!labelsNotInLTS.isEmpty()) {
+                    // Construyo la disyunción de acciones
+                    StringJoiner joiner = new StringJoiner(" | ");
+                    for (String label : labelsNotInLTS) {
+                        joiner.add("l_e=" + label);
+                    }
+
+                    for (Long stateToCheck : statesLTS) {
+                        writerFile.write(
+                                "asm always (states_" + LTSKey + "=s" + stateToCheck +
+                                        " & next(" + joiner.toString() + ")) -> next(states_" + LTSKey + "=s" + stateToCheck + ");"
+                        );
                         writeLine();
                     }
                 }
@@ -302,22 +318,41 @@ public class TranslateToSpectra<State, Action> {
             // Regla de garantÃ­as del sistema
             // Regla 1
             writeLine();
-            for(Map.Entry<Integer, Map<Long, BinaryRelation<String, Long>>> transitionsLTS :
-                    transitionsByLts.entrySet()){
+            for (Map.Entry<Integer, Map<Long, BinaryRelation<String, Long>>> transitionsLTS : transitionsByLts.entrySet()) {
                 Integer LTSKey = transitionsLTS.getKey();
                 Set<Long> statesLTS = new HashSet<>(statesIndexes.get(LTSKey));
-
                 Set<String> controllableLabelsInLts = controllableLabelsByLts.get(LTSKey);
-                for(Long stateToCheck : statesLTS){
-                    for(String controllableAction : controllableLabelsInLts){
+
+                for (Long stateToCheck : statesLTS) {
+                    Set<String> disabled = new HashSet<>();
+
+                    // calcular acciones controlables que no tienen transición en este estado
+                    for (String controllableAction : controllableLabelsInLts) {
                         boolean hasTransition = false;
-                        for(Pair<String, Long> transitionInState : transitionsLTS.getValue().get(stateToCheck)){
-                            if(!transitionInState.getSecond().toString().equals("-1") && controllableAction.equals(transitionInState.getFirst().toString().replace(".",""))){ hasTransition=true; }
+                        for (Pair<String, Long> transitionInState : transitionsLTS.getValue().get(stateToCheck)) {
+                            if (!transitionInState.getSecond().toString().equals("-1")
+                                    && controllableAction.equals(transitionInState.getFirst().replace(".", ""))) {
+                                hasTransition = true;
+                                break;
+                            }
                         }
-                        if(!hasTransition){
-                            writerFile.write("gar always states_" + LTSKey + "=s" + stateToCheck + " -> l_c!=" + controllableAction + ";");
-                            writeLine();
+                        if (!hasTransition) {
+                            disabled.add(controllableAction);
                         }
+                    }
+
+                    // escribir una sola regla con conjunción
+                    if (!disabled.isEmpty()) {
+                        StringJoiner joiner = new StringJoiner(" & ");
+                        for (String lbl : disabled) {
+                            joiner.add("l_c!=" + lbl);
+                        }
+
+                        writerFile.write(
+                                "gar always (states_" + LTSKey + "=s" + stateToCheck +
+                                        " -> (" + joiner.toString() + "));"
+                        );
+                        writeLine();
                     }
                 }
             }
@@ -569,39 +604,54 @@ public class TranslateToSpectra<State, Action> {
     private void writeFluentsIn(Formula formG, Set<String> l_e_actions) throws IOException{
         if (formG instanceof FluentPropositionalVariable) {
 
-            for (Symbol initAction : ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions()){
-                writerFile.write("asm always next(l_e=" + initAction + ") -> next(" + ((FluentPropositionalVariable) formG).getFluent().getName()+");");
-                writeLine();
-            }
-            for (Symbol terminatingAction : ((FluentPropositionalVariable) formG).getFluent().getTerminatingActions()){
-                if(terminatingAction.toString().equals("*")){
-                    for (Symbol initAction : ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions()){
-                        writerFile.write("asm always next(l_e!="+initAction+") -> next(!" + ((FluentPropositionalVariable) formG).getFluent().getName()+");");
-                        writeLine();
-                    }
-                }else{
-                    writerFile.write("asm always next(l_e=" + terminatingAction + ") -> next(!" + ((FluentPropositionalVariable) formG).getFluent().getName()+");");
-                }
-                writeLine();
-            }
-            writeLine();
+            FluentPropositionalVariable var = (FluentPropositionalVariable) formG;
+            String fluentName = var.getFluent().getName();
 
+            // 1. Iniciadores
+            List<String> initiators = var.getFluent().getInitiatingActions()
+                    .stream()
+                    .map(Object::toString)
+                    .collect(Collectors.toList());
+
+            if (!initiators.isEmpty()) {
+                String cond = initiators.stream()
+                        .map(a -> "next(l_e=" + a + ")")
+                        .collect(Collectors.joining(" | "));
+                writerFile.write("asm always (" + cond + ") -> next(" + fluentName + ");");
+                writeLine();
+            }
+
+            // 2. Terminadores
+            List<String> terminators = var.getFluent().getTerminatingActions()
+                    .stream()
+                    .map(Object::toString)
+                    .collect(Collectors.toList());
+
+            if (!terminators.isEmpty()) {
+                String cond = terminators.stream()
+                        .map(a -> "next(l_e=" + a + ")")
+                        .collect(Collectors.joining(" | "));
+                writerFile.write("asm always (" + cond + ") -> next(!" + fluentName + ");");
+                writeLine();
+            }
+
+            // 3. Acciones neutras
             HashSet<String> actionsNofluent = new HashSet<>(l_e_actions);
-            HashSet<String> actionsToRemove = new HashSet<>();
-            for(Symbol initActions : ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions()){
-                actionsToRemove.add((String) getCleanStringAction(initActions));
-            }
-            for(Symbol initActions : ((FluentPropositionalVariable) formG).getFluent().getTerminatingActions()){
-                actionsToRemove.add((String) getCleanStringAction(initActions));
-            }
-            actionsNofluent.removeAll(actionsToRemove);
+            actionsNofluent.removeAll(initiators);
+            actionsNofluent.removeAll(terminators);
 
-            for( String actionWithoutFluent : actionsNofluent ){
-                writerFile.write("asm always next(l_e=" + actionWithoutFluent + ") & " + ((FluentPropositionalVariable) formG).getName() + " -> next(" + ((FluentPropositionalVariable) formG).getFluent().getName()+");");
+            if (!actionsNofluent.isEmpty()) {
+                String cond = actionsNofluent.stream()
+                        .map(a -> "next(l_e=" + a + ")")
+                        .collect(Collectors.joining(" | "));
+
+                writerFile.write("asm always ((" + cond + ") & " + fluentName + ") -> next(" + fluentName + ");");
                 writeLine();
-                writerFile.write("asm always next(l_e=" + actionWithoutFluent + ") & !" + ((FluentPropositionalVariable) formG).getName() + " -> next(!" + ((FluentPropositionalVariable) formG).getFluent().getName()+");");
+                writerFile.write("asm always ((" + cond + ") & !" + fluentName + ") -> next(!" + fluentName + ");");
                 writeLine();
             }
+
+
 
             //writerFile.write(((FluentPropositionalVariable) formG).getName());
         }else if(formG instanceof AndFormula){
