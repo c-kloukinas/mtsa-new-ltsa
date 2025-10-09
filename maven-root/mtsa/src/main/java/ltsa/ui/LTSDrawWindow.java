@@ -8,19 +8,13 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Array;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.Arrays;
 import java.util.Enumeration;
 
-import javax.imageio.ImageIO;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
@@ -305,9 +299,9 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
         DefaultListModel lm = new DefaultListModel();
         for (int i = 0; i < Nmach; i++) {
             if (hasC == 1 && i == (Nmach - 1))
-                lm.addElement("||" + sm[i].name);
+                lm.addElement("||" + sm[i].getName());
             else
-                lm.addElement(sm[i].name);
+                lm.addElement(sm[i].getName());
         }
         list.setModel(lm);
         output.setMachines(Nmach);
@@ -372,7 +366,7 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
         }
         FileDialog fd = new FileDialog((Frame) getTopLevelAncestor(), "Save file in:", FileDialog.SAVE);
         if (Nmach > 0) {
-            String fname = dm.getMachine().name;
+            String fname = dm.getMachine().getName();
             int colon = fname.indexOf(':', 0);
             if (colon > 0)
                 fname = fname.substring(0, colon);

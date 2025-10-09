@@ -18,7 +18,7 @@ public class MTSControllerSynthesisTests {
 	public void testAll() throws Exception {
 		TestLTSOuput testLTSOuput = new TestLTSOuput();
 		CompositeState model = getInstance().compileCompositeState("C_All", TestConstants.fileFrom("mts-control.lts"), testLTSOuput);
-		String name = model.getComposition().name;
+		String name = model.getComposition().getName();
 		assertTrue("There is no controller for C", !name.contains(ControlConstants.NO_CONTROLLER));
 		assertTrue("The answer is not All", testLTSOuput.toString().contains("All implementations of C_All can be controlled"));
 	}
@@ -27,7 +27,7 @@ public class MTSControllerSynthesisTests {
 	public void testSome() throws Exception {
 		TestLTSOuput testLTSOuput = new TestLTSOuput();
 		CompositeState model = getInstance().compileCompositeState("C_Some", TestConstants.fileFrom("mts-control.lts"), testLTSOuput);
-		String name = model.getComposition().name;
+		String name = model.getComposition().getName();
 		assertTrue("There is no controller for C", !name.contains(ControlConstants.NO_CONTROLLER));
 		assertTrue("The answer is not Some", testLTSOuput.toString().contains("Some implementations of C_Some can be controlled and some cannot."));
 	}

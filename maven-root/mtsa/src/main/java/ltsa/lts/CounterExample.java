@@ -54,7 +54,7 @@ public class CounterExample {
         Enumeration<CompactState> e = mach.machines.elements();
         while (e.hasMoreElements()) {
             CompactState cs = e.nextElement();
-            if (cs.isErrorTrace(trace)) return cs.name;
+            if (cs.isErrorTrace(trace)) return cs.getName();
         }
         return "?";
     }

@@ -103,7 +103,7 @@ public class MTSChecker {
 		Map<String,MTS<Long,String>> MTSs = new HashMap<String,MTS<Long,String>>();
 		for(CompactState automata:(Vector<CompactState>)state.getMachines()) {
 			MTS<Long,String> mts = converter.convert(automata);
-			MTSs.put(automata.name,mts);
+			MTSs.put(automata.getName(),mts);
 		}
 		
 		return MTSs;

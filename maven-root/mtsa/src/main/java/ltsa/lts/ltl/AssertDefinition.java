@@ -129,7 +129,7 @@ public class AssertDefinition {
 		     String name = (String)e.nextElement();
 			if (!name.startsWith(AssertDefinition.NOT_DEF)) {
 				CompactState cm = compileConstraint(output,name);
-				compiled.put(cm.name,cm);
+				compiled.put(cm.getName(),cm);
 			}
 		}
 	}
@@ -158,7 +158,7 @@ public class AssertDefinition {
 		if (!p.isProperty){
 			cs.composition.unMakeProperty();
 		}
-		cs.composition.name = refname;
+		cs.composition.setName(refname);
 		return cs.composition;
 	}
 
@@ -211,7 +211,7 @@ public class AssertDefinition {
         output.out(baos.toString());
         Vector procs = gba.getLabelFactory().propProcs;
         procs.add(c);
-        CompositeState cs = new CompositeState(c.name,procs);
+        CompositeState cs = new CompositeState(c.getName(),procs);
         cs.hidden = gba.getLabelFactory().getPrefix();
         
         PredicateDefinition[] fluents = gba.getLabelFactory().getFluents();        

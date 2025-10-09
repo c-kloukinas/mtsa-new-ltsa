@@ -73,7 +73,7 @@ public class MTSChecker2 {
 		Map<String,MTS<Long,String>> MTSs = new TreeMap<String,MTS<Long,String>>();
 		for(CompactState automata:(Vector<CompactState>)state.getMachines()) {
 			MTS<Long,String> mts = converter.convert(automata);
-			MTSs.put(automata.name,mts);
+			MTSs.put(automata.getName(),mts);
 		}
 		
 		return MTSs;

@@ -18,7 +18,7 @@ public class MarkedCompactState extends CompactState {
 		super.alphabet = cs.alphabet;
 		super.endseq = cs.endseq;
 		super.maxStates = cs.maxStates;
-		super.name = cs.name;
+		super.setName(cs.getName());
 		super.states = cs.states;
 		this.markedStates = markedStates;
 	}
@@ -28,7 +28,7 @@ public class MarkedCompactState extends CompactState {
 		super.alphabet = cs.alphabet;
 		super.endseq = cs.endseq;
 		super.maxStates = cs.maxStates;
-		super.name = cs.name;
+		super.setName(cs.getName());
 		super.states = cs.states;
 		this.markedStates = new int[terminalSet.size()];
 		int i = 0;

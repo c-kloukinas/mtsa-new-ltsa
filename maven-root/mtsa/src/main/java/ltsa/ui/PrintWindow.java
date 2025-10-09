@@ -2,7 +2,6 @@ package ltsa.ui;
 
 import java.awt.Color;
 import java.awt.FileDialog;
-import java.awt.Font;
 import java.awt.Frame;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -133,9 +132,9 @@ public class PrintWindow extends JSplitPane implements LTSOutput, EventClient {
 	  DefaultListModel lm = new DefaultListModel();
 		for(int i=0;i<Nmach;i++) {
 		    if (hasC==1 && i== (Nmach-1))
-		        lm.addElement("||"+sm[i].name);
+		        lm.addElement("||"+ sm[i].getName());
 		    else
-		        lm.addElement(sm[i].name);
+		        lm.addElement(sm[i].getName());
 		}
     list.setModel(lm);
     if (selectedMachine>=Nmach) selectedMachine = 0;
@@ -161,7 +160,7 @@ public class PrintWindow extends JSplitPane implements LTSOutput, EventClient {
 
 		FileDialog fd= new FileDialog((Frame) getTopLevelAncestor(), message, FileDialog.SAVE);
 		if (Nmach > 0) {
-			String fname= sm[selectedMachine].name;
+			String fname= sm[selectedMachine].getName();
 			int colon= fname.indexOf(':', 0);
 			if (colon > 0)
 				fname= fname.substring(0, colon);

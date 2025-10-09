@@ -8,7 +8,7 @@ import java.util.Hashtable;
 public class AutCompactState extends CompactState {
 	
 	public AutCompactState(Symbol name, File autfile) {
-        this.name = name.toString();
+        this.setName(name.toString());
         BufferedReader bf = null;
         try {
            bf = new BufferedReader(new FileReader(autfile));

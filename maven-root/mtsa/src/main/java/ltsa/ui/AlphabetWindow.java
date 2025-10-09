@@ -8,10 +8,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Enumeration;
 
-import javax.imageio.ImageIO;
 import javax.swing.DefaultListModel;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -179,9 +176,9 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
 	  DefaultListModel lm = new DefaultListModel();
 		for(int i=0;i<Nmach;i++) {
 		    if (hasC==1 && i== (Nmach-1))
-		        lm.addElement("||"+sm[i].name);
+		        lm.addElement("||"+ sm[i].getName());
 		    else
-		        lm.addElement(sm[i].name);
+		        lm.addElement(sm[i].getName());
 		}
     list.setModel(lm);
     if (selectedMachine>=Nmach) selectedMachine = 0;
@@ -205,7 +202,7 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
 
     FileDialog fd = new FileDialog ((Frame)getTopLevelAncestor(), "Save text in:", FileDialog.SAVE);
       if (Nmach>0) {
-        String fname = sm[selectedMachine].name;
+        String fname = sm[selectedMachine].getName();
         int colon = fname.indexOf(':',0);
         if (colon>0) fname = fname.substring(0,colon);
         fd.setFile(fname+".txt");

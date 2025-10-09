@@ -153,7 +153,7 @@ public class LTSGraph extends DirectedSparseMultigraph<StateVertex, TransitionEd
     }
 
     public LTSGraph(CompactState lts) {
-        this(lts.name);
+        this(lts.getName());
         mixed = false;
 
         HashMap<Integer, StateVertex> stateByNumber =
@@ -163,7 +163,7 @@ public class LTSGraph extends DirectedSparseMultigraph<StateVertex, TransitionEd
 
         //Convert all states to vertices in the output graph
         for (int currentState = 0; currentState < lts.maxStates; currentState++) {
-            final StateVertex js = new StateVertex(currentState, lts.name);
+            final StateVertex js = new StateVertex(currentState, lts.getName());
             addVertex(js);
             stateByNumber.put(currentState, js);
 
@@ -184,7 +184,7 @@ public class LTSGraph extends DirectedSparseMultigraph<StateVertex, TransitionEd
         }
 
         //temporarily add the error state
-        final StateVertex jserror = new StateVertex(-1, lts.name);
+        final StateVertex jserror = new StateVertex(-1, lts.getName());
         addVertex(jserror);
         stateByNumber.put(-1, jserror);
 

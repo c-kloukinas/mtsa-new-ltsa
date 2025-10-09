@@ -149,7 +149,7 @@ class StateMachine {
         while (e.hasMoreElements()) {
             String s = (String) e.nextElement();
             int j = ((Integer) alphabet.get(s)).intValue();
-            if (s.equals("@")) s = "@" + c.name;
+            if (s.equals("@")) s = "@" + c.getName();
             c.alphabet[j] = s;
         }
 

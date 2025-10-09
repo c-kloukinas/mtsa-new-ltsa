@@ -28,7 +28,7 @@ public class LegalityAnalyser extends Analyser {
 	private int getMachineIndex(CompositeState cs, String machineName) {
 		int i = 0;
 		while (i < cs.machines.size()) {
-			if (cs.machines.get(i).name.equals(machineName)) break;
+			if (cs.machines.get(i).getName().equals(machineName)) break;
 			i++;
 		}		
 		return i;

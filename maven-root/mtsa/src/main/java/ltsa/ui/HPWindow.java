@@ -1234,7 +1234,7 @@ public class HPWindow extends JFrame implements Runnable {
 					"No target composition to export");
 			return;
 		}
-        String fname = current.composition == null ? current.name : current.composition.name;
+        String fname = current.composition == null ? current.name : current.composition.getName();
 		String extension = current.isHeuristic ? ".xml" : ".aut";
 		fd.setFile(fname + extension);
 		fd.setDirectory(currentDirectory);
@@ -2652,13 +2652,13 @@ public class HPWindow extends JFrame implements Runnable {
                 String resultMessage;
                 if (a.isLegal()) 
                 	resultMessage = String.format("Result: Yes, %s is legal w.r.t %s with controlled actions %s",
-                		current.machines.get(legalityOptions.source).name,
-                    	current.machines.get(legalityOptions.target).name,
+                            current.machines.get(legalityOptions.source).getName(),
+                            current.machines.get(legalityOptions.target).getName(),
                     	legalityOptions.actionSet);
                 else 
                 	resultMessage = String.format("Result: No, %s is not legal w.r.t %s with controlled actions %s",
-                			current.machines.get(legalityOptions.source).name,
-                        	current.machines.get(legalityOptions.target).name,
+                            current.machines.get(legalityOptions.source).getName(),
+                            current.machines.get(legalityOptions.target).getName(),
                         	legalityOptions.actionSet);
 
                 ltsOutput.outln(resultMessage);
@@ -2764,10 +2764,10 @@ public class HPWindow extends JFrame implements Runnable {
         int i = 0;
         for (Iterator it = current.machines.iterator(); it.hasNext(); i++) {
             CompactState compactState = (CompactState) it.next();
-            result[i] = compactState.name;
+            result[i] = compactState.getName();
         }
         if (composition != null) {
-            result[i] = composition.name;
+            result[i] = composition.getName();
         }
         return result;
     }

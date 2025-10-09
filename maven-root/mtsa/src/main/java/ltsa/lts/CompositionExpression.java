@@ -514,14 +514,14 @@ class ProcessRef {
         if (!this.forceCompilation && cs.compositionNotRequired()) {
             for (CompactState m : cs.machines) {
                 mach = m;
-                mach.name = cs.name + "." + mach.name;
+                mach.setName(cs.name + "." + mach.getName());
             }
             machines.addElement(cs); // flatten later if correct
         } else {
             mach = cs.create(output);
-            c.compiledProcesses.put(mach.name, mach); // add to compiled
+            c.compiledProcesses.put(mach.getName(), mach); // add to compiled
             // processes
-            c.output.outln("Compiled: " + mach.name);
+            c.output.outln("Compiled: " + mach.getName());
             if (this.passBackClone) {
                 machines.addElement(mach.myclone()); // pass back clone
             }
@@ -594,12 +594,12 @@ class ProcessRef {
                 CompactState myclone = mach.myclone();
 				machines.addElement(myclone); // pass back clone
             }
-            c.compiledProcesses.put(mach.name, mach); // add to compiled
+            c.compiledProcesses.put(mach.getName(), mach); // add to compiled
             // processes
             if (!p.imported())
-                c.output.outln("Compiled: " + mach.name);
+                c.output.outln("Compiled: " + mach.getName());
             else
-                c.output.outln("Imported: " + mach.name);
+                c.output.outln("Imported: " + mach.getName());
             return true;
         }
         return false;
@@ -614,7 +614,7 @@ class ProcessRef {
             if (this.passBackClone) {
                 machines.addElement(mach.myclone()); // pass back clone
             }
-            c.compiledProcesses.put(mach.name, mach); // add to compiled
+            c.compiledProcesses.put(mach.getName(), mach); // add to compiled
             // processes
             return true;
         }

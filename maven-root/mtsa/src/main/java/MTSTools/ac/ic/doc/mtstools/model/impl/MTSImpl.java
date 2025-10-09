@@ -25,9 +25,9 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 	public MTSImpl(State initialState, CompactState automata) {
 		super(initialState);
 		this.name = automata.getName();
-		this.components = automata.components;
-		this.statePlusActionToComponentStates = automata.statePlusActionToComponentStates;
-		this.stateToComponentStates = automata.stateToComponentStates;
+		this.components = automata.getComponents();
+		this.statePlusActionToComponentStates = automata.getStatePlusActionToComponentStates();
+		this.stateToComponentStates = automata.getStateToComponentStates();
 		this.stateToRole = automata.getStateToRoleMap();
 	}
 

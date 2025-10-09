@@ -35,7 +35,7 @@ public class Determinizer {
     }
 
     public CompactState determine() {
-        output.outln("make DFA("+machine.name+")");
+        output.outln("make DFA("+ machine.getName() +")");
         newStates =  new Vector(machine.maxStates*2);
         stateSets  =  new Vector(machine.maxStates*2);
         map = new Hashtable(machine.maxStates*2);
@@ -110,7 +110,7 @@ public class Determinizer {
     }
 
     protected CompactState makeNewMachine() {
-        CompactState m = new CompactState(machine.name);
+        CompactState m = new CompactState(machine.getName());
         m.alphabet = new String[machine.alphabet.length];
         for (int i=0; i<machine.alphabet.length; i++) m.alphabet[i]=machine.alphabet[i];
         m.maxStates = nextState;
@@ -126,7 +126,7 @@ public class Determinizer {
 			Integer ii = (Integer)map.get(es);
             if (ii!=null) m.endseq = ii.intValue();
 		}
-        output.outln("DFA("+machine.name+") has "+m.maxStates+" states.");
+        output.outln("DFA("+ machine.getName() +") has "+m.maxStates+" states.");
         return m;
     }
 

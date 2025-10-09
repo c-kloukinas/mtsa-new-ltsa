@@ -319,7 +319,7 @@ public class LTSCompiler {
     private void compileProcesses(Hashtable<String, ProcessSpec> h, Hashtable<String, CompactState> compiled) {
         for (ProcessSpec processSpec : h.values()) {
             CompactState compiledProcess = this.compileSingleProcess(processSpec);
-            compiled.put(compiledProcess.name, compiledProcess);
+            compiled.put(compiledProcess.getName(), compiledProcess);
         }
         /*CompactState compiledProcess;
         Enumeration e = h.elements();
@@ -343,11 +343,11 @@ public class LTSCompiler {
 //            compiled = processSpec.makeCompactState();
             StateMachine one = new StateMachine(processSpec);
             compiled = one.makeCompactState();
-            output.outln("Compiled: " + compiled.name);
+            output.outln("Compiled: " + compiled.getName());
 
         } else {
             compiled = new AutCompactState(processSpec.name, processSpec.importFile);
-            output.outln("Imported: " + compiled.name);
+            output.outln("Imported: " + compiled.getName());
         }
         return compiled;
     }

@@ -30,7 +30,16 @@ public class ControllerUtils {
 
 		MTSToAutomataConverter instance = MTSToAutomataConverter.getInstance();
 		Vector<CompactState> machinesToCompose = new Vector<CompactState>();
-		machinesToCompose.add(instance.convert(mts, " ", true));
+
+		String name;
+		// if mts is instance of MTSImpl, get the name from there, otherwise use a default name
+		if (mts instanceof MTSImpl) {
+			name = ((MTSImpl<Long, String>) mts).getName();
+		} else {
+			name = "env";
+		}
+
+		machinesToCompose.add(instance.convert(mts, name, true));
 		Set<String> mtsActions = mts.getActions();
 
 		List<MTS<Long, String>> toCompose = new ArrayList<MTS<Long, String>>();

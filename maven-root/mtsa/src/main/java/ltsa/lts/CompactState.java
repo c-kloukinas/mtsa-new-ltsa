@@ -10,7 +10,7 @@ import java.util.*;
 import java.util.AbstractMap.SimpleEntry;
 
 public class CompactState implements Automata {
-    public String name;
+    private String name;
     public int maxStates;
     public String[] alphabet;
     public EventState[] states; // each state is to a vector of <event, nextstate>
@@ -19,9 +19,9 @@ public class CompactState implements Automata {
     private HashMap<Integer, String> stateToRole;
 
     // for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
-    public CompactState[] components;
-    public HashMap<Integer, int[]> stateToComponentStates;
-    public HashMap<SimpleEntry<Integer, String>, int[]>  statePlusActionToComponentStates;
+    private CompactState[] components;
+    private HashMap<Integer, int[]> stateToComponentStates;
+    private HashMap<SimpleEntry<Integer, String>, int[]>  statePlusActionToComponentStates;
         // ^ mostly because -1 leads to multiple combinations of component states
     //-------------------------------------------------------------------------
 
@@ -36,18 +36,18 @@ public class CompactState implements Automata {
     }
 
     public CompactState(String name) {
-        this.name = name;
+        this.setName(name);
     }
 
     public CompactState(String name, HashMap<Integer, String> stateToRole){
-        this.name = name;
+        this.setName(name);
         this.stateToRole = stateToRole;
     }
 
     public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence) {
         this.mtsControlProblemAnswer = "";
         this.alphabet = alphabet;
-        this.name = name;
+        this.setName(name);
         maxStates = size;
 
         stateToRole = new HashMap<>();
@@ -93,6 +93,31 @@ public class CompactState implements Automata {
         this.stateToComponentStates = stateToComponentStates;
         this.components = components;
         this.stateToRole = null; // this is a composition // TODO refactor to one logic to rule them all
+    }
+
+
+    public HashMap<Integer, int[]> getStateToComponentStates() {
+        return stateToComponentStates;
+    }
+
+    public void setStateToComponentStates(HashMap<Integer, int[]> stateToComponentStates) {
+        this.stateToComponentStates = stateToComponentStates;
+    }
+
+    public CompactState[] getComponents() {
+        return components;
+    }
+
+    public void setComponents(CompactState[] components) {
+        this.components = components;
+    }
+
+    public HashMap<SimpleEntry<Integer, String>, int[]> getStatePlusActionToComponentStates() {
+        return statePlusActionToComponentStates;
+    }
+
+    public void setStatePlusActionToComponentStates(HashMap<SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates) {
+        this.statePlusActionToComponentStates = statePlusActionToComponentStates;
     }
 
     public HashMap<Integer, String> getStateToRoleMap() {
@@ -220,11 +245,14 @@ public class CompactState implements Automata {
 
         // if it's the deadlock state it represents multiple composition states at once
         // we need the action to know which one to return
-        if(stateToComponentStates.containsKey(toState)){
+        if(stateToComponentStates != null && stateToComponentStates.containsKey(toState)){
             componentStates = stateToComponentStates.get(toState);
-        } else {
+        } else if (statePlusActionToComponentStates != null){
             SimpleEntry<Integer, String> key = new SimpleEntry<>(fromState, actionName);
             componentStates = statePlusActionToComponentStates.get(key);
+        } else {
+            // it's not a composition and toState is already a primitive state
+            componentStates = new int[]{toState};
         }
         return componentStates;
     }
@@ -414,7 +442,7 @@ public class CompactState implements Automata {
     }
 
     public void prefixLabels(String prefix) {
-        name = prefix + ":" + name;
+        setName(prefix + ":" + getName());
         //BUGFIX don't prefix tau nor tau?
         int i = 1;
         if (alphabet[Declaration.TAU_MAYBE] != null && alphabet[Declaration.TAU_MAYBE].equals("tau?")) {
@@ -659,7 +687,7 @@ public class CompactState implements Automata {
     }
 
     public CompactState myclone() {
-        CompactState m = new CompactState(name);
+        CompactState m = new CompactState(getName());
         m.endseq = endseq;
         m.prop = prop;
         m.alphabet = new String[alphabet.length];
@@ -798,7 +826,7 @@ public class CompactState implements Automata {
             if (i < n) s = s + ",";
         }
         //new name
-        name = s + "}::" + name;
+        setName(s + "}::" + getName());
         //new alphabet
         int alphaN = alphabet.length - 1;
         alphabet = new String[(alphaN * n) + 1];
@@ -1132,6 +1160,10 @@ public class CompactState implements Automata {
                 state.swapNext(i, j);
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     /**
      * An exception indicating that an error state has been encountered.
      */
@@ -1375,7 +1407,7 @@ public class CompactState implements Automata {
 
     @Override
     public String toString() {
-        return this.name + " - " + this.getClass();
+        return this.getName() + " - " + this.getClass();
     }
     
     

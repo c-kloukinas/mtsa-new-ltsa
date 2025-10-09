@@ -125,7 +125,7 @@ public class DrawMachine {
           if (g!=null) {
             g.setFont(nameFont);
             FontMetrics fm = g.getFontMetrics();
-            nameWidth = fm.stringWidth(mach.name);
+            nameWidth = fm.stringWidth(mach.getName());
             nameHeight = fm.getHeight();
           } else {
             nameWidth = SEPARATION; //kludge should never happen
@@ -247,14 +247,14 @@ public class DrawMachine {
         if (m.maxStates>MAXDRAWSTATES) {
             g.setColor(Color.black);
             g.setFont(nameFont);
-            g.drawString(m.name+" -- too many states: "+m.maxStates, topX, topY+20);
+            g.drawString(m.getName() +" -- too many states: "+m.maxStates, topX, topY+20);
         } else {
              // display name
             g.setFont(nameFont);
             FontMetrics fm = g.getFontMetrics();
-	        int nw = fm.stringWidth(m.name);
+	        int nw = fm.stringWidth(m.getName());
 	        g.setColor(Color.black);
-	        if(displayName) g.drawString(m.name,zeroX-nw,zeroY-5);
+	        if(displayName) g.drawString(m.getName(),zeroX-nw,zeroY-5);
             //draw transitions - lines
             for (int i=0; i<m.maxStates; i++ ) {
                 int [] ntrans = new int[m.maxStates+1]; //count transtions between 2 states

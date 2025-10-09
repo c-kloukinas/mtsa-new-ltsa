@@ -109,7 +109,7 @@ public class Minimiser {
     		output.outln("Tau reduction ON");
     		machine.removeNonDetTau();
     	}
-         output.out(machine.name+" minimising");
+         output.out(machine.getName() +" minimising");
          long start = System.currentTimeMillis();
          CompactState saved = machine.myclone();
          /* distinguish  end state from STOP with self transition using special label */
@@ -209,7 +209,7 @@ public class Minimiser {
                 if (E[i].get(j)) oldtonew.put(new Integer(j),newIndex);
             }
         }
-        CompactState m = new CompactState(machine.name);
+        CompactState m = new CompactState(machine.getName());
         m.maxStates = newtoold.size();
         m.alphabet = machine.alphabet;
         m.states = new EventState[m.maxStates];

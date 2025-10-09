@@ -1,12 +1,9 @@
 package ltsa.ui;
 
-import java.util.AbstractCollection;
 import java.util.Collections;
-import java.util.Enumeration;
 import java.util.List;
 import java.util.Vector;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
@@ -19,10 +16,7 @@ import javax.swing.WindowConstants;
 import org.jdesktop.layout.GroupLayout;
 import org.jdesktop.layout.LayoutStyle;
 
-import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import ltsa.lts.CompactState;
-import ltsa.ui.RefinementWindow.Mode;
-
 
 
 public class LegalityWindow extends JDialog { //JFrame {
@@ -73,7 +67,7 @@ public class LegalityWindow extends JDialog { //JFrame {
         jPanel3 = new JPanel();
         buttonCheck = new JButton();
         
-        List<String> machineNames = machines.stream().map(elem -> elem.name).collect(Collectors.toList());
+        List<String> machineNames = machines.stream().map(elem -> elem.getName()).collect(Collectors.toList());
 
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 

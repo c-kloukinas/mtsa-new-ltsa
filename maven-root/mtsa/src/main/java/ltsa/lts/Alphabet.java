@@ -61,7 +61,7 @@ public class Alphabet {
   }
 
   public void print(LTSOutput output, int level) {
-    output.outln("Process:\n\t" + sm.name);
+    output.outln("Process:\n\t" + sm.getName());
     output.outln("Alphabet:\n");
     if (root == null) {
       output.outln("\t{}");
@@ -75,7 +75,7 @@ public class Alphabet {
   }
 
   public void printExpand(LTSOutput output, int level) {
-    output.outln("Process:\n\t" + sm.name);
+    output.outln("Process:\n\t" + sm.getName());
     output.outln("Alphabet:");
     if (root == null) {
       output.outln("\t{}");

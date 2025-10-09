@@ -24,7 +24,7 @@ public class PrintTransitions {
   public void print(LTSOutput output, int MAXPRINT) {
     // print name
     output.outln("Process:");
-    output.outln("\t" + sm.name);
+    output.outln("\t" + sm.getName());
     // print number of states
     output.outln("States:");
     output.outln("\t" + sm.maxStates);
@@ -40,12 +40,12 @@ public class PrintTransitions {
     StringBuilder fsp = new StringBuilder();
 
     // fail safe //FIXME
-    if (sm == null || sm.name == null || sm.name.isEmpty()) {
+    if (sm == null || sm.getName() == null || sm.getName().isEmpty()) {
       fsp.append("Error: Invalid CompactState provided.\n");
       return fsp.toString();
     }
 
-    fsp.append(sm.name).append(" = Q0,");
+    fsp.append(sm.getName()).append(" = Q0,");
     fsp.append("\n");
 
     for (int i = 0; i < sm.maxStates; i++) {

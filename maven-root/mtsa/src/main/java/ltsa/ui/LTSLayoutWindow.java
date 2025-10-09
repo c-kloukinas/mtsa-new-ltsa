@@ -457,9 +457,9 @@ public class LTSLayoutWindow extends JSplitPane implements EventClient {
         DefaultListModel lm = new DefaultListModel();
         for (int i = 0; i < Nmach; i++) {
             if (hasC == 1 && i == (Nmach - 1))
-                lm.addElement("||" + sm[i].name);
+                lm.addElement("||" + sm[i].getName());
             else
-                lm.addElement(sm[i].name);
+                lm.addElement(sm[i].getName());
         }
         list.setModel(lm);
 

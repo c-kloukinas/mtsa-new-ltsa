@@ -326,7 +326,7 @@ class SeqProcessRef {
                 }
                 StateMachine one = new StateMachine(p, actuals);
                 mach = one.makeCompactState();
-                output.outln("-- compiled:" + mach.name);
+                output.outln("-- compiled:" + mach.getName());
             }
         }
         if (mach == null) {
@@ -337,7 +337,7 @@ class SeqProcessRef {
             }
         }
         if (mach != null) {
-            LTSCompiler.compiled.put(mach.name, mach);  // add to compiled processes
+            LTSCompiler.compiled.put(mach.getName(), mach);  // add to compiled processes
             if (!mach.isSequential())
                 Diagnostics.fatal("process is not sequential - " + name, name);
             return mach.myclone();

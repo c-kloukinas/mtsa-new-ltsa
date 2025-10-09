@@ -6,6 +6,7 @@ import MTSSynthesis.controller.model.Rank;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.lts.CompactState;
 import ltsa.ui.EnvConfiguration;
 
@@ -103,8 +104,8 @@ public class MonolithicFeatureCalculator<S, A> {
         // TODO: add a row that shows the order of the components in the plant (their names)
         ArrayList<String> componentNames = new ArrayList<>();
         // add the components of the composition first
-        CompactState fspComposition = plantComponents[0];
-        for (CompactState component : fspComposition.components){
+        CompactState fspComposition = this.getPlantCompactState();
+        for (CompactState component : fspComposition.getComponents()){
             componentNames.add(component.getName().replace("Plant.", ""));
         }
         // then the rest of the components
@@ -148,8 +149,8 @@ public class MonolithicFeatureCalculator<S, A> {
     private int[] getPrimitiveStates(int[] componentStatesFrom, String actionName, int[] componentStatesTo) {
         ArrayList<Integer> primitiveStates = new ArrayList<>();
 
-        // we need to "decompose" the "plant" (without the fluent) state into the states of each component
-        CompactState fspComposition = plantComponents[0]; // Is it always the first one?
+        //
+        CompactState fspComposition =  this.getPlantCompactState();
 
         Integer fspStateFrom = componentStatesFrom == null ? null : componentStatesFrom[0];
         int fspStateTo = componentStatesTo[0];
@@ -165,6 +166,20 @@ public class MonolithicFeatureCalculator<S, A> {
         }
 
         return primitiveStates.stream().mapToInt(i -> i).toArray();
+    }
+
+    private CompactState getPlantCompactState() {
+        // we need to "decompose" the "plant" (without the fluent) state into the states of each component
+        // if there are multiple components, the first one is the plant composition (without fluents)
+        // otherwise the plant itself is the only component
+        if (plantComponents.length > 1) {
+            return plantComponents[0];
+        } else {
+            // convert the MTSImpl to CompactState
+            CompactState plantAsCompactState = MTSToAutomataConverter.getInstance().convert((MTS<Long, String>) plant,
+                    "Plant", true);
+            return plantAsCompactState;
+        }
     }
 
     private int[] getComponentStatesForTo(Integer fromState, String actionName, int toState) {

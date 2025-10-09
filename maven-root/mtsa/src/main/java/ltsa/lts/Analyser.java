@@ -96,7 +96,7 @@ public class Analyser implements Animator, Automata {
         output.out("Composition:");
         output.out(cs.name + " = ");
         for (int i = 0; i < sm.length; i++) {
-            output.out(sm[i].name);
+            output.out(sm[i].getName());
             if (i < sm.length - 1)
                 output.out(" || ");
         }
@@ -256,11 +256,11 @@ public class Analyser implements Animator, Automata {
         HashMap<Integer, int[]> stateToComponentStates = null;
         CompactState[] components = null;
         if (explorerContext.statePlusActionToComponentStates == null || explorerContext.statePlusActionToComponentStates.isEmpty()) {
-            //it's a composition of one machine (entire Plant), the info is lost we need to recover it from the Plant
+            //it's a composition to one machine (entire Plant), the info is lost we need to recover it from the Plant
             if(cs != null && cs.env!=null){ // TODO see WHEN they are null and fix
-                stateToComponentStates = cs.env.stateToComponentStates;
-                statePlusActionToComponentStates = cs.env.statePlusActionToComponentStates;
-                components = cs.env.components;
+                stateToComponentStates = cs.env.getStateToComponentStates();
+                statePlusActionToComponentStates = cs.env.getStatePlusActionToComponentStates();
+                components = cs.env.getComponents();
             }
         } else {
             stateToComponentStates = explorerContext.stateToComponentStates;
@@ -300,7 +300,7 @@ public class Analyser implements Animator, Automata {
             tracer.print(output, trace, true);
         } else if (ret == LTSConstants.ERROR) {
             output.outln("Trace to property violation in "
-                    + sm[errorMachine].name + ":");
+                    + sm[errorMachine].getName() + ":");
             tracer.print(output, trace, true);
         } else {
             hasErrors = false;
@@ -323,7 +323,7 @@ public class Analyser implements Animator, Automata {
             printPath(trace);
         } else if (ret == LTSConstants.ERROR) {
             output.outln("Trace to property violation in "
-                    + sm[errorMachine].name + ":");
+                    + sm[errorMachine].getName() + ":");
             printPath(trace);
         } else {
             hasErrors = false;
@@ -734,7 +734,7 @@ public class Analyser implements Animator, Automata {
     }
 
     public String getViolatedProperty() {
-        return sm[errorMachine].name;
+        return sm[errorMachine].getName();
     }
 
     // returns shortest trace to state (vector of Strings)

@@ -74,7 +74,7 @@ public class NonDetControllerSynthesisTests {
 	@Test
 	public void test5() throws Exception {
 		CompositeState model = compiler.compileCompositeState("C", TestConstants.fileFrom("nondet5.lts"));
-		String name = model.getComposition().name;
+		String name = model.getComposition().getName();
 		assertTrue("There is no controller for C", !name.contains(ControlConstants.NO_CONTROLLER));
 	}
 	
@@ -94,7 +94,7 @@ public class NonDetControllerSynthesisTests {
 	private void testSynthesisedController(String resultName, String expectedName, String fileName) throws IOException {
 		CompositeState resultController = compiler.compileCompositeState(resultName, TestConstants.fileFrom(fileName));
 		MTS<Long, String> result = AutomataToMTSConverter.getInstance().convert(resultController.getComposition());
-		String name = resultController.getComposition().name;
+		String name = resultController.getComposition().getName();
 		assertTrue("There is no controller for C", !name.contains(ControlConstants.NO_CONTROLLER));
 		CompositeState expectedController = compiler.compileCompositeState(expectedName, TestConstants.fileFrom(fileName));
 		MTS<Long, String> expected = AutomataToMTSConverter.getInstance().convert(expectedController.getComposition());

@@ -81,9 +81,9 @@ public class MTSToAutomataConverter {
 			try {
 				MTSImpl<?, ?> mtsImpl = (MTSImpl<?, ?>) mts;
 				if (mtsImpl.isComposition()) {
-					result.components = mtsImpl.getComponents();
-					result.statePlusActionToComponentStates = mtsImpl.getStatePlusActionToComponentStates();
-					result.stateToComponentStates = mtsImpl.getStateToComponentStates();
+					result.setComponents(mtsImpl.getComponents());
+					result.setStatePlusActionToComponentStates(mtsImpl.getStatePlusActionToComponentStates());
+					result.setStateToComponentStates(mtsImpl.getStateToComponentStates());
 				}
 			} catch (Exception e) {
 				System.err.println("Error while trying to transfer roles information to the automata with type: ["

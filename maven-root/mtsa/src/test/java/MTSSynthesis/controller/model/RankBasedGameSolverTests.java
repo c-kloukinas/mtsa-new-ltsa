@@ -60,7 +60,7 @@ public class RankBasedGameSolverTests {
         this.computerOptions.setAllowedThreads(10);
         CompositeState parallelC = MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
 
-        assertTrue(!parallelC.composition.name.contains("#"));
+        assertTrue(!parallelC.composition.getName().contains("#"));
     }
 
     @Test(timeout = 300000)
@@ -68,7 +68,7 @@ public class RankBasedGameSolverTests {
         this.computerOptions.setAllowedThreads(1);
         CompositeState parallelC = MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
 
-        assertTrue(!parallelC.composition.name.contains("#"));
+        assertTrue(!parallelC.composition.getName().contains("#"));
     }
 
     @Test(timeout = 1200000)
