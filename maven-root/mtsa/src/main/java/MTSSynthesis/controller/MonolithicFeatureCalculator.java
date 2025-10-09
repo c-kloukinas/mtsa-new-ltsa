@@ -104,10 +104,17 @@ public class MonolithicFeatureCalculator<S, A> {
         // TODO: add a row that shows the order of the components in the plant (their names)
         ArrayList<String> componentNames = new ArrayList<>();
         // add the components of the composition first
-        CompactState fspComposition = this.getPlantCompactState();
-        for (CompactState component : fspComposition.getComponents()){
-            componentNames.add(component.getName().replace("Plant.", ""));
+        CompactState plantFSP = this.getPlantCompactState();
+        // if it's a composition:
+        if(plantFSP.isComposition()){
+            for (CompactState component : plantFSP.getComponents()){
+                componentNames.add(component.getName().replace("Plant.", ""));
+            }
+        } else {
+            // otherwise add the plant itself as the only component
+            componentNames.add(plantFSP.getName());
         }
+
         // then the rest of the components
         for (int i = 1; i < plantComponents.length; i++) {
             CompactState component = plantComponents[i];
