@@ -258,10 +258,11 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
 //        mode = AbstractionMode.Two_ML_models;
 //        mode = AbstractionMode.ML_model;
-//        ml_modelPath = "src/main/resources/models/DP_dqn_agent_v0.onnx";
+//        ml_modelPath = "src/main/resources/models/gridworld-basic_dqn_agent_e1000.onnx";
         if (mode == AbstractionMode.ML_model){
             heuristic = new OpenSetExplorationHeuristic<>(this, ml_modelPath);
-            //TODO divide between OpenSet / TransitionComparison models (sort transitions by something / comparison)
+            //TODO divide between OpenSet / TransitionComparison models
+            // i.e., sort transitions by something (ex.ranking) or by comparison
 //            heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
         } else if (mode == AbstractionMode.Two_ML_models) {
 //            DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath =
