@@ -415,7 +415,6 @@ public class TranslateToSpectra<State, Action> {
             writerFile.write(rule2Gar.toString());
             writeLine();
 
-
                         // Regla LIVENESS
             writerFile.write("//// *************************\n" +
                     "//// Regla Liveness");

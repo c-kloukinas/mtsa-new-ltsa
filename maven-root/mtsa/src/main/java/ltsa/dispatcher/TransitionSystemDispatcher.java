@@ -2819,6 +2819,7 @@ public class TransitionSystemDispatcher {
     public static void synthesiseWithAnotherEngine(CompositeState compositeState,
                                                    boolean spectraEngine,
                                                    boolean strixEngine,
+                                                   boolean monolithicTranslation,
                                                    final LTSOutput output,
                                                    MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics stats) throws IOException {
 
@@ -2851,10 +2852,12 @@ public class TransitionSystemDispatcher {
             ltss.add(lts);
         }
 
-//        compositeState.compose(output);
-//        ltss = new ArrayList<>(
-//                Collections.singleton(
-//                        AutomataToMTSConverter.getInstance().convert(compositeState.getComposition())));
+        if(monolithicTranslation){
+            compositeState.compose(output);
+            ltss = new ArrayList<>(
+                    Collections.singleton(
+                            AutomataToMTSConverter.getInstance().convert(compositeState.getComposition())));
+        }
 
         assertFalse("Spectra and Strix engines cannot be set simultaneously.", spectraEngine && strixEngine);
         if(spectraEngine){

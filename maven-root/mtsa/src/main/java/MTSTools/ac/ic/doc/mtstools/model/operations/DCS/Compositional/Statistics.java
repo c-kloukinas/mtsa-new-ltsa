@@ -71,7 +71,8 @@ public class Statistics {
         current_iteration.heuristicRunningTimeMS = duration;
     }
 
-    public void registerTimeToReduce(long time) { timeToReduce += time;}
+    public void registerTimeToReduce(long time) {
+        timeToReduce += time;}
 
     public void registerWsoeTime(long t) {
         current_iteration.wsoeTimeMS = t;

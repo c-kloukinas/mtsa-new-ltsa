@@ -38,7 +38,7 @@ public class LocalSynt {
     public static CompactState localSynthesis(CompositeState composedSubSys,
                                               ControllerGoal<String> goal,
                                               LTSOutput output, Statistics statistics,
-                                              Map<String, String> translatorControllable, boolean spectraEngine, boolean strixEngine, Vector<HashMap<String, String>> totalTranslator) throws CloneNotSupportedException {
+                                              Map<String, String> translatorControllable, boolean spectraEngine, boolean strixEngine, boolean monolithicTranslationToRS, Vector<HashMap<String, String>> totalTranslator) throws CloneNotSupportedException {
 
         ControllerGoal<String> localGoal = (ControllerGoal<String>) goal.clone();
         composedSubSys.goal = localGoal;
@@ -47,7 +47,7 @@ public class LocalSynt {
             return composedSubSys.composition;
 
         // if spectraEngine/strixEngine is on
-        synthesiseWithRSEngine(composedSubSys, output, statistics, spectraEngine, strixEngine);
+        synthesiseWithRSEngine(composedSubSys, output, statistics, spectraEngine, monolithicTranslationToRS, strixEngine);
 
         output.outln("Building winning states from Local Synthesis ..");
         MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, localGoal, translatorControllable, totalTranslator, output);

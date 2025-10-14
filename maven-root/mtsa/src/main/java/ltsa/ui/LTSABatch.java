@@ -247,6 +247,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"--plantSenser: Plant senser to use, must be used with sensePlantArchitecture.\n\n" +
 			"--spectraEngine: Use Spectra engine to perform synthesis.\n\n" +
 			"--strixEngine: Use Strix engine to perform synthesis.\n\n" +
+            "--monolithicTranslationToRS: Use monolithic translation to RS.\n\n" +
 			"--disableWarmupMinimization: Disable minimization before starting algorithm run.\n\n"	;
 
 		System.out.print(usage);
@@ -283,7 +284,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option plantSenser = cmdParser.addStringOption("plantSenser");
 		Option listPlantSensers = cmdParser.addBooleanOption("listPlantSensers");
 		Option spectraEngine = cmdParser.addBooleanOption("spectraEngine");
-		Option strixEngine = cmdParser.addBooleanOption("strixEngine");
+        Option strixEngine = cmdParser.addBooleanOption("strixEngine");
+        Option monolithicTranslationToRS = cmdParser.addBooleanOption("monolithicTranslationToRS");
 
 		try {
 			cmdParser.parse(args);
@@ -321,7 +323,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 
 		Boolean spectraEngineValue = (Boolean)cmdParser.getOptionValue(spectraEngine);
-		Boolean strixEngineValue = (Boolean)cmdParser.getOptionValue(strixEngine);
+        Boolean strixEngineValue = (Boolean)cmdParser.getOptionValue(strixEngine);
+        Boolean monolithicTranslationToRSValue = (Boolean)cmdParser.getOptionValue(monolithicTranslationToRS);
+
 
 		if (listDontCombineHeuristicsValue != null && listDontCombineHeuristicsValue) {
 			for (Field field : CandidateSelectionHeuristic.class.getDeclaredFields()) {
@@ -329,7 +333,6 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 						System.out.println(field.getName());
 				}
 			}
-
 			System.exit(0);
 		}
 
@@ -365,6 +368,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		CompositionalApproach.justExperimentation = justExperimentationValue;
 		CompositionalApproach.spectraEngine = spectraEngineValue;
 		CompositionalApproach.strixEngine = strixEngineValue;
+        CompositionalApproach.monolithicTranslationToRS = monolithicTranslationToRSValue;
 
 		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.graphFile = fileGraphValue;
 		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.controllerFile = controllerFSPValue;
