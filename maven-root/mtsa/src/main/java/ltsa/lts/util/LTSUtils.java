@@ -72,7 +72,7 @@ public class LTSUtils {
 			if (i > 0) {
 				sb.append(", ");
 			}
-			sb.append(ctx.sm[i].name + ": " + state[i]);
+			sb.append(ctx.sm[i].getName() + ": " + state[i]);
 			//sb.append(state[i]);
 		}
 		sb.append("]");

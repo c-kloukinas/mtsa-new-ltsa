@@ -1,5 +1,7 @@
 package ltsa.lts;
 
+import ltsa.lts.util.LTSUtils;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

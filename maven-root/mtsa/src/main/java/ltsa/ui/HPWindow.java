@@ -1262,7 +1262,7 @@ public class HPWindow extends JFrame implements Runnable {
         fileChooser.setFileFilter(defaultFilter);
 
         // Establecer nombre sugerido
-        String fname = current.composition == null ? current.name : current.composition.name;
+        String fname = current.composition == null ? current.name : current.composition.getName();
         String defaultExt = current.isHeuristic ? ".xml" : ".aut";
         fileChooser.setSelectedFile(new File(fname + defaultExt));
 
