@@ -157,9 +157,19 @@ public class LTSCanvas extends JPanel implements Scrollable {
         }
         if (singleMode) focus = drawing[id];
         
-        int ls = last == null? 0: m.getCompositionStateFrom(last);
-        int cs = current == null ? 0 : m.getCompositionStateFrom(current);
-
+        int ls = 0;
+        int cs = 0;
+        try {
+        
+        	ls = last == null? 0: m.getCompositionStateFrom(last);
+        	cs = current == null ? 0 : m.getCompositionStateFrom(current);
+        }
+        catch (Exception e) {
+			System.err.println("Error in draw_composite: " + e.getMessage());
+			ls = 0;
+			cs = 0;
+		}
+        
         drawing[id].select(ls, cs, name);
         Dimension d = drawing[id].getSize();
         Dimension e = getPreferredSize();
@@ -222,15 +232,26 @@ public class LTSCanvas extends JPanel implements Scrollable {
         if (drawMachine!=null) {
            int ls = last!=null? last[i]:0;
            int cs = current!=null?current[i]:0;
+           
            if (drawMachine.getClass() == DrawCompositeMachine.class) {
         	   
-               if ((drawMachine.selected == 0) && (cs == 0)) {
-               	
+               if (((drawMachine.selected == 0) && (cs == 0)) ||
+            		   Arrays.stream(current).allMatch(value -> value == 0)) {
+            	   
                } else {
                    ls = ((DrawCompositeMachine) drawMachine).getMachine().getCompositionStateFrom(last);
-                   cs = ((DrawCompositeMachine) drawMachine).getMachine().getCompositionStateFrom(current);
+
+            	   try {
+                       cs = ((DrawCompositeMachine) drawMachine).getMachine().getCompositionStateFrom(current);
+            		   
+            	   } catch (Exception e) {
+					   System.err.println("Error in select: " + e.getMessage());
+					   //ls = 0;
+					   cs = -1;
+            	   }
                }
            }
+           
            drawing[i].select(ls,cs,name);
         }
       }
@@ -254,7 +275,7 @@ public class LTSCanvas extends JPanel implements Scrollable {
                  if (drawing[i]!=focus || focus == null) drawing[i].draw(g);  
                }
       }  
-      if (focus!=null) focus.draw(g);
+      if (focus!=null) focus.draw(g); 
    }
 
 /*-------------Mouse handler ---------------------------*/

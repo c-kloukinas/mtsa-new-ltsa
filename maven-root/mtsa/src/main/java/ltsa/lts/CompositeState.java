@@ -365,21 +365,23 @@ public class CompositeState{
 		}
 	}
 
-	public void checkProgress(LTSOutput output) {
+	public boolean checkProgress(LTSOutput output) {
 		ProgressCheck cc;
+		boolean progress = false;
 		if (saved != null) {
 			machines.remove(saved);
 			saved = null;
 		}
 		if (composition != null) {
 			cc = new ProgressCheck(composition, output);
-			cc.doProgressCheck();
+			progress = cc.doProgressCheck();
 		} else {
 			Automata a = new Analyser(this, output, null);
 			cc = new ProgressCheck(a, output);
-			cc.doProgressCheck();
+			progress = cc.doProgressCheck();
 		}
 		errorTrace = cc.getErrorTrace();
+		return progress;
 	}
 
 	private CompactState saved = null;

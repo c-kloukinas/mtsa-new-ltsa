@@ -49,22 +49,16 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
       //scrollable output pane
       output = new JTextArea(23,50);
       output.setEditable(false);
-      right = new JScrollPane
-                          (output,
-                             JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                             JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
-                            );
-		  output.setBackground(Color.white);
+      right = new JScrollPane(output, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+              JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+      output.setBackground(Color.white);
       output.setBorder(new EmptyBorder(0,5,0,0));
       //scrollable list pane
       list = new JList();
       list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
       list.addListSelectionListener(new PrintAction());
-      left = new JScrollPane
-                          (list,
-                             JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                             JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
-                            );
+      left = new JScrollPane(list, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+              JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
       JPanel fortools = new JPanel(new BorderLayout());
       fortools.add("Center",right);
       // tool bar
