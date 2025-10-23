@@ -129,6 +129,20 @@ public class CompactState implements Automata {
                 && stateToComponentStates != null && !stateToComponentStates.isEmpty();
     }
 
+    public ArrayList<CompactState> getPrimitiveComponents() {
+        // Returns the primitive components making up this CompactState
+        ArrayList<CompactState> primitiveComponents = new ArrayList<>();
+
+        if(this.isComposition()){
+            for (CompactState compactState : components) {
+                primitiveComponents.addAll(compactState.getPrimitiveComponents());
+            }
+        } else {
+            primitiveComponents.add(this);
+        }
+        return primitiveComponents;
+    }
+
     public ArrayList<Integer> getPrimitiveStates(Integer fromState, String actionName, Integer toState) {
         // Returns the primitive states representation for the given composition state 'toState'
         ArrayList<Integer> primitiveStatesList = new ArrayList<>();
