@@ -232,8 +232,12 @@ public class CompactState implements Automata {
             if(role.contains("Service_Booking--ServiceMonitor_QueryFail--")) {
                 role = role;
             }
-        } else {
+        } if (stateToRole != null){
             role = stateToRole.get(toState);
+        } else {
+            System.out.println("Warning: trying to get role for state " + toState + " in CompactState " + this.getName() +
+                    " but no stateToRole map is defined.");
+            role = "undefined_role_for_state_" + toState;
         }
         return role;
     }
