@@ -2,6 +2,7 @@ package ltsa.ui;
 
 public class EnvConfiguration {
     private String openFileName = null;
+    private boolean outputFeatureData = false;
 
     private static EnvConfiguration instance = null;
 
@@ -19,7 +20,17 @@ public class EnvConfiguration {
         return openFileName;
     }
 
-    public void setOpenFileName(String openFileName) {
+    public EnvConfiguration setOpenFileName(String openFileName) {
         this.openFileName = openFileName;
+        return this;
+    }
+
+    public boolean outputFeatureData() {
+        return outputFeatureData;
+    }
+
+    public EnvConfiguration setOutputFeatureData(boolean outputFeatureData) {
+        this.outputFeatureData = outputFeatureData;
+        return this;
     }
 }

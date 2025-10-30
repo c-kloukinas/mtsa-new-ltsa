@@ -31,7 +31,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 	int fPos = -1;
 	String fSrc = "\n";
 
-	public LTSABatch (String fileTxt, int modulesCount, boolean memo, boolean ref, String heur, boolean proj) {
+	public LTSABatch(String fileTxt, int modulesCount, boolean memo, boolean ref, String heur, boolean proj) {
 		//SymbolTable.init();
 //		compositionBatch =
 //			new SETCompositionalBatch(this,this,this,this,true,
@@ -246,6 +246,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option filename = cmdParser.addStringOption('i', "file");
 		Option controller = cmdParser.addStringOption('c', "controller");
 		Option output = cmdParser.addStringOption('o', "output");
+		Option outputFeatureData = cmdParser.addBooleanOption('f', "outputFeatureData");
 		Option monotonic = cmdParser.addBooleanOption('m', "monotonic");
 		Option ready = cmdParser.addBooleanOption('r', "ready");
 		Option dummy = cmdParser.addBooleanOption('d', "dummy");
@@ -269,6 +270,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 		String filenameValue = (String)cmdParser.getOptionValue(filename);
 		String outputValue = (String)cmdParser.getOptionValue(output);
+		Boolean outputFeatureDataValue = (Boolean)cmdParser.getOptionValue(outputFeatureData, false);
 		String controllerValue = (String)cmdParser.getOptionValue(controller);
 		Boolean monotonicValue = (Boolean)cmdParser.getOptionValue(monotonic);
 		Boolean readyValue = (Boolean)cmdParser.getOptionValue(ready);
@@ -283,7 +285,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
 
-		EnvConfiguration.getInstance().setOpenFileName(filenameValue);
+		EnvConfiguration.getInstance().setOpenFileName(filenameValue).setOutputFeatureData(outputFeatureDataValue);
 
 		if (helpValue != null && helpValue) {
 			showUsage();
@@ -423,7 +425,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 		try {
 			PrintStream outStream = new PrintStream(new FileOutputStream(outputFile));
-            translator.translate(compositeState, outStream);
+			if (translator != null)
+				translator.translate(compositeState, outStream);
+			else
+				compositeState.composition.printAUT(outStream);
 			outStream.close();
 			if (translator instanceof PDDLTranslator) {
 				String problemFilePath = outputFile.replace(".pddl", "-p.pddl");

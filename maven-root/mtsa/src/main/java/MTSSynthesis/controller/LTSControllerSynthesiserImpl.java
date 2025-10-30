@@ -22,6 +22,7 @@ import MTSSynthesis.controller.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import ltsa.lts.CompactState;
+import ltsa.ui.EnvConfiguration;
 
 public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesiser<S,A> {
 
@@ -66,8 +67,11 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 		}
 
 		// Feature calculator for ML // TODO refactor maybe
-		MonolithicFeatureCalculator<S, A> monolithicFeatureCalculator = new MonolithicFeatureCalculator<>(plant, goal, grSolver);
-		monolithicFeatureCalculator.outputCsvWithFeatures();
+		EnvConfiguration config = EnvConfiguration.getInstance();
+		if (config.outputFeatureData()){
+			MonolithicFeatureCalculator<S, A> monolithicFeatureCalculator = new MonolithicFeatureCalculator<>(plant, goal, grSolver);
+			monolithicFeatureCalculator.outputCsvWithFeatures();
+		}
 
 		return result;
 	}
