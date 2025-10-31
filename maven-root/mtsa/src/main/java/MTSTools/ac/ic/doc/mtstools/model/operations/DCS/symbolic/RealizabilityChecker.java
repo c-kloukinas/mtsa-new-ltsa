@@ -100,7 +100,6 @@ public class RealizabilityChecker {
             // Compute intersection with Xnext: transitions that lead into X
             BDD transToX = t.and(Xnext);
             allTransToX.orWith(transToX);
-//            transToX.free();
         }
 
         // 3️⃣ Compute all uncontrollable transitions
@@ -113,7 +112,9 @@ public class RealizabilityChecker {
         }
 
         // 4️⃣ Find uncontrollable transitions that escape X
-        BDD badUncont = uncontTrans.and(Xnext.not()); // uncontrollable escape states
+        BDD notXnext = Xnext.not();
+        BDD badUncont = uncontTrans.and(notXnext); // uncontrollable escape states
+        notXnext.free();
         // Project to current-state space: sources of bad uncontrollable transitions
         BDD badUncontSrc = existNext(badUncont);
         BDD safeStates = badUncontSrc.not();            // states with no uncontrollable escape
@@ -191,8 +192,6 @@ public class RealizabilityChecker {
 
                     // start := Ji_sys[j] & cox(z) | cox(y)
                     BDD coxZ = cox(z).id();
-                    System.out.println("cox(Z):");
-                    System.out.println(coxZ.toString());
                     BDD part1 = Ji_sys.get(j).and(coxZ);
                     coxZ.free();
 
@@ -221,8 +220,6 @@ public class RealizabilityChecker {
 
                                 BDD notJi = Ji_env.get(i).not();
                                 BDD coxX = cox(x).id();
-                                System.out.println("cox(X):");
-                                System.out.println(coxX.toString());
                                 BDD rhsLeft = notJi.and(coxX);
                                 notJi.free();
                                 coxX.free();
@@ -277,8 +274,6 @@ public class RealizabilityChecker {
             z_old.free();
             if (equalZ) break;
         }
-        System.out.println("Final Z (winning set):");
-        System.out.println(z.toString());
 
         // Check if initial states are subset of winning set Z
         BDD initAndNotZ = initialStates.and(z.not());

@@ -63,12 +63,10 @@ public class TestSymbolicEngine {
 
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
-        sp.printComposedTransitions(composed);
-        System.out.println("Composed symbolic transition relation:");
-        System.out.println(composed);
+
 
         Set<String> controllableActions = new HashSet<>();
-        controllableActions.add("a");
+        controllableActions.addAll(sp.getAllActions());
         Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
         uncontrollableActions.removeAll(controllableActions);
 
@@ -77,7 +75,10 @@ public class TestSymbolicEngine {
         int[] nextVars = sp.getNextStateVars();
 
         // 7️⃣ Prepare justice sets for system and environment
-        List<BDD> Ji_sys = List.of(sp.statesReachedByAction("a"));     // list of BDDs
+        BDD sys1 = sp.statesReachedByAction("agency.succ");
+        BDD sys2 = sp.statesReachedByAction("agency.fail");
+        BDD sysGoal = sys1.andWith(sys2);
+        List<BDD> Ji_sys = List.of(sysGoal);     // list of BDDs
 //        List<BDD> Ji_env = sp.getEnvironmentJustices(); // list of BDDscoul
         List<BDD> Ji_env = new ArrayList<>();
         // 8️⃣ Instantiate RealizabilityChecker
@@ -91,7 +92,7 @@ public class TestSymbolicEngine {
                 sp
         );
 
-        for (String a : sp.transByAction.keySet()) checker.printActionTransitions(a);
+//        for (String a : sp.transByAction.keySet()) checker.printActionTransitions(a);
 
         // 9️⃣ Run the check
         BDD initialStates = sp.encodeInitialStateAllZeros();

@@ -1,11 +1,11 @@
 Ejemplo = A0,
 A0 = (a -> A1),
 A1 = (b -> A2),
-A2 = (c -> A0 ).
+A2 = (c -> A0 | u -> ERROR).
 
 Ejemplo2 = (a -> c -> Ejemplo2).
 
-||Plant = (Ejemplo).
+||Plant = (Ejemplo || Ejemplo2).
 
 fluent F1 = <a,b>
 fluent F2 = <b,c>
