@@ -58,7 +58,7 @@ public class SymbolicPlant {
                 }
             }
             // Store per-action BDD
-            transByAction.put(action, transForAction.id())
+            transByAction.put(action, transForAction.id());
             composed.orWith(transForAction);
         }
 
@@ -150,6 +150,103 @@ public class SymbolicPlant {
 
 
     public BDDFactory getFactory() { return factory; }
+
+    public List<SymbolicComponent> getComponents() {
+        return components;
+    }
+
+    public Set<String> getAllActions() {
+        Set<String>  allActions = new HashSet<>();
+        for(SymbolicComponent c : components){
+            allActions.addAll(c.getActions());
+        }
+        return allActions;
+    }
+
+    /**
+     * Returns the array of next-state BDD variables for the composed plant
+     * by concatenating the nextStateVars arrays of each component.
+     */
+    public int[] getNextStateVars() {
+        int totalBits = 0;
+        for (SymbolicComponent c : components) {
+            totalBits += c.nextStateVars.length;
+        }
+
+        int[] composedNextVars = new int[totalBits];
+        int offset = 0;
+
+        for (SymbolicComponent c : components) {
+            System.arraycopy(c.nextStateVars, 0, composedNextVars, offset, c.nextStateVars.length);
+            offset += c.nextStateVars.length;
+        }
+
+        return composedNextVars;
+    }
+
+    /**
+     * TODO: change to real parametric initial state
+     * Returns a BDD representing the initial states of the composed plant
+     * where all current-state bits are 0.
+     */
+    public BDD encodeInitialStateAllZeros() {
+        BDDFactory factory = this.factory;
+        BDD bdd = factory.one();
+
+        // Loop over each component
+        for (SymbolicComponent comp : components) {
+            for (int var : comp.stateVars) {
+                BDD tmp = bdd.and(factory.nithVar(var)); // variable = 0
+                bdd.free();
+                bdd = tmp;
+            }
+        }
+
+        return bdd;
+    }
+
+    /**
+     * Returns a BDD representing the set of states that are destinations
+     * of transitions labeled with the given action.
+     * Uses transByAction BDDs and existentially quantifies next-state variables.
+     */
+    public BDD statesReachedByAction(String action) {
+        BDD trans = transByAction.get(action);
+        if (trans == null) {
+            return factory.zero(); // no transitions for this action
+        }
+
+        // 1️⃣ Build cube of current-state variables to eliminate them
+        BDD currentCube = factory.one();
+        for (SymbolicComponent comp : components) {
+            for (int var : comp.stateVars) {
+                BDD tmp = currentCube.and(factory.ithVar(var));
+                currentCube.free();
+                currentCube = tmp;
+            }
+        }
+
+        // 2️⃣ Existentially quantify current-state vars → keep next-state vars
+        BDD nextStatesBDD = trans.exist(currentCube);
+        currentCube.free();
+
+        // 3️⃣ Rename next-state variables to current ones (for interpretation)
+        BDDPairing pair = factory.makePair();
+        for (SymbolicComponent comp : components) {
+            int[] current = comp.stateVars;
+            int[] next = comp.nextStateVars;
+            for (int i = 0; i < current.length; i++) {
+                pair.set(next[i], current[i]);
+            }
+        }
+
+        BDD result = nextStatesBDD.replace(pair);
+//        pair.free();
+        nextStatesBDD.free();
+
+        return result; // BDD over current-state vars only
+    }
+
 
     // =======================
     // Inner class: SymbolicComponent
@@ -246,5 +343,8 @@ public class SymbolicPlant {
         }
 
         public Set<String> getActions() { return lts.getActions(); }
+
+        public int[] getStateVars() {  return stateVars; }
+        public int[] getNextStateVars() {  return nextStateVars; }
     }
 }

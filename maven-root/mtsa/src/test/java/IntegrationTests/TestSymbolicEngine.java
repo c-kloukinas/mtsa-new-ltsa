@@ -1,12 +1,13 @@
 package IntegrationTests;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
-import java.util.Arrays;
-import java.util.Vector;
+
+import java.util.*;
 
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityChecker;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -19,8 +20,6 @@ import org.junit.runners.Parameterized;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.Assert.*;
 import static org.junit.Assert.fail;
@@ -55,25 +54,6 @@ public class TestSymbolicEngine {
         compiled.compile();
 
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
-
-//        // Create a simple LTS with integer states and string actions
-//        MTSImpl<Integer, String> lts1 = new MTSImpl<>(0);
-//        lts1.addState(0);
-//        lts1.addState(1);
-//        lts1.addState(2);
-//        lts1.addAction("a");
-//        lts1.addAction("b");
-//        lts1.addRequired(0, "a", 1);
-//        lts1.addRequired(1, "b", 2);
-//
-//        // Another LTS
-//        MTSImpl<Integer, String> lts2 = new MTSImpl<>(0);
-//        lts2.addState(0);
-//        lts2.addState(1);
-//        lts2.addAction("x");
-//        lts2.addAction("y");
-//        lts2.addRequired(0, "x", 1);
-
         // Build symbolic plant
         List<MTS<Long,String>> ltsMachines = new ArrayList<>();
         for(CompactState automata : compositeStateC.getMachines()) {
@@ -87,61 +67,45 @@ public class TestSymbolicEngine {
         System.out.println("Composed symbolic transition relation:");
         System.out.println(composed);
 
+        Set<String> controllableActions = new HashSet<>();
+        controllableActions.add("a");
+        Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
+        uncontrollableActions.removeAll(controllableActions);
+
+
+        // 6️⃣ Prepare next-state variables array
+        int[] nextVars = sp.getNextStateVars();
+
+        // 7️⃣ Prepare justice sets for system and environment
+        List<BDD> Ji_sys = List.of(sp.statesReachedByAction("a"));     // list of BDDs
+//        List<BDD> Ji_env = sp.getEnvironmentJustices(); // list of BDDscoul
+        List<BDD> Ji_env = new ArrayList<>();
+        // 8️⃣ Instantiate RealizabilityChecker
+        RealizabilityChecker checker = new RealizabilityChecker(
+                sp.getFactory(),
+                sp.transByAction,
+                controllableActions,
+                nextVars,
+                Ji_sys,
+                Ji_env,
+                sp
+        );
+
+        for (String a : sp.transByAction.keySet()) checker.printActionTransitions(a);
+
+        // 9️⃣ Run the check
+        BDD initialStates = sp.encodeInitialStateAllZeros();
+        System.out.println("Initial state BDD (all zeros): " + initialStates);
+
+        boolean realizable = checker.checkRealizability(initialStates);
+
+        System.out.println("======================================");
+        System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
+        System.out.println("======================================");
+
+
         composed.free();
         sp.getFactory().done();
-//        TransitionSystemDispatcher.applyComposition(compositeStateC, output);
-
-//        boolean isControllable = compositeStateC.composition != null;
-
-//        String parent = ltsFile.getParentFile().getName();
-//        if (parent.equals("ControllableFSPs")) {
-//            assertTrue("The FSP is controllable", isControllable);
-//        } else {
-//            assertFalse("The FSP is not controllable", isControllable);
-//        }
-//
-//        // Check ltl property (see TestAssertion.java)
-//        if (isControllable) {
-//            assertTrue("we are returning an empty controller",compositeStateC.composition.ntransitions()>0);
-//
-//            String asserted = "Check";
-//            CompositeState ltlProperty = AssertDefinition.compile(output, asserted);
-//            CompositeState not_ltlProperty = AssertDefinition.compile(new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);
-//
-//            CompositeState sys = compiled.continueCompilation("Sys");
-//
-//            if (ltlProperty != null) {
-//
-//                TransitionSystemDispatcher.checkFLTL(sys, ltlProperty,
-//                        not_ltlProperty, false, output);
-//                String result = output.toString();
-//                if (result.contains("No LTL Property violations detected")) {
-//                    assertTrue(sys.getErrorTrace() == null || sys.getErrorTrace().isEmpty());
-//                }
-//
-//                if (result.contains("Trace to property violation in Check") || result.contains("Violation of LTL property")) {
-//                    fail(sys.getErrorTrace().toString());
-//                }
-//
-//                if (result.contains("check safety")) {
-//                    TransitionSystemDispatcher.checkSafety(sys, output);
-//                    fail(result);
-//                }
-//
-//
-//                Symbol controllerSymbol = new Symbol();
-//                controllerSymbol.setString("Goal");
-//                ControllerGoalDefinition goalDefinition = ControllerGoalDefinition
-//                        .getDefinition(controllerSymbol);
-//
-//                LegalityAnalyser a = new LegalityAnalyser(sys, output, "DirectedController", "Plant", goalDefinition.getControllableActionSet());
-//                a.composeNoHide();
-//                assertTrue(a.isLegal());
-//
-//            } else {
-//                fail("Check not present in lts.");
-//            }
-//        }
     }
 }
 

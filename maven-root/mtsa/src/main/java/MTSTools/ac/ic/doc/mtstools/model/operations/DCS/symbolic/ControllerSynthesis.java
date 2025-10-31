@@ -34,9 +34,7 @@ import java.util.function.Function;
 
 public class ControllerSynthesis {
 
-    private SymbolicPlant plant;
-
-
+    private final SymbolicPlant plant;
     private final BDDFactory factory;
     private final List<BDD> Ji1;   // index 0..m-1 for Ji(i,1)
     private final List<BDD> Ji2;   // index 0..n-1 for Ji(j,2)
@@ -51,11 +49,12 @@ public class ControllerSynthesis {
     public final int[] maxr;
     private Set<String> controllableActions;
 
-    public ControllerSynthesis(BDDFactory factory, List<BDD> Ji1, List<BDD> Ji2, Function<BDD,BDD> cox) {
+    public ControllerSynthesis(BDDFactory factory, List<BDD> Ji1, List<BDD> Ji2, Function<BDD,BDD> cox, SymbolicPlant plant) {
         this.factory = factory;
         this.Ji1 = Ji1;
         this.Ji2 = Ji2;
         this.cox = cox;
+        this.plant = plant;
 
         int n = Ji2.size();
         // initialize containers with estimated dimensions; we will grow inner lists as needed
@@ -68,6 +67,7 @@ public class ControllerSynthesis {
             maxr[j] = 0;
         }
     }
+
 
     /**
      * Implements winm(m, n) according to Piterman's nested fixpoint scheme.
@@ -273,59 +273,59 @@ public class ControllerSynthesis {
      * Compute the controllable predecessor: cox(X)
      * Returns the set of states from which the system can force the next state into X.
      */
-    BDD cox(BDD X) {
-        // controllable predecessor
-        BDD result = factory.zero();
-        for (String a : controllableActions) {
-            BDD trans = transByAction.get(a);
-            // ∃ nextVars. (trans ∧ next(X))
-            BDD step = trans.and(shiftToNext(X));  // rename X variables to next
-            result.orWith(existNext(step));        // eliminate nextVars
-            step.free();
-        }
-        return result;
-    }
-
-    BDD Ji(BDD X) {
-        // uncontrollable predecessor
-        BDD result = factory.zero();
-        for (String a : uncontrollableActions) {
-            BDD trans = transByAction.get(a);
-            BDD step = trans.and(shiftToNext(X));
-            result.orWith(existNext(step));
-            step.free();
-        }
-        return result;
-    }
-
-    /**
-     * Rename next-state variables in BDD to current-state variables.
-     */
-    public BDD shiftToNext(BDD bdd) {
+//    BDD cox(BDD X) {
+//        // controllable predecessor
+//        BDD result = factory.zero();
+//        for (String a : controllableActions) {
+//            BDD trans = transByAction.get(a);
+//            // ∃ nextVars. (trans ∧ next(X))
+//            BDD step = trans.and(shiftToNext(X));  // rename X variables to next
+//            result.orWith(existNext(step));        // eliminate nextVars
+//            step.free();
+//        }
+//        return result;
+//    }
+//
+//    BDD Ji(BDD X) {
+//        // uncontrollable predecessor
+//        BDD result = factory.zero();
+//        for (String a : uncontrollableActions) {
+//            BDD trans = transByAction.get(a);
+//            BDD step = trans.and(shiftToNext(X));
+//            result.orWith(existNext(step));
+//            step.free();
+//        }
+//        return result;
+//    }
+//
+//    /**
+//     * Rename next-state variables in BDD to current-state variables.
+//     */
+//    public BDD shiftToNext(BDD bdd) {
         // Create a permutation array: nextVars[i] -> currentVars[i]
-        int n = nextVars.length;  // number of next-state variables
-        int[] perm = new int[factory.varNum()]; // default identity
-        for (int i = 0; i < perm.length; i++) perm[i] = i;
-
-        int offset = 0;
-        for (SymbolicPlant.SymbolicComponent comp : components) {
-            int[] sVars = comp.stateVars;
-            int[] nsVars = comp.nextStateVars;
-            for (int i = 0; i < sVars.length; i++) {
-                perm[nsVars[i]] = sVars[i];
-            }
-        }
-
-        return bdd.replace(factory.makePair(perm, identityArray()));
-    }
-
-    /**
-     * Identity array for BDD permutation
-     */
-    private int[] identityArray() {
-        int[] id = new int[factory.varNum()];
-        for (int i = 0; i < id.length; i++) id[i] = i;
-        return id;
-    }
+//        int n = nextVars.length;  // number of next-state variables
+//        int[] perm = new int[factory.varNum()]; // default identity
+//        for (int i = 0; i < perm.length; i++) perm[i] = i;
+//
+//        int offset = 0;
+//        for (SymbolicPlant.SymbolicComponent comp : components) {
+//            int[] sVars = comp.stateVars;
+//            int[] nsVars = comp.nextStateVars;
+//            for (int i = 0; i < sVars.length; i++) {
+//                perm[nsVars[i]] = sVars[i];
+//            }
+//        }
+//
+//        return bdd.replace(factory.makePair(perm, identityArray()));
+//    }
+//
+//    /**
+//     * Identity array for BDD permutation
+//     */
+//    private int[] identityArray() {
+//        int[] id = new int[factory.varNum()];
+//        for (int i = 0; i < id.length; i++) id[i] = i;
+//        return id;
+//    }
 
 }
