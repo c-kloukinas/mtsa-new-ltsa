@@ -31,6 +31,9 @@ public class MTSToAutomataConverter {
 		}
 		return instance;
 	}
+    public CompactState convert(MTS<Long, String> mts, String name) {
+        return convert(mts, name, true, true);
+    }
 
 	public CompactState convert(MTS<Long, String> mts, String name, boolean transferRolesInfo) {
 		/*Set<Long> states = mts.getStates();
