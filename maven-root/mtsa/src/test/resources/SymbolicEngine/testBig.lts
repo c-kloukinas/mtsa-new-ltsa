@@ -24,7 +24,7 @@ The example scales in the following dimensions:
 ******************************************************************************/
 
 const N = 3
-const K = 1
+const K = 3
 
 const Amenities = N
 const Steps = K

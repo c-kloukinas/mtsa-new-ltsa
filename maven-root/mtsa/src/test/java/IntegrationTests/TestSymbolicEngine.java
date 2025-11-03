@@ -56,57 +56,59 @@ public class TestSymbolicEngine {
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
         // Build symbolic plant
         List<MTS<Long,String>> ltsMachines = new ArrayList<>();
+
+        // initial states
+        List<Long> initialStatesOfLTSs = new ArrayList<>();
         for(CompactState automata : compositeStateC.getMachines()) {
-            ltsMachines.add(AutomataToMTSConverter.getInstance().convert(automata));
+            MTS<Long, String> ltsFromAutomata = AutomataToMTSConverter.getInstance().convert(automata);
+            ltsMachines.add(ltsFromAutomata);
+            initialStatesOfLTSs.add(ltsFromAutomata.getInitialState());
         }
-        SymbolicPlant sp = new SymbolicPlant(ltsMachines);
-
-        // Compose transitions into a global symbolic representation
-        BDD composed = sp.composeParallelTransitions();
-
-
-        Set<String> controllableActions = new HashSet<>();
-        controllableActions.addAll(sp.getAllActions());
-        Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
-        uncontrollableActions.removeAll(controllableActions);
-
-
-        // 6️⃣ Prepare next-state variables array
-        int[] nextVars = sp.getNextStateVars();
-
-        // 7️⃣ Prepare justice sets for system and environment
-        BDD sys1 = sp.statesReachedByAction("agency.succ");
-        BDD sys2 = sp.statesReachedByAction("agency.fail");
-        BDD sysGoal = sys1.andWith(sys2);
-        List<BDD> Ji_sys = List.of(sysGoal);     // list of BDDs
-//        List<BDD> Ji_env = sp.getEnvironmentJustices(); // list of BDDscoul
-        List<BDD> Ji_env = new ArrayList<>();
-        // 8️⃣ Instantiate RealizabilityChecker
-        RealizabilityChecker checker = new RealizabilityChecker(
-                sp.getFactory(),
-                sp.transByAction,
-                controllableActions,
-                nextVars,
-                Ji_sys,
-                Ji_env,
-                sp
-        );
-
-//        for (String a : sp.transByAction.keySet()) checker.printActionTransitions(a);
-
-        // 9️⃣ Run the check
-        BDD initialStates = sp.encodeInitialStateAllZeros();
-        System.out.println("Initial state BDD (all zeros): " + initialStates);
-
-        boolean realizable = checker.checkRealizability(initialStates);
-
-        System.out.println("======================================");
-        System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
-        System.out.println("======================================");
-
-
-        composed.free();
-        sp.getFactory().done();
+//        SymbolicPlant sp = new SymbolicPlant(ltsMachines);
+//
+//        // Compose transitions into a global symbolic representation
+//        BDD composed = sp.composeParallelTransitions();
+//
+//        Set<String> controllableActions = new HashSet<>();
+//        controllableActions.addAll(sp.getAllActions());
+//        Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
+//        uncontrollableActions.removeAll(controllableActions);
+//
+//
+//        // Prepare next-state variables array
+//        int[] nextVars = sp.getNextStateVars();
+//
+//        // TODO: preparar bien los goals
+//        // Prepare justice sets for system and environment
+//        BDD sys1 = sp.statesReachedByAction("agency.succ");
+//        BDD sys2 = sp.statesReachedByAction("agency.fail");
+//        BDD sysGoal = sys1.andWith(sys2);
+//        List<BDD> Ji_sys = List.of(sysGoal);     // list of BDDs
+////        List<BDD> Ji_env = sp.getEnvironmentJustices(); // list of BDDscoul
+//        List<BDD> Ji_env = new ArrayList<>();
+//        RealizabilityChecker checker = new RealizabilityChecker(
+//                sp.getFactory(),
+//                sp.transByAction,
+//                controllableActions,
+//                nextVars,
+//                Ji_sys,
+//                Ji_env,
+//                sp
+//        );
+//
+//        // Method to set BDD initial states.
+//        BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
+//        System.out.println("Initial state BDD (all zeros): " + initialStates);
+//
+//        boolean realizable = checker.checkRealizability(initialStates);
+//
+//        System.out.println("======================================");
+//        System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
+//        System.out.println("======================================");
+//
+//
+//        composed.free();
+//        sp.getFactory().done();
     }
 }
 

@@ -1,6 +1,5 @@
 package MTSTools.ac.ic.doc.mtstools.model;
 
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import net.sf.javabdd.*;
 import java.util.*;
 
@@ -11,12 +10,15 @@ public class SymbolicPlant {
     private final Set<String> allActions;
     public Map<String, BDD> transByAction = new HashMap<>();
 
-    public SymbolicPlant(List<MTS<Long, String>> ltss) {
+    private List<BDD> Ji_env = new ArrayList<>();
+    private List<BDD> Ji_sys = new ArrayList<>();
+
+    public SymbolicPlant(List<LTS<Long, String>> ltss) {
 
         // 1. Compute per-component state bit widths
         List<Integer> bitsPerComponent = new ArrayList<>();
         int totalVars = 0;
-        for (MTS<Long, String> lts : ltss) {
+        for (LTS<Long, String> lts : ltss) {
             int bits = (int) Math.ceil(Math.log(lts.getStates().size()) / Math.log(2));
             if (bits == 0) bits = 1; // at least 1 bit for a single-state LTS
             bitsPerComponent.add(bits);
@@ -33,11 +35,14 @@ public class SymbolicPlant {
         allActions = new HashSet<>();
         int offset = 0;
         for (int i = 0; i < ltss.size(); i++) {
-            MTS<Long, String> lts = ltss.get(i);
+            LTS<Long, String> lts = ltss.get(i);
+            
             int bits = bitsPerComponent.get(i);
 
             SymbolicComponent comp = new SymbolicComponent(lts, factory, offset, bits);
             components.add(comp);
+//            Ji_env.add(comp.getMarkedStatesBDD());
+            Ji_sys.add(comp.getMarkedStatesBDD());
 
             offset += bits * 2; // advance offset for next component (current + next)
             allActions.addAll(lts.getActions());
@@ -61,7 +66,6 @@ public class SymbolicPlant {
             transByAction.put(action, transForAction.id());
             composed.orWith(transForAction);
         }
-
         return composed;
     }
 
@@ -201,7 +205,6 @@ public class SymbolicPlant {
                 bdd = tmp;
             }
         }
-
         return bdd;
     }
 
@@ -216,7 +219,7 @@ public class SymbolicPlant {
             return factory.zero(); // no transitions for this action
         }
 
-        // 1️⃣ Build cube of current-state variables to eliminate them
+        // Build cube of current-state variables to eliminate them
         BDD currentCube = factory.one();
         for (SymbolicComponent comp : components) {
             for (int var : comp.stateVars) {
@@ -226,11 +229,11 @@ public class SymbolicPlant {
             }
         }
 
-        // 2️⃣ Existentially quantify current-state vars → keep next-state vars
+        // Existentially quantify current-state vars -> keep next-state vars
         BDD nextStatesBDD = trans.exist(currentCube);
         currentCube.free();
 
-        // 3️⃣ Rename next-state variables to current ones (for interpretation)
+        // Rename next-state variables to current ones (for interpretation)
         BDDPairing pair = factory.makePair();
         for (SymbolicComponent comp : components) {
             int[] current = comp.stateVars;
@@ -247,36 +250,74 @@ public class SymbolicPlant {
         return result; // BDD over current-state vars only
     }
 
+    /**
+     * Returns a BDD representing the initial states of the composed plant
+     * where all current-state bits are 0.
+     */
+    public BDD encodeInitialState(List<Long> initialStatesOfLTSs) {
+
+        BDDFactory factory = this.factory;
+        BDD bdd = factory.one();
+
+        // Loop over each component
+        int compNum=0;
+        for (SymbolicComponent comp : components) {
+            BDD initialStateInBDD = comp.encodeStateAsBDD(initialStatesOfLTSs.get(compNum));
+            compNum++;
+            bdd.andWith(initialStateInBDD);
+        }
+        return bdd;
+
+    }
+
+    public List<BDD> getJi_sys() {
+        return Ji_sys;
+    }
+
 
     // =======================
     // Inner class: SymbolicComponent
     // =======================
     public static class SymbolicComponent {
-        private final MTS<Long, String> lts;
+        private final LTS<Long, String> lts;
         private final BDDFactory factory;
         private final int[] stateVars;
         private final int[] nextStateVars;
         private final Map<Long, BDD> stateEncodings = new HashMap<>();
+        private BDD markedStatesBDD;
 
-        public SymbolicComponent(MTS<Long, String> lts, BDDFactory factory, int varOffset, int bitWidth) {
+        public SymbolicComponent(LTS<Long, String> lts, BDDFactory factory, int varOffset, int bitWidth) {
             this.lts = lts;
             this.factory = factory;
 
             this.stateVars = new int[bitWidth];
             this.nextStateVars = new int[bitWidth];
 
+            this.markedStatesBDD = factory.zero();
+
             for (int i = 0; i < bitWidth; i++) {
                 this.stateVars[i] = varOffset + i;
                 this.nextStateVars[i] = varOffset + i + bitWidth;
             }
-
             encodeStates();
+            if(lts instanceof MarkedLTS){ // TODO: separar entre assumptions y guarantees
+                for(Long markedState : ((MarkedLTS<Long, String>) lts).getMarkedStates()){
+                    BDD markedStateBDD = stateEncodings.get(markedState).id();
+                    markedStatesBDD.orWith(markedStateBDD);
+                }
+            }else{
+                markedStatesBDD = factory.one();
+            }
         }
 
         private void encodeStates() {
             for (Long s : lts.getStates()) {
                 stateEncodings.put(s, encodeStateAsBDD(s));
             }
+        }
+
+        public BDD getMarkedStatesBDD() {
+            return markedStatesBDD;
         }
 
         private BDD encodeStateAsBDD(Long stateId) {
@@ -296,9 +337,9 @@ public class SymbolicPlant {
         public BDD encodeTransitionsOn(String action) {
             BDD transitions = factory.zero();
             for (Long from : lts.getStates()) {
-                for (Long to : lts.getTransitions(from,
-                        MTS.TransitionType.REQUIRED).getImage(action)) {
+                for (Long to : lts.getTransitions(from).getImage(action)) {
 
+                    System.out.println(from + " -> " + to);
                     BDD fromBDD = stateEncodings.get(from).id();
 
                     // Encode "to" in nextStateVars
@@ -337,7 +378,6 @@ public class SymbolicPlant {
                 b2.free();
 
                 stutter.andWith(biimp);
-//                biimp.free();
             }
             return stutter;
         }

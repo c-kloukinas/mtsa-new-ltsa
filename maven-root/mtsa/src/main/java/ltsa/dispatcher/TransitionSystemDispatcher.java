@@ -31,6 +31,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.DirectedControllerSynthesisPartialOrderReduction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityChecker;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -51,6 +52,7 @@ import ltsa.ui.MTSAnimator;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.synthesis.UpdatingControllerSynthesizer;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
+import net.sf.javabdd.BDD;
 import org.apache.commons.collections15.CollectionUtils;
 import org.apache.commons.collections15.ListUtils;
 import org.apache.commons.lang.Validate;
@@ -2713,9 +2715,108 @@ public class TransitionSystemDispatcher {
         return ControlStackSynthesiser.synthesiseControlStack(cStackDef, output);
     }
 
-    /*
-     * public static void makeProperty(CompositeState cs, LTSOutput output) {
-     * cs.composition.makeProperty(); }
-     */
+    public static void symbolicSynthesis(CompositeState compositeState, LTSOutput output, Statistics[] stats) {
+        ControllerGoal<String> goal = compositeState.goal;
+
+        if(!goal.getFaults().isEmpty()){
+            output.outln("Failure tag is not supported for symbolic synthesis analysis.");
+            return;
+        }
+
+        if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
+            output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
+            return;
+        }
+        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+            output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
+            return;
+        }
+
+        // ltss
+        List<LTS<Long, String>> ltss = new ArrayList<>();
+        List<LTS<Long, String>> ltssAssumptions = new ArrayList<>();
+        List<LTS<Long, String>> ltssGuarantees = new ArrayList<>();
+        Set<String> actions = new HashSet<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+            actions.addAll(lts.getActions());
+            ltss.add(lts);
+        }
+
+        // goal (marked or blocking)
+        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+        LTS<Long,String> formulaLTS;
+        HashMap<Integer, Integer> guarantees = new HashMap<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
+        HashMap<Integer, Integer> assumptions = new HashMap<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
+
+        if (!goal.getGuarantees().isEmpty()) { // GR(1)
+            for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
+                Formula a = goal.getAssumptions().get(ai);
+                NotFormula notA = new NotFormula(a);
+                formulaLTS = ftm.translate(notA); //states that negate an assumption are winning states
+                ltss.add(formulaLTS);
+                assumptions.put(ai, ltss.size()-1);
+            }
+            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
+                Formula g = goal.getGuarantees().get(gi);
+                formulaLTS = ftm.translate(g);
+                ltss.add(formulaLTS);
+                guarantees.put(gi, ltss.size()-1);
+            }
+        }
+
+        // Build symbolic plant
+
+        // initial states
+        List<Long> initialStatesOfLTSs = new ArrayList<>();
+        for(LTS<Long, String> automata : ltss) {
+            initialStatesOfLTSs.add(automata.getInitialState());
+        }
+        SymbolicPlant sp = new SymbolicPlant(ltss);
+
+        // Compose transitions into a global symbolic representation
+        BDD composed = sp.composeParallelTransitions();
+
+        Set<String> controllableActions = new HashSet<>();
+        controllableActions.addAll(goal.getControllableActions());
+        Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
+        uncontrollableActions.removeAll(controllableActions);
+
+
+        // Prepare next-state variables array
+        int[] nextVars = sp.getNextStateVars();
+
+        // TODO: preparar bien los goals
+        // Prepare justice sets for system and environment
+        List<BDD> Ji_sys = sp.getJi_sys();    // list of BDDs
+        List<BDD> Ji_env = new ArrayList<>();
+        RealizabilityChecker checker = new RealizabilityChecker(
+                sp.getFactory(),
+                sp.transByAction,
+                controllableActions,
+                nextVars,
+                Ji_sys,
+                Ji_env,
+                sp
+        );
+
+        // Method to set BDD initial states.
+        BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
+        System.out.println("Initial state BDD (all zeros): " + initialStates);
+
+        boolean realizable = checker.checkRealizability(initialStates);
+
+        System.out.println("======================================");
+        System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
+        System.out.println("======================================");
+
+
+        composed.free();
+        sp.getFactory().done();
+
+
+    }
+
 
 }

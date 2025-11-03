@@ -43,6 +43,7 @@ public class CompositeState{
 	public boolean makeEnactment = false;
 	public boolean makeControlStack = false;
 	public boolean isHeuristic = false;
+    public boolean isSymbolic = false;
 	public boolean isMonolithicDirector = false;
 	public boolean isPartialOrderReduction = false;
 	public Vector<String> actionsToErrorSet;
@@ -72,7 +73,7 @@ public class CompositeState{
 	 */
 	private Vector<String> componentAlphabet;
 
-	public CompositeState(){
+    public CompositeState(){
 		
 	}
 	
@@ -217,6 +218,9 @@ public class CompositeState{
         if (isHeuristic) {
         	TransitionSystemDispatcher.hcs(this, output, stats);
         	applyHiding();
+        }
+        if(isSymbolic) {
+            TransitionSystemDispatcher.symbolicSynthesis(this, output, stats);
         }
 		if (isMonolithicDirector) {
 			TransitionSystemDispatcher.monolithicDirectorSynthesis(this, output, stats);
@@ -594,6 +598,7 @@ public class CompositeState{
     c.controlStackSpecificTier = controlStackSpecificTier;
     c.isProbabilistic= isProbabilistic;
     c.isHeuristic = isHeuristic;
+    c.isSymbolic = isSymbolic;
     c.isMonolithicDirector = isMonolithicDirector;
 	c.isPartialOrderReduction = isPartialOrderReduction;
 	  return c;
