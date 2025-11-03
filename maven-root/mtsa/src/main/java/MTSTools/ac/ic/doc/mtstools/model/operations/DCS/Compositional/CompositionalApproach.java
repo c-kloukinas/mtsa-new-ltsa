@@ -38,7 +38,7 @@ import static org.junit.Assert.*;
 public class CompositionalApproach<State, Action> {
 
     public static Boolean justCSV = false;
-    public static boolean justExperimentation = true;
+    public static boolean justExperimentation = false;
 
     public static String plantSenser;
     private  Map<Long, Set<Long>> sourcesOf = new HashMap<>();
@@ -67,8 +67,8 @@ public class CompositionalApproach<State, Action> {
     private Map<String, String> translatorControllable = new HashMap<>();
     private boolean checkRealizability = false;
 
-    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.Simple;
-    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.Simple;
+    private static CandidateSelectionHeuristic candidateSelectionHeuristic = CandidateSelectionHeuristic.MinT;
+    private static CompositionOrderHeuristic compositionOrderHeuristic = CompositionOrderHeuristic.MaxC;
     public static String sensePlantArchitecture = null;
     public static boolean spectraEngine = false;
     public static boolean strixEngine = false;
