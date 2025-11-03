@@ -92,7 +92,7 @@ public class CompactState implements Automata {
         this.statePlusActionToComponentStates = statePlusActionToComponentStates;
         this.stateToComponentStates = stateToComponentStates;
         this.components = components;
-        this.stateToRole = null; // this is a composition // TODO refactor to one logic to rule them all
+        this.stateToRole = null; // this is a composition  // TODO refactor to one logic to rule them all
     }
 
 
@@ -466,6 +466,14 @@ public class CompactState implements Automata {
         for (; i < alphabet.length; i++) { // don't prefix tau
             String old = alphabet[i];
             alphabet[i] = prefix + "." + old;
+        }
+
+        // prefix roles too
+        if(stateToRole != null){
+            for(Map.Entry<Integer, String> entry : stateToRole.entrySet()){
+                String oldRole = entry.getValue();
+                entry.setValue( prefix + ":" + oldRole);
+            }
         }
     }
 
