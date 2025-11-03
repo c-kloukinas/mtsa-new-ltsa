@@ -165,4 +165,8 @@ public class UpdatingEnvironment implements TransitionSystem<Long,String> {
         this.addState(new Long(++lastState));
         return lastState;
     }
+
+    public int getNumberOfTransitions(){
+        throw new UnsupportedOperationException();
+    }
 }

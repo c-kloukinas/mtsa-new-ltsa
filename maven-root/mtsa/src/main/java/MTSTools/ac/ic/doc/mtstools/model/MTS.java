@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model;
 
 import java.util.Map;
+import java.util.Set;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 
@@ -18,7 +19,13 @@ public interface MTS<State, Action> extends TransitionSystem<State, Action>{
 	public boolean removeTransition(State from, Action label, State to, TransitionType type);
 	public boolean removePossible(State from, Action label, State to);
 	public boolean removeRequired(State from, Action label, State to);
-	
+
+    public void setWinningStates(Set<Long> winningStatesOfPlant);
+
+	void setWinningStatesOfOriginalEnv(Set<Long> winningStatesOfOriginalEnv);
+
+	Set<Long> getWinningStatesOfOriginalEnv();
+
 //	public Set<State> getReachableStatesBy(State state, TransitionType transitionType);
 	
 	public enum TransitionType {
@@ -49,6 +56,7 @@ public interface MTS<State, Action> extends TransitionSystem<State, Action>{
 
 		public abstract <State, Action> boolean addTransition(MTS<State, Action> mts, State from, Action label, State to );
 		public abstract <State, Action> boolean removeTransition(MTS<State, Action> mts, State from, Action label, State to );
-		
 	}
+
+	public abstract int getNumberOfTransitions();
 }

@@ -601,4 +601,7 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
         return label.replaceAll("\\.", "_").replaceAll(" \\| ", "_OR_").replaceAll(" \\& ", "_AND_").replaceAll("!",
                 "NOT_");
     }
+
+    @Override
+    public int getNumberOfTransitions() { throw new UnsupportedOperationException(); }
 }

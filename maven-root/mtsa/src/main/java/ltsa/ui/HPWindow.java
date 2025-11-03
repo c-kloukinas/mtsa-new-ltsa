@@ -2179,6 +2179,8 @@ public class HPWindow extends JFrame implements Runnable {
     // ------------------------------------------------------------------------
 
     private void doComposition() {
+        EnvConfiguration.getInstance().setOpenFileName(openFile);
+
         ltsOutput.clearOutput();
         compileIfChange();
         if (current != null) {
@@ -3007,6 +3009,7 @@ public class HPWindow extends JFrame implements Runnable {
     public static void main(String[] args) {
 
         String lf = UIManager.getSystemLookAndFeelClassName();
+//        lf = UIManager.getCrossPlatformLookAndFeelClassName(); // comment this before commiting ("fix" for dark mode in ubuntu)
         try {
             UIManager.setLookAndFeel(lf);
         } catch (ClassNotFoundException | UnsupportedLookAndFeelException | IllegalAccessException | InstantiationException e) {

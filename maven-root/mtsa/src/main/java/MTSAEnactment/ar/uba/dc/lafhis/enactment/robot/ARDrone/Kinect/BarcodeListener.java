@@ -1,13 +1,7 @@
 package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ARDrone.Kinect;
 import java.awt.image.BufferedImage;
 
-import com.google.zxing.BinaryBitmap;
-import com.google.zxing.LuminanceSource;
-import com.google.zxing.MultiFormatReader;
-import com.google.zxing.NotFoundException;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
-import com.google.zxing.common.HybridBinarizer;
-import com.google.zxing.Result;
 
 import de.yadrone.base.video.ImageListener;
 
@@ -18,7 +12,7 @@ public class BarcodeListener implements ImageListener {
 
 	@Override
 	public void imageUpdated(BufferedImage image) {
-		
+		/*
 		LuminanceSource source = new BufferedImageLuminanceSource(image);
 		BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(source));
 
@@ -37,7 +31,7 @@ public class BarcodeListener implements ImageListener {
 			//e.printStackTrace();
 			resultText = NONE;
 		}
-		
+		*/
 	}
 	
 	public String getResult(){

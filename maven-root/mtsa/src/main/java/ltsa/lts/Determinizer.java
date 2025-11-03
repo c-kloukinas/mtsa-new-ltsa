@@ -110,8 +110,7 @@ public class Determinizer {
     }
 
     protected CompactState makeNewMachine() {
-        CompactState m = new CompactState();
-        m.name = machine.name;
+        CompactState m = new CompactState(machine.name);
         m.alphabet = new String[machine.alphabet.length];
         for (int i=0; i<machine.alphabet.length; i++) m.alphabet[i]=machine.alphabet[i];
         m.maxStates = nextState;

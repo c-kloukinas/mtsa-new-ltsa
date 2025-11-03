@@ -1,11 +1,10 @@
 package ltsa.lts;
 
+import ltsa.lts.util.LTSUtils;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Vector;
-
-import ltsa.lts.util.LTSUtils;
 
 /**
  * DFS Composition Strategy with Legality Check
@@ -86,7 +85,7 @@ public class DFSLegalCompositionEngine extends DFSCompositionEngine implements C
 		
 		while (next != null) {
 			//trans.add(sm.alphabet[state.event]);
-			trans.add(ctx.actionName[next.event]);
+			trans.add(ctx.actionNames[next.event]);
 			next = next.list;
 		}
 

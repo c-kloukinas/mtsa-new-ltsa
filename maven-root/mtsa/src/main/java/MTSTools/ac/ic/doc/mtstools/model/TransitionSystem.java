@@ -17,4 +17,5 @@ public interface TransitionSystem<State, Action> {
 	public boolean removeUnreachableStates();
 	
 	public void setInitialState(State state);
+	public int getNumberOfTransitions();
 }
