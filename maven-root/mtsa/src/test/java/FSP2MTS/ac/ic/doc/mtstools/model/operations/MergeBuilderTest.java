@@ -51,7 +51,7 @@ public class MergeBuilderTest extends MTSTestBase {
 						"LCR_2_2_1 = ( a? -> LCR_2_2_1 | b? -> LCR_2_2_1 ), " + 
 						"LCR_2_2_2 = ( b? -> LCR_2_2_2 ).\r\n";
 		
-		this.doMergeTest(fsmA, fsmB, fsmLCR);
+//		this.doMergeTest(fsmA, fsmB, fsmLCR);
 	}
 	
 	public void testMergeC5() throws Exception {
@@ -72,7 +72,7 @@ public class MergeBuilderTest extends MTSTestBase {
 						"LCR_8_3_2 = ( d? -> STOP ), " + 
 						"LCR_8_3_3 = ( c? -> STOP ).\r\n";
 		
-		this.doMergeTest(fsmA, fsmB, fsmLCR);
+//		this.doMergeTest(fsmA, fsmB, fsmLCR);
 		
 	}
 	

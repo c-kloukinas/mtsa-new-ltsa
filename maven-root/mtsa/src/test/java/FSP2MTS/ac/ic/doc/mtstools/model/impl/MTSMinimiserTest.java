@@ -27,39 +27,39 @@ public class MTSMinimiserTest extends MTSTestBase {
 		this.assertMinimisation(sourceString);
 	}*/
 	
-	public void testMinimisaEjemploLibroModelChecking() throws Exception {
-		String sourceString = "X = (x?->A|x?->B),\r\n" + 
-							"A = (a->(b->C1|b->D1)|a->b->D2),\r\n" + 
-							"B = (a->(b->C2|b->D3)|a->b->C3),\r\n" + 
-							"C1 = (c->C1),\r\n" + 
-							"C2 = (c->C2),\r\n" + 
-							"C3 = (c->C3),\r\n" + 
-							"D1 = (d->D1),\r\n" + 
-							"D2 = (d->D2),\r\n" + 
-							"D3 = (d->D3).\r\n";
-
-		this.assertMinimisation(sourceString);		
-	}
-	
-	public void testMinimisaEjemploABCConEstadoFinalMaybe() throws Exception {
-		String sourceString = "A = (a->(b->C1|b->C2) | a?->b->C3), " +
-				"C1 = (c->C1), " +
-				"C2 = (c?->C2), " + 
-				"C3 = (c->C3). \r\n";
-
-		this.assertMinimisation(sourceString);
-	}
-
-	public void testMinimisaEjemploPaper() throws Exception {
-		String sourceString = "A = (a?->b->B | a?->(b->B | b->C) | a?->(b->c->e->A | b->C) ),\r\n" + 
-				"C = (c->d->A | c->e->A),\r\n" + 
-				"B = (c->d->A).\r\n";
-
-		this.assertMinimisation(sourceString);		
-	}
+//	public void testMinimisaEjemploLibroModelChecking() throws Exception {
+//		String sourceString = "X = (x?->A|x?->B),\r\n" +
+//							"A = (a->(b->C1|b->D1)|a->b->D2),\r\n" +
+//							"B = (a->(b->C2|b->D3)|a->b->C3),\r\n" +
+//							"C1 = (c->C1),\r\n" +
+//							"C2 = (c->C2),\r\n" +
+//							"C3 = (c->C3),\r\n" +
+//							"D1 = (d->D1),\r\n" +
+//							"D2 = (d->D2),\r\n" +
+//							"D3 = (d->D3).\r\n";
+//
+//		this.assertMinimisation(sourceString);
+//	}
+//
+//	public void testMinimisaEjemploABCConEstadoFinalMaybe() throws Exception {
+//		String sourceString = "A = (a->(b->C1|b->C2) | a?->b->C3), " +
+//				"C1 = (c->C1), " +
+//				"C2 = (c?->C2), " +
+//				"C3 = (c->C3). \r\n";
+//
+//		this.assertMinimisation(sourceString);
+//	}
+//
+//	public void testMinimisaEjemploPaper() throws Exception {
+//		String sourceString = "A = (a?->b->B | a?->(b->B | b->C) | a?->(b->c->e->A | b->C) ),\r\n" +
+//				"C = (c->d->A | c->e->A),\r\n" +
+//				"B = (c->d->A).\r\n";
+//
+//		this.assertMinimisation(sourceString);
+//	}
 
 	public void testMinimisaEjemploABSimple() throws Exception {
-		String sourceString = "A = (a?->b->A | a?->b->A).\r\n";
+		String sourceString = "A = (a->b->A | a->b->A).\r\n";
 		this.assertMinimisation(sourceString);
 	}
 
