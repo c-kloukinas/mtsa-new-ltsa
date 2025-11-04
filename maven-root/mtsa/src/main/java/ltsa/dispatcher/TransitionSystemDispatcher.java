@@ -208,7 +208,7 @@ public class TransitionSystemDispatcher {
         try {
             toCompose.applyOperations(ltsOutput, stats);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new LTSCompositionException("Error composing");
         }
 
         // switch old actions to actions without old after having the winning
@@ -356,7 +356,7 @@ public class TransitionSystemDispatcher {
 
             ltsOutput.outln("MTSs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
 
-            CompactState convert = MTSToAutomataConverter.getInstance().convert(mts, compositeState.name, true);
+            CompactState convert = MTSToAutomataConverter.getInstance().convert(mts, compositeState.name, true, true);
             compositeState.setComposition(convert);
 
         } else if (compositeState.makeMDP) {
@@ -2801,9 +2801,13 @@ public class TransitionSystemDispatcher {
         return ControlStackSynthesiser.synthesiseControlStack(cStackDef, output);
     }
 
-    public static void CompositionalApproach(CompositeState compositeState, final LTSOutput output, Statistics[] stats) throws Exception {
+    public static void CompositionalApproach(CompositeState compositeState, final LTSOutput output, Statistics[] stats) {
         CompositionalApproach compositionalApproachSynthesizer = new CompositionalApproach();
-        compositionalApproachSynthesizer.synthesize(compositeState, output);
+        try {
+            compositionalApproachSynthesizer.synthesize(compositeState, output);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
 

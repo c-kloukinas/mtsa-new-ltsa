@@ -64,17 +64,21 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 		}else{
 			MTSImpl<?, ?> mtsImplOfPlant = (MTSImpl<?, ?>) plant;
 
-			// Set winning states in plant
-			Set<Long> winningStatesOfPlant = new HashSet<Long>();
-			Set<Long> winningStatesOfOriginalEnv = new HashSet<>();
-			for(S stateInPlant : plant.getStates()){
-				if(solver.isWinning(stateInPlant)){
-					winningStatesOfPlant.add((Long) stateInPlant);
-					winningStatesOfOriginalEnv.add((long) ((MTSImpl<S, A>) plant).getStateToComponentStates().get(Math.toIntExact((Long) stateInPlant))[0]);
-				}
-			}
-			plant.setWinningStatesOfOriginalEnv(winningStatesOfOriginalEnv);
-			plant.setWinningStates(winningStatesOfPlant);
+            if(((MTSImpl) plant).getStateToComponentStates()!=null){
+
+                // Set winning states in plant
+                Set<Long> winningStatesOfPlant = new HashSet<Long>();
+                Set<Long> winningStatesOfOriginalEnv = new HashSet<>();
+                for(S stateInPlant : plant.getStates()){
+                    if(solver.isWinning(stateInPlant)){
+                        winningStatesOfPlant.add((Long) stateInPlant);
+                        winningStatesOfOriginalEnv.add((long) ((MTSImpl<S, A>) plant).getStateToComponentStates().get(Math.toIntExact((Long) stateInPlant))[0]);
+                    }
+                }
+                plant.setWinningStatesOfOriginalEnv(winningStatesOfOriginalEnv);
+                plant.setWinningStates(winningStatesOfPlant);
+            }
+
 
 			Strategy<S, Integer> strategy = solver.buildStrategy();
 			//TODO refactor permissive
