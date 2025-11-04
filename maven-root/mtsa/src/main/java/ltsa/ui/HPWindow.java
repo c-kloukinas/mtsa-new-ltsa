@@ -1246,7 +1246,6 @@ public class HPWindow extends JFrame implements Runnable {
         FileNameExtensionFilter pyFilter = new FileNameExtensionFilter("Python (*.py)", "py");
         FileNameExtensionFilter pddlFilter = new FileNameExtensionFilter("PDDL (*.pddl)", "pddl");
         FileNameExtensionFilter fspFilter = new FileNameExtensionFilter("FSP (*.fsp)", "fsp");
-        FileNameExtensionFilter dotFilter = new FileNameExtensionFilter("DOT (*.dot)", "dot");
 
         fileChooser.addChoosableFileFilter(xmlFilter);
         fileChooser.addChoosableFileFilter(autFilter);
@@ -1255,7 +1254,6 @@ public class HPWindow extends JFrame implements Runnable {
         fileChooser.addChoosableFileFilter(pyFilter);
         fileChooser.addChoosableFileFilter(pddlFilter);
         fileChooser.addChoosableFileFilter(fspFilter);
-        fileChooser.addChoosableFileFilter(dotFilter);
 
         // Establecer el filtro por defecto
         FileNameExtensionFilter defaultFilter = current.isHeuristic ? xmlFilter : autFilter;
@@ -1312,7 +1310,6 @@ public class HPWindow extends JFrame implements Runnable {
                 case ".py":    translator = new CTLPYTranslator(); break;
                 case ".pddl":  translator = new PDDLTranslator(); break;
                 case ".fsp":   translator = new FSPTranslator(); break;
-                case ".dot":   translator = new DOTTranslator(); break;
             }
 
             if (translator != null) {
