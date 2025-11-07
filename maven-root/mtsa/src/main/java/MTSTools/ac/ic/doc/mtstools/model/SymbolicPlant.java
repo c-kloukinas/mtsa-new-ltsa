@@ -333,6 +333,24 @@ public class SymbolicPlant {
             return b;
         }
 
+        private long decodeBDDToStateId(BDD stateBDD) {
+            BDD assignment = stateBDD.satOne();
+            long stateId = 0L;
+
+            for (int i = 0; i < stateVars.length; i++) {
+                int var = stateVars[i];
+                // Returns 1 if variable is true in this satisfying assignment
+                boolean bit = !assignment.restrict(factory.nithVar(var)).isZero();
+                if (bit) {
+                    stateId |= (1L << i);
+                }
+            }
+
+            assignment.free();
+            return stateId;
+        }
+
+
         /** Encode only transitions labeled with a specific action */
         public BDD encodeTransitionsOn(String action) {
             BDD transitions = factory.zero();

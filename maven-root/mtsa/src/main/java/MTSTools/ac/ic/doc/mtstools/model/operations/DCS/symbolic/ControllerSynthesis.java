@@ -22,15 +22,9 @@ import java.util.function.Function;
  *   // inspect win.x[j][r][i], win.y[j][r], win.maxr[j] if needed
  */
 
-//3) Important details & notes (you must read)
-//
-//cox must be provided. I intentionally left cox.apply(BDD S) as a Function<BDD,BDD> you inject. The algorithm uses cox(z), cox(y), and cox(x). The correctness depends critically on cox implementing the controllable predecessor operator with the exact semantics of your transition/action encoding.
-//
-//Ji1 / Ji2: Ji1.get(i) must be the system-justice BDD (indexed 0..m-1). Ji2.get(j) must be the environment-justice BDD (indexed 0..n-1). They are used as current-state predicates.
-//
-//Memory management: The skeleton aggressively calls .id(), .free() in many places; I attempted to avoid leaks but you must run valgrind-style tests (or unit tests) to ensure every .id()/.andWith/.orWith usage is balanced by .free(). If you prefer, you can simplify by returning fresh BDDs (and freeing rarely) — at the cost of memory growth.
-//
-//Mapping TLV indexes to 0-based Java: I converted TLV 1..m / 1..n indices to Java 0-based indices. Be careful when storing or reading x[j][r][i] and y[j][r].
+//3) Important details & notes
+//Ji1 / Ji2: Ji1.get(i) must be the system-justice BDD (indexed 0..m-1). Ji2.get(j) must be the environment-justice BDD
+// (indexed 0..n-1). They are used as current-state predicates.
 
 public class ControllerSynthesis {
 
