@@ -4,6 +4,7 @@ import MTSSynthesis.ar.dc.uba.model.condition.*;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.lts.CompactState;
+import ltsa.lts.EventState;
 import org.javatuples.Pair;
 
 import java.util.*;
@@ -129,10 +130,39 @@ public class FormulaUtils {
         resultGoal.setFluents(adaptedFluents);
 
         for (Fluent fluent : adaptedFluents) {
+            fluent.getInitiatingActions()
+                    .removeIf(action -> (!machine.getAlphabetV().contains(action.toString())));
             fluent.getTerminatingActions()
                     .removeIf(action -> !machine.getAlphabetV().contains(action.toString()));
         }
         return resultGoal;
+    }
+
+    public static boolean hasEvent(CompactState cs, String eventName) {
+        if (cs == null || eventName == null || cs.alphabet == null || cs.states == null)
+            return false;
+
+        // Find the event index in the alphabet
+        int eventIndex = -1;
+        for (int i = 0; i < cs.alphabet.length; i++) {
+            if (eventName.equals(cs.alphabet[i])) {
+                eventIndex = i;
+                break;
+            }
+        }
+        if (eventIndex == -1)
+            return false; // not found in alphabet
+
+        // Now scan all transitions in the states
+        for (EventState state : cs.states) {
+            EventState current = state;
+            while (current != null) {
+                if (current.getEvent()== eventIndex)
+                    return true;
+                current = current.getList();
+            }
+        }
+        return false;
     }
 
 
@@ -171,7 +201,7 @@ public class FormulaUtils {
 
             Set<String> machineAlphabet = new HashSet<>(machine.getAlphabetV());
             boolean fluentHasAction = translatedInitiatingActions.stream()
-                .anyMatch(machineAlphabet::contains);
+                .anyMatch(machine::hasEvent);
 
             if(!fluentHasAction)
                 return Formula.TRUE_FORMULA;

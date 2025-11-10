@@ -1,0 +1,79 @@
+set Airplanes = {a0, a1}
+range TrucksNums = 0..1
+set Trucks = {t0, t1}
+set AirplanesAndTrucks = {Airplanes,Trucks}
+range Packages = 0..1
+set Locations = {la, l0}
+set Cities = {c0, c1}
+
+
+set ControllableActions = {
+                                load[p:Packages][t:AirplanesAndTrucks][l:Locations][c:Cities],
+                                unload[p:Packages][t:AirplanesAndTrucks][l:Locations][c:Cities],
+                                drive[lFrom:Locations][lTo:Locations][t:Trucks],
+                                fly[cFrom:Cities][cTo:Cities][a:Airplanes]}
+
+set UnControllableActions = {
+                                setPackageLocation[p:Packages][l:Locations][c:Cities],
+                                setTruckLocation[t:Trucks][l:Locations],
+                                setAirplaneLocation[a:Airplanes][c:Cities]}
+
+set Actions = {ControllableActions, UnControllableActions}
+
+
+
+TRUCK(Id='t0, C='c0) = (setTruckLocation[Id][l:Locations] -> AT[l][C]),
+AT[l:Locations][c:Cities] = (
+                                        drive[l][lTo:Locations][Id] -> AT[lTo][c] |
+                                        load[p:Packages][Id][l][c] -> AT[l][c] |
+                                        unload[p:Packages][Id][l][c] -> AT[l][c]
+                                  ).
+
+
+AIRPLANE(Id='a0) = (setAirPlaneLocation[Id][c:Cities] -> AT[c]),
+AT[c:Cities] = (
+                                        fly[c][cTo:Cities][Id] -> AT[cTo] |
+                                        load[p:Packages][Id]['la][c] -> AT[c] |
+                                        unload[p:Packages][Id]['la][c] -> AT[c]
+                                  ) + {load[p:Packages][Id][l:Locations][c:Cities],
+                                                unload[p:Packages][Id][l:Locations][c:Cities]}.
+
+
+
+PACKAGE(Id='p0) = (setPackageLocation[Id][l:Locations][c:Cities] -> AT[l][c]),
+AT[l:Locations][c:Cities] = (load[Id][t:Trucks][l][c] -> IN[t] |
+                                                         load[Id][t:Airplanes][l][c] -> IN[t]),
+IN[t:Trucks] = (unload[Id][t][l:Locations][c:Cities] -> AT[l][c]),
+IN[a:Airplanes] = (unload[Id][a][l:Locations][c:Cities] -> AT[l][c]).
+
+
+
+
+
+//DElREQ(Id='p0,DestLoc='l) = (unload[Id][t:Trucks][DestLoc] -> SUCCESS),
+//SUCCESS = (success[Id] -> SUCCESS).
+
+set TruckNumToCity = {c1, c0}   // Length = |Trucks|
+set TruckNumToId = {t0, t1}
+
+set DestinationsLoc = {la,l0}
+set DestinationsCity = {c1, c0}
+
+
+fluent Delivered[p:Packages] = <{unload[p][t:Trucks][@(DestinationsLoc,p)][@(DestinationsCity,p)]}, load[p][t:Trucks][l:Locations][c:Cities]>
+REACH = COUNT[0],
+COUNT[c:0..1] = (unload[p:Packages][t:Trucks][@(DestinationsLoc,p)][@(DestinationsCity,p)] -> reach[p] -> COUNT[c+1]).
+
+
+assert AllDelivered = (forall [p:Packages] Delivered[p])
+assert Check = []<>AllDelivered
+
+controllerSpec Goal = {
+        controllable = {ControllableActions}
+        liveness = {AllDelivered}
+}
+
+||Environment = ( forall [t:TrucksNums] TRUCK(@(TruckNumToId,t),@(TruckNumToCity,t)) || forall [p:Packages] PACKAGE(p) || forall [a:Airplanes] AIRPLANE(a)).
+||TEST = (Environment || REACH).
+
+compositional ||C = Environment~{Goal}.

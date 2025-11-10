@@ -13,6 +13,7 @@ import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
+import ltsa.lts.PrintTransitions;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -111,14 +112,14 @@ public class LocalSynt {
         goal.setControllableActions(controllableActionsOfGoal);
         MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
+        PrintTransitions printer = new PrintTransitions(MTSToAutomataConverter.getInstance().convert(plant, "p"));
+        String fsp = printer.getFSP(99999);
+
         /** result mtsimpl**/
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
         MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
 
-        if(synthesised == null)
-        {
-            return  null;
-        }
+        if(synthesised == null) return null;
 
         Set<Long> winningStatesOfEnv = plant.getWinningStatesOfOriginalEnv();
 

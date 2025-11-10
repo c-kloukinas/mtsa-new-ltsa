@@ -103,6 +103,32 @@ public class CompactState implements Automata {
         return components != null && components.length > 0
                 && stateToComponentStates != null && !stateToComponentStates.isEmpty();
     }
+    public boolean hasEvent(String eventName) {
+        if (eventName == null || alphabet == null || states == null)
+            return false;
+
+        // Find event index in alphabet
+        int eventIndex = -1;
+        for (int i = 0; i < alphabet.length; i++) {
+            if (eventName.equals(alphabet[i])) {
+                eventIndex = i;
+                break;
+            }
+        }
+        if (eventIndex == -1)
+            return false; // event not part of alphabet
+
+        // Traverse transitions of all states
+        for (EventState state : states) {
+            EventState current = state;
+            while (current != null) {
+                if (current.event == eventIndex)
+                    return true;
+                current = current.list;
+            }
+        }
+        return false;
+    }
 
     public ArrayList<Integer> getPrimitiveStates(Integer fromState, String actionName, Integer toState) {
         // Returns the primitive states representation for the given composition state 'toState'
