@@ -168,6 +168,27 @@ public class SymbolicPlant {
     }
 
     /**
+     * Returns the array of state BDD variables for the composed plant
+     * by concatenating the nextStateVars arrays of each component.
+     */
+    public int[] getStateVars() {
+        int totalBits = 0;
+        for (SymbolicComponent c : components) {
+            totalBits += c.stateVars.length;
+        }
+
+        int[] composedVars = new int[totalBits];
+        int offset = 0;
+
+        for (SymbolicComponent c : components) {
+            System.arraycopy(c.stateVars, 0, composedVars, offset, c.stateVars.length);
+            offset += c.stateVars.length;
+        }
+
+        return composedVars;
+    }
+
+    /**
      * Returns the array of next-state BDD variables for the composed plant
      * by concatenating the nextStateVars arrays of each component.
      */

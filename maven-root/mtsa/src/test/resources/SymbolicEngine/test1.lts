@@ -15,7 +15,7 @@ assert S2 = F2
 
 controllerSpec Goal = {
     liveness = {S1, S2}
-    controllable = {a}
+    controllable = {u,a}
 }
 
-controller ||Controller = Plant~{Goal}.
+symbolic ||Controller = Plant~{Goal}.

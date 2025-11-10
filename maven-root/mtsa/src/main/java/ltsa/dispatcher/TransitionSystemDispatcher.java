@@ -354,7 +354,7 @@ public class TransitionSystemDispatcher {
             mdpComposeAbstraction(compositeState, ltsOutput);
         } else if (compositeState.makeEnactment) {
             mdpComposeEnactment(compositeState, compositeState.enactmentControlled, ltsOutput);
-        } else if (!compositeState.isHeuristic && !compositeState.isPartialOrderReduction) {
+        } else if (!compositeState.isHeuristic && !compositeState.isPartialOrderReduction && !compositeState.isSymbolic) {
             compositeState.compose(ltsOutput);
         }
     }

@@ -88,10 +88,10 @@ public class RealizabilityChecker {
      * according to the strict semantics: all uncontrollable transitions from s0 must go into X.
      */
     public BDD cox(BDD X) {
-        // 1️⃣ Build X over next-state variables
+        // Build X over next-state variables
         BDD Xnext = shiftToNext(X); // rename current -> next vars
 
-        // 2️⃣ Collect all transitions (controllable + uncontrollable) that go to X
+        // Collect all transitions (controllable + uncontrollable) that go to X
         BDD allTransToX = factory.zero();
         for (Map.Entry<String, BDD> e : transByAction.entrySet()) {
             BDD t = e.getValue();
@@ -102,7 +102,7 @@ public class RealizabilityChecker {
             allTransToX.orWith(transToX);
         }
 
-        // 3️⃣ Compute all uncontrollable transitions
+        // Compute all uncontrollable transitions
         BDD uncontTrans = factory.zero();
         for (String a : transByAction.keySet()) {
             if (!controllableActions.contains(a)) {
@@ -111,7 +111,7 @@ public class RealizabilityChecker {
             }
         }
 
-        // 4️⃣ Find uncontrollable transitions that escape X
+        // Find uncontrollable transitions that escape X
         BDD notXnext = Xnext.not();
         BDD badUncont = uncontTrans.and(notXnext); // uncontrollable escape states
         notXnext.free();
@@ -124,13 +124,13 @@ public class RealizabilityChecker {
         uncontTrans.free();
         Xnext.free();
 
-        // 5️⃣ Intersect: states that can reach X and have no uncontrollable escape
+        // Intersect: states that can reach X and have no uncontrollable escape
         BDD pre = allTransToX.and(safeStates);
 
         allTransToX.free();
         safeStates.free();
 
-        // 6️⃣ Existentially quantify next-state variables to get current states
+        // Existentially quantify next-state variables to get current states
         BDD result = existNext(pre);
         pre.free();
 
@@ -171,7 +171,7 @@ public class RealizabilityChecker {
         int n = Ji_sys.size();       // number of system justice sets
         int m = Ji_env.size();       // number of environment justice sets
 
-        // Prepare memory arrays (like your mem structure)
+        // Prepare memory arrays
         mem.x_mem = new BDD[n][Math.max(m,1)][50]; // ensure at least 1 for m=0
         mem.y_mem = new BDD[n][50];
         mem.z_mem = new BDD[n];
@@ -190,36 +190,31 @@ public class RealizabilityChecker {
                 while (true) {
                     BDD y_old = y.id();
 
-                    // start := Ji_sys[j] & cox(z) | cox(y)
-                    BDD coxZ = cox(z).id();
+                    // start := (Ji_sys[j] & cox(z)) | cox(y)
+                    BDD coxZ = cox(z);
                     BDD part1 = Ji_sys.get(j).and(coxZ);
                     coxZ.free();
 
-                    BDD coxY = cox(y).id();
+                    BDD coxY = cox(y);
                     BDD start = part1.or(coxY);
                     part1.free();
                     coxY.free();
 
-                    // Reset y for accumulation
                     y.free();
                     y = factory.zero();
 
+                    // --- Inner greatest fixpoint over env justice sets ---
                     if (m == 0) {
-                        // No environment justice sets: y = start directly
-                        y.free();
                         y = start.id();
-                        start.free();
                     } else {
-                        // Iterate over environment justices
                         for (int i = 0; i < m; i++) {
-                            // Greatest fixpoint x <= z
                             BDD x = z.id();
 
                             while (true) {
                                 BDD x_old = x.id();
 
                                 BDD notJi = Ji_env.get(i).not();
-                                BDD coxX = cox(x).id();
+                                BDD coxX = cox(x);
                                 BDD rhsLeft = notJi.and(coxX);
                                 notJi.free();
                                 coxX.free();
@@ -230,15 +225,16 @@ public class RealizabilityChecker {
                                 x.free();
                                 x = rhs;
 
-                                boolean equalX = x.equals(x_old);
+                                if (x.equals(x_old)) {
+                                    x_old.free();
+                                    break;
+                                }
                                 x_old.free();
-                                if (equalX) break;
                             }
 
-                            // Store x[j][i][cy] for strategy extraction
+                            // Store x[j][i][cy]
                             if (cy >= mem.x_mem[j][i].length) {
                                 mem.x_mem = GR1Memory.extendX(mem.x_mem, cy + 10);
-                                mem.y_mem = GR1Memory.extendY(mem.y_mem, cy + 10);
                             }
                             mem.x_mem[j][i][cy] = x.id();
 
@@ -249,20 +245,24 @@ public class RealizabilityChecker {
 
                             x.free();
                         }
-
-                        // Store y[j][cy]
-                        mem.y_mem[j][cy] = y.id();
-                        cy++;
-                        start.free();
                     }
 
-                    // Check least fixpoint stabilization
-                    boolean equalY = y.equals(y_old);
+                    // --- Store current y[j][cy] always ---
+                    if (cy >= mem.y_mem[j].length) {
+                        mem.y_mem = GR1Memory.extendY(mem.y_mem, cy + 10);
+                    }
+                    mem.y_mem[j][cy] = y.id();
+                    cy++;
+
+                    // --- Check least fixpoint stabilization ---
+                    if (y.equals(y_old)) {
+                        y_old.free();
+                        break;
+                    }
                     y_old.free();
-                    if (equalY) break;
                 }
 
-                // After finishing j, update outer Z
+                // --- After finishing j ---
                 z.free();
                 z = y.id();
                 mem.z_mem[j] = z.id();
@@ -270,10 +270,14 @@ public class RealizabilityChecker {
 
             mem.z_fixpoints.add(z.id());
 
-            boolean equalZ = z.equals(z_old);
+            // --- Outer fixpoint stabilization ---
+            if (z.equals(z_old)) {
+                z_old.free();
+                break;
+            }
             z_old.free();
-            if (equalZ) break;
         }
+
 
         // Check if initial states are subset of winning set Z
         BDD initAndNotZ = initialStates.and(z.not());
@@ -281,6 +285,27 @@ public class RealizabilityChecker {
         initAndNotZ.free();
 
         boolean realizable = !anyBadInitial;
+
+        if (realizable) {
+            int[] currVars = plant.getStateVars(); // e.g. {0,1,2,3}
+            int[] nextVars = plant.getNextStateVars(); // e.g. {4,5,6,7}
+            Set<String> sysActions = controllableActions;
+            Set<String> envActions = uncontrollableActions;
+
+            ControllerBuilder builder = new ControllerBuilder(
+                    factory,
+                    transByAction,
+                    sysActions,
+                    envActions,
+                    currVars,
+                    nextVars,
+                    plant
+            );
+
+            BDD controller = builder.buildController(mem);
+            System.out.println("Controller built: " + controller.nodeCount() + " nodes");
+        }
+
         return realizable;
     }
 

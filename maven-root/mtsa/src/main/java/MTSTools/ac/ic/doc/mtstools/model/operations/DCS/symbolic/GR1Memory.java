@@ -8,10 +8,13 @@ import java.util.List;
 /** Stores intermediate x[j][r][i], y[j][r], z[j] for later strategy extraction / debugging. */
 public class GR1Memory {
     // Dimensions: [sysJustice][envJustice][rCount]
+    // Each x_mem[j][i][r] is a BDD representing the set of states satisfying the GR(1) condition for system goal j, environment goal i, at iteration r.
     public BDD[][][] x_mem;
     // Dimensions: [sysJustice][rCount]
+    // Each y_mem[j][r] is the set of states from which the system can force satisfaction of justice j at that outer iteration.
     public BDD[][] y_mem;
     // per-j last y / z
+    // Stores: the outer greatest fixpoint variable Z, per system justice j.
     public BDD[] z_mem;
 
     public List<BDD> z_fixpoints; // store z at each outer iteration
