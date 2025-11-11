@@ -46,7 +46,7 @@ public class RealizabilityChecker {
         this.Ji_env = Ji_env;
         this.plant = plant;
 
-        // initial memory sizes, r guess (50 like your original)
+        // initial memory sizes
         int n = Ji_sys.size();
         int m = Ji_env.size();
         this.mem = new GR1Memory(n, m, 50);
@@ -137,33 +137,6 @@ public class RealizabilityChecker {
         return result;
     }
 
-    // alternative cox version implementing the ∩_{u in U} ∪_{c in C} Pre_{(u,c)} semantics
-    // (used if the transitions are joint (u,c) or if environment moves first)
-    public BDD cox_forInterleaving(BDD X) {
-        // For each uncontrollable action u, require there exists a controllable response c
-        BDD result = factory.one();
-
-        for (String u : uncontrollableActions) {
-            BDD unionC = factory.zero();
-            // try each controllable action c; consider joint label naming "u|c" or per-action TRs
-            for (String c : controllableActions) {
-                String jointLabel = u + "|" + c;
-                BDD tr = transByAction.get(jointLabel);
-                if (tr == null) {
-                    // maybe transitions are encoded per single label c (system acts after env)
-                    tr = transByAction.get(c);
-                }
-                if (tr == null) continue;
-                BDD conj = tr.and(shiftToNext(X));
-                BDD pre = existNext(conj);
-                conj.free();
-                unionC.orWith(pre);
-            }
-            result.andWith(unionC);
-        }
-        return result;
-    }
-
     public boolean checkRealizability(BDD initialStates) {
         // Remove "tau" or internal actions if present
         transByAction.remove("tau");
@@ -204,9 +177,7 @@ public class RealizabilityChecker {
                     y = factory.zero();
 
                     // --- Inner greatest fixpoint over env justice sets ---
-                    if (m == 0) {
-                        y = start.id();
-                    } else {
+                    if (m > 0) {
                         for (int i = 0; i < m; i++) {
                             BDD x = z.id();
 
@@ -245,6 +216,8 @@ public class RealizabilityChecker {
 
                             x.free();
                         }
+                    }else{
+                        y = start.id();
                     }
 
                     // --- Store current y[j][cy] always ---
@@ -259,6 +232,7 @@ public class RealizabilityChecker {
                         y_old.free();
                         break;
                     }
+                    start.free();
                     y_old.free();
                 }
 
@@ -286,6 +260,7 @@ public class RealizabilityChecker {
 
         boolean realizable = !anyBadInitial;
 
+        // TODO: refactor
         if (realizable) {
             int[] currVars = plant.getStateVars(); // e.g. {0,1,2,3}
             int[] nextVars = plant.getNextStateVars(); // e.g. {4,5,6,7}
@@ -302,8 +277,8 @@ public class RealizabilityChecker {
                     plant
             );
 
-            BDD controller = builder.buildController(mem);
-            System.out.println("Controller built: " + controller.nodeCount() + " nodes");
+            SymbolicController controller = builder.buildController(mem, z);
+            System.out.println("Controller built: " + controller.toString() + " nodes");
         }
 
         return realizable;

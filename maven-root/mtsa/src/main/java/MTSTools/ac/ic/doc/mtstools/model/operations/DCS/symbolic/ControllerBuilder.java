@@ -1,8 +1,10 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import net.sf.javabdd.*;
 import java.util.*;
+import java.util.function.Function;
 
 /**
  * Builds a symbolic controller (strategy) from the fixpoint memory
@@ -67,136 +69,168 @@ public class ControllerBuilder {
     /**
      * Extracts a symbolic controller from the stored fixpoint memory.
      */
-    public BDD buildController(GR1Memory mem) {
+    public SymbolicController buildController(GR1Memory mem, BDD z) {
 
+        SymbolicController controllerSym = new SymbolicController(factory, plant);
         BDD controller = factory.zero();
 
-        int n = mem.x_mem.length;               // system justice sets
+        int n = mem.z_mem.length; // system justice sets
         int m = (mem.x_mem[0][0][0] != null) ? mem.x_mem[0].length : 0; // may be 0
 
+        BDD tr12 = this.controllableTrans().or(this.uncontrollableTrans());
+        controllerSym.setTrans(tr12);
+
+
+        // Define BDD variables for the justice counter jx
+        int numJxBits = (int) Math.ceil(Math.log(n) / Math.log(2));
+        int jxStartIndex = 0 /* choose a free var block start index */;
+        BDD[] jxVars = new BDD[numJxBits];
+        BDD[] nextJxVars = new BDD[numJxBits];
+        for (int b = 0; b < numJxBits; b++) {
+            jxVars[b] = factory.ithVar(jxStartIndex + b);
+            nextJxVars[b] = factory.ithVar(jxStartIndex + b + numJxBits);
+        }
+
+    // Helper to encode a justice index
+            Function<Integer, BDD> encodeJx = (Integer val) -> {
+                BDD result = factory.one();
+                for (int b = 0; b < numJxBits; b++) {
+                    boolean bit = ((val >> b) & 1) == 1;
+                    result.andWith(bit ? jxVars[b].id() : jxVars[b].not());
+                }
+                return result;
+            };
+
+            Function<Integer, BDD> encodeNextJx = (Integer val) -> {
+                BDD result = factory.one();
+                for (int b = 0; b < numJxBits; b++) {
+                    boolean bit = ((val >> b) & 1) == 1;
+                    result.andWith(bit ? nextJxVars[b].id() : nextJxVars[b].not());
+                }
+                return result;
+            };
+
         // Iterate over system justices
+//        For (j in 1...n)
+//        Let jp1 := (j mod n) + 1;
+//        Let trans := trans | (jx=j) & z & Ji(j,2) & trans12 & next(z) & (next(jx)=jp1);
+//        End -- For (j in 1...n)
         for (int j = 0; j < n; j++) {
-            // ---------- ρ2: progress toward system goals ----------
-            BDD lowY = factory.zero();
-            if (mem.y_mem[j] == null) continue;
+//            For every system justice index j,
+//            when the justice counter (jx) equals j,
+//            and the current state is in z,
+//            and the current system-justice condition Ji(j,2) holds,
+//            and the game transition (trans12) applies,
+//            and the next state is in z,
+//            then we can move to the next justice counter value jp1.
+            int jp1 = (j + 1) % n; // next justice index
 
-            for (int r = 0; r < mem.y_mem[j].length; r++) {
-                BDD yjr = mem.y_mem[j][r];
-                if (yjr == null) break;
+            BDD currentJx = encodeJx.apply(j);      // (jx = j)
+            BDD nextJxEq = encodeNextJx.apply(jp1); // (next(jx) = jp1)
+            BDD Ji2bdd = plant.getJi_sys().get(j);             // Ji(j,2) condition
 
-                BDD to;
-                if (r + 1 < mem.y_mem[j].length && mem.y_mem[j][r + 1] != null) {
-                    to = mem.y_mem[j][r + 1];
-                } else {
-                    to = mem.z_mem[j]; // final target if no next y-layer
-                }
+            // transition formula:
+            // (jx=j) & z & Ji(j,2) & trans12 & next(z) & (next(jx)=jp1)
+            BDD term = currentJx
+                    .and(z)
+                    .and(Ji2bdd)
+                    .and(tr12)
+                    .and(next(z))
+                    .and(nextJxEq);
 
-                for (String act : sysActions) {
-                    BDD trans = transByAction.get(act);
-                    if (trans == null) continue;
+            controllerSym.disjunctTrans(term);
 
-                    BDD from = yjr.and(lowY.not());   // current y-layer minus previous
-                    BDD preRel = from.and(trans).and(next(to));
-
-                    controller.orWith(preRel);
-                    from.free();
-                }
-
-                lowY.orWith(yjr.id());
-            }
-            lowY.free();
-
-            // ---------- ρ3: maintain within x sets ----------
-            if (m > 0 && mem.x_mem[j] != null) {
-                BDD lowX = factory.zero();
-                for (int r = 0; r < mem.y_mem[j].length; r++) {
-                    for (int i = 0; i < m; i++) {
-                        if (mem.x_mem[j][i] == null) continue;
-                        BDD xjri = mem.x_mem[j][i][r];
-                        if (xjri == null) continue;
-
-                        for (String act : sysActions) {
-                            BDD trans = transByAction.get(act);
-                            if (trans == null) continue;
-
-                            BDD from = xjri.and(lowX.not());
-                            BDD preRel = from.and(trans).and(next(xjri));
-                            controller.orWith(preRel);
-
-                            from.free();
-                        }
-
-                        lowX.orWith(xjri.id());
-                    }
-                }
-                lowX.free();
-            }
-        }
-        printControllerTransitions(factory, controller, currVars, nextVars);
-
-        return controller;
-    }
-
-    public void printControllerTransitions(
-            BDDFactory factory,
-            BDD controller,
-            int[] currVars,
-            int[] nextVars) {
-
-        System.out.println("=== Controller transitions (curr → next) ===");
-
-        int numCurr = currVars.length;
-        int numNext = nextVars.length;
-
-        // Combine both current and next variables
-        int[] allVarIndices = new int[numCurr + numNext];
-        System.arraycopy(currVars, 0, allVarIndices, 0, numCurr);
-        System.arraycopy(nextVars, 0, allVarIndices, numCurr, numNext);
-
-        // Create set for iteration
-        BDD varSet = factory.makeSet(allVarIndices);
-
-        // Iterate through satisfying assignments
-        BDD.BDDIterator it = controller.iterator(varSet);
-        int count = 0;
-
-        while (it.hasNext()) {
-            BDD cube = (BDD) it.next();
-
-            System.out.print("Transition " + (count++) + ": ");
-
-            // Print current state
-            System.out.print("(");
-            for (int i = 0; i < numCurr; i++) {
-                int varIdx = currVars[i];
-                BDD var = factory.ithVar(varIdx);
-                boolean value = cube.restrict(var).isOne();
-                System.out.print("x" + varIdx + "=" + (value ? "1" : "0"));
-                if (i < numCurr - 1) System.out.print(", ");
-                var.free();
-            }
-            System.out.print(")");
-
-            // Arrow
-            System.out.print(" -> ");
-
-            // Print next state
-            System.out.print("(");
-            for (int i = 0; i < numNext; i++) {
-                int varIdx = nextVars[i];
-                BDD var = factory.ithVar(varIdx);
-                boolean value = cube.restrict(var).isOne();
-                System.out.print("x" + varIdx + "=" + (value ? "1" : "0"));
-                if (i < numNext - 1) System.out.print(", ");
-                var.free();
-            }
-            System.out.println(")");
-
-            cube.free();
+            // cleanup
+            currentJx.free();
+            nextJxEq.free();
+            Ji2bdd.free();
+            term.free();
         }
 
-        varSet.free();
+//        for (int j = 0; j < n; j++) {
+//            // ---------- ρ2: progress toward system goals ----------
+//            BDD lowY = factory.zero();
+//            if (mem.y_mem[j] == null) continue;
+//
+//            for (int r = 0; r < mem.y_mem[j].length; r++) {
+//                BDD yjr = mem.y_mem[j][r];
+//                if (yjr == null) break;
+//
+//                BDD to;
+//                if (r + 1 < mem.y_mem[j].length && mem.y_mem[j][r + 1] != null) {
+//                    to = mem.y_mem[j][r + 1];
+//                } else {
+//                    to = mem.z_mem[j]; // final target if no next y-layer
+//                }
+//
+//                for (String act : sysActions) {
+//                    BDD trans = transByAction.get(act);
+//                    if (trans == null) continue;
+//
+//                    BDD from = yjr.and(lowY.not());   // current y-layer minus previous
+//                    BDD preRel = from.and(trans).and(next(to));
+//
+//                    controller.orWith(preRel);
+//                    from.free();
+//                }
+//
+//                lowY.orWith(yjr.id());
+//            }
+//            lowY.free();
+//
+//            // ---------- ρ3: maintain within x sets ----------
+//            if (m > 0 && mem.x_mem[j] != null) {
+//                BDD lowX = factory.zero();
+//                for (int r = 0; r < mem.y_mem[j].length; r++) {
+//                    for (int i = 0; i < m; i++) {
+//                        if (mem.x_mem[j][i] == null) continue;
+//                        BDD xjri = mem.x_mem[j][i][r];
+//                        if (xjri == null) continue;
+//
+//                        for (String act : sysActions) {
+//                            BDD trans = transByAction.get(act);
+//                            if (trans == null) continue;
+//
+//                            BDD from = xjri.and(lowX.not());
+//                            BDD preRel = from.and(trans).and(next(xjri));
+//                            controller.orWith(preRel);
+//
+//                            from.free();
+//                        }
+//
+//                        lowX.orWith(xjri.id());
+//                    }
+//                }
+//                lowX.free();
+//            }
+//        }
+//        printControllerTransitions(factory, controller, currVars, nextVars);
+        controllerSym.printSymbolicControllerTransitions(30);
+        return controllerSym;
     }
+
+    private BDD controllableTrans() {
+        BDD controllableTrans = factory.zero();
+        for (Map.Entry<String, BDD> action : transByAction.entrySet()) {
+            if (envActions.contains(action.getKey())) {
+                controllableTrans.orWith(action.getValue());
+            }
+        }
+        return controllableTrans;
+    }
+
+    private BDD uncontrollableTrans() {
+        BDD uncontrollableTrans = factory.zero();
+        for (Map.Entry<String, BDD> action : transByAction.entrySet()) {
+            if (!envActions.contains(action.getKey())) {
+                uncontrollableTrans.orWith(action.getValue());
+            }
+        }
+        return uncontrollableTrans;
+    }
+
+
+
 
 
 

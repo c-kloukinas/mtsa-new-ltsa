@@ -304,7 +304,7 @@ public class SymbolicPlant {
         private final BDDFactory factory;
         private final int[] stateVars;
         private final int[] nextStateVars;
-        private final Map<Long, BDD> stateEncodings = new HashMap<>();
+        public final Map<Long, BDD> stateEncodings = new HashMap<>();
         private BDD markedStatesBDD;
 
         public SymbolicComponent(LTS<Long, String> lts, BDDFactory factory, int varOffset, int bitWidth) {
@@ -425,5 +425,6 @@ public class SymbolicPlant {
 
         public int[] getStateVars() {  return stateVars; }
         public int[] getNextStateVars() {  return nextStateVars; }
+        public LTS<Long, String>  getLTS() { return lts; }
     }
 }
