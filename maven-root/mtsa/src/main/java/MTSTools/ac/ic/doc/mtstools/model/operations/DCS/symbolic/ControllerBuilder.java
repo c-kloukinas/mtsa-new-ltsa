@@ -74,6 +74,9 @@ public class ControllerBuilder {
         SymbolicController controllerSym = new SymbolicController(factory, plant);
         BDD controller = factory.zero();
 
+        // Number of variables
+        int numberOfVariables = currVars.length +  nextVars.length;
+
         int n = mem.z_mem.length; // system justice sets
         int m = (mem.x_mem[0][0][0] != null) ? mem.x_mem[0].length : 0; // may be 0
 
@@ -83,29 +86,30 @@ public class ControllerBuilder {
 
         // Define BDD variables for the justice counter jx
         int numJxBits = (int) Math.ceil(Math.log(n) / Math.log(2));
-        int jxStartIndex = 0 /* choose a free var block start index */;
-        BDD[] jxVars = new BDD[numJxBits];
-        BDD[] nextJxVars = new BDD[numJxBits];
+        int jxStartIndex = numberOfVariables /* choose a free var block start index */;
+        Map<Integer, BDD> jxVars = new HashMap<>();
+        Map<Integer, BDD> nextJxVars = new HashMap<>();
+        factory.setVarNum((numJxBits*2)+numberOfVariables);
         for (int b = 0; b < numJxBits; b++) {
-            jxVars[b] = factory.ithVar(jxStartIndex + b);
-            nextJxVars[b] = factory.ithVar(jxStartIndex + b + numJxBits);
+            jxVars.put(b, factory.ithVar(jxStartIndex + b));
+            nextJxVars.put(b, factory.ithVar(jxStartIndex + b + numJxBits));
         }
 
-    // Helper to encode a justice index
-            Function<Integer, BDD> encodeJx = (Integer val) -> {
-                BDD result = factory.one();
-                for (int b = 0; b < numJxBits; b++) {
-                    boolean bit = ((val >> b) & 1) == 1;
-                    result.andWith(bit ? jxVars[b].id() : jxVars[b].not());
-                }
-                return result;
-            };
+        // Helper to encode a justice index
+        Function<Integer, BDD> encodeJx = (Integer val) -> {
+            BDD result = factory.one();
+            for (int b = 0; b < numJxBits; b++) {
+                boolean bit = ((val >> b) & 1) == 1;
+                result.andWith(bit ? jxVars.get(b).id() : jxVars.get(b).not());
+            }
+            return result;
+        };
 
             Function<Integer, BDD> encodeNextJx = (Integer val) -> {
                 BDD result = factory.one();
                 for (int b = 0; b < numJxBits; b++) {
                     boolean bit = ((val >> b) & 1) == 1;
-                    result.andWith(bit ? nextJxVars[b].id() : nextJxVars[b].not());
+                    result.andWith(bit ? nextJxVars.get(b).id() : nextJxVars.get(b).not());
                 }
                 return result;
             };
@@ -127,7 +131,7 @@ public class ControllerBuilder {
 
             BDD currentJx = encodeJx.apply(j);      // (jx = j)
             BDD nextJxEq = encodeNextJx.apply(jp1); // (next(jx) = jp1)
-            BDD Ji2bdd = plant.getJi_sys().get(j);             // Ji(j,2) condition
+            BDD Ji2bdd = plant.getJi_sys().get(j);  // Ji(j,2) condition
 
             // transition formula:
             // (jx=j) & z & Ji(j,2) & trans12 & next(z) & (next(jx)=jp1)
