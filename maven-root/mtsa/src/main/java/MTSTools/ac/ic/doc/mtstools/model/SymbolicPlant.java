@@ -42,7 +42,9 @@ public class SymbolicPlant {
             SymbolicComponent comp = new SymbolicComponent(lts, factory, offset, bits);
             components.add(comp);
 //            Ji_env.add(comp.getMarkedStatesBDD());
-            Ji_sys.add(comp.getMarkedStatesBDD());
+            if(lts instanceof MarkedLTS){
+                Ji_sys.add(comp.getMarkedStatesBDD());
+            }
 
             offset += bits * 2; // advance offset for next component (current + next)
             allActions.addAll(lts.getActions());

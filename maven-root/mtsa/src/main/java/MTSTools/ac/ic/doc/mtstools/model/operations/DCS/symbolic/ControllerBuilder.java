@@ -1,7 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import net.sf.javabdd.*;
 import java.util.*;
 import java.util.function.Function;
@@ -14,7 +14,7 @@ import java.util.function.Function;
  */
 public class ControllerBuilder {
 
-    private final BDDFactory factory;
+    private static BDDFactory factory;
     private final Map<String, BDD> transByAction;
     private final Set<String> sysActions;
     private final Set<String> envActions;
@@ -81,7 +81,6 @@ public class ControllerBuilder {
         int m = (mem.x_mem[0][0][0] != null) ? mem.x_mem[0].length : 0; // may be 0
 
         BDD tr12 = this.controllableTrans().or(this.uncontrollableTrans());
-        controllerSym.setTrans(tr12);
 
 
         // Define BDD variables for the justice counter jx
@@ -210,6 +209,8 @@ public class ControllerBuilder {
 //        }
 //        printControllerTransitions(factory, controller, currVars, nextVars);
         controllerSym.printSymbolicControllerTransitions(30);
+
+        buildLTSFromBDD(controllerSym.trans(), currVars, nextVars, plant);
         return controllerSym;
     }
 
@@ -247,5 +248,110 @@ public class ControllerBuilder {
      */
     private BDD next(BDD X) {
         return X.replace(pairCurrToNext);
+    }
+
+
+    /**
+     * Builds an LTS (MTSImpl) from a BDD representing transitions.
+     * <p>
+     * Each satisfying assignment of `transitionsBDD` defines exactly one transition:
+     * <p>
+     * (current-state bits → next-state bits)
+     * <p>
+     * States are represented as Long, obtained by decoding the currVars / nextVars bits.
+     *
+     * @param transitionsBDD BDD encoding the transition relation
+     * @param currVars       array of BDD variable indices representing current-state bits
+     * @param nextVars       array of BDD variable indices representing next-state bits
+     * @param plant
+     * @return MTSImpl<Long, String> with all states and REQUIRED transitions labeled "tau"
+     */
+    public static MTSImpl<Long, String> buildLTSFromBDD(
+            BDD transitionsBDD,
+            int[] currVars,
+            int[] nextVars,
+            SymbolicPlant plant) {
+        // temporary initial state, overwritten later
+        MTSImpl<Long, String> lts = new MTSImpl<>(0L);
+
+        BDD remaining = transitionsBDD.id();   // enumerate all minterms
+        boolean first = true;
+        long realInitial = 0L;
+
+        while (!remaining.isZero()) {
+
+            BDD sat = remaining.satOne();   // ✔ works in all JavaBDD versions
+
+            long from = decodeDenseIndex(sat, currVars, factory);
+            long to   = decodeDenseIndex(sat, nextVars, factory);
+
+            if (first) {
+                realInitial = from;
+                first = false;
+            }
+
+            lts.addState(from);
+            lts.addState(to);
+            lts.addAction("tau");
+            lts.addRequired(from, "tau", to);
+
+            // Block this exact minterm from further enumeration
+            BDD block = sat.not();   // create complement
+            remaining.andWith(block); // in-place AND to remove sat
+            sat.free();              // free
+        }
+
+        if (!first) {
+            lts.setInitialState(realInitial);
+        }
+
+
+        return lts;
+    }
+
+
+    /**
+     * Maps the valuation of vars[] inside sat to a *sequential*
+     * integer in 0..numDifferentValuations-1.
+     */
+    private static final Map<Long, Long> valuationToIndex = new HashMap<>();
+    private static long nextIndex = 0;
+
+    private static long decodeDenseIndex(BDD sat, int[] vars, BDDFactory factory) {
+        // Step 1: obtain canonical binary encoding of the valuation
+        long bits = 0L;
+        for (int i = 0; i < vars.length; i++) {
+            int v = vars[i];
+
+            BDD high = sat.restrict(factory.ithVar(v));
+            boolean isOne = !high.isZero();
+            high.free();
+
+            if (isOne) {
+                bits |= (1L << i);
+            }
+        }
+
+        // Step 2: map to a dense index
+        Long existing = valuationToIndex.get(bits);
+        if (existing != null) {
+            return existing;
+        } else {
+            long id = nextIndex++;
+            valuationToIndex.put(bits, id);
+            return id;
+        }
+    }
+
+    static boolean valueFor(int v, BDD sat) {
+        BDD high = sat.restrict(factory.ithVar(v));        // x=1
+        if (!high.isZero()) {
+            high.free();
+            return true;
+        }
+        BDD low = sat.restrict(factory.nithVar(v));        // x=0
+        boolean result = !low.isZero();
+        low.free();
+        return result;
     }
 }
