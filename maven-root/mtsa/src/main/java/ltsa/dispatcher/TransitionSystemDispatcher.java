@@ -2793,22 +2793,22 @@ public class TransitionSystemDispatcher {
         List<BDD> Ji_env = new ArrayList<>();
         RealizabilityChecker checker = new RealizabilityChecker(
                 sp.getFactory(),
-                sp.transByAction,
                 controllableActions,
                 nextVars,
                 Ji_sys,
                 Ji_env,
                 sp
+
         );
-
-        // Method to set BDD initial states.
+//
+//        // Method to set BDD initial states.
         BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
-        System.out.println("Initial state BDD (all zeros): " + initialStates);
-
+//        System.out.println("Initial state BDD (all zeros): " + initialStates);
+//
         boolean realizable = checker.checkRealizability(initialStates);
 
         System.out.println("======================================");
-        System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
+//        System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
         System.out.println("======================================");
 
 

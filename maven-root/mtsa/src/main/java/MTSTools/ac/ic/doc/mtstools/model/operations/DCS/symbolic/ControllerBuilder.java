@@ -24,24 +24,22 @@ public class ControllerBuilder {
     private final BDDPairing pairCurrToNext;
 
     /**
-     * @param factory       BDD factory used in synthesis
-     * @param transByAction mapping from action name -> transition relation BDD
-     * @param sysActions    controllable action names
-     * @param envActions    uncontrollable action names
-     * @param currVars      indices of current state variables
-     * @param nextVars      indices of next state variables
+     * @param factory    BDD factory used in synthesis
+     * @param sysActions controllable action names
+     * @param envActions uncontrollable action names
+     * @param currVars   indices of current state variables
+     * @param nextVars   indices of next state variables
      * @param plant
      */
     public ControllerBuilder(
             BDDFactory factory,
-            Map<String, BDD> transByAction,
             Set<String> sysActions,
             Set<String> envActions,
             int[] currVars,
             int[] nextVars, SymbolicPlant plant) {
 
         this.factory = factory;
-        this.transByAction = transByAction;
+        this.transByAction = new HashMap<>();
         this.sysActions = sysActions;
         this.envActions = envActions;
         this.currVars = currVars;
@@ -208,7 +206,6 @@ public class ControllerBuilder {
 //            }
 //        }
 //        printControllerTransitions(factory, controller, currVars, nextVars);
-        controllerSym.printSymbolicControllerTransitions(30);
 
         buildLTSFromBDD(controllerSym.trans(), currVars, nextVars, plant);
         return controllerSym;

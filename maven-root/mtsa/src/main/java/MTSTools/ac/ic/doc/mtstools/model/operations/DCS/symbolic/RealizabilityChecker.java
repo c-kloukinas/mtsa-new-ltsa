@@ -17,7 +17,6 @@ import java.util.*;
  */
 public class RealizabilityChecker {
     private final BDDFactory factory;
-    private final Map<String,BDD> transByAction;
     private final Set<String> controllableActions;
     private final Set<String> uncontrollableActions;
     private final int[] nextVarSet;
@@ -27,17 +26,16 @@ public class RealizabilityChecker {
     private final SymbolicPlant plant; // optional reference if you need components
 
     public RealizabilityChecker(BDDFactory factory,
-                                Map<String,BDD> transByAction,
                                 Set<String> controllableActions,
                                 int[] nextVarSet,
                                 List<BDD> Ji_sys,
                                 List<BDD> Ji_env,
                                 SymbolicPlant plant) {
         this.factory = factory;
-        this.transByAction = transByAction;
         this.controllableActions = new HashSet<>(controllableActions);
+
         // compute uncontrollable set as complement of keys of transByAction if not provided
-        Set<String> all = transByAction.keySet();
+        Set<String> all = plant.getAllActions();
         Set<String> unctrl = new HashSet<>();
         for (String a : all) if (!this.controllableActions.contains(a)) unctrl.add(a);
         this.uncontrollableActions = unctrl;
@@ -74,6 +72,11 @@ public class RealizabilityChecker {
     // helper: existential quantify next vars
     private BDD existNext(BDD b) {
         BDD result = b.id();  // make a copy because we’ll mutate it
+        for (int var : plant.getComponents().get(0).labelVars) {  // assume this array holds the indices of “next” variables
+            BDD tmp = result.exist(factory.ithVar(var));
+            result.free();
+            result = tmp;
+        }
         for (int var : nextVarSet) {  // assume this array holds the indices of “next” variables
             BDD tmp = result.exist(factory.ithVar(var));
             result.free();
@@ -82,64 +85,68 @@ public class RealizabilityChecker {
         return result;
     }
 
+
+
     /**
      * Strict controllable predecessor:
      * Returns the set of current states from which the system can force a transition into X
      * according to the strict semantics: all uncontrollable transitions from s0 must go into X.
      */
     public BDD cox(BDD X) {
-        // Build X over next-state variables
-        BDD Xnext = shiftToNext(X); // rename current -> next vars
 
-        // Collect all transitions (controllable + uncontrollable) that go to X
-        BDD allTransToX = factory.zero();
-        for (Map.Entry<String, BDD> e : transByAction.entrySet()) {
-            BDD t = e.getValue();
-            if (t == null) continue;
+        // 1. Shift X to next-state vars
+        BDD Xnext = shiftToNext(X);
 
-            // Compute intersection with Xnext: transitions that lead into X
-            BDD transToX = t.and(Xnext);
-            allTransToX.orWith(transToX);
-        }
+        // All transitions that go into X
+        BDD transToX = plant.getComposedTransitions().and(Xnext);
 
-        // Compute all uncontrollable transitions
-        BDD uncontTrans = factory.zero();
-        for (String a : transByAction.keySet()) {
-            if (!controllableActions.contains(a)) {
-                BDD t = transByAction.get(a);
-                if (t != null) uncontTrans.orWith(t.id());
-            }
-        }
+        // ---------- Uncontrollable transitions ----------
+        // Compute BDD for (label ∈ uncontrollableCodes)
+        BDD uncontLabelBDD = encodeUncontrollableLabels();
 
-        // Find uncontrollable transitions that escape X
-        BDD notXnext = Xnext.not();
-        BDD badUncont = uncontTrans.and(notXnext); // uncontrollable escape states
-        notXnext.free();
-        // Project to current-state space: sources of bad uncontrollable transitions
+        // uncontrollable transitions = T ∧ uncontrollable label
+        BDD uncontTrans = plant.getComposedTransitions().and(uncontLabelBDD);
+
+        // uncontrollable transitions that escape X
+        BDD badUncont = uncontTrans.and(Xnext.not());
+
+        // Source states of bad uncontrollable transitions
         BDD badUncontSrc = existNext(badUncont);
-        BDD safeStates = badUncontSrc.not();            // states with no uncontrollable escape
+        BDD safeStates = badUncontSrc.not();
 
-        // Free temporary BDDs
-        badUncont.free();
-        uncontTrans.free();
+        // ---------- Combine legal predecessors ----------
+
+        BDD goodPre = transToX.and(safeStates);
+
+        // Existentially remove label and next-state variables
+        BDD result = existNext(goodPre);
+
+        // Free
         Xnext.free();
-
-        // Intersect: states that can reach X and have no uncontrollable escape
-        BDD pre = allTransToX.and(safeStates);
-
-        allTransToX.free();
+        transToX.free();
+        uncontLabelBDD.free();
+        uncontTrans.free();
+        badUncont.free();
+        badUncontSrc.free();
         safeStates.free();
+        goodPre.free();
 
-        // Existentially quantify next-state variables to get current states
-        BDD result = existNext(pre);
-        pre.free();
+        return result;
+    }
 
+    private BDD encodeUncontrollableLabels() {
+        BDD result = factory.zero();
+        Set<String> allActions = plant.getAllActions();
+        for (String a : allActions) {
+            if(controllableActions.contains(a)) continue;
+            BDD lblBDD = plant.getComponents().get(0).encodeLabelAsBDD(a);   // over labelVars
+            result.orWith(lblBDD);                     // accumulation
+        }
         return result;
     }
 
     public boolean checkRealizability(BDD initialStates) {
         // Remove "tau" or internal actions if present
-        transByAction.remove("tau");
 
         int n = Ji_sys.size();       // number of system justice sets
         int m = Ji_env.size();       // number of environment justice sets
@@ -269,7 +276,6 @@ public class RealizabilityChecker {
 
             ControllerBuilder builder = new ControllerBuilder(
                     factory,
-                    transByAction,
                     sysActions,
                     envActions,
                     currVars,
@@ -284,39 +290,6 @@ public class RealizabilityChecker {
         return realizable;
     }
 
-    // print transitions of a per-action BDD using allsat (safe for small examples)
-    public void printActionTransitions(String action) {
-        BDD t = plant.transByAction.get(action);
-        if (t == null || t.isZero()) {
-            System.out.println(action + " : (no transitions)");
-            return;
-        }
-        System.out.println("Transitions for action `" + action + "`:");
-        List<byte[]> all = t.allsat();      // returns list of byte[] assignments
-        for (byte[] cube : all) {
-            int bitOffsetCurr = 0;
-            int bitOffsetNext = 0;
-            StringBuilder sb = new StringBuilder();
-            sb.append("  ");
-            long currGlobal = 0, nextGlobal = 0;
-            int offset = 0;
-            // build current global id and next global id using components order
-            for (SymbolicPlant.SymbolicComponent c : plant.getComponents()) {
-                int[] sVars = c.getStateVars();
-                int[] nsVars = c.getNextStateVars();
-                long curr = 0, next = 0;
-                for (int i = 0; i < sVars.length; i++) {
-                    byte bv = cube[sVars[i]];
-                    if (bv == 1) curr |= (1L << i);
-                }
-                for (int i = 0; i < nsVars.length; i++) {
-                    byte bv = cube[nsVars[i]];
-                    if (bv == 1) next |= (1L << i);
-                }
-                sb.append("[").append(curr).append("→").append(next).append("] ");
-            }
-            System.out.println(sb.toString());
-        }
-    }
+
 
 }
