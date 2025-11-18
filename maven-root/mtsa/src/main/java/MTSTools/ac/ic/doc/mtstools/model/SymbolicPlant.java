@@ -11,7 +11,6 @@ public class SymbolicPlant {
     private final BDDFactory factory;
     private final List<Map<String, Integer>> labelMaps;
     private final Set<String> alphabet = new HashSet<>();
-
     /** Single composed transition relation (state, label, next-state) */
     private BDD composedTransitions;
 
@@ -19,6 +18,8 @@ public class SymbolicPlant {
     private final List<BDD> Ji_sys = new ArrayList<>();
     private final List<BDD> Ji_env = new ArrayList<>();
     private int[] labelVars;
+    public Map<Integer, String> intToLabel = new HashMap<>();
+
 
     public SymbolicPlant(List<LTS<Long, String>> ltss) {
 
@@ -82,6 +83,10 @@ public class SymbolicPlant {
 //                Ji_env.add(comp.getMarkedStatesBDD());
 //            }
         }
+
+        for (Map.Entry<String, Integer> e : getComponents().get(0).labelToInt.entrySet()) {
+            intToLabel.put(e.getValue(), e.getKey());
+        }
     }
 
     private Map<String,Integer> encodeAlphabet(Set<String> actions) {
@@ -144,6 +149,16 @@ public class SymbolicPlant {
 
     public List<SymbolicComponent> getComponents() {
         return components;
+    }
+
+    public int[] getLblVars() {
+        int total = components.get(0).labelVars.length;
+        int[] vars = new int[total];
+
+        int off = 0;
+        SymbolicComponent c = components.get(0);
+        System.arraycopy(c.labelVars, 0, vars, off, c.labelVars.length);
+        return vars;
     }
 
     public int[] getStateVars() {
@@ -248,7 +263,7 @@ public class SymbolicPlant {
         private final int[] nextStateVars;
 
         private final Map<Long, BDD> stateEncodings = new HashMap<>();
-        private final Map<String, Integer> labelToInt;
+        public final Map<String, Integer> labelToInt;
         private final BDD markedStatesBDD;
 
         public SymbolicComponent(
@@ -412,6 +427,27 @@ public class SymbolicPlant {
 
             return b;
         }
+
+        public int decodeLabelFromBDD(BDD b) {
+            int labelId = 0;
+
+            for (int i = 0; i < labelVars.length; i++) {
+                int var = labelVars[i];
+
+                // Check if the BDD is compatible with var = 1
+                BDD one = b.restrict(factory.ithVar(var));     // force bit = 1
+
+                boolean bitIsOne = !one.isZero();
+                one.free();
+
+                if (bitIsOne) {
+                    labelId |= (1 << i);
+                }
+            }
+
+            return labelId;
+        }
+
 
         public BDD getMarkedStatesBDD() { return markedStatesBDD; }
         public int[] getStateVars()      { return stateVars; }

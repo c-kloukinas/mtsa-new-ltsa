@@ -267,8 +267,9 @@ public class RealizabilityChecker {
 
         boolean realizable = !anyBadInitial;
 
-        // TODO: refactor
+        // TODO: refactor para mover este código de acá
         if (realizable) {
+            int[] lblVars = plant.getLblVars();
             int[] currVars = plant.getStateVars(); // e.g. {0,1,2,3}
             int[] nextVars = plant.getNextStateVars(); // e.g. {4,5,6,7}
             Set<String> sysActions = controllableActions;
@@ -278,6 +279,7 @@ public class RealizabilityChecker {
                     factory,
                     sysActions,
                     envActions,
+                    lblVars,
                     currVars,
                     nextVars,
                     plant

@@ -2808,7 +2808,7 @@ public class TransitionSystemDispatcher {
         boolean realizable = checker.checkRealizability(initialStates);
 
         System.out.println("======================================");
-//        System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
+        System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
         System.out.println("======================================");
 
 

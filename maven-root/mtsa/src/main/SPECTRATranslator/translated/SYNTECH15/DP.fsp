@@ -1,0 +1,119 @@
+//DP automatically_translated 
+
+set ControlledActions = {forks.free1, forks.free2, forks.free3, forks.free4, forks.free5, forks.left1, forks.left2, forks.left3, forks.left4, forks.left5, forks.right1, forks.right2, forks.right3, forks.right4, forks.right5, forks.free, forks.left, forks.right, tick}
+set UncontrolledActions = {hungry1, hungry2, hungry3, hungry4, hungry5, not_hungry1, not_hungry2, not_hungry3, not_hungry4, not_hungry5, hungry, not_hungry, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+set Hungry_Actions = {hungry1, hungry2, hungry3, hungry4, hungry5, not_hungry1, not_hungry2, not_hungry3, not_hungry4, not_hungry5, hungry, not_hungry, tock}
+fluent HUNGRY = <hungry, Hungry_Actions\{hungry}>
+
+set Forks_Actions = {forks.free1, forks.free2, forks.free3, forks.free4, forks.free5, forks.left1, forks.left2, forks.left3, forks.left4, forks.left5, forks.right1, forks.right2, forks.right3, forks.right4, forks.right5, forks.free, forks.left, forks.right, tick}
+fluent FORKS_FREE1 = <forks.free1, Forks_Actions\{forks.free1}>
+fluent FORKS_FREE2 = <forks.free2, Forks_Actions\{forks.free2}>
+fluent FORKS_FREE3 = <forks.free3, Forks_Actions\{forks.free3}>
+fluent FORKS_FREE4 = <forks.free4, Forks_Actions\{forks.free4}>
+fluent FORKS_FREE5 = <forks.free5, Forks_Actions\{forks.free5}>
+fluent FORKS_LEFT1 = <forks.left1, Forks_Actions\{forks.left1}>
+fluent FORKS_LEFT2 = <forks.left2, Forks_Actions\{forks.left2}>
+fluent FORKS_LEFT3 = <forks.left3, Forks_Actions\{forks.left3}>
+fluent FORKS_LEFT4 = <forks.left4, Forks_Actions\{forks.left4}>
+fluent FORKS_LEFT5 = <forks.left5, Forks_Actions\{forks.left5}>
+fluent FORKS_RIGHT1 = <forks.right1, Forks_Actions\{forks.right1}>
+fluent FORKS_RIGHT2 = <forks.right2, Forks_Actions\{forks.right2}>
+fluent FORKS_RIGHT3 = <forks.right3, Forks_Actions\{forks.right3}>
+fluent FORKS_RIGHT4 = <forks.right4, Forks_Actions\{forks.right4}>
+fluent FORKS_RIGHT5 = <forks.right5, Forks_Actions\{forks.right5}>
+fluent FORKS_FREE = <forks.free, Forks_Actions\{forks.free}>
+fluent FORKS_LEFT = <forks.left, Forks_Actions\{forks.left}>
+fluent FORKS_RIGHT = <forks.right, Forks_Actions\{forks.right}>
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
+
+Turns(N=1) = Controller[N],
+Controller[i:1..N] = ({ControlledActions}\{tick} -> Controller[i-1] | tick -> Controller[N]),
+Controller[0] = (tick -> Controller[N]).
+
+||Full_Clock = (Clock || Turns(#ControlledActions)).//|| UTurns(#UncontrolledActions+2)).
+
+//fluent Tick = <tick, AllActions\{tick}>
+
+//assumption, env eventually gives control to sys
+fluent Tock = <tock, tick>
+assert A_clock = (Tock)
+
+//==================LTL Properties=============================
+
+//property divided into 1 subproperties.
+ltl_property Initial_0 = (!tick W (tick && ((((FORKS[0]_FREE && FORKS[1]_FREE) && FORKS[2]_FREE) && FORKS[3]_FREE) && FORKS[4]_FREE)))
+minimal || Initial_0_min =  Initial_0.
+//property divided into 1 subproperties.
+ltl_property Initial_1 = (!tick W (tick && (((((FORKS[0]_RIGHT <-> FORKS[1]_LEFT) && (FORKS[1]_RIGHT <-> FORKS[2]_LEFT)) && (FORKS[2]_RIGHT <-> FORKS[3]_LEFT)) && (FORKS[3]_RIGHT <-> FORKS[4]_LEFT)) && (FORKS[4]_RIGHT <-> FORKS[0]_LEFT))))
+minimal || Initial_1_min =  Initial_1.
+//property divided into 1 subproperties.
+constraint Initial_2 = (!tock W (tock && ((((!HUNGRY[0] && !HUNGRY[1]) && !HUNGRY[2]) && !HUNGRY[3]) && !HUNGRY[4])))
+minimal || Initial_2_min =  Initial_2.
+//=======Starting values=======
+||Initial_Values = ( Initial_0_min ||  Initial_1_min ||  Initial_2_min).
+
+
+
+//property divided into 2 subproperties.
+ltl_property G0 = [](tick -> ((((((FORKS[0]_RIGHT && FORKS[1]_LEFT) && HUNGRY[0]) -> X(!tick W (tick && (FORKS[0]_RIGHT && FORKS[1]_LEFT)))) && (((FORKS[1]_RIGHT && FORKS[2]_LEFT) && HUNGRY[1]) -> X(!tick W (tick && (FORKS[1]_RIGHT && FORKS[2]_LEFT))))) && (((FORKS[2]_RIGHT && FORKS[3]_LEFT) && HUNGRY[2]) -> X(!tick W (tick && (FORKS[2]_RIGHT && FORKS[3]_LEFT))))) && (((FORKS[3]_RIGHT && FORKS[4]_LEFT) && HUNGRY[3]) -> X(!tick W (tick && (FORKS[3]_RIGHT && FORKS[4]_LEFT))))))
+minimal ||G0_min = G0.
+ltl_property G1 = [](tick -> (((FORKS[4]_RIGHT && FORKS[0]_LEFT) && HUNGRY[4]) -> X(!tick W (tick && (FORKS[4]_RIGHT && FORKS[0]_LEFT)))))
+minimal ||G1_min = G1.
+
+//property divided into 3 subproperties.
+ltl_property G2 = [](tick -> (((((!FORKS[0]_LEFT || X(!tick W (tick && !FORKS[0]_RIGHT))) && (!FORKS[0]_RIGHT || X(!tick W (tick && !FORKS[0]_LEFT)))) && ((!FORKS[1]_LEFT || X(!tick W (tick && !FORKS[1]_RIGHT))) && (!FORKS[1]_RIGHT || X(!tick W (tick && !FORKS[1]_LEFT))))) && ((!FORKS[2]_LEFT || X(!tick W (tick && !FORKS[2]_RIGHT))) && (!FORKS[2]_RIGHT || X(!tick W (tick && !FORKS[2]_LEFT))))) && ((!FORKS[3]_LEFT || X(!tick W (tick && !FORKS[3]_RIGHT))) && (!FORKS[3]_RIGHT || X(!tick W (tick && !FORKS[3]_LEFT))))))
+minimal ||G2_min = G2.
+ltl_property G3 = [](tick -> (!FORKS[4]_LEFT || X(!tick W (tick && !FORKS[4]_RIGHT))))
+minimal ||G3_min = G3.
+ltl_property G4 = [](tick -> (!FORKS[4]_RIGHT || X(!tick W (tick && !FORKS[4]_LEFT))))
+minimal ||G4_min = G4.
+
+//property divided into 2 subproperties.
+ltl_property G5 = [](tick -> ((((!HUNGRY[0] -> (X(!tick W (tick && !FORKS[0]_RIGHT)) && X(!tick W (tick && !FORKS[1]_LEFT)))) && (!HUNGRY[1] -> (X(!tick W (tick && !FORKS[1]_RIGHT)) && X(!tick W (tick && !FORKS[2]_LEFT))))) && (!HUNGRY[2] -> (X(!tick W (tick && !FORKS[2]_RIGHT)) && X(!tick W (tick && !FORKS[3]_LEFT))))) && (!HUNGRY[3] -> (X(!tick W (tick && !FORKS[3]_RIGHT)) && X(!tick W (tick && !FORKS[4]_LEFT))))))
+minimal ||G5_min = G5.
+ltl_property G6 = [](tick -> (!HUNGRY[4] -> (X(!tick W (tick && !FORKS[4]_RIGHT)) && X(!tick W (tick && !FORKS[0]_LEFT)))))
+minimal ||G6_min = G6.
+
+
+//property divided into 1 subproperties.
+ltl_property G7 = [](tick -> X(!tick W (tick && (((((FORKS[0]_RIGHT <-> FORKS[1]_LEFT) && (FORKS[1]_RIGHT <-> FORKS[2]_LEFT)) && (FORKS[2]_RIGHT <-> FORKS[3]_LEFT)) && (FORKS[3]_RIGHT <-> FORKS[4]_LEFT)) && (FORKS[4]_RIGHT <-> FORKS[0]_LEFT)))))
+minimal ||G7_min = G7.
+
+fluent True = <tick, tock>
+assert G_l0 = (True || !True)
+
+//property divided into 2 subproperties.
+constraint A0 = [](tock -> (((((HUNGRY[0] && !(FORKS[0]_RIGHT && FORKS[1]_LEFT)) -> X(!tock W (tock && HUNGRY[0]))) && ((HUNGRY[1] && !(FORKS[1]_RIGHT && FORKS[2]_LEFT)) -> X(!tock W (tock && HUNGRY[1])))) && ((HUNGRY[2] && !(FORKS[2]_RIGHT && FORKS[3]_LEFT)) -> X(!tock W (tock && HUNGRY[2])))) && ((HUNGRY[3] && !(FORKS[3]_RIGHT && FORKS[4]_LEFT)) -> X(!tock W (tock && HUNGRY[3])))))
+minimal ||A0_min = A0.
+constraint A1 = [](tock -> ((HUNGRY[4] && !(FORKS[4]_RIGHT && FORKS[0]_LEFT)) -> X(!tock W (tock && HUNGRY[4]))))
+minimal ||A1_min = A1.
+
+
+
+||Domain_independent = (Full_Clock).
+||Env = (Domain_independent || Initial_Values ||
+		A0_min || A1_min || G0_min || G1_min || G2_min || G3_min || G4_min || G5_min || G6_min || G7_min). //safety assumptions and guarantees
+
+controllerSpec Goal = {
+       assumption = {A_clock}  //user liveness assumptions + A_clock
+       liveness = {G_l0}  //user liveeness guarantees
+       controllable = {ControlledActions}
+}
+
+heuristic ||Control = (Env)~{Goal}.
+checkCompatibility ||CheckControl = (Env)~{Goal}.
+
+||System = (Control || Env).
+
+assert Check = ((A_clock) -> ([]<>G_l0))
+assert ASM =   (A_clock)
+assert GNT = ([]<>G_l0)
+progress Time  = {tick}

@@ -18,6 +18,7 @@ public class ControllerBuilder {
     private final Map<String, BDD> transByAction;
     private final Set<String> sysActions;
     private final Set<String> envActions;
+    private final int[] lblVars;
     private final int[] currVars;
     private final int[] nextVars;
     private final SymbolicPlant plant;
@@ -27,6 +28,7 @@ public class ControllerBuilder {
      * @param factory    BDD factory used in synthesis
      * @param sysActions controllable action names
      * @param envActions uncontrollable action names
+     * @param lblVars
      * @param currVars   indices of current state variables
      * @param nextVars   indices of next state variables
      * @param plant
@@ -35,13 +37,14 @@ public class ControllerBuilder {
             BDDFactory factory,
             Set<String> sysActions,
             Set<String> envActions,
-            int[] currVars,
+            int[] lblVars, int[] currVars,
             int[] nextVars, SymbolicPlant plant) {
 
         this.factory = factory;
         this.transByAction = new HashMap<>();
         this.sysActions = sysActions;
         this.envActions = envActions;
+        this.lblVars = lblVars;
         this.currVars = currVars;
         this.nextVars = nextVars;
         this.plant = plant;
@@ -73,7 +76,7 @@ public class ControllerBuilder {
         BDD controller = factory.zero();
 
         // Number of variables
-        int numberOfVariables = currVars.length +  nextVars.length;
+        int numberOfVariables = currVars.length +  nextVars.length + lblVars.length;
 
         int n = mem.z_mem.length; // system justice sets
         int m = (mem.x_mem[0][0][0] != null) ? mem.x_mem[0].length : 0; // may be 0
@@ -207,38 +210,33 @@ public class ControllerBuilder {
 //        }
 //        printControllerTransitions(factory, controller, currVars, nextVars);
 
-        buildLTSFromBDD(controllerSym.trans(), currVars, nextVars, plant);
+        buildLTSFromBDD(controllerSym.trans(), lblVars, currVars, nextVars, plant);
         return controllerSym;
     }
 
     private BDD controllableTrans() {
-        BDD controllableTrans = factory.zero();
-        for (Map.Entry<String, BDD> action : transByAction.entrySet()) {
-            if (envActions.contains(action.getKey())) {
-                controllableTrans.orWith(action.getValue());
-            }
+        BDD result = factory.zero();
+        Set<String> allActions = plant.getAllActions();
+        for (String a : allActions) {
+            if(envActions.contains(a)) continue;
+            BDD lblBDD = plant.getComponents().get(0).encodeLabelAsBDD(a);   // over labelVars
+            result.orWith(lblBDD);                     // accumulation
         }
-        return controllableTrans;
+        result.andWith(plant.getComposedTransitions());
+        return result;
     }
 
     private BDD uncontrollableTrans() {
-        BDD uncontrollableTrans = factory.zero();
-        for (Map.Entry<String, BDD> action : transByAction.entrySet()) {
-            if (!envActions.contains(action.getKey())) {
-                uncontrollableTrans.orWith(action.getValue());
-            }
+        BDD result = factory.zero();
+        Set<String> allActions = plant.getAllActions();
+        for (String a : allActions) {
+            if(sysActions.contains(a)) continue;
+            BDD lblBDD = plant.getComponents().get(0).encodeLabelAsBDD(a);   // over labelVars
+            result.orWith(lblBDD);                     // accumulation
         }
-        return uncontrollableTrans;
+        result.andWith(plant.getComposedTransitions());
+        return result;
     }
-
-
-
-
-
-
-
-
-
 
     /**
      * Returns the primed version of a BDD (replacing currVars with nextVars).
@@ -258,14 +256,15 @@ public class ControllerBuilder {
      * States are represented as Long, obtained by decoding the currVars / nextVars bits.
      *
      * @param transitionsBDD BDD encoding the transition relation
+     * @param lblVars
      * @param currVars       array of BDD variable indices representing current-state bits
      * @param nextVars       array of BDD variable indices representing next-state bits
      * @param plant
      * @return MTSImpl<Long, String> with all states and REQUIRED transitions labeled "tau"
      */
-    public static MTSImpl<Long, String> buildLTSFromBDD(
+    public MTSImpl<Long, String> buildLTSFromBDD(
             BDD transitionsBDD,
-            int[] currVars,
+            int[] lblVars, int[] currVars,
             int[] nextVars,
             SymbolicPlant plant) {
         // temporary initial state, overwritten later
@@ -289,6 +288,8 @@ public class ControllerBuilder {
 
             lts.addState(from);
             lts.addState(to);
+
+            String label = extractLabel(sat);
             lts.addAction("tau");
             lts.addRequired(from, "tau", to);
 
@@ -305,6 +306,27 @@ public class ControllerBuilder {
 
         return lts;
     }
+
+    public String extractLabel(BDD fullTransitionBDD) {
+        int labelId = 0;
+
+        for (int i = 0; i < plant.getComponents().get(0).labelVars.length; i++) {
+            int var = plant.getComponents().get(0).labelVars[i];
+
+            // Check if bit is 1
+            BDD restricted = fullTransitionBDD.restrict(factory.ithVar(var));
+
+            boolean bitIsOne = !restricted.isZero();
+            restricted.free();
+
+            if (bitIsOne) {
+                labelId |= (1 << i);
+            }
+        }
+
+        return plant.intToLabel.get(labelId);
+    }
+
 
 
     /**
