@@ -296,6 +296,7 @@ public class ControllerBuilder {
                 .filter(v -> !plant.fluentVars.contains(v))
                 .toArray();
 
+
         // ✅ restrict transitions to winning states
         BDD winningCurr = projectWinningToCurrVars(winningStates, currVars, nextVars, lblVars, plant.fluentVars, factory);
         BDD restrictedTransitions = transitionsBDD.and(winningCurr);
@@ -306,8 +307,8 @@ public class ControllerBuilder {
 
             BDD sat = remaining.satOne();
 
-            long from = decodeDenseIndex(sat, filteredCurrVars, factory);
-            long to   = decodeDenseIndex(sat, filteredNextVars, factory);
+            long from = decodeControllerState(sat, currVars, factory);
+            long to   = decodeControllerState(sat, nextVars, factory);
 
             lts.addState(from);
             lts.addState(to);
@@ -330,7 +331,7 @@ public class ControllerBuilder {
             throw new IllegalStateException("No winning initial state");
         }
 
-        long realInitial = decodeDenseIndex(satInit, filteredCurrVars, factory);
+        long realInitial = decodeControllerState(satInit, currVars, factory);
         lts.setInitialState(realInitial);
 
         satInit.free();
@@ -394,27 +395,48 @@ public class ControllerBuilder {
 
 
     /**
-     * Maps the valuation of vars[] inside sat to a *sequential*
-     * integer in 0..numDifferentValuations-1.
+     * Deterministically extracts the controller state from a symbolic valuation.
+     *
+     * Rule:
+     *  - If variable is forced to 1 -> bit = 1
+     *  - If variable is free or forced to 0 -> bit = 0
+     *
+     * This guarantees:
+     *  - Same logical state => same ID
+     *  - No state explosion
      */
-    private static long decodeDenseIndex(BDD sat, int[] vars, BDDFactory factory) {
+    private static long decodeControllerState(BDD sat, int[] vars, BDDFactory factory) {
 
         long bits = 0L;
 
         for (int i = 0; i < vars.length; i++) {
             int v = vars[i];
 
-            BDD high = sat.restrict(factory.ithVar(v));
-            boolean isOne = !high.isZero();
-            high.free();
+            // Can v be 1?
+            BDD with1 = sat.and(factory.ithVar(v));
+            boolean canBe1 = !with1.isZero();
+            with1.free();
 
-            if (isOne) {
+            if (!canBe1) {
+                // cannot be 1 -> must be 0
+                continue;
+            }
+
+            // Can v be 0?
+            BDD with0 = sat.and(factory.nithVar(v));
+            boolean canBe0 = !with0.isZero();
+            with0.free();
+
+            if (!canBe0) {
+                // forced to 1
                 bits |= (1L << i);
             }
+            // else: don't care -> canonical = 0
         }
 
-        return bits;   // USE THE REAL STATE AS ID
+        return bits;
     }
+
 
 
     static boolean valueFor(int v, BDD sat) {
