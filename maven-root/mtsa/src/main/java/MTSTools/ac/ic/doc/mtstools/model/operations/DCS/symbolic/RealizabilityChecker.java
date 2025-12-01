@@ -161,16 +161,14 @@ public class RealizabilityChecker {
 
             BDD z_old = z.id();
 
-            // NUEVO: acumulador de intersección de justicias de SISTEMA
+            // acumulador de intersección de justicias de SISTEMA
             BDD newZ = factory.one();
 
             for (int j = 0; j < n; j++) {
-
                 int cy = 0;
                 BDD y = factory.zero();  // μ Y
 
                 while (true) {
-
                     BDD y_old = y.id();
 
                     // start = (Ji_sys[j] ∧ Pre(Z)) ∨ Pre(Y)
@@ -231,10 +229,8 @@ public class RealizabilityChecker {
                         }
 
                     } else {
-                        // ✅ CORRECCIÓN: m == 0 es μX.(start ∨ Pre(X))
-
+                        // m == 0 es μX.(start ∨ Pre(X))
                         BDD x = z.id();
-
                         while (true) {
 
                             BDD x_old = x.id();
@@ -275,7 +271,7 @@ public class RealizabilityChecker {
                     y_old.free();
                 }
 
-                // ✅ CORRECCIÓN: intersección acumulativa sobre j
+                // intersección acumulativa sobre j
                 BDD tmpZ = newZ.and(y).id();
                 newZ.free();
                 newZ = tmpZ;

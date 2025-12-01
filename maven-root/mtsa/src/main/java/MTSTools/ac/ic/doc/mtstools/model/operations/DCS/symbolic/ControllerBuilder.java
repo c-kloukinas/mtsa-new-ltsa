@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import net.sf.javabdd.*;
@@ -161,36 +162,47 @@ public class ControllerBuilder {
             term.free();
         }
 
-//        for (int j = 0; j < n; j++) {
-//            // ---------- ρ2: progress toward system goals ----------
-//            BDD lowY = factory.zero();
-//            if (mem.y_mem[j] == null) continue;
-//
-//            for (int r = 0; r < mem.y_mem[j].length; r++) {
-//                BDD yjr = mem.y_mem[j][r];
-//                if (yjr == null) break;
-//
-//                BDD to;
-//                if (r + 1 < mem.y_mem[j].length && mem.y_mem[j][r + 1] != null) {
-//                    to = mem.y_mem[j][r + 1];
-//                } else {
-//                    to = mem.z_mem[j]; // final target if no next y-layer
-//                }
-//
-//                for (String act : sysActions) {
-//                    BDD trans = transByAction.get(act);
-//                    if (trans == null) continue;
-//
-//                    BDD from = yjr.and(lowY.not());   // current y-layer minus previous
-//                    BDD preRel = from.and(trans).and(next(to));
-//
-//                    controller.orWith(preRel);
-//                    from.free();
-//                }
-//
-//                lowY.orWith(yjr.id());
-//            }
-//            lowY.free();
+        for (int j = 0; j < n; j++) {
+            // ---------- ρ2: progress toward system goals ----------
+            BDD[] yj = mem.y_mem[j];
+            if (yj == null || yj.length == 0 || yj[0] == null) continue;
+
+            // low := y[j][0]
+            BDD low = yj[0].id();
+
+            for (int r = 1; r < yj.length; r++) {
+                if (yj[r] == null) break;
+
+                // from := y[j][r] & !low
+                BDD from = yj[r].and(low.not());
+
+                // next(low)
+                BDD nextLow = next(low);
+
+                // (jx = j)
+                BDD currentJx = encodeJx.apply(j);      // (jx = j)
+
+                // (next(jx) = j)
+                BDD nextJxEq = encodeNextJx.apply(j); // (next(jx) = jp1)
+
+                // trans12 & from & next(low) & jx=j & next(jx)=j
+                BDD candidate = from.and(tr12)
+                        .and(nextLow)
+                        .and(currentJx)
+                        .and(nextJxEq);
+
+                controllerSym.disjunctTrans(candidate);
+
+                // update low := low ∪ y[j][r]
+                low.orWith(yj[r].id());
+
+                from.free();
+                nextLow.free();
+                currentJx.free();
+                nextJxEq.free();
+            }
+            low.free();
+        }
 //
 //            // ---------- ρ3: maintain within x sets ----------
 //            if (m > 0 && mem.x_mem[j] != null) {
@@ -226,7 +238,9 @@ public class ControllerBuilder {
     public MTSImpl<Long, String> getLTSController(){
         if (symController==null)
             throw new NullPointerException("You have to build symbolic controller first.");
-        return buildLTSFromBDD(symController.trans(), lblVars, currVars, nextVars, plant, initialStates, winningStates);
+        LTSCreator ltsCreator = new LTSCreator(factory, plant, currVars, nextVars, lblVars);
+        return ltsCreator.buildLTS(symController.trans(), initialStates);
+//        return buildLTSFromBDD(symController.trans(), lblVars, currVars, nextVars, plant, initialStates, winningStates);
     }
 
     private BDD controllableTrans() {
