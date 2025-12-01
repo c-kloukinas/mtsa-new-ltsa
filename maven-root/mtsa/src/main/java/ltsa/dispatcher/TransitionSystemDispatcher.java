@@ -31,7 +31,9 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.DirectedControllerSynthesisPartialOrderReduction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.ControllerBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityChecker;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.SymbolicController;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -2810,6 +2812,26 @@ public class TransitionSystemDispatcher {
         System.out.println("======================================");
         System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
         System.out.println("======================================");
+
+        if (realizable) {
+            ControllerBuilder builder = new ControllerBuilder(
+                    sp.getFactory(),
+                    controllableActions,
+                    uncontrollableActions,
+                    sp.getLblVars(),
+                    sp.getStateVars(),
+                    sp.getNextStateVars(),
+                    sp,
+                    initialStates,
+                    checker.getZ()
+            );
+
+            SymbolicController controller = builder.buildController(checker.getMem(), checker.getZ());
+            System.out.println("Controller built: " + controller.toString() + " nodes");
+            MTSImpl<Long, String> ltsController = builder.getLTSController();
+            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
+
+        }
 
 
         composed.free();

@@ -28,7 +28,7 @@ import static org.junit.Assert.fail;
 public class TestSymbolicEngine {
 
     private static final String[] RESOURCE_FOLDERS = {"SymbolicEngine"};
-    private static final String FSP_NAME = "Plant";
+    private static final String FSP_NAME = "Controller";
     private File ltsFile;
 
 
@@ -54,17 +54,63 @@ public class TestSymbolicEngine {
         compiled.compile();
 
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
-        // Build symbolic plant
-        List<MTS<Long,String>> ltsMachines = new ArrayList<>();
+        TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 
-        // initial states
-        List<Long> initialStatesOfLTSs = new ArrayList<>();
-        for(CompactState automata : compositeStateC.getMachines()) {
-            MTS<Long, String> ltsFromAutomata = AutomataToMTSConverter.getInstance().convert(automata);
-            ltsMachines.add(ltsFromAutomata);
-            initialStatesOfLTSs.add(ltsFromAutomata.getInitialState());
+        System.currentTimeMillis();
+
+        boolean isControllable = compositeStateC.composition != null;
+
+        String parent = ltsFile.getParentFile().getName();
+        if (parent.equals("Realizable") || parent.equals("RealizableBig")) {
+            assertTrue("The FSP is controllable", isControllable);
+        } else {
+            assertFalse("The FSP is not controllable", isControllable);
         }
-//        SymbolicPlant sp = new SymbolicPlant(ltsMachines);
+
+        // Check ltl property (see TestAssertion.java)
+        if (isControllable) {
+            assertTrue("we are returning an empty controller",compositeStateC.composition.ntransitions()>0);
+
+            String asserted = "Check";
+            CompositeState ltlProperty = AssertDefinition.compile(output, asserted);
+            CompositeState not_ltlProperty = AssertDefinition.compile(new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);
+
+            CompositeState sys = compiled.continueCompilation("Sys");
+
+            if (ltlProperty != null) {
+
+                TransitionSystemDispatcher.checkFLTL(sys, ltlProperty,
+                        not_ltlProperty, false, output);
+                String result = output.toString();
+                if (result.contains("No LTL Property violations detected")) {
+                    assertTrue(sys.getErrorTrace() == null || sys.getErrorTrace().isEmpty());
+                }
+
+                if (result.contains("Trace to property violation in Check") || result.contains("Violation of LTL property")) {
+                    fail(sys.getErrorTrace().toString());
+                }
+
+                if (result.contains("check safety")) {
+                    TransitionSystemDispatcher.checkSafety(sys, output);
+                    fail(result);
+                }
+
+
+                Symbol controllerSymbol = new Symbol();
+                controllerSymbol.setString("Goal");
+                ControllerGoalDefinition goalDefinition = ControllerGoalDefinition
+                        .getDefinition(controllerSymbol);
+
+                LegalityAnalyser a = new LegalityAnalyser(sys, output, "Controller", "Plant", goalDefinition.getControllableActionSet());
+                a.composeNoHide();
+                assertTrue(a.isLegal());
+
+            } else {
+                fail("Check not present in lts.");
+            }
+        }
+
+        //        SymbolicPlant sp = new SymbolicPlant(ltsMachines);
 //
 //        // Compose transitions into a global symbolic representation
 //        BDD composed = sp.composeParallelTransitions();

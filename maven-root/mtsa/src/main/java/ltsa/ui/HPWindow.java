@@ -2113,7 +2113,6 @@ public class HPWindow extends JFrame implements Runnable {
             if (!isControllable) {
                 return;
                 //throw new LTSException("Composition not controllable.");
-                
             }
             
             postState(current);

@@ -2,6 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import ltsa.lts.CompositionEngine;
 import net.sf.javabdd.*;
 import java.util.*;
 
@@ -11,6 +12,7 @@ public class SymbolicPlant {
     private final BDDFactory factory;
     private final List<Map<String, Integer>> labelMaps;
     private final Set<String> alphabet = new HashSet<>();
+    public Set<Integer> fluentVars = new HashSet<>();
     /** Single composed transition relation (state, label, next-state) */
     private BDD composedTransitions;
 
@@ -78,6 +80,8 @@ public class SymbolicPlant {
             // Collect justice sets
             if (lts instanceof MarkedLTS) {
                 Ji_sys.add(comp.getMarkedStatesBDD());
+                for (int v : comp.getStateVars()) { fluentVars.add(v); }
+                for (int v : comp.getNextStateVars()) { fluentVars.add(v); }
             }
 //            else {
 //                Ji_env.add(comp.getMarkedStatesBDD());
@@ -384,24 +388,25 @@ public class SymbolicPlant {
                         lblBDD.free();
                         dstBDD.free();
                     }
+
+                    // --- ADD STUTTERING FOR UNUSED LABELS ---
+                    for (String globalLabel : alphabet) {
+
+                        if (usedLabels.contains(globalLabel) || lts.getActions().contains(globalLabel))
+                            continue;  // already encoded
+
+                        // stutter: nextState == src
+                        BDD lblBDD = encodeLabelAsBDD(globalLabel);
+                        BDD dstBDD = encodeNextState(src);
+
+                        BDD st = srcBDD.id().and(lblBDD).and(dstBDD);
+                        trans.orWith(st);
+
+                        lblBDD.free();
+                        dstBDD.free();
+                    }
                 }
 
-                // --- ADD STUTTERING FOR UNUSED LABELS ---
-                for (String globalLabel : alphabet) {
-
-                    if (usedLabels.contains(globalLabel) || lts.getActions().contains(globalLabel))
-                        continue;  // already encoded
-
-                    // stutter: nextState == src
-                    BDD lblBDD = encodeLabelAsBDD(globalLabel);
-                    BDD dstBDD = encodeNextState(src);
-
-                    BDD st = srcBDD.id().and(lblBDD).and(dstBDD);
-                    trans.orWith(st);
-
-                    lblBDD.free();
-                    dstBDD.free();
-                }
 
             }
 

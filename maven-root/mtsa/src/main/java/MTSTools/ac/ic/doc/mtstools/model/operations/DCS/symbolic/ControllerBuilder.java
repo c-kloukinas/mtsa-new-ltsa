@@ -5,6 +5,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import net.sf.javabdd.*;
 import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Builds a symbolic controller (strategy) from the fixpoint memory
@@ -23,22 +24,29 @@ public class ControllerBuilder {
     private final int[] nextVars;
     private final SymbolicPlant plant;
     private final BDDPairing pairCurrToNext;
+    private final BDD initialStates;
+    private final BDD winningStates;
+    private SymbolicController symController = null;
 
     /**
-     * @param factory    BDD factory used in synthesis
-     * @param sysActions controllable action names
-     * @param envActions uncontrollable action names
+     * @param factory       BDD factory used in synthesis
+     * @param sysActions    controllable action names
+     * @param envActions    uncontrollable action names
      * @param lblVars
-     * @param currVars   indices of current state variables
-     * @param nextVars   indices of next state variables
+     * @param currVars      indices of current state variables
+     * @param nextVars      indices of next state variables
      * @param plant
+     * @param initialStates
+     * @param z
      */
     public ControllerBuilder(
             BDDFactory factory,
             Set<String> sysActions,
             Set<String> envActions,
             int[] lblVars, int[] currVars,
-            int[] nextVars, SymbolicPlant plant) {
+            int[] nextVars, SymbolicPlant plant,
+            BDD initialStates,
+            BDD winningStates) {
 
         this.factory = factory;
         this.transByAction = new HashMap<>();
@@ -49,6 +57,8 @@ public class ControllerBuilder {
         this.nextVars = nextVars;
         this.plant = plant;
         this.pairCurrToNext = factory.makePair();
+        this.initialStates = initialStates;
+        this.winningStates = winningStates;
 
         // Prefer explicit arrays if available
         if (currVars != null && nextVars != null && currVars.length == nextVars.length) {
@@ -209,9 +219,14 @@ public class ControllerBuilder {
 //            }
 //        }
 //        printControllerTransitions(factory, controller, currVars, nextVars);
-
-        buildLTSFromBDD(controllerSym.trans(), lblVars, currVars, nextVars, plant);
+        symController = controllerSym;
         return controllerSym;
+    }
+
+    public MTSImpl<Long, String> getLTSController(){
+        if (symController==null)
+            throw new NullPointerException("You have to build symbolic controller first.");
+        return buildLTSFromBDD(symController.trans(), lblVars, currVars, nextVars, plant, initialStates, winningStates);
     }
 
     private BDD controllableTrans() {
@@ -260,52 +275,101 @@ public class ControllerBuilder {
      * @param currVars       array of BDD variable indices representing current-state bits
      * @param nextVars       array of BDD variable indices representing next-state bits
      * @param plant
+     * @param initialStates
+     * @param winningStates
      * @return MTSImpl<Long, String> with all states and REQUIRED transitions labeled "tau"
      */
     public MTSImpl<Long, String> buildLTSFromBDD(
             BDD transitionsBDD,
             int[] lblVars, int[] currVars,
             int[] nextVars,
-            SymbolicPlant plant) {
-        // temporary initial state, overwritten later
+            SymbolicPlant plant,
+            BDD initialStates,
+            BDD winningStates) {
+
         MTSImpl<Long, String> lts = new MTSImpl<>(0L);
 
-        BDD remaining = transitionsBDD.id();   // enumerate all minterms
-        boolean first = true;
-        long realInitial = 0L;
+        int[] filteredCurrVars = Arrays.stream(currVars)
+                .filter(v -> !plant.fluentVars.contains(v))
+                .toArray();
+        int[] filteredNextVars = Arrays.stream(nextVars)
+                .filter(v -> !plant.fluentVars.contains(v))
+                .toArray();
+
+        // ✅ restrict transitions to winning states
+        BDD winningCurr = projectWinningToCurrVars(winningStates, currVars, nextVars, lblVars, plant.fluentVars, factory);
+        BDD restrictedTransitions = transitionsBDD.and(winningCurr);
+
+        BDD remaining = restrictedTransitions.id();
 
         while (!remaining.isZero()) {
 
-            BDD sat = remaining.satOne();   // ✔ works in all JavaBDD versions
+            BDD sat = remaining.satOne();
 
-            long from = decodeDenseIndex(sat, currVars, factory);
-            long to   = decodeDenseIndex(sat, nextVars, factory);
-
-            if (first) {
-                realInitial = from;
-                first = false;
-            }
+            long from = decodeDenseIndex(sat, filteredCurrVars, factory);
+            long to   = decodeDenseIndex(sat, filteredNextVars, factory);
 
             lts.addState(from);
             lts.addState(to);
 
             String label = extractLabel(sat);
-            lts.addAction("tau");
-            lts.addRequired(from, "tau", to);
+            lts.addAction(label);
+            lts.addRequired(from, label, to);
 
-            // Block this exact minterm from further enumeration
-            BDD block = sat.not();   // create complement
-            remaining.andWith(block); // in-place AND to remove sat
-            sat.free();              // free
+            // ✅ exact minterm elimination
+            BDD block = sat.and(remaining.id()).not();
+            remaining.andWith(block);
+            sat.free();
         }
 
-        if (!first) {
-            lts.setInitialState(realInitial);
+        // ✅ real initial state
+        BDD init = initialStates.and(this.winningStates);
+        BDD satInit = init.satOne();
+
+        if (satInit.isZero()) {
+            throw new IllegalStateException("No winning initial state");
         }
 
+        long realInitial = decodeDenseIndex(satInit, filteredCurrVars, factory);
+        lts.setInitialState(realInitial);
+
+        satInit.free();
+        init.free();
+        remaining.free();
+        restrictedTransitions.free();
+        winningCurr.free();
 
         return lts;
     }
+
+    private BDD projectWinningToCurrVars(BDD winningStates,
+                                         int[] currVars,
+                                         int[] nextVars,
+                                         int[] lblVars,
+                                         Set<Integer> fluentVars,
+                                         BDDFactory factory) {
+
+        // Construir conjunto explícito de vars a eliminar:
+        // todo excepto currVars
+        Set<Integer> toQuantify = new HashSet<>();
+
+        for (int v : nextVars) toQuantify.add(v);
+        for (int v : lblVars)  toQuantify.add(v);
+        for (int v : fluentVars) toQuantify.add(v);
+
+        // Construir cube de cuantificación
+        BDD cube = factory.one();
+        for (int v : toQuantify) {
+            cube.andWith(factory.ithVar(v));
+        }
+
+        BDD projected = winningStates.exist(cube);
+        cube.free();
+
+        return projected;
+    }
+
+
 
     public String extractLabel(BDD fullTransitionBDD) {
         int labelId = 0;
@@ -333,12 +397,10 @@ public class ControllerBuilder {
      * Maps the valuation of vars[] inside sat to a *sequential*
      * integer in 0..numDifferentValuations-1.
      */
-    private static final Map<Long, Long> valuationToIndex = new HashMap<>();
-    private static long nextIndex = 0;
-
     private static long decodeDenseIndex(BDD sat, int[] vars, BDDFactory factory) {
-        // Step 1: obtain canonical binary encoding of the valuation
+
         long bits = 0L;
+
         for (int i = 0; i < vars.length; i++) {
             int v = vars[i];
 
@@ -351,16 +413,9 @@ public class ControllerBuilder {
             }
         }
 
-        // Step 2: map to a dense index
-        Long existing = valuationToIndex.get(bits);
-        if (existing != null) {
-            return existing;
-        } else {
-            long id = nextIndex++;
-            valuationToIndex.put(bits, id);
-            return id;
-        }
+        return bits;   // USE THE REAL STATE AS ID
     }
+
 
     static boolean valueFor(int v, BDD sat) {
         BDD high = sat.restrict(factory.ithVar(v));        // x=1

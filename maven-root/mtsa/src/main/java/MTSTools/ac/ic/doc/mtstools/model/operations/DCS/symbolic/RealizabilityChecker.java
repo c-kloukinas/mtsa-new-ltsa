@@ -24,6 +24,7 @@ public class RealizabilityChecker {
     private final List<BDD> Ji_env; // env justice (index i: 0..m-1)
     private final GR1Memory mem;    // will allocate dynamically
     private final SymbolicPlant plant; // optional reference if you need components
+    private BDD winningStates;
 
     public RealizabilityChecker(BDDFactory factory,
                                 Set<String> controllableActions,
@@ -115,7 +116,6 @@ public class RealizabilityChecker {
         BDD safeStates = badUncontSrc.not();
 
         // ---------- Combine legal predecessors ----------
-
         BDD goodPre = transToX.and(safeStates);
 
         // Existentially remove label and next-state variables
@@ -146,58 +146,64 @@ public class RealizabilityChecker {
     }
 
     public boolean checkRealizability(BDD initialStates) {
-        // Remove "tau" or internal actions if present
 
-        int n = Ji_sys.size();       // number of system justice sets
-        int m = Ji_env.size();       // number of environment justice sets
+        int n = Ji_sys.size();
+        int m = Ji_env.size();
 
-        // Prepare memory arrays
-        mem.x_mem = new BDD[n][Math.max(m,1)][50]; // ensure at least 1 for m=0
+        mem.x_mem = new BDD[n][Math.max(m,1)][50];
         mem.y_mem = new BDD[n][50];
         mem.z_mem = new BDD[n];
         mem.z_fixpoints = new ArrayList<>();
 
-        // Outer greatest fixpoint Z: initialize to all states
-        BDD z = factory.one();
+        BDD z = factory.one();   // ν Z
 
         while (true) {
+
             BDD z_old = z.id();
 
+            // NUEVO: acumulador de intersección de justicias de SISTEMA
+            BDD newZ = factory.one();
+
             for (int j = 0; j < n; j++) {
+
                 int cy = 0;
-                BDD y = factory.zero(); // start least fixpoint for y
+                BDD y = factory.zero();  // μ Y
 
                 while (true) {
+
                     BDD y_old = y.id();
 
-                    // start := (Ji_sys[j] & cox(z)) | cox(y)
+                    // start = (Ji_sys[j] ∧ Pre(Z)) ∨ Pre(Y)
                     BDD coxZ = cox(z);
-                    BDD part1 = Ji_sys.get(j).and(coxZ);
+                    BDD part1 = Ji_sys.get(j).and(coxZ).id();
                     coxZ.free();
 
                     BDD coxY = cox(y);
-                    BDD start = part1.or(coxY);
+                    BDD start = part1.or(coxY).id();
                     part1.free();
                     coxY.free();
 
                     y.free();
                     y = factory.zero();
 
-                    // --- Inner greatest fixpoint over env justice sets ---
+                    // --- Inner GR(1) X sets ---
                     if (m > 0) {
+
                         for (int i = 0; i < m; i++) {
-                            BDD x = z.id();
+
+                            BDD x = z.id();   // ν X_i
 
                             while (true) {
+
                                 BDD x_old = x.id();
 
                                 BDD notJi = Ji_env.get(i).not();
                                 BDD coxX = cox(x);
-                                BDD rhsLeft = notJi.and(coxX);
+                                BDD rhsLeft = notJi.and(coxX).id();
                                 notJi.free();
                                 coxX.free();
 
-                                BDD rhs = start.or(rhsLeft);
+                                BDD rhs = start.or(rhsLeft).id();
                                 rhsLeft.free();
 
                                 x.free();
@@ -210,48 +216,82 @@ public class RealizabilityChecker {
                                 x_old.free();
                             }
 
-                            // Store x[j][i][cy]
+                            // store x
                             if (cy >= mem.x_mem[j][i].length) {
                                 mem.x_mem = GR1Memory.extendX(mem.x_mem, cy + 10);
                             }
                             mem.x_mem[j][i][cy] = x.id();
 
-                            // Accumulate into y
-                            BDD tmpY = y.or(x);
+                            // accumulate into Y
+                            BDD tmpY = y.or(x).id();
                             y.free();
                             y = tmpY;
 
                             x.free();
                         }
-                    }else{
-                        y = start.id();
+
+                    } else {
+                        // ✅ CORRECCIÓN: m == 0 es μX.(start ∨ Pre(X))
+
+                        BDD x = z.id();
+
+                        while (true) {
+
+                            BDD x_old = x.id();
+
+                            BDD coxX = cox(x);
+                            BDD rhs = start.or(coxX).id();
+                            coxX.free();
+
+                            x.free();
+                            x = rhs;
+
+                            if (x.equals(x_old)) {
+                                x_old.free();
+                                break;
+                            }
+                            x_old.free();
+                        }
+
+                        y.free();
+                        y = x.id();
+                        x.free();
                     }
 
-                    // --- Store current y[j][cy] always ---
+                    start.free();
+
+                    // --- guardar y[j][cy] ---
                     if (cy >= mem.y_mem[j].length) {
                         mem.y_mem = GR1Memory.extendY(mem.y_mem, cy + 10);
                     }
                     mem.y_mem[j][cy] = y.id();
                     cy++;
 
-                    // --- Check least fixpoint stabilization ---
+                    // --- fixpoint μY ---
                     if (y.equals(y_old)) {
                         y_old.free();
                         break;
                     }
-                    start.free();
                     y_old.free();
                 }
 
-                // --- After finishing j ---
-                z.free();
-                z = y.id();
-                mem.z_mem[j] = z.id();
+                // ✅ CORRECCIÓN: intersección acumulativa sobre j
+                BDD tmpZ = newZ.and(y).id();
+                newZ.free();
+                newZ = tmpZ;
+
+                mem.z_mem[j] = newZ.id();
+
+                y.free();
             }
+
+            z.free();
+            z = newZ.id();
+            newZ.free();
 
             mem.z_fixpoints.add(z.id());
 
-            // --- Outer fixpoint stabilization ---
+            // --- fixpoint νZ ---
             if (z.equals(z_old)) {
                 z_old.free();
                 break;
@@ -259,39 +299,17 @@ public class RealizabilityChecker {
             z_old.free();
         }
 
+        winningStates = z;
 
-        // Check if initial states are subset of winning set Z
         BDD initAndNotZ = initialStates.and(z.not());
-        boolean anyBadInitial = !initAndNotZ.isZero();
+        boolean realizable = initAndNotZ.isZero();
         initAndNotZ.free();
-
-        boolean realizable = !anyBadInitial;
-
-        // TODO: refactor para mover este código de acá
-        if (realizable) {
-            int[] lblVars = plant.getLblVars();
-            int[] currVars = plant.getStateVars(); // e.g. {0,1,2,3}
-            int[] nextVars = plant.getNextStateVars(); // e.g. {4,5,6,7}
-            Set<String> sysActions = controllableActions;
-            Set<String> envActions = uncontrollableActions;
-
-            ControllerBuilder builder = new ControllerBuilder(
-                    factory,
-                    sysActions,
-                    envActions,
-                    lblVars,
-                    currVars,
-                    nextVars,
-                    plant
-            );
-
-            SymbolicController controller = builder.buildController(mem, z);
-            System.out.println("Controller built: " + controller.toString() + " nodes");
-        }
 
         return realizable;
     }
 
 
 
+    public BDD getZ() { return winningStates; }
+    public GR1Memory getMem() { return mem; }
 }
