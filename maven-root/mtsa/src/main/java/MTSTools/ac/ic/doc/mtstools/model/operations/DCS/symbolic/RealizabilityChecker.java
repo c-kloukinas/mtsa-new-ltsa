@@ -180,9 +180,7 @@ public class RealizabilityChecker {
                     BDD start = part1.or(coxY).id();
                     part1.free();
                     coxY.free();
-
-                    y.free();
-                    y = factory.zero();
+                    y.orWith(start);
 
                     // --- Inner GR(1) X sets ---
                     if (m > 0) {
@@ -228,33 +226,9 @@ public class RealizabilityChecker {
                             x.free();
                         }
 
-                    } else {
-                        // m == 0 es μX.(start ∨ Pre(X))
-                        BDD x = z.id();
-                        while (true) {
-
-                            BDD x_old = x.id();
-
-                            BDD coxX = cox(x);
-                            BDD rhs = start.or(coxX).id();
-                            coxX.free();
-
-                            x.free();
-                            x = rhs;
-
-                            if (x.equals(x_old)) {
-                                x_old.free();
-                                break;
-                            }
-                            x_old.free();
-                        }
-
-                        y.free();
-                        y = x.id();
-                        x.free();
                     }
 
-                    start.free();
+//                    start.free();
 
                     // --- guardar y[j][cy] ---
                     if (cy >= mem.y_mem[j].length) {
