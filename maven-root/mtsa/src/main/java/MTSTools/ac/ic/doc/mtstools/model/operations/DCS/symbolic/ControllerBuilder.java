@@ -141,7 +141,7 @@ public class ControllerBuilder {
             BDD next = factory.ithVar(jxStartIndex + b + numJxBits);
 
             jxVarsIndex.add(jxStartIndex+b);
-            jxNextVarsIndex.add(jxStartIndex+b);
+            jxNextVarsIndex.add(jxStartIndex+b+numJxBits);
 
             jxVars.put(b, factory.ithVar(jxStartIndex + b));
             nextJxVars.put(b, factory.ithVar(jxStartIndex + b + numJxBits));

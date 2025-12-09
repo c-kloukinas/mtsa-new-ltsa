@@ -62,15 +62,20 @@ public class LTSCreator {
         // Construimos LTS
         MTSImpl lts = new MTSImpl(initialState);
 
+
         // 2) Cola de pendientes
         BDD nextStateToAdd = nextToCurrent(initialTrans, builder.getMapCurrToNext()); // shiftea next->current
         nextStateToAdd.andWith(jxExtractNextAndBuildCurr(initialTrans));
 
+        // Agrego transición al LTS
+        Long firstDstState = decodeState(nextStateToAdd);
+        String initialLabel = decodeLabel(initialTrans);
+        lts.addAction(initialLabel);
+        lts.addState(firstDstState);
+        lts.addRequired(initialState, initialLabel, firstDstState);
 
-        Queue<BDD> pending = new ArrayDeque<>(Collections.singleton(nextStateToAdd));
-
-        Set<Long> visited = new HashSet<>();
-        visited.add(initialState);
+        Queue<BDD> pending = new ArrayDeque<>(Collections.singleton(trans.and(nextStateToAdd)));
+        Set<Long> visited = new HashSet<>(Collections.singleton(initialState));
 
         // 3) BFS simbólico
         while (!pending.isEmpty()) {
@@ -80,24 +85,27 @@ public class LTSCreator {
             long src = decodeState(transToProcess);
 
             // Decodificar destino y label
-//            long dst  = decodeState(next(transToProcess));
-//            String label = decodeLabel(transToProcess);
-//            lts.addAction(label);
-//            lts.addState(dst);
-//            lts.addTransition(src, label, dst, MTS.TransitionType.REQUIRED);
+            long dst  = decodeState(nextToCurrent(transToProcess, builder.getMapCurrToNext()));
+            String label = decodeLabel(transToProcess);
+            lts.addAction(label);
+            lts.addState(dst);
+            lts.addRequired(src, label, dst);
 //
-//            // 4) Si no lo visitamos, lo expandimos
-//            if (!visited.contains(dst)) {
-//                visited.add(dst);
-//
+            // 4) Si no lo visitamos, lo expandimos
+            if (!visited.contains(dst)) {
+                visited.add(dst);
+
+                nextStateToAdd = nextToCurrent(transToProcess, builder.getMapCurrToNext()); // shiftea next->current
+                nextStateToAdd.andWith(jxExtractNextAndBuildCurr(transToProcess));
+                pending.add(trans.and(nextStateToAdd));
+
 //                BDD nextJustice = decodeNextToCurrentJx(transToProcess);
 //
 //                // nextToCurrent ya lo tenés (mapping)
 //                BDD nextTrans = nextJustice.and(nextToCurrent);
 //
-//                pending.add(nextTrans);
-//            }
-//            transToProcess.free();
+            }
+            transToProcess.free();
         }
 
         return lts;
@@ -159,7 +167,7 @@ public class LTSCreator {
         // 1) Estado físico
         int[] stateVars = plant.getStateVars();
         for (int i = 0; i < stateVars.length; i++) {
-            boolean bit = cube.restrict(f.ithVar(stateVars[i])).isOne();
+            boolean bit = !cube.and(f.ithVar(stateVars[i])).isZero();
             if (bit) value |= (1L << i);
         }
 
@@ -169,7 +177,7 @@ public class LTSCreator {
 
         int j = 0;
         for (Integer var : jxVars) {
-            boolean bit = cube.restrict(f.ithVar(var)).isOne();
+            boolean bit = !cube.and(f.ithVar(var)).isZero();
             if (bit) {
                 value |= (1L << (offset + j));
             }
@@ -177,49 +185,6 @@ public class LTSCreator {
         }
 
         return value;
-    }
-
-    /**
-     * Build explicit LTS from transitionsBDD.
-     */
-    public MTSImpl<Long, String> buildLTS(BDD transitionsBDD, BDD initialStates) {
-
-        MTSImpl<Long, String> lts = new MTSImpl<>(0L);
-
-        BDD remaining = transitionsBDD.id();
-
-        while (!remaining.isZero()) {
-            BDD sat = remaining.satOne();
-
-            long from = decodeState(sat, currVars);
-            long to   = decodeState(sat, nextVars);
-            String lbl = decodeLabel(sat);
-
-            lts.addState(from);
-            lts.addState(to);
-            lts.addAction(lbl);
-            lts.addRequired(from, lbl, to);
-
-            // remove this exact minterm
-            BDD block = exactMinterm(sat);
-            remaining.andWith(block.not());
-
-            sat.free();
-        }
-
-        // choose initial from initialStates
-        BDD s0 = initialStates.satOne();
-        if (s0.isZero()) {
-            throw new IllegalStateException("No initial states");
-        }
-
-        long init = decodeState(s0, currVars);
-        lts.setInitialState(init);
-
-        s0.free();
-        remaining.free();
-
-        return lts;
     }
 
     //--------------------------------------------------------------------
