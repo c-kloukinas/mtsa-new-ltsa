@@ -1,12 +1,9 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import net.sf.javabdd.*;
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * Builds a symbolic controller (strategy) from the fixpoint memory
@@ -25,9 +22,19 @@ public class ControllerBuilder {
     private final int[] nextVars;
     private final SymbolicPlant plant;
     private final BDDPairing pairCurrToNext;
+    private final Map<Integer, Integer> mapCurrToNext = new LinkedHashMap<>();
     private final BDD initialStates;
     private final BDD winningStates;
     private SymbolicController symController = null;
+    private Map<Integer, BDD>  jxVars =  new HashMap<>();
+    private Map<Integer, BDD>  nextJxVars =  new HashMap<>();
+    public int numJxBits;
+    private List<Integer> jxVarsIndex = new ArrayList<>();
+    private List<Integer> jxNextVarsIndex = new ArrayList<>();
+    private int environmentAssumptionsNumber;
+    private int justiceGoalsNumber;
+    public BDDPairing jxCurrToNext;
+    public BDDPairing jxNextToCurr;
 
     /**
      * @param factory       BDD factory used in synthesis
@@ -38,7 +45,7 @@ public class ControllerBuilder {
      * @param nextVars      indices of next state variables
      * @param plant
      * @param initialStates
-     * @param z
+     * @param winningStates
      */
     public ControllerBuilder(
             BDDFactory factory,
@@ -64,19 +71,43 @@ public class ControllerBuilder {
         // Prefer explicit arrays if available
         if (currVars != null && nextVars != null && currVars.length == nextVars.length) {
             for (int i = 0; i < currVars.length; i++) {
-                pairCurrToNext.set(currVars[i], nextVars[i]);
+                int curr = currVars[i];
+                int next = nextVars[i];
+                pairCurrToNext.set(curr, next);
+                mapCurrToNext.put(curr, next);  // ← Guardamos el mapping
             }
         } else {
-            // Otherwise, build it from the plant components
             for (SymbolicPlant.SymbolicComponent c : plant.getComponents()) {
                 int[] s = c.getStateVars();
                 int[] ns = c.getNextStateVars();
                 for (int k = 0; k < s.length; k++) {
-                    pairCurrToNext.set(s[k], ns[k]);
+                    int curr = s[k];
+                    int next = ns[k];
+                    pairCurrToNext.set(curr, next);
+                    mapCurrToNext.put(curr, next); // ← Acá también
                 }
             }
         }
     }
+
+    // Helper to encode a justice index
+    public BDD encodeJx(Integer val) {
+        BDD result = factory.one();
+        for (int b = 0; b < numJxBits; b++) {
+            boolean bit = ((val >> b) & 1) == 1;
+            result.andWith(bit ? jxVars.get(b).id() : jxVars.get(b).not());
+        }
+        return result;
+    };
+
+    public BDD encodeNextJx(Integer val){
+        BDD result = factory.one();
+        for (int b = 0; b < numJxBits; b++) {
+            boolean bit = ((val >> b) & 1) == 1;
+            result.andWith(bit ? nextJxVars.get(b).id() : nextJxVars.get(b).not());
+        }
+        return result;
+    };
 
     /**
      * Extracts a symbolic controller from the stored fixpoint memory.
@@ -90,40 +121,39 @@ public class ControllerBuilder {
         int numberOfVariables = currVars.length +  nextVars.length + lblVars.length;
 
         int n = mem.z_mem.length; // system justice sets
+        justiceGoalsNumber = n;
         int m = (mem.x_mem[0][0][0] != null) ? mem.x_mem[0].length : 0; // may be 0
+        environmentAssumptionsNumber = m;
 
         BDD tr12 = this.controllableTrans().or(this.uncontrollableTrans());
 
 
         // Define BDD variables for the justice counter jx
-        int numJxBits = (int) Math.ceil(Math.log(n) / Math.log(2));
+        jxNextToCurr = factory.makePair();
+        jxCurrToNext = factory.makePair();
+        numJxBits = (int) Math.ceil(Math.log(n) / Math.log(2));
         int jxStartIndex = numberOfVariables /* choose a free var block start index */;
-        Map<Integer, BDD> jxVars = new HashMap<>();
-        Map<Integer, BDD> nextJxVars = new HashMap<>();
         factory.setVarNum((numJxBits*2)+numberOfVariables);
         for (int b = 0; b < numJxBits; b++) {
+            int currIdx = jxStartIndex + b;
+            int nextIdx = jxStartIndex + b + numJxBits;
+            BDD curr = factory.ithVar(jxStartIndex + b);
+            BDD next = factory.ithVar(jxStartIndex + b + numJxBits);
+
+            jxVarsIndex.add(jxStartIndex+b);
+            jxNextVarsIndex.add(jxStartIndex+b);
+
             jxVars.put(b, factory.ithVar(jxStartIndex + b));
             nextJxVars.put(b, factory.ithVar(jxStartIndex + b + numJxBits));
+
+            // pairing next → curr
+            jxNextToCurr.set(nextIdx, currIdx);
+
+            // pairing curr → next (opcional pero suele ser útil)
+            jxCurrToNext.set(currIdx, nextIdx);
         }
 
-        // Helper to encode a justice index
-        Function<Integer, BDD> encodeJx = (Integer val) -> {
-            BDD result = factory.one();
-            for (int b = 0; b < numJxBits; b++) {
-                boolean bit = ((val >> b) & 1) == 1;
-                result.andWith(bit ? jxVars.get(b).id() : jxVars.get(b).not());
-            }
-            return result;
-        };
 
-            Function<Integer, BDD> encodeNextJx = (Integer val) -> {
-                BDD result = factory.one();
-                for (int b = 0; b < numJxBits; b++) {
-                    boolean bit = ((val >> b) & 1) == 1;
-                    result.andWith(bit ? nextJxVars.get(b).id() : nextJxVars.get(b).not());
-                }
-                return result;
-            };
 
         // Iterate over system justices
 //        For (j in 1...n)
@@ -140,8 +170,8 @@ public class ControllerBuilder {
 //            then we can move to the next justice counter value jp1.
             int jp1 = (j + 1) % n; // next justice index
 
-            BDD currentJx = encodeJx.apply(j);      // (jx = j)
-            BDD nextJxEq = encodeNextJx.apply(jp1); // (next(jx) = jp1)
+            BDD currentJx = encodeJx(j);      // (jx = j)
+            BDD nextJxEq = encodeNextJx(jp1); // (next(jx) = jp1)
             BDD Ji2bdd = plant.getJi_sys().get(j);  // Ji(j,2) condition
 
             // transition formula:
@@ -180,10 +210,10 @@ public class ControllerBuilder {
                 BDD nextLow = next(low);
 
                 // (jx = j)
-                BDD currentJx = encodeJx.apply(j);      // (jx = j)
+                BDD currentJx = encodeJx(j);      // (jx = j)
 
                 // (next(jx) = j)
-                BDD nextJxEq = encodeNextJx.apply(j); // (next(jx) = jp1)
+                BDD nextJxEq = encodeNextJx(j); // (next(jx) = jp1)
 
                 // trans12 & from & next(low) & jx=j & next(jx)=j
                 BDD candidate = from.and(tr12)
@@ -238,8 +268,8 @@ public class ControllerBuilder {
     public MTSImpl<Long, String> getLTSController(){
         if (symController==null)
             throw new NullPointerException("You have to build symbolic controller first.");
-        LTSCreator ltsCreator = new LTSCreator(factory, plant, currVars, nextVars, lblVars);
-        return ltsCreator.buildLTS(symController.trans(), initialStates);
+        LTSCreator ltsCreator = new LTSCreator(factory, plant, currVars, nextVars, lblVars, this );
+        return ltsCreator.getLTSFromTransBDD(symController.trans(), initialStates);
 //        return buildLTSFromBDD(symController.trans(), lblVars, currVars, nextVars, plant, initialStates, winningStates);
     }
 
@@ -274,117 +304,8 @@ public class ControllerBuilder {
         return X.replace(pairCurrToNext);
     }
 
-
-    /**
-     * Builds an LTS (MTSImpl) from a BDD representing transitions.
-     * <p>
-     * Each satisfying assignment of `transitionsBDD` defines exactly one transition:
-     * <p>
-     * (current-state bits → next-state bits)
-     * <p>
-     * States are represented as Long, obtained by decoding the currVars / nextVars bits.
-     *
-     * @param transitionsBDD BDD encoding the transition relation
-     * @param lblVars
-     * @param currVars       array of BDD variable indices representing current-state bits
-     * @param nextVars       array of BDD variable indices representing next-state bits
-     * @param plant
-     * @param initialStates
-     * @param winningStates
-     * @return MTSImpl<Long, String> with all states and REQUIRED transitions labeled "tau"
-     */
-    public MTSImpl<Long, String> buildLTSFromBDD(
-            BDD transitionsBDD,
-            int[] lblVars, int[] currVars,
-            int[] nextVars,
-            SymbolicPlant plant,
-            BDD initialStates,
-            BDD winningStates) {
-
-        MTSImpl<Long, String> lts = new MTSImpl<>(0L);
-
-        int[] filteredCurrVars = Arrays.stream(currVars)
-                .filter(v -> !plant.fluentVars.contains(v))
-                .toArray();
-        int[] filteredNextVars = Arrays.stream(nextVars)
-                .filter(v -> !plant.fluentVars.contains(v))
-                .toArray();
-
-
-        // ✅ restrict transitions to winning states
-        BDD winningCurr = projectWinningToCurrVars(winningStates, currVars, nextVars, lblVars, plant.fluentVars, factory);
-        BDD restrictedTransitions = transitionsBDD.and(winningCurr);
-
-        BDD remaining = restrictedTransitions.id();
-
-        while (!remaining.isZero()) {
-
-            BDD sat = remaining.satOne();
-
-            long from = decodeControllerState(sat, currVars, factory);
-            long to   = decodeControllerState(sat, nextVars, factory);
-
-            lts.addState(from);
-            lts.addState(to);
-
-            String label = extractLabel(sat);
-            lts.addAction(label);
-            lts.addRequired(from, label, to);
-
-            // ✅ exact minterm elimination
-            BDD block = sat.and(remaining.id()).not();
-            remaining.andWith(block);
-            sat.free();
-        }
-
-        // ✅ real initial state
-        BDD init = initialStates.and(this.winningStates);
-        BDD satInit = init.satOne();
-
-        if (satInit.isZero()) {
-            throw new IllegalStateException("No winning initial state");
-        }
-
-        long realInitial = decodeControllerState(satInit, currVars, factory);
-        lts.setInitialState(realInitial);
-
-        satInit.free();
-        init.free();
-        remaining.free();
-        restrictedTransitions.free();
-        winningCurr.free();
-
-        return lts;
-    }
-
-    private BDD projectWinningToCurrVars(BDD winningStates,
-                                         int[] currVars,
-                                         int[] nextVars,
-                                         int[] lblVars,
-                                         Set<Integer> fluentVars,
-                                         BDDFactory factory) {
-
-        // Construir conjunto explícito de vars a eliminar:
-        // todo excepto currVars
-        Set<Integer> toQuantify = new HashSet<>();
-
-        for (int v : nextVars) toQuantify.add(v);
-        for (int v : lblVars)  toQuantify.add(v);
-        for (int v : fluentVars) toQuantify.add(v);
-
-        // Construir cube de cuantificación
-        BDD cube = factory.one();
-        for (int v : toQuantify) {
-            cube.andWith(factory.ithVar(v));
-        }
-
-        BDD projected = winningStates.exist(cube);
-        cube.free();
-
-        return projected;
-    }
-
-
+    public List<Integer> getJxVars() { return jxVarsIndex; }
+    public List<Integer> getNextJxVars() { return jxNextVarsIndex; }
 
     public String extractLabel(BDD fullTransitionBDD) {
         int labelId = 0;
@@ -464,4 +385,14 @@ public class ControllerBuilder {
         low.free();
         return result;
     }
+
+    public BDDPairing getPairCurrToNext(){ return pairCurrToNext; }
+
+    public Map<Integer, BDD> getJxPairing(){ return jxVars; }
+    public Map<Integer, Integer> getMapCurrToNext() { return mapCurrToNext; }
+
+    public int getJusticeGoalsNumber() {
+        return justiceGoalsNumber;
+    }
+
 }

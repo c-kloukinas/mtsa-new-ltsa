@@ -267,6 +267,8 @@ public class SymbolicPlant {
         private final int[] nextStateVars;
 
         private final Map<Long, BDD> stateEncodings = new HashMap<>();
+        private final Map<Long, BDD> nextStateEncodings = new HashMap<>();
+
         public final Map<String, Integer> labelToInt;
         private final BDD markedStatesBDD;
 
@@ -315,9 +317,12 @@ public class SymbolicPlant {
        ============================ */
 
         private void encodeStates() {
-            for (Long id : lts.getStates())
+            for (Long id : lts.getStates()){
                 stateEncodings.put(id, encodeState(id));
+                nextStateEncodings.put(id, encodeNextState(id));
+            }
         }
+
 
         private BDD encodeState(long id) {
             BDD b = factory.one();

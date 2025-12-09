@@ -51,16 +51,22 @@ public class RealizabilityChecker {
         this.mem = new GR1Memory(n, m, 50);
     }
 
-    private BDD shiftToNext(BDD X) {
+    public BDD shiftToNext(BDD X) {
+
         // Build a variable pairing: currentVar -> nextVar
         BDDPairing pair = factory.makePair();
 
+        BDD support = X.support();
         // For each component, map current state variable to its corresponding next variable
         for (SymbolicPlant.SymbolicComponent c : plant.getComponents()) {
-            int[] s = c.getStateVars();       // current variables indices
-            int[] ns = c.getNextStateVars();  // next variables indices
+            int[] s = c.getStateVars();       // current variables
+            int[] ns = c.getNextStateVars();  // next variables
+
             for (int k = 0; k < s.length; k++) {
-                pair.set(s[k], ns[k]);        // map x_i -> x'_i
+                int cur = s[k];
+                int nxt = ns[k];
+
+                pair.set(cur, nxt);
             }
         }
 
