@@ -53,7 +53,7 @@ public class LTSCreator {
         List<Integer> jxVars = builder.getJxVars();
         Integer currentJx = 0;
         // 1) Estado inicial
-        BDD initialJustice = builder.encodeJx(jxVars.get(currentJx));
+        BDD initialJustice = builder.encodeJx(currentJx);
         BDD initialTrans = trans.and(initial).and(initialJustice);
 
         // Obtenemos el estado actual
@@ -80,37 +80,37 @@ public class LTSCreator {
 
         // 3) BFS simbólico
         while (!pending.isEmpty()) {
-            BDD transToProcess = pending.poll();
+            BDD transitionsToProcess = pending.poll();
+            BDD.BDDIterator transitionsIterator = transitionsToProcess.iterator(transitionsToProcess.support());
 
-            // Decodificar estado source
-            long src = decodeState(transToProcess);
+            while (transitionsIterator.hasNext()){
 
-            // Decodificar destino y label
-            long dst  = decodeState(nextToCurrent(transToProcess, builder.getMapCurrToNext()).and(jxExtractNextAndBuildCurr(transToProcess)));
-            String label = decodeLabel(transToProcess);
-            lts.addAction(label);
-            lts.addState(dst);
-            lts.addRequired(src, label, dst);
-//
-            // 4) Si no lo visitamos, lo expandimos
-            if (!visited.contains(dst)) {
-                visited.add(dst);
+                BDD transToProcess = (BDD) transitionsIterator.next();
+                // Decodificar estado source
+                long src = decodeState(transToProcess);
 
-                nextStateToAdd = nextToCurrent(transToProcess, builder.getMapCurrToNext()); // shiftea next->current
-                nextStateToAdd.andWith(jxExtractNextAndBuildCurr(transToProcess));
-                pending.add(trans.and(nextStateToAdd));
+                // Decodificar destino y label
+                long dst  = decodeState(nextToCurrent(transToProcess, builder.getMapCurrToNext()).and(jxExtractNextAndBuildCurr(transToProcess)));
+                String label = decodeLabel(transToProcess);
+                lts.addAction(label);
+                lts.addState(dst);
+                lts.addRequired(src, label, dst);
 
-//                BDD nextJustice = decodeNextToCurrentJx(transToProcess);
-//
-//                // nextToCurrent ya lo tenés (mapping)
-//                BDD nextTrans = nextJustice.and(nextToCurrent);
-//
+                // 4) Si no lo visitamos, lo expandimos
+                if (!visited.contains(dst)) {
+                    visited.add(dst);
+
+                    nextStateToAdd = nextToCurrent(transToProcess, builder.getMapCurrToNext()); // shiftea next->current
+                    nextStateToAdd.andWith(jxExtractNextAndBuildCurr(transToProcess));
+                    pending.add(trans.and(nextStateToAdd));
+                }
             }
-            transToProcess.free();
+
         }
 
         return lts;
     }
+
 
     public BDD jxExtractNextAndBuildCurr(BDD bdd) {
         BDD result = factory.one();

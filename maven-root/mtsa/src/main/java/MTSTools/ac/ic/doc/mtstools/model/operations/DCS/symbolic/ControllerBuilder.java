@@ -132,6 +132,9 @@ public class ControllerBuilder {
         jxNextToCurr = factory.makePair();
         jxCurrToNext = factory.makePair();
         numJxBits = (int) Math.ceil(Math.log(n) / Math.log(2));
+        if(n==1)
+            numJxBits = 1;
+
         int jxStartIndex = numberOfVariables /* choose a free var block start index */;
         factory.setVarNum((numJxBits*2)+numberOfVariables);
         for (int b = 0; b < numJxBits; b++) {
