@@ -65,8 +65,10 @@ public class RealizabilityChecker {
             for (int k = 0; k < s.length; k++) {
                 int cur = s[k];
                 int nxt = ns[k];
-
-                pair.set(cur, nxt);
+                boolean present = X.varProfile()[nxt] != 0;
+                if(!present) {
+                    pair.set(cur, nxt);
+                }
             }
         }
 
@@ -186,6 +188,7 @@ public class RealizabilityChecker {
                     BDD start = part1.or(coxY).id();
                     part1.free();
                     coxY.free();
+
                     y.orWith(start);
 
                     // --- Inner GR(1) X sets ---

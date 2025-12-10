@@ -21,7 +21,7 @@ public class ControllerBuilder {
     private final int[] currVars;
     private final int[] nextVars;
     private final SymbolicPlant plant;
-    private final BDDPairing pairCurrToNext;
+    private BDDPairing pairCurrToNext;
     private final Map<Integer, Integer> mapCurrToNext = new LinkedHashMap<>();
     private final BDD initialStates;
     private final BDD winningStates;
@@ -172,8 +172,7 @@ public class ControllerBuilder {
 
             BDD currentJx = encodeJx(j);      // (jx = j)
             BDD nextJxEq = encodeNextJx(jp1); // (next(jx) = jp1)
-            BDD Ji2bdd = plant.getJi_sys().get(j);  // Ji(j,2) condition
-
+            BDD Ji2bdd = plant.getNextJi_sys().get(j);  // Ji(j,2) condition
             // transition formula:
             // (jx=j) & z & Ji(j,2) & trans12 & next(z) & (next(jx)=jp1)
             BDD term = currentJx
@@ -195,12 +194,12 @@ public class ControllerBuilder {
         for (int j = 0; j < n; j++) {
             // ---------- ρ2: progress toward system goals ----------
             BDD[] yj = mem.y_mem[j];
-            if (yj == null || yj.length == 0 || yj[0] == null) continue;
+            if (yj == null || yj.length == 0 || yj[1] == null) continue;
 
             // low := y[j][0]
-            BDD low = yj[0].id();
+            BDD low = yj[1].id();
 
-            for (int r = 1; r < yj.length; r++) {
+            for (int r = 2; r < yj.length; r++) {
                 if (yj[r] == null) break;
 
                 // from := y[j][r] & !low
@@ -301,7 +300,29 @@ public class ControllerBuilder {
      * Returns the primed version of a BDD (replacing currVars with nextVars).
      */
     private BDD next(BDD X) {
-        return X.replace(pairCurrToNext);
+        // Build a variable pairing: currentVar -> nextVar
+        BDDPairing pair = factory.makePair();
+
+        BDD support = X.support();
+        // For each component, map current state variable to its corresponding next variable
+        for (SymbolicPlant.SymbolicComponent c : plant.getComponents()) {
+            int[] s = c.getStateVars();       // current variables
+            int[] ns = c.getNextStateVars();  // next variables
+
+            for (int k = 0; k < s.length; k++) {
+                int cur = s[k];
+                int nxt = ns[k];
+                boolean present = X.varProfile()[nxt] != 0;
+                if(!present) {
+                    pair.set(cur, nxt);
+                }
+            }
+        }
+
+        // Apply the renaming
+        BDD res = X.replace(pair);
+//        pair.free();  // free pairing resources if needed
+        return res;
     }
 
     public List<Integer> getJxVars() { return jxVarsIndex; }

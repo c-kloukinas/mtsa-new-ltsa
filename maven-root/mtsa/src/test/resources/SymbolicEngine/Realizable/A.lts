@@ -1,6 +1,6 @@
 Ejemplo = A0,
 A0 = (a -> A2 | b -> A2),
-A2 = (c -> A0).
+A2 = (c -> A0 | c1 -> ERROR).
 
 ||Plant = Ejemplo.
 
@@ -12,7 +12,7 @@ assert S2 = F2
 
 controllerSpec Goal = {
 liveness = {S1, S2}
-controllable = {a,b}
+controllable = {a,b, c1}
 }
 
 symbolic ||Controller = Plant~{Goal}.

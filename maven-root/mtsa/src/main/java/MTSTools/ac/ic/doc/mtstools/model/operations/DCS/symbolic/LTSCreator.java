@@ -53,7 +53,7 @@ public class LTSCreator {
         List<Integer> jxVars = builder.getJxVars();
         Integer currentJx = 0;
         // 1) Estado inicial
-        BDD initialJustice = builder.encodeJx(jxVars.get(currentJx));              // si ya lo tenés, usá el tuyo
+        BDD initialJustice = builder.encodeJx(jxVars.get(currentJx));
         BDD initialTrans = trans.and(initial).and(initialJustice);
 
         // Obtenemos el estado actual
@@ -61,7 +61,7 @@ public class LTSCreator {
 
         // Construimos LTS
         MTSImpl lts = new MTSImpl(initialState);
-
+        lts.addActions(plant.getAllActions());
 
         // 2) Cola de pendientes
         BDD nextStateToAdd = nextToCurrent(initialTrans, builder.getMapCurrToNext()); // shiftea next->current
@@ -76,6 +76,7 @@ public class LTSCreator {
 
         Queue<BDD> pending = new ArrayDeque<>(Collections.singleton(trans.and(nextStateToAdd)));
         Set<Long> visited = new HashSet<>(Collections.singleton(initialState));
+        visited.add(firstDstState);
 
         // 3) BFS simbólico
         while (!pending.isEmpty()) {
@@ -85,7 +86,7 @@ public class LTSCreator {
             long src = decodeState(transToProcess);
 
             // Decodificar destino y label
-            long dst  = decodeState(nextToCurrent(transToProcess, builder.getMapCurrToNext()));
+            long dst  = decodeState(nextToCurrent(transToProcess, builder.getMapCurrToNext()).and(jxExtractNextAndBuildCurr(transToProcess)));
             String label = decodeLabel(transToProcess);
             lts.addAction(label);
             lts.addState(dst);

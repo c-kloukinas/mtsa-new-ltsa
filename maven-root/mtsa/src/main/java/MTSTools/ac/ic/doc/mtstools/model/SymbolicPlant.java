@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model;
 
+import MTSSynthesis.ar.dc.uba.util.ConcurrentSetQueue;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.lts.CompositionEngine;
@@ -18,6 +19,8 @@ public class SymbolicPlant {
 
     /** Justice sets (system) */
     private final List<BDD> Ji_sys = new ArrayList<>();
+    private final List<BDD> nextJi_sys = new ArrayList<>();
+
     private final List<BDD> Ji_env = new ArrayList<>();
     private int[] labelVars;
     public Map<Integer, String> intToLabel = new HashMap<>();
@@ -80,6 +83,7 @@ public class SymbolicPlant {
             // Collect justice sets
             if (lts instanceof MarkedLTS) {
                 Ji_sys.add(comp.getMarkedStatesBDD());
+                nextJi_sys.add(comp.getNextMarkedStatesBDD());
                 for (int v : comp.getStateVars()) { fluentVars.add(v); }
                 for (int v : comp.getNextStateVars()) { fluentVars.add(v); }
             }
@@ -190,6 +194,7 @@ public class SymbolicPlant {
     }
 
     public List<BDD> getJi_sys() { return Ji_sys; }
+    public List<BDD> getNextJi_sys() { return nextJi_sys; }
     public List<BDD> getJi_env() { return Ji_env; }
 
     public BDD encodeInitialState(List<Long> initialStatesOfLTSs) {
@@ -271,6 +276,7 @@ public class SymbolicPlant {
 
         public final Map<String, Integer> labelToInt;
         private final BDD markedStatesBDD;
+        private final BDD nextMarkedStatesBDD;
 
         public SymbolicComponent(
                 LTS<Long, String> lts,
@@ -303,11 +309,16 @@ public class SymbolicPlant {
             // Marked states
             if (lts instanceof MarkedLTS) {
                 BDD m = factory.zero();
-                for (Long s : ((MarkedLTS<Long, String>) lts).getMarkedStates())
+                BDD nextM = factory.zero();
+                for (Long s : ((MarkedLTS<Long, String>) lts).getMarkedStates()){
                     m.orWith(stateEncodings.get(s).id());
+                    nextM.orWith(nextStateEncodings.get(s).id());
+                }
                 this.markedStatesBDD = m;
+                this.nextMarkedStatesBDD = nextM;
             } else {
                 this.markedStatesBDD = factory.one();
+                this.nextMarkedStatesBDD = factory.one();
             }
         }
 
@@ -460,6 +471,7 @@ public class SymbolicPlant {
 
 
         public BDD getMarkedStatesBDD() { return markedStatesBDD; }
+        public BDD getNextMarkedStatesBDD() { return nextMarkedStatesBDD; }
         public int[] getStateVars()      { return stateVars; }
         public int[] getNextStateVars()  { return nextStateVars; }
         private Set<String> getActions() { return lts.getActions(); }
