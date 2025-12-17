@@ -102,7 +102,8 @@ public class LTSCreator {
 
                     nextStateToAdd = nextToCurrent(transToProcess, builder.getMapCurrToNext()); // shiftea next->current
                     nextStateToAdd.andWith(jxExtractNextAndBuildCurr(transToProcess));
-                    pending.add(trans.and(nextStateToAdd));
+                    if(!trans.and(nextStateToAdd).isZero())
+                        pending.add(trans.and(nextStateToAdd));
                 }
             }
 
@@ -160,8 +161,9 @@ public class LTSCreator {
         return result;
     }
 
-    private long decodeState(BDD cube) {
+    private long decodeState(BDD sat) {
         long value = 0;
+        BDD cube = sat.satOne();   // fija una valuación concreta
 
         BDDFactory f = cube.getFactory();
 
@@ -188,57 +190,24 @@ public class LTSCreator {
         return value;
     }
 
-    //--------------------------------------------------------------------
-    // HELPERS
-    //--------------------------------------------------------------------
-
-    /**
-     * Canonical decoding of a state forced/maybe on variables[]
-     */
-    public long decodeState(BDD sat, int[] vars) {
-        long id = 0L;
-
-        for (int i = 0; i < vars.length; i++) {
-            int v = vars[i];
-
-            BDD force1 = sat.and(factory.ithVar(v));
-            boolean can1 = !force1.isZero();
-            force1.free();
-
-            if (!can1) {
-                continue; // must be 0
-            }
-
-            BDD force0 = sat.and(factory.nithVar(v));
-            boolean can0 = !force0.isZero();
-            force0.free();
-
-            if (!can0) {
-                // forced to 1
-                id |= (1L << i);
-            }
-            // else ambiguous -> canonical = 0
-        }
-
-        return id;
-    }
-
     /**
      * Extract label ID from valuation of labelVars.
      */
     public String decodeLabel(BDD sat) {
+        BDD cube = sat.satOne();   // fija una valuación concreta
         int id = 0;
+
         for (int i = 0; i < labelVars.length; i++) {
             int v = labelVars[i];
 
-            BDD test = sat.and(factory.ithVar(v));
+            BDD test = cube.and(factory.ithVar(v));
             boolean is1 = !test.isZero();
             test.free();
-
-            if (is1) {
-                id |= (1 << i);
-            }
+            if(is1)
+                id |= (1 << i);   // i = peso del bit (LSB → MSB)
         }
+
+        cube.free();
         return plant.intToLabel.get(id);
     }
 

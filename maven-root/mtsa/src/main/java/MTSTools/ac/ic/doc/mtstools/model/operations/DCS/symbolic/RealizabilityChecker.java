@@ -187,7 +187,6 @@ public class RealizabilityChecker {
                     BDD coxY = cox(y);
                     BDD start = part1.or(coxY).id();
                     part1.free();
-                    coxY.free();
 
                     y.orWith(start);
 
@@ -243,7 +242,8 @@ public class RealizabilityChecker {
                     if (cy >= mem.y_mem[j].length) {
                         mem.y_mem = GR1Memory.extendY(mem.y_mem, cy + 10);
                     }
-                    mem.y_mem[j][cy] = y.id();
+                    mem.y_mem[j][cy] = coxY.id();
+                    coxY.free();
                     cy++;
 
                     // --- fixpoint μY ---
