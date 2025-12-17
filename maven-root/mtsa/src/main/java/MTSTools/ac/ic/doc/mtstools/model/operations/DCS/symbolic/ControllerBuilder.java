@@ -235,34 +235,35 @@ public class ControllerBuilder {
             }
             low.free();
         }
-//
-//            // ---------- ρ3: maintain within x sets ----------
-//            if (m > 0 && mem.x_mem[j] != null) {
-//                BDD lowX = factory.zero();
-//                for (int r = 0; r < mem.y_mem[j].length; r++) {
-//                    for (int i = 0; i < m; i++) {
-//                        if (mem.x_mem[j][i] == null) continue;
-//                        BDD xjri = mem.x_mem[j][i][r];
-//                        if (xjri == null) continue;
-//
-//                        for (String act : sysActions) {
-//                            BDD trans = transByAction.get(act);
-//                            if (trans == null) continue;
-//
-//                            BDD from = xjri.and(lowX.not());
-//                            BDD preRel = from.and(trans).and(next(xjri));
-//                            controller.orWith(preRel);
-//
-//                            from.free();
-//                        }
-//
-//                        lowX.orWith(xjri.id());
-//                    }
-//                }
-//                lowX.free();
-//            }
-//        }
-//        printControllerTransitions(factory, controller, currVars, nextVars);
+
+        for (int j = 0; j < n; j++) {
+            // ---------- ρ3: maintain within x sets ----------
+            if (m > 0 && mem.x_mem[j] != null) {
+                BDD lowX = factory.zero();
+                for (int r = 0; r < mem.y_mem[j].length; r++) {
+                    for (int i = 0; i < m; i++) {
+                        if (mem.x_mem[j][i] == null) continue;
+                        BDD xjri = mem.x_mem[j][i][r];
+                        if (xjri == null) continue;
+
+                        for (String act : sysActions) {
+                            BDD trans = transByAction.get(act);
+                            if (trans == null) continue;
+
+                            BDD from = xjri.and(lowX.not());
+                            BDD preRel = from.and(trans).and(next(xjri));
+                            controller.orWith(preRel);
+
+                            from.free();
+                        }
+
+                        lowX.orWith(xjri.id());
+                    }
+                }
+                lowX.free();
+            }
+        }
+
         symController = controllerSym;
         return controllerSym;
     }

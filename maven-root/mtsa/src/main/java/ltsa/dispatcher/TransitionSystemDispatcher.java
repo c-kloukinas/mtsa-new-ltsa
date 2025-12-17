@@ -2802,15 +2802,19 @@ public class TransitionSystemDispatcher {
                 sp
 
         );
-//
+
 //        // Method to set BDD initial states.
         BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
-//        System.out.println("Initial state BDD (all zeros): " + initialStates);
-//
+        long checkRealizabilityStartTime = System.currentTimeMillis();
+        System.out.print("Realizability Checking starts");
+        output.out("Realizability Checking starts"+ "\n");
         boolean realizable = checker.checkRealizability(initialStates);
+        output.out("Realizability Checking end in " + (System.currentTimeMillis()-checkRealizabilityStartTime)+ "\n");
+        System.out.print("Realizability Checking end in " + (System.currentTimeMillis()-checkRealizabilityStartTime));
 
         System.out.println("======================================");
         System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
+        output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");
         System.out.println("======================================");
 
         if (realizable) {
@@ -2826,9 +2830,21 @@ public class TransitionSystemDispatcher {
                     checker.getZ()
             );
 
+            long buildingControllerStartTime = System.currentTimeMillis();
+            System.out.print("Building controller ..");
             SymbolicController controller = builder.buildController(checker.getMem(), checker.getZ());
+            output.out("Controller built in " + (System.currentTimeMillis()-buildingControllerStartTime) + "\n");
+            System.out.print("Controller built in " + (System.currentTimeMillis()-buildingControllerStartTime) + "\n");
+
             System.out.println("Controller built: " + controller.toString() + " nodes");
+
+            buildingControllerStartTime = System.currentTimeMillis();
+            System.out.print("Building LTS ..");
+            output.out("Building LTS .." + "\n");
             MTSImpl<Long, String> ltsController = builder.getLTSController();
+            output.out("LTS built in " + (System.currentTimeMillis()-buildingControllerStartTime)+ "\n");
+            System.out.print("LTS built in " + (System.currentTimeMillis()-buildingControllerStartTime));
+
             compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
 
         }

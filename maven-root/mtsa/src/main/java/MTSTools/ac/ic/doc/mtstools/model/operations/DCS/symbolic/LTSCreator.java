@@ -56,32 +56,42 @@ public class LTSCreator {
         BDD initialJustice = builder.encodeJx(currentJx);
         BDD initialTrans = trans.and(initial).and(initialJustice);
 
-        // Obtenemos el estado actual
-        long initialState = decodeState(initialTrans);
+        BDD.BDDIterator transitionsIterator = initialTrans.iterator(initialTrans.support());
+        Queue<BDD> pending = new ArrayDeque<>();
+        MTSImpl lts = new MTSImpl(0L);
+        BDD nextStateToAdd;
+        Set<Long> visited = new HashSet<>();
+        while (transitionsIterator.hasNext()){
+            initialTrans = (BDD) transitionsIterator.next();
+            // Obtenemos el estado actual
+            long initialState = decodeState(initialTrans);
 
-        // Construimos LTS
-        MTSImpl lts = new MTSImpl(initialState);
-        lts.addActions(plant.getAllActions());
+            // Construimos LTS
+            lts.setInitialState(initialState);
+            lts.addActions(plant.getAllActions());
 
-        // 2) Cola de pendientes
-        BDD nextStateToAdd = nextToCurrent(initialTrans, builder.getMapCurrToNext()); // shiftea next->current
-        nextStateToAdd.andWith(jxExtractNextAndBuildCurr(initialTrans));
+            // 2) Cola de pendientes
+            nextStateToAdd = nextToCurrent(initialTrans, builder.getMapCurrToNext()); // shiftea next->current
+            nextStateToAdd.andWith(jxExtractNextAndBuildCurr(initialTrans));
 
-        // Agrego transición al LTS
-        Long firstDstState = decodeState(nextStateToAdd);
-        String initialLabel = decodeLabel(initialTrans);
-        lts.addAction(initialLabel);
-        lts.addState(firstDstState);
-        lts.addRequired(initialState, initialLabel, firstDstState);
+            // Agrego transición al LTS
+            Long firstDstState = decodeState(nextStateToAdd);
+            String initialLabel = decodeLabel(initialTrans);
+            lts.addAction(initialLabel);
+            lts.addState(firstDstState);
+            lts.addRequired(initialState, initialLabel, firstDstState);
 
-        Queue<BDD> pending = new ArrayDeque<>(Collections.singleton(trans.and(nextStateToAdd)));
-        Set<Long> visited = new HashSet<>(Collections.singleton(initialState));
-        visited.add(firstDstState);
+            pending.add(trans.and(nextStateToAdd));
+            visited.add(initialState);
+            visited.add(firstDstState);
+        }
+
+
 
         // 3) BFS simbólico
         while (!pending.isEmpty()) {
             BDD transitionsToProcess = pending.poll();
-            BDD.BDDIterator transitionsIterator = transitionsToProcess.iterator(transitionsToProcess.support());
+            transitionsIterator = transitionsToProcess.iterator(transitionsToProcess.support());
 
             while (transitionsIterator.hasNext()){
 
