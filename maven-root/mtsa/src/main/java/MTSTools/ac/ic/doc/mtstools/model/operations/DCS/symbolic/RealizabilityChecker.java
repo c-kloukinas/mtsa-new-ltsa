@@ -188,7 +188,7 @@ public class RealizabilityChecker {
                     BDD start = part1.or(coxY).id();
                     part1.free();
 
-                    y.orWith(start);
+                    y.or(start);
 
                     // --- Inner GR(1) X sets ---
                     if (m > 0) {
@@ -236,7 +236,7 @@ public class RealizabilityChecker {
 
                     }
 
-//                    start.free();
+                    start.free();
 
                     // --- guardar y[j][cy] ---
                     if (cy >= mem.y_mem[j].length) {

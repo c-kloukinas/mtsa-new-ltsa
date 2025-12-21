@@ -22,11 +22,15 @@ public class SymbolicPlant {
     private final List<BDD> nextJi_sys = new ArrayList<>();
 
     private final List<BDD> Ji_env = new ArrayList<>();
+    private final List<BDD> nextJi_env = new ArrayList<>();
+
     private int[] labelVars;
     public Map<Integer, String> intToLabel = new HashMap<>();
 
 
-    public SymbolicPlant(List<LTS<Long, String>> ltss) {
+    public SymbolicPlant(List<LTS<Long, String>> ltss,
+                         Set<LTS<Long, String>> assumptions,
+                         Set<LTS<Long, String>> guarantees) {
 
         this.labelMaps = new ArrayList<>();
         for (LTS<Long,String> lts : ltss) {
@@ -82,14 +86,17 @@ public class SymbolicPlant {
 
             // Collect justice sets
             if (lts instanceof MarkedLTS) {
-                Ji_sys.add(comp.getMarkedStatesBDD());
-                nextJi_sys.add(comp.getNextMarkedStatesBDD());
+                if(assumptions.contains(lts)){
+                    Ji_env.add(comp.getMarkedStatesBDD());
+                    nextJi_env.add(comp.getNextMarkedStatesBDD());
+                }
+                if(guarantees.contains(lts)){
+                    Ji_sys.add(comp.getMarkedStatesBDD());
+                    nextJi_sys.add(comp.getNextMarkedStatesBDD());
+                }
                 for (int v : comp.getStateVars()) { fluentVars.add(v); }
                 for (int v : comp.getNextStateVars()) { fluentVars.add(v); }
             }
-//            else {
-//                Ji_env.add(comp.getMarkedStatesBDD());
-//            }
         }
 
         for (Map.Entry<String, Integer> e : getComponents().get(0).labelToInt.entrySet()) {
@@ -196,6 +203,7 @@ public class SymbolicPlant {
     public List<BDD> getJi_sys() { return Ji_sys; }
     public List<BDD> getNextJi_sys() { return nextJi_sys; }
     public List<BDD> getJi_env() { return Ji_env; }
+    public List<BDD> getNextJi_env() { return nextJi_sys; }
 
     public BDD encodeInitialState(List<Long> initialStatesOfLTSs) {
         BDDFactory factory = this.factory;

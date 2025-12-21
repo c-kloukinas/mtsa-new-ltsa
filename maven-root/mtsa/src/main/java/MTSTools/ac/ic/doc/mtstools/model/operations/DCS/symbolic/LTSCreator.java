@@ -13,7 +13,11 @@ import java.util.*;
  * All helper utilities included.
  */
 public class LTSCreator {
-
+    enum BitValue {
+        ZERO,
+        ONE,
+        FREE
+    }
     private final BDDFactory factory;
     private final SymbolicPlant plant;
 
@@ -130,23 +134,42 @@ public class LTSCreator {
             int nextIdx = builder.getNextJxVars().get(b);
             int currIdx = builder.getJxVars().get(b);
 
-            boolean value = getBitValue(bdd, nextIdx);
+            BitValue value = getBitValue(bdd, nextIdx);
 
-            BDD lit = value
-                    ? factory.ithVar(currIdx)
-                    : factory.nithVar(currIdx);
+            if (value != BitValue.FREE) {
+                BDD lit = (value == BitValue.ONE)
+                        ? factory.ithVar(currIdx)
+                        : factory.nithVar(currIdx);
 
-            result.andWith(lit);
+                result.andWith(lit);
+            }
         }
 
         return result;
     }
 
-    private boolean getBitValue(BDD bdd, int varIdx) {
-        BDD whenTrue = bdd.restrict(factory.ithVar(varIdx));
-        boolean result = !whenTrue.isZero();
+    private BitValue getBitValue(BDD bdd, int varIdx) {
+        BDD var = factory.ithVar(varIdx);
+
+        BDD whenTrue  = bdd.restrict(var);
+        BDD whenFalse = bdd.restrict(var.not());
+
+        boolean satTrue  = !whenTrue.isZero();
+        boolean satFalse = !whenFalse.isZero();
+
         whenTrue.free();
-        return result;
+        whenFalse.free();
+        var.free();
+
+        if (satTrue && satFalse) {
+            return BitValue.FREE;   // don't care
+        } else if (satTrue) {
+            return BitValue.ONE;
+        } else if (satFalse) {
+            return BitValue.ZERO;
+        } else {
+            throw new IllegalStateException("BDD insatisfiable");
+        }
     }
 
     private BDD nextToCurrent(BDD X, Map<Integer,Integer> currToNext) {

@@ -2749,22 +2749,23 @@ public class TransitionSystemDispatcher {
         // goal (marked or blocking)
         FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
         LTS<Long,String> formulaLTS;
-        HashMap<Integer, Integer> guarantees = new HashMap<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
-        HashMap<Integer, Integer> assumptions = new HashMap<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
+        Set<LTS<Long,String>> guarantees = new HashSet<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
+        Set<LTS<Long,String>> assumptions = new HashSet<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
 
         if (!goal.getGuarantees().isEmpty()) { // GR(1)
             for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
                 Formula a = goal.getAssumptions().get(ai);
-                NotFormula notA = new NotFormula(a);
-                formulaLTS = ftm.translate(notA); //states that negate an assumption are winning states
-                ltss.add(formulaLTS);
-                assumptions.put(ai, ltss.size()-1);
+                formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
+                if(!ltss.contains(formulaLTS))
+                    ltss.add(formulaLTS);
+                assumptions.add(formulaLTS);
             }
             for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
                 Formula g = goal.getGuarantees().get(gi);
                 formulaLTS = ftm.translate(g);
-                ltss.add(formulaLTS);
-                guarantees.put(gi, ltss.size()-1);
+                if(!ltss.contains(formulaLTS))
+                    ltss.add(formulaLTS);
+                guarantees.add(formulaLTS);
             }
         }
 
@@ -2775,7 +2776,7 @@ public class TransitionSystemDispatcher {
         for(LTS<Long, String> automata : ltss) {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
-        SymbolicPlant sp = new SymbolicPlant(ltss);
+        SymbolicPlant sp = new SymbolicPlant(ltss, assumptions, guarantees);
 
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
@@ -2792,7 +2793,7 @@ public class TransitionSystemDispatcher {
         // TODO: preparar bien los goals
         // Prepare justice sets for system and environment
         List<BDD> Ji_sys = sp.getJi_sys();    // list of BDDs
-        List<BDD> Ji_env = new ArrayList<>();
+        List<BDD> Ji_env = sp.getJi_env();
         RealizabilityChecker checker = new RealizabilityChecker(
                 sp.getFactory(),
                 controllableActions,
