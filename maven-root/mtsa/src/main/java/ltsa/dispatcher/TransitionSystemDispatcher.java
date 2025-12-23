@@ -2749,8 +2749,11 @@ public class TransitionSystemDispatcher {
         // goal (marked or blocking)
         FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
 
-        List<LTS<Long,String>> guarantees = new ArrayList<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
-        List<LTS<Long,String>> assumptions = new ArrayList<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
+        Set<LTS<Long,String>> guarantees =
+                Collections.newSetFromMap(new IdentityHashMap<>());
+
+        Set<LTS<Long,String>> assumptions =
+                Collections.newSetFromMap(new IdentityHashMap<>());
 
         if (!goal.getGuarantees().isEmpty()) { // GR(1)
             for(int ai = 0; ai<goal.getAssumptions().size(); ai++){

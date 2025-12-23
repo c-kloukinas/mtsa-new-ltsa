@@ -27,8 +27,8 @@ public class SymbolicPlant {
 
 
     public SymbolicPlant(List<LTS<Long, String>> ltss,
-                         List<LTS<Long, String>> assumptions,
-                         List<LTS<Long, String>> guarantees) {
+                         Set<LTS<Long, String>> assumptions,
+                         Set<LTS<Long, String>> guarantees) {
 
         this.labelMaps = new ArrayList<>();
         for (LTS<Long,String> lts : ltss) {
