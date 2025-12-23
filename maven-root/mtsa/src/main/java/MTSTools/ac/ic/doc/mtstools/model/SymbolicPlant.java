@@ -1,9 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model;
 
-import MTSSynthesis.ar.dc.uba.util.ConcurrentSetQueue;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import ltsa.lts.CompositionEngine;
 import net.sf.javabdd.*;
 import java.util.*;
 
@@ -29,8 +27,8 @@ public class SymbolicPlant {
 
 
     public SymbolicPlant(List<LTS<Long, String>> ltss,
-                         Set<LTS<Long, String>> assumptions,
-                         Set<LTS<Long, String>> guarantees) {
+                         List<LTS<Long, String>> assumptions,
+                         List<LTS<Long, String>> guarantees) {
 
         this.labelMaps = new ArrayList<>();
         for (LTS<Long,String> lts : ltss) {

@@ -2748,28 +2748,24 @@ public class TransitionSystemDispatcher {
 
         // goal (marked or blocking)
         FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
-        LTS<Long,String> formulaLTS;
-        Set<LTS<Long,String>> guarantees = new HashSet<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
-        Set<LTS<Long,String>> assumptions = new HashSet<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
+
+        List<LTS<Long,String>> guarantees = new ArrayList<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
+        List<LTS<Long,String>> assumptions = new ArrayList<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
 
         if (!goal.getGuarantees().isEmpty()) { // GR(1)
             for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
                 Formula a = goal.getAssumptions().get(ai);
-                formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
-                if(!ltss.contains(formulaLTS))
-                    ltss.add(formulaLTS);
+                LTS<Long,String> formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
+                ltss.add(formulaLTS);
                 assumptions.add(formulaLTS);
             }
             for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
                 Formula g = goal.getGuarantees().get(gi);
-                formulaLTS = ftm.translate(g);
-                if(!ltss.contains(formulaLTS))
-                    ltss.add(formulaLTS);
+                LTS<Long,String> formulaLTS = ftm.translate(g);
+                ltss.add(formulaLTS);
                 guarantees.add(formulaLTS);
             }
         }
-
-        // Build symbolic plant
 
         // initial states
         List<Long> initialStatesOfLTSs = new ArrayList<>();
