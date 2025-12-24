@@ -239,7 +239,7 @@ public class ControllerBuilder {
         for (int j = 0; j < n; j++) {
             // ---------- ρ3: maintain within x sets ----------
             if (m > 0 && mem.x_mem[j] != null) {
-                BDD lowX = mem.y_mem[j][0];
+                BDD lowX = mem.y_mem[j][1];
                 for (int r = 0; r < mem.y_mem[j].length; r++) {
                     for (int i = 0; i < m; i++) {
                         if (mem.x_mem[j][i] == null) continue;
@@ -260,6 +260,7 @@ public class ControllerBuilder {
                         BDD candidate = from.and(tr12)
                                 .and(Ji1bdd)
                                 .and(currentJx)
+                                .and(next(xjri))
                                 .and(nextJxEq);
 
                         controllerSym.disjunctTrans(candidate);

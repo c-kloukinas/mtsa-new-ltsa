@@ -188,7 +188,7 @@ public class RealizabilityChecker {
                     BDD start = part1.or(coxY).id();
                     part1.free();
 
-                    y.or(start);
+//                    y.or(start);
 
                     // --- Inner GR(1) X sets ---
                     if (m > 0) {

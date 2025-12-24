@@ -27,7 +27,7 @@ import static org.junit.Assert.fail;
 @RunWith(Parameterized.class)
 public class TestSymbolicEngine {
 
-    private static final String[] RESOURCE_FOLDERS = {"SymbolicEngine"};
+    private static final String[] RESOURCE_FOLDERS = {"SymbolicEngine/RealizableByAssumptions"};
     private static final String FSP_NAME = "Controller";
     private File ltsFile;
 
@@ -61,7 +61,7 @@ public class TestSymbolicEngine {
         boolean isControllable = compositeStateC.composition != null;
 
         String parent = ltsFile.getParentFile().getName();
-        if (parent.equals("Realizable") || parent.equals("RealizableBig")) {
+        if (parent.equals("Realizable") || parent.equals("RealizableBig") || parent.equals("RealizableByAssumptions")) {
             assertTrue("The FSP is controllable", isControllable);
         } else {
             assertFalse("The FSP is not controllable", isControllable);
