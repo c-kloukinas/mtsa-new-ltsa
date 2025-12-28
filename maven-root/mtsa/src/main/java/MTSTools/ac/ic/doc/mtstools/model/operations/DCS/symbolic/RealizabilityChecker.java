@@ -190,6 +190,10 @@ public class RealizabilityChecker {
 
 //                    y.or(start);
 
+                    if(m==0){
+                        y = y.or(start);
+                    }
+
                     // --- Inner GR(1) X sets ---
                     if (m > 0) {
 
@@ -230,7 +234,6 @@ public class RealizabilityChecker {
                             BDD tmpY = y.or(x).id();
                             y.free();
                             y = tmpY;
-
                             x.free();
                         }
 

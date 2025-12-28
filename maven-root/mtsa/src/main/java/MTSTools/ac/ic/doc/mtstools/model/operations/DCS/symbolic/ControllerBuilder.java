@@ -239,8 +239,8 @@ public class ControllerBuilder {
         for (int j = 0; j < n; j++) {
             // ---------- ρ3: maintain within x sets ----------
             if (m > 0 && mem.x_mem[j] != null) {
-                BDD lowX = mem.y_mem[j][1];
-                for (int r = 0; r < mem.y_mem[j].length; r++) {
+                BDD lowX = mem.y_mem[j][1].id();
+                for (int r = 2; r < mem.y_mem[j].length; r++) {
                     for (int i = 0; i < m; i++) {
                         if (mem.x_mem[j][i] == null) continue;
                         BDD xjri = mem.x_mem[j][i][r];
@@ -257,7 +257,7 @@ public class ControllerBuilder {
                         BDD Ji1bdd = plant.getJi_env().get(i).not().id();  // Ji(j,2) condition
 
                         // trans12 & from & next(low) & jx=j & next(jx)=j
-                        BDD candidate = from.and(tr12)
+                        BDD candidate = xjri.and(tr12)
                                 .and(Ji1bdd)
                                 .and(currentJx)
                                 .and(next(xjri))
