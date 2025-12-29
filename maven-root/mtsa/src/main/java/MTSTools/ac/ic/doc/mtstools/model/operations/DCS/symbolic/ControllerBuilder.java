@@ -257,7 +257,7 @@ public class ControllerBuilder {
                         BDD Ji1bdd = plant.getJi_env().get(i).not().id();  // Ji(j,2) condition
 
                         // trans12 & from & next(low) & jx=j & next(jx)=j
-                        BDD candidate = xjri.and(tr12)
+                        BDD candidate = from.and(tr12)
                                 .and(Ji1bdd)
                                 .and(currentJx)
                                 .and(next(xjri))

@@ -233,6 +233,7 @@ public class RealizabilityChecker {
                             // accumulate into Y
                             BDD tmpY = y.or(x).id();
                             y.free();
+                            coxY = cox(tmpY);
                             y = tmpY;
                             x.free();
                         }
@@ -245,7 +246,7 @@ public class RealizabilityChecker {
                     if (cy >= mem.y_mem[j].length) {
                         mem.y_mem = GR1Memory.extendY(mem.y_mem, cy + 10);
                     }
-                    mem.y_mem[j][cy] = coxY.id();
+                    mem.y_mem[j][cy] = y.id();
                     coxY.free();
                     cy++;
 

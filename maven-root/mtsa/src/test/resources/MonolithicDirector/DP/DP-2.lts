@@ -1,0 +1,78 @@
+// GR1 Dining Philosophers Problem
+
+const N = 2
+const Philosophers = N
+range Phil = 0..Philosophers-1
+
+
+set All = {phil[p:Phil].right.get, phil[p:Phil].eat, phil[p:Phil].left.get, phil[p:Phil].left.put, phil[p:Phil].right.put, phil[p:Phil].sitdown, phil[p:Phil].arise}
+set Controllables = {phil[Phil].right.get, phil[Phil].left.get, phil[Phil].left.put, phil[Phil].right.put}
+
+PHIL = (sitdown-> NOFORK),
+NOFORK = (right.get->left.get->TWOFORKS | left.get->right.get->TWOFORKS),
+TWOFORKS = (eat-> ONEFORK),
+ONEFORK = (left.put->right.put -> arise->PHIL | right.put -> left.put -> arise->PHIL).
+FORK = (get -> put -> FORK).
+
+||DINERS(N=N)= 
+   forall [i:0..N-1] 
+   (phil[i]:PHIL 
+   ||{phil[i].left,phil[((i-1)+N)%N].right}::FORK).
+
+
+fluent F_Eat0 = <phil[0].eat, All\{phil[0].eat}>
+fluent F_Eat1 = <phil[1].eat, All\{phil[1].eat}>
+fluent F_Eat2 = <phil[2].eat, All\{phil[2].eat}>
+fluent F_Eat3 = <phil[3].eat, All\{phil[3].eat}>
+fluent F_Eat4 = <phil[4].eat, All\{phil[4].eat}>
+fluent F_Eat5 = <phil[5].eat, All\{phil[5].eat}>
+fluent F_Eat6 = <phil[6].eat, All\{phil[6].eat}>
+fluent F_Eat7 = <phil[7].eat, All\{phil[7].eat}>
+fluent F_Eat8 = <phil[8].eat, All\{phil[8].eat}>
+fluent F_Eat9 = <phil[9].eat, All\{phil[9].eat}>
+fluent F_Eat10 = <phil[10].eat, All\{phil[10].eat}>
+fluent F_Eat11 = <phil[11].eat, All\{phil[11].eat}>
+fluent F_Eat12 = <phil[12].eat, All\{phil[12].eat}>
+fluent F_Eat13 = <phil[13].eat, All\{phil[13].eat}>
+fluent F_Eat14 = <phil[14].eat, All\{phil[14].eat}>
+fluent F_Eat15 = <phil[15].eat, All\{phil[15].eat}>
+
+fluent F_Sit0 = <phil[0].sitdown, All\{phil[0].sitdown}>
+fluent F_Sit1 = <phil[1].sitdown, All\{phil[1].sitdown}>
+fluent F_Sit2 = <phil[2].sitdown, All\{phil[2].sitdown}>
+fluent F_Sit3 = <phil[3].sitdown, All\{phil[3].sitdown}>
+fluent F_Sit4 = <phil[4].sitdown, All\{phil[4].sitdown}>
+fluent F_Sit5 = <phil[5].sitdown, All\{phil[5].sitdown}>
+fluent F_Sit6 = <phil[6].sitdown, All\{phil[6].sitdown}>
+fluent F_Sit7 = <phil[7].sitdown, All\{phil[7].sitdown}>
+
+
+
+
+assert AlwaysEat1 = F_Eat0
+assert AlwaysEat2 = F_Eat1
+assert AlwaysEat3 = F_Eat2
+assert AlwaysEat4 = F_Eat3
+assert AlwaysEat5 = F_Eat4
+assert AlwaysEat6 = F_Eat5
+assert AlwaysEat7 = F_Eat6
+assert AlwaysEat8 = F_Eat7
+assert AlwaysEat9 = F_Eat8
+assert AlwaysEat10 = F_Eat9
+assert AlwaysEat11 = F_Eat10
+assert AlwaysEat12 = F_Eat11
+assert AlwaysEat13 = F_Eat12
+assert AlwaysEat14 = F_Eat13
+assert AlwaysEat15 = F_Eat14
+assert AlwaysEat16 = F_Eat15
+
+controllerSpec ControlSpec = {
+	   safety = {}
+       assumption = {}
+       liveness = {AlwaysEat2, AlwaysEat1}
+       controllable = {Controllables}
+}
+
+heuristic ||DirectedController = DINERS~{ControlSpec}.
+controller ||MonolithicController = DINERS~{ControlSpec}.
+
