@@ -41,15 +41,15 @@ public class MonolithicFeatureCalculator<S, A> {
         this.plantStateToComponentStates = plant.getStateToComponentStates();
 
         // queremos armar una tabla
-        // | state | action | child | rank | abstract_state (roles) | abstract_action (no index) | abstract_child (roles) | feature1 | feature2 | ... | featureN |
+        // | state | action | successor | rank | abstract_state (roles) | abstract_action (no index) | abstract_successor (roles) | feature1 | feature2 | ... | featureN |
         List<List<String>> rows = new ArrayList<>();
 
-        header = new String[]{"state", "action", "child",
-                "state_rank", "child_rank",
-                "abstract_state", "abstract_child",
-                "state_comp_states", "child_comp_states", "component_names",
+        header = new String[]{"state", "action", "successor",
+                "state_rank", "successor_rank",
+                "abstract_state", "abstract_successor",
+                "state_comp_states", "successor_comp_states", "component_names",
                 "is_controllable_action", "action_has_index",
-                "child_is_deadlock", "child_is_error", "is_uncontrollable_state", "is_uncontrollable_child",
+                "successor_is_deadlock", "successor_is_error", "is_uncontrollable_state", "is_uncontrollable_successor"
         };
 
         stateToRoles = new HashMap<>();
@@ -59,49 +59,48 @@ public class MonolithicFeatureCalculator<S, A> {
 
             for (Pair<A, S> transition : plant.getTransitions(state, MTS.TransitionType.REQUIRED)) {
                 A actionName = transition.getFirst();
-                S child = transition.getSecond();
-                rows.add(getTransitionInfo(state, actionName, child));
+                S successor = transition.getSecond();
+                rows.add(getTransitionInfo(state, actionName, successor));
             }
         }
 
         this.outputInfo = rows;
     }
 
-    private List<String> getTransitionInfo(S state, A action, S child) {
+    private List<String> getTransitionInfo(S state, A action, S successor) {
         Integer stateInt = castStateToInt(state);
         String actionName = action.toString();
-        Integer childInt = castStateToInt(child);
+        Integer successorInt = castStateToInt(successor);
 
-        if(stateInt == null || childInt == null || plantStateToComponentStates == null){
+        if(stateInt == null || successorInt == null || plantStateToComponentStates == null){
             // TODO check WHEN this happens and fix
             return new ArrayList<>();
         }
 
         int[] componentStatesFrom = plantStateToComponentStates.get(stateInt);
-        int[] componentStatesTo = getComponentStatesForTo(stateInt, actionName, childInt);
+        int[] componentStatesTo = getComponentStatesForTo(stateInt, actionName, successorInt);
 
         List<String> row = new ArrayList<>();
         row.add(state.toString()); // state
         row.add(actionName); // action
-        row.add(child.toString()); // child
+        row.add(successor.toString()); // successor
 
         row.add(getRanksInfo(state)); // state rank para el RankingBasedAbstraction
-        row.add(getRanksInfo(child)); // child rank para ML
+        row.add(getRanksInfo(successor)); // successor rank para ML
 
         // Abstractions:
         ArrayList<String> stateRoles = getRolesFor(null, null, componentStatesFrom);
         row.add("\""+stateRoles+"\""); // abstract_state (ROLES)
 
-        ArrayList<String> childRoles = getRolesFor(componentStatesFrom, actionName, componentStatesTo);
-        row.add("\""+childRoles+"\""); // abstract_child (ROLES)
+        ArrayList<String> successorRoles = getRolesFor(componentStatesFrom, actionName, componentStatesTo);
+        row.add("\""+successorRoles+"\""); // abstract_successor (ROLES)
 
         // "extra" features:
         int[] primitiveStatesFrom = getPrimitiveStates(null, null, componentStatesFrom);
         int[] primitiveStatesTo = getPrimitiveStates(componentStatesFrom, actionName, componentStatesTo);
         row.add("\""+Arrays.toString(primitiveStatesFrom)+"\""); // state_comp_states
-        row.add("\""+Arrays.toString(primitiveStatesTo)+"\""); // child_comp_states
+        row.add("\""+Arrays.toString(primitiveStatesTo)+"\""); // successor_comp_states
 
-        // TODO: add a row that shows the order of the components in the plant (their names)
         ArrayList<String> componentNames = new ArrayList<>();
         // add the components of the composition first
         CompactState plantFSP = this.getPlantCompactState();
@@ -125,10 +124,10 @@ public class MonolithicFeatureCalculator<S, A> {
         row.add(goal.getControllableActions().contains(actionName) ? "true" : "false"); // is controllable action
         row.add(actionName.toString().matches(".*\\d.*") ? "true" : "false"); // action has index
 
-        row.add(isDeadlock(child) ? "true" : "false"); // child is deadlock
-        row.add(child.toString().contains("-1") ? "true" : "false"); // child is error state
+        row.add(isDeadlock(successor) ? "true" : "false"); // successor is deadlock
+        row.add(successor.toString().contains("-1") ? "true" : "false"); // successor is error state
         row.add(grSolver.getGame().isUncontrollable(state) ? "true" : "false"); // is uncontrollable state
-        row.add(grSolver.getGame().isUncontrollable(child) ? "true" : "false"); // is uncontrollable child
+        row.add(grSolver.getGame().isUncontrollable(successor) ? "true" : "false"); // is uncontrollable successor
 
         return row;
     }
