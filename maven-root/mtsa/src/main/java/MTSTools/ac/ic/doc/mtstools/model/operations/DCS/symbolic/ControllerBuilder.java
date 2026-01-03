@@ -202,7 +202,7 @@ public class ControllerBuilder {
             // low := y[j][0]
             BDD low = yj[1].id();
 
-            for (int r = 2; r < yj.length; r++) {
+            for (int r = 1; r < mem.r_max[j]; r++) {
                 if (yj[r] == null) break;
 
                 // from := y[j][r] & !low
@@ -239,13 +239,12 @@ public class ControllerBuilder {
         for (int j = 0; j < n; j++) {
             // ---------- ρ3: maintain within x sets ----------
             if (m > 0 && mem.x_mem[j] != null) {
-                BDD lowX = mem.y_mem[j][1].id();
-                for (int r = 1; r < mem.y_mem[j].length; r++) {
+                BDD lowX = factory.zero();
+                for (int r = 1; r < mem.r_max[j]; r++) {
                     for (int i = 0; i < m; i++) {
                         if (mem.x_mem[j][i] == null) continue;
                         BDD xjri = mem.x_mem[j][i][r];
                         if (xjri == null) continue;
-
 
                         // (jx = j)
                         BDD currentJx = encodeJx(j);      // (jx = j)
@@ -253,7 +252,7 @@ public class ControllerBuilder {
                         // (next(jx) = j)
                         BDD nextJxEq = encodeNextJx(j); // (next(jx) = jp1)
                         BDD notLowX = lowX.not().id();
-                        BDD from = xjri.and(notLowX);
+                        BDD from = xjri.andWith(notLowX);
                         BDD Ji1bdd = plant.getJi_env().get(i).not().id();  // Ji(j,2) condition
 
                         // trans12 & from & next(low) & jx=j & next(jx)=j
@@ -264,8 +263,7 @@ public class ControllerBuilder {
                                 .and(nextJxEq);
 
                         controllerSym.disjunctTrans(candidate);
-
-                        lowX.orWith(xjri.id());
+                        lowX = lowX.or(xjri.id());
                     }
                 }
                 lowX.free();

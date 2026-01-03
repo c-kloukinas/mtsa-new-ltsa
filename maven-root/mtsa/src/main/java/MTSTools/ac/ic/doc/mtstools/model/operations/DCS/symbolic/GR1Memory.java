@@ -18,11 +18,13 @@ public class GR1Memory {
     public BDD[] z_mem;
 
     public List<BDD> z_fixpoints; // store z at each outer iteration
+    public int[] r_max;
 
     public GR1Memory(int sysJ, int envJ, int initialR) {
         x_mem = new BDD[sysJ][envJ][initialR];
         y_mem = new BDD[sysJ][initialR];
         z_mem = new BDD[sysJ];
+        r_max = new int[sysJ];
         z_fixpoints = new ArrayList<>();
     }
 

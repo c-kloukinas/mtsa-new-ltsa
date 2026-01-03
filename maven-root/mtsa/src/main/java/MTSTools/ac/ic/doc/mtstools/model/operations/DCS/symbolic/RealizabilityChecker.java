@@ -187,8 +187,7 @@ public class RealizabilityChecker {
                     BDD coxY = cox(y);
                     BDD start = part1.or(coxY).id();
                     part1.free();
-
-//                    y.or(start);
+                    y = factory.zero();
 
                     if(m==0){
                         y = y.or(start);
@@ -198,13 +197,10 @@ public class RealizabilityChecker {
                     if (m > 0) {
 
                         for (int i = 0; i < m; i++) {
-
                             BDD x = z.id();   // ν X_i
 
                             while (true) {
-
                                 BDD x_old = x.id();
-
                                 BDD notJi = Ji_env.get(i).not();
                                 BDD coxX = cox(x);
                                 BDD rhsLeft = notJi.and(coxX).id();
@@ -264,7 +260,7 @@ public class RealizabilityChecker {
                 newZ = tmpZ;
 
                 mem.z_mem[j] = newZ.id();
-
+                mem.r_max[j] = cy-1;
                 y.free();
             }
 
