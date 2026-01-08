@@ -4,7 +4,10 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
  * This enum lists the available abstractions.
  */
 public enum AbstractionMode {
-    Monotonic, Ready, Debugging, ML_openSet, ML_transitionComp, Two_ML_models, Random;
+    Monotonic, Ready, Debugging, Random,
+    ML_compostateConcrete, ML_compostateFeatures,
+    ML_transition, ML_transitionsComparison,
+    Two_ML_models;
 
     /**
      * Parse a well-formatted string into an AbstractionMode.

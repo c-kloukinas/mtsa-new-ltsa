@@ -24,10 +24,10 @@ public class HeuristicConfig {
     public <State, Action> ExplorationHeuristic<State, Action> create(DirectedControllerSynthesisGR1<State, Action> dcs) {
         ExplorationHeuristic<State, Action> heuristic;
         switch (mode) {
-            case ML_openSet:
+            case ML_compostateConcrete:
                 heuristic = new OpenSetExplorationHeuristic<>(dcs, ml_modelPath);
                 break;
-            case ML_transitionComp:
+            case ML_transitionsComparison:
                 heuristic = new TransitionComparisonHeuristic<>(dcs, ml_modelPath, threshold);
                 break;
             case Two_ML_models:

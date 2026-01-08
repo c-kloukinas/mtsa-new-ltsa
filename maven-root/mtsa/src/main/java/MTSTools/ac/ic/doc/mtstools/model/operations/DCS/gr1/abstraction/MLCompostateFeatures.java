@@ -7,7 +7,7 @@ import ai.onnxruntime.*;
 
 import java.util.*;
 
-public class MLOneCompostateModelAbstraction<State, Action> implements OneCompostateAbstraction<State, Action> {
+public class MLCompostateFeatures<State, Action> implements OneCompostateAbstraction<State, Action> {
     private final DirectedControllerSynthesisGR1<State, Action> dcs;
     private final DCSFeatureCalculator<State, Action> featureCalculator;
     private final String modelName;
@@ -18,7 +18,7 @@ public class MLOneCompostateModelAbstraction<State, Action> implements OneCompos
     private OrtSession.SessionOptions opts;
     private OrtSession session;
 
-    public MLOneCompostateModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
+    public MLCompostateFeatures(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         ortEnv = null;
         opts = null;
         session = null;
@@ -92,13 +92,6 @@ public class MLOneCompostateModelAbstraction<State, Action> implements OneCompos
         HashMap<String, Float> rewards = new HashMap<>();
         // get the available controllable actions and encode them
         ArrayList<Integer> encodedControllableActions = encodeActions(compostate.getControllableActions());
-
-        // concrete state
-        List<State> componentStates = compostate.getStates();
-        float[][] componentStatesVector = new float[1][componentStates.size()];
-        for (int i = 0; i < componentStates.size(); i++) {
-            componentStatesVector[0][i] = ((Number) componentStates.get(i)).floatValue();
-        }
 
         // abstract state
         ArrayList<Float> features = featureCalculator.getCompostateRolesAbstraction(compostate);

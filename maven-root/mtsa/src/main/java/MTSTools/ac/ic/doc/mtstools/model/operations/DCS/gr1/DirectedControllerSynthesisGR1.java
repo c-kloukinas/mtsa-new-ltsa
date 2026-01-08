@@ -41,6 +41,9 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     /** Set of controllable actions. */
     public Set<Action> controllable;
 
+    /** Set of uncontrollable actions. */
+    public Set<Action> uncontrollable;
+
     /** Environment alphabet (implements perfect hashing for actions). */
     public Alphabet<Action> alphabet;
 
@@ -191,6 +194,13 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         Deque<Compostate<State, Action>> descendants = new ArrayDeque<>();
 
         alphabet = new Alphabet<>(this, ltss);
+        this.uncontrollable = new HashSet<>();
+        for (Action action : alphabet.getActions()){
+            if (!controllable.contains(action)) {
+                uncontrollable.add(action);
+            }
+        }
+
         base = new TransitionSet<>(ltss, alphabet);
         this.guarantees = guarantees;
         this.assumptions = assumptions;

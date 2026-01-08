@@ -55,8 +55,8 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public OpenSetExplorationHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs,
                                        String mlModelPath) {
-        this(dcs, AbstractionMode.ML_openSet);
-        abstraction = new MLOneCompostateModelAbstraction<>(dcs, mlModelPath);
+        this(dcs, AbstractionMode.ML_compostateConcrete);
+        abstraction = new MLCompostateFeatures<>(dcs, mlModelPath);
         System.err.println("Using MLOneCompostateModelAbstraction with model: " + mlModelPath);
     }
 
