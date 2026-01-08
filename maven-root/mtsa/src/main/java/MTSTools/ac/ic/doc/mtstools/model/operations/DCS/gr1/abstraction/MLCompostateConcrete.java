@@ -79,11 +79,19 @@ public class MLCompostateConcrete<State, Action> implements OneCompostateAbstrac
 
             HashMap<String, Float> actionRewards = getActionRewards(compostate);
 
-            for (HAction<Action> action : compostate.getAvailableActions()) {
-                String actionName = action.toString();
+            // add all uncontrollable actions with probability 1
+            for (HAction<Action> uncontrollableAction : compostate.getUncontrollableActions()) {
+                Integer pseudo_ranking = 0; // uncontrollable actions "ranking" is 0 so we see them first
+                compostate.addRecommendation(new Recommendation<>(uncontrollableAction,
+                        new HEstimate(1, new HDist(pseudo_ranking, 1))));
+            }
+
+            // add all controllable actions with their predicted rewards
+            for (HAction<Action> controllableAction : compostate.getControllableActions()) {
+                String actionName = controllableAction.toString();
                 float reward = actionRewards.getOrDefault(actionName, 0.0f);
                 int predicted_ranking = - Math.round(reward); // high rewards are better so they need to go to lower rankings
-                compostate.addRecommendation(new Recommendation<>(action,
+                compostate.addRecommendation(new Recommendation<>(controllableAction,
                         new HEstimate(1, new HDist(predicted_ranking, 1))));
             }
             compostate.rankRecommendations(new PrioritizeUncontrollableRanker<>());

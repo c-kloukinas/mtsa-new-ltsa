@@ -54,10 +54,21 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public OpenSetExplorationHeuristic(DirectedControllerSynthesisGR1<State, Action> dcs,
-                                       String mlModelPath) {
-        this(dcs, AbstractionMode.ML_compostateConcrete);
-        abstraction = new MLCompostateFeatures<>(dcs, mlModelPath);
-        System.err.println("Using MLOneCompostateModelAbstraction with model: " + mlModelPath);
+                                       String mlModelPath, AbstractionMode mode) {
+        this(dcs, mode);
+        switch (mode){
+            case ML_compostateConcrete:
+                abstraction = new MLCompostateConcrete<>(dcs, mlModelPath);
+                System.err.println("Using MLCompostateConcrete with model: " + mlModelPath);
+                break;
+            case ML_compostateFeatures:
+                abstraction = new MLCompostateFeatures<>(dcs, mlModelPath);
+                System.err.println("Using MLCompostateFeatures with model: " + mlModelPath);
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid abstraction mode for ML model: " + mode);
+        }
+
     }
 
     public Pair<Compostate<State,Action>, HAction<Action>> getNextStep() {

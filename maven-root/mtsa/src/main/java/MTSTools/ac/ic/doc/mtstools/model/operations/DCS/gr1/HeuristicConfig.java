@@ -25,7 +25,8 @@ public class HeuristicConfig {
         ExplorationHeuristic<State, Action> heuristic;
         switch (mode) {
             case ML_compostateConcrete:
-                heuristic = new OpenSetExplorationHeuristic<>(dcs, ml_modelPath);
+            case ML_compostateFeatures:
+                heuristic = new OpenSetExplorationHeuristic<>(dcs, ml_modelPath, mode);
                 break;
             case ML_transitionsComparison:
                 heuristic = new TransitionComparisonHeuristic<>(dcs, ml_modelPath, threshold);
