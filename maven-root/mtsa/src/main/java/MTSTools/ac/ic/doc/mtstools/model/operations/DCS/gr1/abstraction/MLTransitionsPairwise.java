@@ -9,7 +9,7 @@ import ai.onnxruntime.OrtSession;
 
 import java.util.*;
 
-public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstraction<State, Action> {
+public class MLTransitionsPairwise<State, Action> extends PairwiseAbstraction<State, Action> {
     final float threshold;
     private final boolean concatenation;
     private final String modelPath;
@@ -20,7 +20,7 @@ public class MLPairwiseModelAbstraction<State, Action> extends PairwiseAbstracti
     OrtSession session;
     HashMap<Pair<Transition<State, Action>, Transition<State, Action>>, Boolean> cache;
 
-    public MLPairwiseModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold, boolean concatenation) {
+    public MLTransitionsPairwise(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath, float threshold, boolean concatenation) {
         super(dcs);
         ortEnv = null;
         opts = null;

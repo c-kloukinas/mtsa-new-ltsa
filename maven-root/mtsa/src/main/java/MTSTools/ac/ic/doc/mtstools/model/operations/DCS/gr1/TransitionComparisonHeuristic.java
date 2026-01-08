@@ -2,10 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.*;
-import ltsa.ui.EnvConfiguration;
 
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.*;
 
 public class TransitionComparisonHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
@@ -45,7 +42,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
             loadedModel = new TableBased<>(dcs);
         } else {
             System.err.println("using MLModel " + modelPath + " with threshold " + threshold);
-            loadedModel = new MLPairwiseModelAbstraction<>(dcs, modelPath, threshold, false);
+            loadedModel = new MLTransitionsPairwise<>(dcs, modelPath, threshold, false);
         }
         return loadedModel;
     }

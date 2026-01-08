@@ -3,7 +3,6 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.rankers.DefaultRanker;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.rankers.PrioritizeUncontrollableRanker;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
@@ -11,7 +10,7 @@ import ai.onnxruntime.OrtSession;
 
 import java.util.*;
 
-public class MLOneTransitionModelAbstraction<State, Action> implements OneCompostateAbstraction<State, Action> {
+public class MLTransition<State, Action> implements OneCompostateAbstraction<State, Action> {
     private final DirectedControllerSynthesisGR1<State, Action> dcs;
     private final DCSFeatureCalculator<State, Action> featureCalculator;
 
@@ -22,7 +21,7 @@ public class MLOneTransitionModelAbstraction<State, Action> implements OneCompos
 
     private Boolean printFeatures = true;
 
-    public MLOneTransitionModelAbstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
+    public MLTransition(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         ortEnv = null;
         opts = null;
         session = null;

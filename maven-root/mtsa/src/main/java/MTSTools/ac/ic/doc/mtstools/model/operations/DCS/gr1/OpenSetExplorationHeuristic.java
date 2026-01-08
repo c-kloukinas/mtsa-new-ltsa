@@ -65,6 +65,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                 abstraction = new MLCompostateFeatures<>(dcs, mlModelPath);
                 System.err.println("Using MLCompostateFeatures with model: " + mlModelPath);
                 break;
+            case ML_transition:
+                abstraction = new MLTransition<>(dcs, mlModelPath);
+                System.err.println("Using MLTransition with model: " + mlModelPath);
+                break;
             default:
                 throw new IllegalArgumentException("Invalid abstraction mode for ML model: " + mode);
         }

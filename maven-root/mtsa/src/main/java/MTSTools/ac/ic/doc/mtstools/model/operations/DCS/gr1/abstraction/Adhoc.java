@@ -5,7 +5,7 @@ import ltsa.ui.EnvConfiguration;
 
 import java.util.HashMap;
 
-public class Adhoc<State, Action> extends MLPairwiseModelAbstraction<State, Action> {
+public class Adhoc<State, Action> extends MLTransitionsPairwise<State, Action> {
 
     private final String problemName;
 

@@ -26,6 +26,7 @@ public class HeuristicConfig {
         switch (mode) {
             case ML_compostateConcrete:
             case ML_compostateFeatures:
+            case ML_transition:
                 heuristic = new OpenSetExplorationHeuristic<>(dcs, ml_modelPath, mode);
                 break;
             case ML_transitionsComparison:
