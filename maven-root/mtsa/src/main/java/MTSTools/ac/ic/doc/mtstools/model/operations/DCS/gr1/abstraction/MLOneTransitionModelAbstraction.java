@@ -2,6 +2,8 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.rankers.DefaultRanker;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.rankers.PrioritizeUncontrollableRanker;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
@@ -60,7 +62,7 @@ public class MLOneTransitionModelAbstraction<State, Action> implements OneCompos
                 HEstimate estimate = new HEstimate(1, new HDist(predicted_child_rank, 1));
                 compostate.addRecommendation(new Recommendation<>(action, estimate));
             }
-            compostate.rankRecommendations(); // TODO esto ordena no controlable primero, cambiarlo?
+            compostate.rankRecommendations(new DefaultRanker<>());
             compostate.initRecommendations();
         }
     }

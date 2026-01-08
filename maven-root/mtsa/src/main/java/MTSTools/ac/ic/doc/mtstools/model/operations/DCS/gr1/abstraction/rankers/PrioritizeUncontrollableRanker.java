@@ -1,4 +1,6 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.rankers;
+
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.Recommendation;
 
 import java.util.Comparator;
 
@@ -7,7 +9,7 @@ import java.util.Comparator;
  * ranking of events. That is, a sorted list where first we have uncontrollable
  * events in descending order followed by controllable events in ascending order.
  */
-public class Ranker<State, Action> implements Comparator<Recommendation<State, Action>> {
+public class PrioritizeUncontrollableRanker<State, Action> implements Comparator<Recommendation<State, Action>> {
 
     /**
      * Compares two recommendations for ranking purposes.

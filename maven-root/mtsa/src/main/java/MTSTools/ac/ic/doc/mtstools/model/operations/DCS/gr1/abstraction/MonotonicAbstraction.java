@@ -4,6 +4,7 @@ import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.rankers.PrioritizeUncontrollableRanker;
 
 import java.util.*;
 
@@ -255,7 +256,7 @@ public class MonotonicAbstraction<State, Action> implements OneCompostateAbstrac
             estimate.reduceMax();
             compostate.addRecommendation(new Recommendation<>(action, estimate));
         }
-        compostate.rankRecommendations();
+        compostate.rankRecommendations(new PrioritizeUncontrollableRanker<>());
         compostate.initRecommendations();
     }
 

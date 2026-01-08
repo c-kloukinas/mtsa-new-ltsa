@@ -5,7 +5,6 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.HAction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.HEstimate;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.Ranker;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.Recommendation;
 
 import java.util.*;
@@ -243,10 +242,10 @@ public class Compostate<State, Action> {
     }
 
     /** Sorts this state's recommendations in order to be iterated properly. */
-    public Recommendation<State, Action> rankRecommendations() {
+    public Recommendation<State, Action> rankRecommendations(Comparator<Recommendation<State, Action>> ranker) {
         Recommendation<State, Action> result = null;
         if (!recommendations.isEmpty()) {
-            recommendations.sort(new Ranker<>());
+            recommendations.sort(ranker);
             result = recommendations.get(0);
         }
         return result;

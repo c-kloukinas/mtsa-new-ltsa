@@ -1,6 +1,7 @@
 package ltsa.ui;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.HeuristicConfig;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.AbstractionMode;
 import jargs.gnu.CmdLineParser;
@@ -26,16 +27,11 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 	Set<String> compositeNames = new HashSet<String>();
 	String currentDirectory = System.getProperty("user.dir");
 	Hashtable<String,LabelSet> labelSetConstants = null;
-//	SETCompositionalBatch compositionBatch = null;
 	String model = "";
 	int fPos = -1;
 	String fSrc = "\n";
 
 	public LTSABatch(String fileTxt, int modulesCount, boolean memo, boolean ref, String heur, boolean proj) {
-		//SymbolTable.init();
-//		compositionBatch =
-//			new SETCompositionalBatch(this,this,this,this,true,
-//								      memo, ref, heur,proj,modulesCount);
 		model = fileTxt;
 	}
 
@@ -243,22 +239,28 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 	 */
 	public static void main(String[] args) {
 		CmdLineParser cmdParser= new CmdLineParser();
-		Option filename = cmdParser.addStringOption('i', "file");
-		Option controller = cmdParser.addStringOption('c', "controller");
-		Option output = cmdParser.addStringOption('o', "output");
-		Option outputFeatureData = cmdParser.addBooleanOption('f', "outputFeatureData");
-		Option monotonic = cmdParser.addBooleanOption('m', "monotonic");
-		Option ready = cmdParser.addBooleanOption('r', "ready");
-		Option dummy = cmdParser.addBooleanOption('d', "dummy");
-		Option bfs = cmdParser.addBooleanOption('b', "bfs");
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
-		Option ml_model = cmdParser.addStringOption('x', "ml_model");
-		Option seed = cmdParser.addStringOption('s', "seed");
-		Option ml_model_same_origin = cmdParser.addStringOption('y', "ml_model_same_origin");
-		Option ml_model_diff_origin = cmdParser.addStringOption('z', "ml_model_diff_origin");
-		Option thresholdOption = cmdParser.addStringOption('t', "threshold");
+		Option bfs = cmdParser.addBooleanOption('b', "bfs");
+		Option controller = cmdParser.addStringOption('c', "controller");
+		Option dummy = cmdParser.addBooleanOption('d', "dummy");
+
+		Option outputFeatureData = cmdParser.addBooleanOption('f', "outputFeatureData");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
+		Option filename = cmdParser.addStringOption('i', "file");
+
+		Option monotonic = cmdParser.addBooleanOption('m', "monotonic");
+
+		Option output = cmdParser.addStringOption('o', "output");
+
+		Option abstraction_mode = cmdParser.addStringOption('q', "abstraction_mode");
+		Option ready = cmdParser.addBooleanOption('r', "ready");
+		Option seed = cmdParser.addStringOption('s', "seed");
+		Option thresholdOption = cmdParser.addStringOption('t', "threshold");
+
+		Option ml_model = cmdParser.addStringOption('x', "ml_model");
+		Option ml_model_same_origin = cmdParser.addStringOption('y', "ml_model_same_origin");
+		Option ml_model_diff_origin = cmdParser.addStringOption('z', "ml_model_diff_origin");
 
 		try {
 			cmdParser.parse(args);
@@ -276,11 +278,14 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean readyValue = (Boolean)cmdParser.getOptionValue(ready);
 		Boolean bfsValue = (Boolean)cmdParser.getOptionValue(bfs);
 		Boolean debuggingValue = (Boolean)cmdParser.getOptionValue(debugging);
+
+		String abstraction_modeValue = (String)cmdParser.getOptionValue(abstraction_mode);
 		String ml_modelValue = (String)cmdParser.getOptionValue(ml_model);
 		String seedValue = (String)cmdParser.getOptionValue(seed);
 		String ml_model_same_originValue = (String)cmdParser.getOptionValue(ml_model_same_origin);
 		String ml_model_diff_originValue = (String)cmdParser.getOptionValue(ml_model_diff_origin);
 		String thresholdValue = (String)cmdParser.getOptionValue(thresholdOption);
+
 		Boolean guiValue = (Boolean)cmdParser.getOptionValue(gui);
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
@@ -302,55 +307,16 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		} else {
 			String fileTxt = readFile(filenameValue);
 
-			if (dummyValue != null && dummyValue) // skip synthesis (useful for problem translation).
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Dummy;
-			else if (monotonicValue != null && monotonicValue)
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Monotonic;
-			else if (readyValue != null && readyValue)
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Ready;
-			else if (bfsValue != null && bfsValue)
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.BFS;
-			else if (debuggingValue != null && debuggingValue)
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
-
 			// for GR(1)
-			// TODO: clean up the options depending on the synthesis mode (gr1/non-blocking)
-			//  or have two different LTSABatch classes?
-			if (ml_modelValue != null && !ml_modelValue.isEmpty()) {
-				DirectedControllerSynthesisGR1.mode = AbstractionMode.ML_model;
-				DirectedControllerSynthesisGR1.ml_modelPath = ml_modelValue.toString();
-				float threshold = 0.5f;
-				if (thresholdValue != null && !thresholdValue.isEmpty()) {
-					try {
-						threshold = Float.parseFloat(thresholdValue);
-					} catch (NumberFormatException e) {
-						System.out.println("Invalid threshold value. Using default value: 0.5");
-					}
-				}
-				DirectedControllerSynthesisGR1.threshold = threshold;
-
-				System.out.println("Using ML heuristic with model path: " + DirectedControllerSynthesisGR1.ml_modelPath);
-			} else if (ml_model_same_originValue != null && !ml_model_same_originValue.isEmpty() &&
-					ml_model_diff_originValue != null && !ml_model_diff_originValue.isEmpty()) {
-				DirectedControllerSynthesisGR1.mode = AbstractionMode.Two_ML_models;
-				DirectedControllerSynthesisGR1.ml_sameOrigin_modelPath = ml_model_same_originValue.toString();
-				DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath = ml_model_diff_originValue.toString();
-				float threshold = 0.5f; // TODO give option to set up
-				DirectedControllerSynthesisGR1.threshold = threshold;
-				System.out.println("Using Two ML models with model paths: " +
-						DirectedControllerSynthesisGR1.ml_sameOrigin_modelPath + " and " +
-						DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath);
-			} else if (seedValue != null && !seedValue.isEmpty()) {
-				DirectedControllerSynthesisGR1.mode = AbstractionMode.Random;
-				try {
-					DirectedControllerSynthesisGR1.seed = Long.parseLong(seedValue);
-				} catch (NumberFormatException e) {
-					// if the seed is not a valid long, we use a random value
-					long random_seed = System.currentTimeMillis();
-					System.out.println("Invalid seed value. Using random value: " + random_seed);
-					DirectedControllerSynthesisGR1.seed = random_seed;
-				}
-			}
+			// TODO: create a different LTSABatch class
+			AbstractionMode mode = AbstractionMode.fromString(abstraction_modeValue);
+			HeuristicConfig config = HeuristicConfig.getInstance();
+			config.mode = mode;
+			config.ml_modelPath = ml_modelValue;
+			config.ml_sameOrigin_modelPath = ml_model_same_originValue;
+			config.ml_differentOrigin_modelPath = ml_model_diff_originValue;
+			config.threshold = 0.5f;
+			config.seed = (seedValue != null) ? Float.parseFloat(seedValue) : 42f;
 
 			// explorationTraceOutputFile = outputValue but without extension or "_controller"
 			int dot = outputValue.lastIndexOf('.');

@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.rankers.DefaultRanker;
 
 import java.util.Comparator;
 
@@ -32,34 +33,11 @@ public class DebuggingAbstraction<State, Action>  implements OneCompostateAbstra
             //compostate.rankRecommendations(); //we dont use the regular rankRecommendations because the ranker is
             //smarter than what we want.
             if (!compostate.recommendations.isEmpty()) {
-                compostate.recommendations.sort(new DebuggingRanker());
+                compostate.recommendations.sort(new DefaultRanker<>());
             }
 
             //We still have to give a way in the FSPs to enable or disable the DebuggingAbstraction
             compostate.initRecommendations(); //initializing recommendit and recommendation, necesary for compostates
-        }
-    }
-
-    /**
-     * Ranker that doesn't care if the action is controllable or not, it only returns lexicografical order.
-     */
-    private class DebuggingRanker implements Comparator<Recommendation<State, Action>> {
-
-        /**
-         * Compares two recommendations for ranking purposes.
-         * Returns:
-         * -1 if r1 is smaller than r2;
-         * 0 if r1 and r2 are equal; and
-         * 1 if r1 is greater than r2.
-         */
-        @Override
-        public int compare(Recommendation<State, Action> r1, Recommendation<State, Action> r2) {
-            int c1 = r1.getAction().isControllable() ? 1 : 0;
-            int c2 = r2.getAction().isControllable() ? 1 : 0;
-            int result = c1 - c2;
-            if (result == 0)
-                result = r1.compareTo(r2);
-            return result;
         }
     }
 }

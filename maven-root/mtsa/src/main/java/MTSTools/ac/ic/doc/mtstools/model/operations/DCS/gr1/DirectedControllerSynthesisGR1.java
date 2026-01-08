@@ -32,18 +32,6 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     /** Constant used to represent an undefined distance to the goal. */
     public static final int UNDEF = -1;
 
-    /** Configuration of the heuristic to use. */
-    public HeuristicFactory.HeuristicConfig heuristicConfig = new HeuristicConfig();
-    /** Indicates the abstraction to use in order to compute the heuristic. */
-    public static AbstractionMode mode = AbstractionMode.Ready;
-
-    /** Path to the model used to compute the heuristic if ml_model is selected */
-    public static String ml_modelPath = "src/main/resources/models/model.onnx";
-    public static float threshold = 0.5f;
-    /** Paths to the two models if Two_ML_models is selected */ //TODO refactor the options/way to set up
-    public static String ml_sameOrigin_modelPath = "src/main/resources/models/model_same_origin.onnx";
-    public static String ml_differentOrigin_modelPath = "src/main/resources/models/model_different_origin.onnx";
-
     /** List of LTS that compose the environment. Note that the marked ltss are a prefix of the list! */
     public List<LTS<State,Action>> ltss;
 
@@ -260,7 +248,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     }
 
     private void setupHeuristic() {
-        ExplorationHeuristic<State, Action> heuristic = HeuristicFactory.create(this.heuristicConfig);
+        heuristic = HeuristicConfig.getInstance().create(this);
     }
 
     private void checkGuarantees(){

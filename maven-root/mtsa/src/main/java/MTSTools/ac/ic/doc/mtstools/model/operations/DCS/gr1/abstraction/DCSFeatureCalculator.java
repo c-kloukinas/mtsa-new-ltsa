@@ -30,7 +30,6 @@ public class DCSFeatureCalculator<State, Action> {
     private List<HashMap<Integer, String>> ltsRoles;
 
     private ArrayList<String> featureNamesForDebug;
-    private Boolean printFeatures = true;
     private String[] modelFeatureNames;
     private HashSet<String> modelStateRoles;
     private HashSet<String> modelChildRoles;
@@ -249,13 +248,6 @@ public class DCSFeatureCalculator<State, Action> {
 
         featureNamesForDebug = featureNames;
 
-        if (printFeatures){ // print only once # TODO move to constructor
-            System.out.println("Model: " + modelName);
-            System.out.println("Transition Features: " + featureNames);
-            System.out.println("#Features (per transition): " + featureNames.size());
-            printFeatures = false;
-        }
-
         return features;
     }
 
@@ -279,13 +271,6 @@ public class DCSFeatureCalculator<State, Action> {
         features.addAll(encodedRoles_parent);
 
         featureNamesForDebug = featureNames;
-
-        if (printFeatures){ // print only once # TODO move to constructor
-            System.out.println("Model: " + modelName);
-            System.out.println("Compostate Roles Features: " + featureNames);
-            System.out.println("#Features (per compostate): " + featureNames.size());
-            printFeatures = false;
-        }
 
         return features;
     }
@@ -366,9 +351,9 @@ public class DCSFeatureCalculator<State, Action> {
         return encodedAction;
     }
 
-    private String removeIndexFrom(String role){
+    private String removeIndexFrom(String str){
         // Removes the index (any number after a dot), used to abstract the roles and actions
-        return role.replaceAll("\\.\\d+", "");
+        return str.replaceAll("\\.\\d+", "");
     }
 
 }

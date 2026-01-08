@@ -1,0 +1,44 @@
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1;
+
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.AbstractionMode;
+
+public class HeuristicConfig {
+    public AbstractionMode mode = AbstractionMode.Ready;
+    public String ml_modelPath = "";
+    public String ml_sameOrigin_modelPath = "";
+    public String ml_differentOrigin_modelPath = "";
+    public float threshold = 0.5F;
+    public float seed = 42;
+
+    private static HeuristicConfig instance = null;
+    private HeuristicConfig() {
+    }
+
+    public static HeuristicConfig getInstance() {
+        if (instance == null) {
+            instance = new HeuristicConfig();
+        }
+        return instance;
+    }
+
+    public <State, Action> ExplorationHeuristic<State, Action> create(DirectedControllerSynthesisGR1<State, Action> dcs) {
+        ExplorationHeuristic<State, Action> heuristic;
+        switch (mode) {
+            case ML_openSet:
+                heuristic = new OpenSetExplorationHeuristic<>(dcs, ml_modelPath);
+                break;
+            case ML_transitionComp:
+                heuristic = new TransitionComparisonHeuristic<>(dcs, ml_modelPath, threshold);
+                break;
+            case Two_ML_models:
+                heuristic = new TransitionComparisonMultipleModelsHeuristic<>(dcs, ml_sameOrigin_modelPath,
+                        ml_differentOrigin_modelPath, threshold);
+                break;
+            default:
+                heuristic = new OpenSetExplorationHeuristic<>(dcs, mode);
+                break;
+        }
+        return heuristic;
+    }
+
+}
