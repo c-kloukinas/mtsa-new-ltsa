@@ -39,7 +39,7 @@ public class MLCompostateConcrete<State, Action> implements OneCompostateAbstrac
 
     private HashMap<String, Integer> createActionEncoder() {
         HashMap<String, Integer> actionEncoder = new HashMap<>();
-        // Encode all actions, controllable and uncontrollable
+        // get the set of controllable actions from dcs and sort them in alphabetical order
         ArrayList<Action> controllableSorted = new ArrayList<>(new TreeSet<>(dcs.controllable));
 
         for (int i = 0; i < controllableSorted.size(); i++) {
@@ -94,15 +94,17 @@ public class MLCompostateConcrete<State, Action> implements OneCompostateAbstrac
     private HashMap<String, Float> getActionRewards(Compostate<State, Action> compostate) {
         HashMap<String, Float> rewards = new HashMap<>();
         // get the available controllable actions and encode them
-        ArrayList<Integer> encodedActions = encodeActions(compostate.getAvailableActions());
+        ArrayList<Integer> encodedControllableActions = encodeActions(compostate.getControllableActions());
+        // this was made to be used with RL, concrete state component, that only sees and chooses actions that
+        // are controllable and tries to follow what a (specific/trained by) controller would do
 
         // state encoding = concrete state
         List<State> componentStates = compostate.getStates();
-        ArrayList<Float> compostateEncoded = new ArrayList<>();
+        ArrayList<Float> stateEncoded = new ArrayList<>();
 
         for (State state : componentStates) {
             if (state instanceof Number) {
-                compostateEncoded.add(((Number) state).floatValue());
+                stateEncoded.add(((Number) state).floatValue());
             } else {
                 throw new IllegalArgumentException("State is not a Number: " + state);
             }
@@ -110,14 +112,14 @@ public class MLCompostateConcrete<State, Action> implements OneCompostateAbstrac
 
         try{
             //convert to tensor and call the model
-            OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, compostateEncoded);
+            OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, stateEncoded);
             OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("input", inputTensor)).get(0);
             float[][] res = (float[][])tRes.getValue();
             float[] predictedRewards = res[0];
 
-            // for each encoded action, get the corresponding probability
-            for (int i = 0; i < encodedActions.size(); i++) {
-                int actionIndex = encodedActions.get(i);
+            // for each encodedControllableAction, get the corresponding probability
+            for (int i = 0; i < encodedControllableActions.size(); i++) {
+                int actionIndex = encodedControllableActions.get(i);
                 String actionName = actionDecoder.get(actionIndex);
                 rewards.put(actionName, predictedRewards[i]);
             }
