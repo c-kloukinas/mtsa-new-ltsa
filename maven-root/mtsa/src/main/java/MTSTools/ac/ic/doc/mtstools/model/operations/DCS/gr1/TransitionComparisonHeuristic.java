@@ -82,36 +82,6 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         return new Transition<>(state, recommendation.getAction(), recommendation.getChild());
     }
 
-    public void printMissingFeaturePairs() {
-        // TODO remove this function ****
-        // if its table based, print the size of missing features and the features
-        if (model instanceof TableBased) {
-            int missingFeaturesSize = ((TableBased<State, Action>) model).missingFeatures.size();
-            int existingFeaturesSize = ((TableBased<State, Action>) model).existingFeatures.size();
-            System.out.println("missing features: " + missingFeaturesSize + " out of " + (missingFeaturesSize + existingFeaturesSize));
-            System.out.println("( aka. existing features: " + existingFeaturesSize + " )");
-
-            // save the missing features to a file, with instance name and one feature per line
-            String openFileName = EnvConfiguration.getInstance().getOpenFileName();
-            String instanceName = openFileName.split("\\.")[0];
-            String filepath = "src/main/resources/models/" + instanceName + "_missing_features_output.csv";
-            try {
-                FileWriter writer = new FileWriter(filepath);
-                // print the above message first
-                writer.write("missing features: " + missingFeaturesSize + " out of " + (missingFeaturesSize + existingFeaturesSize) + "\n");
-                writer.write("( aka. existing features: " + existingFeaturesSize + " )\n");
-                writer.write("dcs_key;transition\n");
-                for (Map.Entry<String, String> entry : ((TableBased<State, Action>) model).missingFeatures.entrySet()) {
-                    writer.write(entry.getKey() + ";" + entry.getValue() + "\n");
-                }
-
-                writer.close();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
     @Override
     public boolean somethingLeftToExplore() {
         return !statesToExplore.isEmpty();

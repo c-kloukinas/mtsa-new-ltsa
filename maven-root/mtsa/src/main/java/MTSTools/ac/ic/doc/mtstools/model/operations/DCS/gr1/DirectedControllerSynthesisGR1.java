@@ -32,6 +32,8 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     /** Constant used to represent an undefined distance to the goal. */
     public static final int UNDEF = -1;
 
+    /** Configuration of the heuristic to use. */
+    public HeuristicFactory.HeuristicConfig heuristicConfig = new HeuristicConfig();
     /** Indicates the abstraction to use in order to compute the heuristic. */
     public static AbstractionMode mode = AbstractionMode.Ready;
 
@@ -128,22 +130,25 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     private ArrayList<String> explorationTrace;
 
 
-    /** This method starts the directed synthesis of a controller.
-     *  @param ltss, a list of MarkedLTSs that compose the environment.
-     *  @param controllable, the set of controllable actions.
-     *  @param reachability, a boolean indicating whether to pursue reachability or liveness.
-     *  @param guarantees, a list of LTS Formulas representing guarantees
-     *  @param assumptions, a list of LTS Formulas representing assumptions
-     *  @return the controller for the environment in the form of an LTS that
-     *      when composed with the environment reaches the goal, only by
-     *      enabling or disabling controllable actions and monitoring
-     *      uncontrollable actions. Or null if no such controller exists. */
+    /**
+     * This method starts the directed synthesis of a controller.
+     *
+     * @param ltss,         a list of MarkedLTSs that compose the environment.
+     * @param controllable, the set of controllable actions.
+     * @param reachability, a boolean indicating whether to pursue reachability or liveness.
+     * @param guarantees,   a list of LTS Formulas representing guarantees
+     * @param assumptions,  a list of LTS Formulas representing assumptions
+     * @return the controller for the environment in the form of an LTS that
+     * when composed with the environment reaches the goal, only by
+     * enabling or disabling controllable actions and monitoring
+     * uncontrollable actions. Or null if no such controller exists.
+     */
     public LTS<Long,Action> synthesize(
-        List<LTS<State, Action>> ltss,
-        Set<Action> controllable,
-        boolean reachability,
-        HashMap<Integer, Integer> guarantees,
-        HashMap<Integer, Integer> assumptions)
+            List<LTS<State, Action>> ltss,
+            Set<Action> controllable,
+            boolean reachability,
+            HashMap<Integer, Integer> guarantees,
+            HashMap<Integer, Integer> assumptions)
     {
 
         //LOGGER
@@ -221,10 +226,10 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         open = new PriorityQueue<>();
 
         initial = buildInitialState();
-        heuristic.setInitialState(initial);
+        this.heuristic.setInitialState(initial);
 
-        while(heuristic.somethingLeftToExplore() && initial.isStatus(Status.NONE)) {
-            Pair<Compostate<State, Action>, HAction<Action>> next = heuristic.getNextStep();
+        while(this.heuristic.somethingLeftToExplore() && initial.isStatus(Status.NONE)) {
+            Pair<Compostate<State, Action>, HAction<Action>> next = this.heuristic.getNextStep();
 
             expand(next.getFirst(), next.getSecond());
         }
@@ -255,25 +260,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     }
 
     private void setupHeuristic() {
-        // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-//        mode = AbstractionMode.Two_ML_models;
-//        mode = AbstractionMode.ML_model;
-//        ml_modelPath = "src/main/resources/models/gridworld-basic_dqn_agent_e1000.onnx";
-        if (mode == AbstractionMode.ML_model){
-            heuristic = new OpenSetExplorationHeuristic<>(this, ml_modelPath);
-            //TODO divide between OpenSet / TransitionComparison models
-            // i.e., sort transitions by something (ex.ranking) or by comparison
-//            heuristic = new TransitionComparisonHeuristic<>(this, ml_modelPath, threshold);
-        } else if (mode == AbstractionMode.Two_ML_models) {
-//            DirectedControllerSynthesisGR1.ml_differentOrigin_modelPath =
-//                    "src/main/resources/models/BW-3-3_pairwise_diff_origin_02_06_2025_RF.onnx";
-//            DirectedControllerSynthesisGR1.ml_sameOrigin_modelPath =
-//                    "src/main/resources/models/BW-3-3_pairwise_same_origin_02_06_2025_RF.onnx";
-            heuristic = new TransitionComparisonMultipleModelsHeuristic<>(this, ml_sameOrigin_modelPath,
-                    ml_differentOrigin_modelPath, threshold);
-        } else {
-            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
-        }
+        ExplorationHeuristic<State, Action> heuristic = HeuristicFactory.create(this.heuristicConfig);
     }
 
     private void checkGuarantees(){
