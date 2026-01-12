@@ -32,14 +32,6 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         if (modelPath.contains("Adhoc")) { // TODO refactor, just to test
             System.err.println("using Adhoc!!");
             loadedModel = new Adhoc<>(dcs);
-        } else if (modelPath.contains("RankingBased")) {
-            System.err.println("using RankingBased!!");
-            // split the modelPath on '=' and take the second part as the ranking info path
-            String ranking_info_path = modelPath.split("=")[1];
-            loadedModel = new RankingBased<>(dcs, ranking_info_path);
-        } else if (modelPath.contains("TableBased")) { // TODO refactor, just to test
-            System.err.println("using TableBased!!");
-            loadedModel = new TableBased<>(dcs);
         } else {
             System.err.println("using MLModel " + modelPath + " with threshold " + threshold);
             loadedModel = new MLTransitionsPairwise<>(dcs, modelPath, threshold, false);

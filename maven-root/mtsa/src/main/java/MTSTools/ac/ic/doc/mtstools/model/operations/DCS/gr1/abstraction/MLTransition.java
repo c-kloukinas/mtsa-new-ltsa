@@ -4,46 +4,16 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.rankers.DefaultRanker;
 import ai.onnxruntime.OnnxTensor;
-import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
-import ai.onnxruntime.OrtSession;
 
 import java.util.*;
 
-public class MLTransition<State, Action> implements OneCompostateAbstraction<State, Action> {
-    private final DirectedControllerSynthesisGR1<State, Action> dcs;
-    private final DCSFeatureCalculator<State, Action> featureCalculator;
-
-    private OrtEnvironment ortEnv;
-    private OrtSession.SessionOptions opts;
-    private OrtSession session;
+public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
     private HashMap<String, Integer> transitionsRanking;
 
-    private Boolean printFeatures = true;
-
     public MLTransition(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
-        ortEnv = null;
-        opts = null;
-        session = null;
-        loadModelFromPath(modelPath);
-
-        this.dcs = dcs;
-        this.featureCalculator = new DCSFeatureCalculator<>(dcs);
-
+        super(dcs, modelPath);
         transitionsRanking = new HashMap<>();
-    }
-
-    private void loadModelFromPath(String modelPath) {
-        if(!modelPath.isEmpty()) {
-            ortEnv = OrtEnvironment.getEnvironment();
-            opts = new OrtSession.SessionOptions();
-            try {
-                opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT);
-                session = ortEnv.createSession(modelPath);
-            } catch (OrtException e) {
-                throw new RuntimeException(e);
-            }
-        }
     }
 
     @Override
@@ -81,6 +51,10 @@ public class MLTransition<State, Action> implements OneCompostateAbstraction<Sta
             // predict ranking
             Transition<State, Action> transition = new Transition<>(compostate, action, child);
             ArrayList<Float> features = featureCalculator.extractTransitionFeatures(transition);
+            //show feature names
+            ArrayList<String> featureNames = featureCalculator.getFeatureNamesForDebug();
+            System.out.println("Features names " + featureNames);
+
 
             float [][] featureVector = new float[1][features.size()]; // TODO receive the expected size from the model?
             // TODO we have to be careful because of new "not seen" roles will change the size of the feature vector

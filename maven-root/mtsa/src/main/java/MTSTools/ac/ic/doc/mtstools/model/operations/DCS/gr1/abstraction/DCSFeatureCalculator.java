@@ -37,44 +37,6 @@ public class DCSFeatureCalculator<State, Action> {
     private HashSet<String> modelActions;
     private HashSet<String> modelBasicFeatures;
 
-    public DCSFeatureCalculator(DirectedControllerSynthesisGR1<State, Action> dcs){
-        this.dcs = dcs;
-
-        // Roles
-        ltsActions = new ArrayList<>();
-        ltsRoles = new ArrayList<>();
-        retrieveLTSsActionsAndRoles();
-
-        // add the abstract version of the role (without index)
-        Set<String> allAbstractRoles = new HashSet<>();
-        for (HashMap<Integer, String> stateToRole : ltsRoles) {
-            for (String role : stateToRole.values()) {
-                String abstractRole = removeIndexFrom(role);
-                allAbstractRoles.add(abstractRole);
-            }
-        }
-
-        // add the abstract roles alphabetically
-        stateRolesEncoder = new ArrayList<>(new TreeSet<>(allAbstractRoles));
-        childRolesEncoder = new ArrayList<>(stateRolesEncoder); // same roles for parent, child and local child
-        localChildRolesEncoder = new ArrayList<>(stateRolesEncoder);
-
-        // Abstract actions
-        Set<String> allActions = new HashSet<>();
-        for (Set<Action> actions : ltsActions) {
-            for (Action action : actions) {
-                String abstractAction = removeIndexFrom(action.toString());
-                if (abstractAction.equals("tau")) continue; // TODO add tau to the FeatureCalculator so it appears in the train data
-                allActions.add(abstractAction);
-            }
-        }
-        // add the abstract actions alphabetically
-        actionEncoder = new ArrayList<>(new TreeSet<>(allActions));
-
-        // Basic features
-        basicFeaturesEncoder = new ArrayList<>();  // TODO test this when there's no model
-    }
-
     public DCSFeatureCalculator(DirectedControllerSynthesisGR1<State, Action> dcs, OrtSession session, String modelName){
         this.dcs = dcs;
         this.modelName = modelName;
@@ -86,6 +48,7 @@ public class DCSFeatureCalculator<State, Action> {
 
         // TODO ok using only the models features?
         modelFeatureNames = getModelFeatureNames(session);
+        System.out.println("Model feature names: " + Arrays.toString(modelFeatureNames));
         // use the model feature names to get the roles, actions and basic features
         parseModelFeatureNames(modelFeatureNames);
 
