@@ -27,7 +27,7 @@ import static org.junit.Assert.fail;
 @RunWith(Parameterized.class)
 public class TestSymbolicEngine {
 
-    private static final String[] RESOURCE_FOLDERS = {"SymbolicEngine/RealizableByAssumptions"};
+    private static final String[] RESOURCE_FOLDERS = {"SymbolicEngine"};
     private static final String FSP_NAME = "Controller";
     private File ltsFile;
 

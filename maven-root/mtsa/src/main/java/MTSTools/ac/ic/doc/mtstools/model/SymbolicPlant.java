@@ -239,7 +239,7 @@ public class SymbolicPlant {
     }
 
     /** Implements ∃v . f  =  f[v=0] ∨ f[v=1]  */
-    private BDD eliminateVar(BDD f, int varIndex) {
+    public BDD eliminateVar(BDD f, int varIndex) {
 
         BDD varTrue  = factory.ithVar(varIndex);   // v = 1
         BDD varFalse = factory.nithVar(varIndex);  // v = 0
@@ -254,7 +254,6 @@ public class SymbolicPlant {
         BDD res = f0.or(f1);
 
         // cleanup
-        f.free();
         f0.free();
         f1.free();
         varTrue.free();

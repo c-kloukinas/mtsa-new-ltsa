@@ -108,6 +108,8 @@ public class LTSCreator {
                 String label = decodeLabel(transToProcess);
                 lts.addAction(label);
                 lts.addState(dst);
+                lts.addState(src);
+
                 lts.addRequired(src, label, dst);
 
                 // 4) Si no lo visitamos, lo expandimos
@@ -122,7 +124,7 @@ public class LTSCreator {
             }
 
         }
-
+        lts.removeUnreachableStates();
         return lts;
     }
 

@@ -2832,7 +2832,7 @@ public class TransitionSystemDispatcher {
 
             long buildingControllerStartTime = System.currentTimeMillis();
             System.out.print("Building controller ..");
-            SymbolicController controller = builder.buildController(checker.getMem(), checker.getZ());
+            SymbolicController controller = builder.buildLegalController(checker.getMem(), checker.getZ());
             output.out("Controller built in " + (System.currentTimeMillis()-buildingControllerStartTime) + "\n");
             System.out.print("Controller built in " + (System.currentTimeMillis()-buildingControllerStartTime) + "\n");
 
