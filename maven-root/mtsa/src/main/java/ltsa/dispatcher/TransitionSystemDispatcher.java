@@ -63,6 +63,7 @@ import org.junit.Assert;
 import java.util.*;
 import java.util.Map.Entry;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
@@ -2776,9 +2777,12 @@ public class TransitionSystemDispatcher {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
         SymbolicPlant sp = new SymbolicPlant(ltss);
+//        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss);
 
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
+//        while (!spi.fullyExpanded()) spi.expand();
+//        BDD composedi = spi.getTransition();
 
         Set<String> controllableActions = new HashSet<>();
         controllableActions.addAll(goal.getControllableActions());
