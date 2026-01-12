@@ -2749,34 +2749,34 @@ public class TransitionSystemDispatcher {
 
         // goal (marked or blocking)
         FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
-        LTS<Long,String> formulaLTS;
-        HashMap<Integer, Integer> guarantees = new HashMap<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
-        HashMap<Integer, Integer> assumptions = new HashMap<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
+
+        Set<LTS<Long,String>> guarantees =
+                Collections.newSetFromMap(new IdentityHashMap<>());
+
+        Set<LTS<Long,String>> assumptions =
+                Collections.newSetFromMap(new IdentityHashMap<>());
 
         if (!goal.getGuarantees().isEmpty()) { // GR(1)
             for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
                 Formula a = goal.getAssumptions().get(ai);
-                NotFormula notA = new NotFormula(a);
-                formulaLTS = ftm.translate(notA); //states that negate an assumption are winning states
+                LTS<Long,String> formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
                 ltss.add(formulaLTS);
-                assumptions.put(ai, ltss.size()-1);
+                assumptions.add(formulaLTS);
             }
             for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
                 Formula g = goal.getGuarantees().get(gi);
-                formulaLTS = ftm.translate(g);
+                LTS<Long,String> formulaLTS = ftm.translate(g);
                 ltss.add(formulaLTS);
-                guarantees.put(gi, ltss.size()-1);
+                guarantees.add(formulaLTS);
             }
         }
-
-        // Build symbolic plant
 
         // initial states
         List<Long> initialStatesOfLTSs = new ArrayList<>();
         for(LTS<Long, String> automata : ltss) {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
-        SymbolicPlant sp = new SymbolicPlant(ltss);
+        SymbolicPlant sp = new SymbolicPlant(ltss, assumptions, guarantees);
 //        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss);
 
         // Compose transitions into a global symbolic representation
@@ -2796,7 +2796,7 @@ public class TransitionSystemDispatcher {
         // TODO: preparar bien los goals
         // Prepare justice sets for system and environment
         List<BDD> Ji_sys = sp.getJi_sys();    // list of BDDs
-        List<BDD> Ji_env = new ArrayList<>();
+        List<BDD> Ji_env = sp.getJi_env();
         RealizabilityChecker checker = new RealizabilityChecker(
                 sp.getFactory(),
                 controllableActions,
@@ -2806,15 +2806,19 @@ public class TransitionSystemDispatcher {
                 sp
 
         );
-//
+
 //        // Method to set BDD initial states.
         BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
-//        System.out.println("Initial state BDD (all zeros): " + initialStates);
-//
+        long checkRealizabilityStartTime = System.currentTimeMillis();
+        System.out.print("Realizability Checking starts");
+        output.out("Realizability Checking starts"+ "\n");
         boolean realizable = checker.checkRealizability(initialStates);
+        output.out("Realizability Checking end in " + (System.currentTimeMillis()-checkRealizabilityStartTime)+ "\n");
+        System.out.print("Realizability Checking end in " + (System.currentTimeMillis()-checkRealizabilityStartTime));
 
         System.out.println("======================================");
         System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
+        output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");
         System.out.println("======================================");
 
         if (realizable) {
@@ -2830,9 +2834,21 @@ public class TransitionSystemDispatcher {
                     checker.getZ()
             );
 
-            SymbolicController controller = builder.buildController(checker.getMem(), checker.getZ());
+            long buildingControllerStartTime = System.currentTimeMillis();
+            System.out.print("Building controller ..");
+            SymbolicController controller = builder.buildLegalController(checker.getMem(), checker.getZ());
+            output.out("Controller built in " + (System.currentTimeMillis()-buildingControllerStartTime) + "\n");
+            System.out.print("Controller built in " + (System.currentTimeMillis()-buildingControllerStartTime) + "\n");
+
             System.out.println("Controller built: " + controller.toString() + " nodes");
+
+            buildingControllerStartTime = System.currentTimeMillis();
+            System.out.print("Building LTS ..");
+            output.out("Building LTS .." + "\n");
             MTSImpl<Long, String> ltsController = builder.getLTSController();
+            output.out("LTS built in " + (System.currentTimeMillis()-buildingControllerStartTime)+ "\n");
+            System.out.print("LTS built in " + (System.currentTimeMillis()-buildingControllerStartTime));
+
             compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
 
         }

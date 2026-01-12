@@ -1,0 +1,53 @@
+const N = 3
+
+range Balls = 0..(N-1)
+
+range Rooms = 0..(2-1)
+//--------------------------
+
+//todo lo que es un objeto es un FSM, tiene sentido para los rooms? 
+//cómo modelo que hay varios objetos?
+//RoomA = ball.atRoom[0] -> robot.atRoom[0] -> ?
+
+Gripper = Free,
+	Free = (pick[r:Rooms][b:Balls] -> Grabbing[b]),
+	Grabbing[b:Balls] = (drop[r:Rooms][b] -> Free).
+
+Robot = AtRoom[0],
+	AtRoom[r:Rooms] = (move[k:Rooms] -> AtRoom[k] | 
+		pick[r][b:Balls] -> AtRoom[r] | 
+		drop[r][b:Balls] -> AtRoom[r]). 
+
+Ball(B=0) = AtRoom[0],
+	AtRoom[r:Rooms] = (pick[r][B] -> Picked),
+	Picked = (drop[r:Rooms][B] -> AtRoom[r]).
+
+//--------------------------
+set Controllables = {pick[r:Rooms][b:Balls], drop[r:Rooms][b:Balls], move[r:Rooms]}
+set Alphabet = {Controllables, dropAtRoomB.all}
+//--------------------------
+
+//Goal:
+BallMonitor(N=0) = (drop[1][N] -> Done | pick[1][N] -> BallMonitor),
+	Done = (drop[1][N] -> Done | pick[1][N] -> BallMonitor| dropAtRoomB.all -> BallMonitor).
+
+fluent AllBallsAtRoomB = <dropAtRoomB.all, Alphabet\{dropAtRoomB.all}>
+assert Goal_AllBallsAtRoomB = AllBallsAtRoomB
+
+//fluent BallAtRoomB(N=0) = <drop[1][N], Alphabet\{drop[1][N]}
+//fluent Ball0AtRoomB = <drop[1][0], Alphabet\{drop[1][0]} ... y así. Luego assert Goal_AllBallsAtRoomB = (Ball0AtRoomB && ...)
+//--------------------------
+
+||Plant = (Gripper || Robot || forall [b:Balls] (Ball(b) || BallMonitor(b))).
+
+controllerSpec Goal = {
+        safety = {}
+        assumption = {}
+        liveness = {Goal_AllBallsAtRoomB}
+        controllable = {Controllables}
+}
+
+
+symbolic ||Controller = Plant~{Goal}.
+||Sys = (Controller || Plant).
+assert Check = ([]<>Goal_AllBallsAtRoomB)

@@ -6,40 +6,49 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Stores intermediate x[j][r][i], y[j][r], z[j] for later strategy extraction / debugging. */
-public class GR1Memory {
-    // Dimensions: [sysJustice][envJustice][rCount]
-    // Each x_mem[j][i][r] is a BDD representing the set of states satisfying the GR(1) condition for system goal j, environment goal i, at iteration r.
-    public BDD[][][] x_mem;
-    // Dimensions: [sysJustice][rCount]
-    // Each y_mem[j][r] is the set of states from which the system can force satisfaction of justice j at that outer iteration.
-    public BDD[][] y_mem;
-    // per-j last y / z
-    // Stores: the outer greatest fixpoint variable Z, per system justice j.
-    public BDD[] z_mem;
-
-    public List<BDD> z_fixpoints; // store z at each outer iteration
-
+class GR1Memory {
+    public BDD[][][] x_mem;  // [j][r][i]
+    public BDD[][] y_mem;    // [j][r]
+    public BDD[] z_mem;      // [j]
+    public int[] r_max;      // [j]
+    public List<BDD> z_fixpoints;
     public GR1Memory(int sysJ, int envJ, int initialR) {
-        x_mem = new BDD[sysJ][envJ][initialR];
+        x_mem = new BDD[sysJ][initialR][envJ];
         y_mem = new BDD[sysJ][initialR];
         z_mem = new BDD[sysJ];
+        r_max = new int[sysJ];
         z_fixpoints = new ArrayList<>();
     }
-
-    /* utilities to extend (keep similar to your original) */
     public static BDD[][][] extendX(BDD[][][] old, int newR) {
-        int S = old.length;
-        int E = old[0].length;
-        BDD[][][] n = new BDD[S][E][newR];
-        for (int s=0;s<S;s++) for (int e=0;e<E;e++)
-            System.arraycopy(old[s][e], 0, n[s][e], 0, Math.min(old[s][e].length, newR));
-        return n;
+        int n = old.length;
+        int currentR = (n > 0 && old[0] != null) ? old[0].length : 0;
+        int m = (n > 0 && currentR > 0 && old[0][0] != null) ? old[0][0].length : 1;
+
+        BDD[][][] extended = new BDD[n][newR][m];
+
+        for (int j = 0; j < n; j++) {
+            for (int r = 0; r < Math.min(currentR, newR); r++) {
+                if (old[j][r] != null) {
+                    System.arraycopy(old[j][r], 0, extended[j][r], 0, m);
+                }
+            }
+        }
+
+        return extended;
     }
+
     public static BDD[][] extendY(BDD[][] old, int newR) {
-        int S = old.length;
-        BDD[][] n = new BDD[S][newR];
-        for (int s=0;s<S;s++)
-            System.arraycopy(old[s], 0, n[s], 0, Math.min(old[s].length, newR));
-        return n;
+        int n = old.length;
+        int currentR = (n > 0) ? old[0].length : 0;
+
+        BDD[][] extended = new BDD[n][newR];
+
+        for (int j = 0; j < n; j++) {
+            for (int r = 0; r < Math.min(currentR, newR); r++) {
+                extended[j][r] = (old[j][r] != null) ? old[j][r].id() : null;
+            }
+        }
+
+        return extended;
     }
 }

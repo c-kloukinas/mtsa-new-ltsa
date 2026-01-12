@@ -13,7 +13,11 @@ import java.util.*;
  * All helper utilities included.
  */
 public class LTSCreator {
-
+    enum BitValue {
+        ZERO,
+        ONE,
+        FREE
+    }
     private final BDDFactory factory;
     private final SymbolicPlant plant;
 
@@ -53,63 +57,77 @@ public class LTSCreator {
         List<Integer> jxVars = builder.getJxVars();
         Integer currentJx = 0;
         // 1) Estado inicial
-        BDD initialJustice = builder.encodeJx(jxVars.get(currentJx));              // si ya lo tenés, usá el tuyo
+        BDD initialJustice = builder.encodeJx(currentJx);
         BDD initialTrans = trans.and(initial).and(initialJustice);
 
-        // Obtenemos el estado actual
-        long initialState = decodeState(initialTrans);
+        BDD.BDDIterator transitionsIterator = initialTrans.iterator(initialTrans.support());
+        Queue<BDD> pending = new ArrayDeque<>();
+        MTSImpl lts = new MTSImpl(0L);
+        BDD nextStateToAdd;
+        Set<Long> visited = new HashSet<>();
+        while (transitionsIterator.hasNext()){
+            initialTrans = (BDD) transitionsIterator.next();
+            // Obtenemos el estado actual
+            long initialState = decodeState(initialTrans);
 
-        // Construimos LTS
-        MTSImpl lts = new MTSImpl(initialState);
+            // Construimos LTS
+            lts.setInitialState(initialState);
+            lts.addActions(plant.getAllActions());
+
+            // 2) Cola de pendientes
+            nextStateToAdd = nextToCurrent(initialTrans, builder.getMapCurrToNext()); // shiftea next->current
+            nextStateToAdd.andWith(jxExtractNextAndBuildCurr(initialTrans));
+
+            // Agrego transición al LTS
+            Long firstDstState = decodeState(nextStateToAdd);
+            String initialLabel = decodeLabel(initialTrans);
+            lts.addAction(initialLabel);
+            lts.addState(firstDstState);
+            lts.addRequired(initialState, initialLabel, firstDstState);
+
+            pending.add(trans.and(nextStateToAdd));
+            visited.add(initialState);
+            visited.add(firstDstState);
+        }
 
 
-        // 2) Cola de pendientes
-        BDD nextStateToAdd = nextToCurrent(initialTrans, builder.getMapCurrToNext()); // shiftea next->current
-        nextStateToAdd.andWith(jxExtractNextAndBuildCurr(initialTrans));
-
-        // Agrego transición al LTS
-        Long firstDstState = decodeState(nextStateToAdd);
-        String initialLabel = decodeLabel(initialTrans);
-        lts.addAction(initialLabel);
-        lts.addState(firstDstState);
-        lts.addRequired(initialState, initialLabel, firstDstState);
-
-        Queue<BDD> pending = new ArrayDeque<>(Collections.singleton(trans.and(nextStateToAdd)));
-        Set<Long> visited = new HashSet<>(Collections.singleton(initialState));
 
         // 3) BFS simbólico
         while (!pending.isEmpty()) {
-            BDD transToProcess = pending.poll();
+            BDD transitionsToProcess = pending.poll();
+            transitionsIterator = transitionsToProcess.iterator(transitionsToProcess.support());
 
-            // Decodificar estado source
-            long src = decodeState(transToProcess);
+            while (transitionsIterator.hasNext()){
 
-            // Decodificar destino y label
-            long dst  = decodeState(nextToCurrent(transToProcess, builder.getMapCurrToNext()));
-            String label = decodeLabel(transToProcess);
-            lts.addAction(label);
-            lts.addState(dst);
-            lts.addRequired(src, label, dst);
-//
-            // 4) Si no lo visitamos, lo expandimos
-            if (!visited.contains(dst)) {
-                visited.add(dst);
+                BDD transToProcess = (BDD) transitionsIterator.next();
+                // Decodificar estado source
+                long src = decodeState(transToProcess);
 
-                nextStateToAdd = nextToCurrent(transToProcess, builder.getMapCurrToNext()); // shiftea next->current
-                nextStateToAdd.andWith(jxExtractNextAndBuildCurr(transToProcess));
-                pending.add(trans.and(nextStateToAdd));
+                // Decodificar destino y label
+                long dst  = decodeState(nextToCurrent(transToProcess, builder.getMapCurrToNext()).and(jxExtractNextAndBuildCurr(transToProcess)));
+                String label = decodeLabel(transToProcess);
+                lts.addAction(label);
+                lts.addState(dst);
+                lts.addState(src);
 
-//                BDD nextJustice = decodeNextToCurrentJx(transToProcess);
-//
-//                // nextToCurrent ya lo tenés (mapping)
-//                BDD nextTrans = nextJustice.and(nextToCurrent);
-//
+                lts.addRequired(src, label, dst);
+
+                // 4) Si no lo visitamos, lo expandimos
+                if (!visited.contains(dst)) {
+                    visited.add(dst);
+
+                    nextStateToAdd = nextToCurrent(transToProcess, builder.getMapCurrToNext()); // shiftea next->current
+                    nextStateToAdd.andWith(jxExtractNextAndBuildCurr(transToProcess));
+                    if(!trans.and(nextStateToAdd).isZero())
+                        pending.add(trans.and(nextStateToAdd));
+                }
             }
-            transToProcess.free();
-        }
 
+        }
+        lts.removeUnreachableStates();
         return lts;
     }
+
 
     public BDD jxExtractNextAndBuildCurr(BDD bdd) {
         BDD result = factory.one();
@@ -118,23 +136,42 @@ public class LTSCreator {
             int nextIdx = builder.getNextJxVars().get(b);
             int currIdx = builder.getJxVars().get(b);
 
-            boolean value = getBitValue(bdd, nextIdx);
+            BitValue value = getBitValue(bdd, nextIdx);
 
-            BDD lit = value
-                    ? factory.ithVar(currIdx)
-                    : factory.nithVar(currIdx);
+            if (value != BitValue.FREE) {
+                BDD lit = (value == BitValue.ONE)
+                        ? factory.ithVar(currIdx)
+                        : factory.nithVar(currIdx);
 
-            result.andWith(lit);
+                result.andWith(lit);
+            }
         }
 
         return result;
     }
 
-    private boolean getBitValue(BDD bdd, int varIdx) {
-        BDD whenTrue = bdd.restrict(factory.ithVar(varIdx));
-        boolean result = !whenTrue.isZero();
+    private BitValue getBitValue(BDD bdd, int varIdx) {
+        BDD var = factory.ithVar(varIdx);
+
+        BDD whenTrue  = bdd.restrict(var);
+        BDD whenFalse = bdd.restrict(var.not());
+
+        boolean satTrue  = !whenTrue.isZero();
+        boolean satFalse = !whenFalse.isZero();
+
         whenTrue.free();
-        return result;
+        whenFalse.free();
+        var.free();
+
+        if (satTrue && satFalse) {
+            return BitValue.FREE;   // don't care
+        } else if (satTrue) {
+            return BitValue.ONE;
+        } else if (satFalse) {
+            return BitValue.ZERO;
+        } else {
+            throw new IllegalStateException("BDD insatisfiable");
+        }
     }
 
     private BDD nextToCurrent(BDD X, Map<Integer,Integer> currToNext) {
@@ -159,8 +196,9 @@ public class LTSCreator {
         return result;
     }
 
-    private long decodeState(BDD cube) {
+    private long decodeState(BDD sat) {
         long value = 0;
+        BDD cube = sat.satOne();   // fija una valuación concreta
 
         BDDFactory f = cube.getFactory();
 
@@ -187,57 +225,24 @@ public class LTSCreator {
         return value;
     }
 
-    //--------------------------------------------------------------------
-    // HELPERS
-    //--------------------------------------------------------------------
-
-    /**
-     * Canonical decoding of a state forced/maybe on variables[]
-     */
-    public long decodeState(BDD sat, int[] vars) {
-        long id = 0L;
-
-        for (int i = 0; i < vars.length; i++) {
-            int v = vars[i];
-
-            BDD force1 = sat.and(factory.ithVar(v));
-            boolean can1 = !force1.isZero();
-            force1.free();
-
-            if (!can1) {
-                continue; // must be 0
-            }
-
-            BDD force0 = sat.and(factory.nithVar(v));
-            boolean can0 = !force0.isZero();
-            force0.free();
-
-            if (!can0) {
-                // forced to 1
-                id |= (1L << i);
-            }
-            // else ambiguous -> canonical = 0
-        }
-
-        return id;
-    }
-
     /**
      * Extract label ID from valuation of labelVars.
      */
     public String decodeLabel(BDD sat) {
+        BDD cube = sat.satOne();   // fija una valuación concreta
         int id = 0;
+
         for (int i = 0; i < labelVars.length; i++) {
             int v = labelVars[i];
 
-            BDD test = sat.and(factory.ithVar(v));
+            BDD test = cube.and(factory.ithVar(v));
             boolean is1 = !test.isZero();
             test.free();
-
-            if (is1) {
-                id |= (1 << i);
-            }
+            if(is1)
+                id |= (1 << i);   // i = peso del bit (LSB → MSB)
         }
+
+        cube.free();
         return plant.intToLabel.get(id);
     }
 

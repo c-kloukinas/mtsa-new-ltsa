@@ -14,8 +14,8 @@ controllerSpec Goal = {
         controllable = {a,c}
 }
 
-symbolic ||Controller = Plant~{Goal}.
+symbolic ||DirectedController = Plant~{Goal}.
 
 assert Check = ([]<>S1 && []<>S2)
 
-||Sys = (Controller || Plant).
+||Sys = (DirectedController || Plant).

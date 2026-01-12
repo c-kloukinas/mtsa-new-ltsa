@@ -65,8 +65,10 @@ public class RealizabilityChecker {
             for (int k = 0; k < s.length; k++) {
                 int cur = s[k];
                 int nxt = ns[k];
-
-                pair.set(cur, nxt);
+                boolean present = X.varProfile()[nxt] != 0;
+                if(!present) {
+                    pair.set(cur, nxt);
+                }
             }
         }
 
@@ -152,64 +154,76 @@ public class RealizabilityChecker {
     }
 
     public boolean checkRealizability(BDD initialStates) {
-
         int n = Ji_sys.size();
         int m = Ji_env.size();
 
-        mem.x_mem = new BDD[n][Math.max(m,1)][50];
+        // Inicializar memoria CORRECTAMENTE: [j][r][i]
+        mem.x_mem = new BDD[n][50][Math.max(m, 1)];
         mem.y_mem = new BDD[n][50];
         mem.z_mem = new BDD[n];
         mem.z_fixpoints = new ArrayList<>();
 
         BDD z = factory.one();   // ν Z
+        int zIteration = 0;
 
         while (true) {
-
+            zIteration++;
             BDD z_old = z.id();
 
-            // acumulador de intersección de justicias de SISTEMA
+            // Nuevo Z (intersección sobre todas las garantías)
             BDD newZ = factory.one();
 
             for (int j = 0; j < n; j++) {
-                int cy = 0;
+                int cy = 0;  // contador de capas Y
                 BDD y = factory.zero();  // μ Y
 
                 while (true) {
                     BDD y_old = y.id();
 
-                    // start = (Ji_sys[j] ∧ Pre(Z)) ∨ Pre(Y)
+                    // start = (Ji_sys[j] ∧ ◊z) ∨ ◊y
                     BDD coxZ = cox(z);
-                    BDD part1 = Ji_sys.get(j).and(coxZ).id();
+                    BDD part1 = Ji_sys.get(j).and(coxZ);
                     coxZ.free();
 
                     BDD coxY = cox(y);
-                    BDD start = part1.or(coxY).id();
+                    BDD start = part1.or(coxY);
                     part1.free();
                     coxY.free();
-                    y.orWith(start);
 
-                    // --- Inner GR(1) X sets ---
-                    if (m > 0) {
+                    // Reiniciar y para esta iteración
+                    y.free();
+                    y = factory.zero();
 
+                    // Si no hay asunciones, Y = start
+                    if (m == 0) {
+                        y = start.id();
+                    } else {
+                        // Calcular X_i para cada asunción
                         for (int i = 0; i < m; i++) {
-
                             BDD x = z.id();   // ν X_i
+                            int xIteration = 0;
 
                             while (true) {
+                                xIteration++;
+                                if (xIteration > 1000) {
+                                    System.err.println("WARNING: νX no converge para j=" + j + ", i=" + i);
+                                    break;
+                                }
 
                                 BDD x_old = x.id();
 
+                                // X_new = start ∨ (¬J_i^e ∧ ◊X)
                                 BDD notJi = Ji_env.get(i).not();
                                 BDD coxX = cox(x);
-                                BDD rhsLeft = notJi.and(coxX).id();
+                                BDD rhsLeft = notJi.and(coxX);
                                 notJi.free();
                                 coxX.free();
 
-                                BDD rhs = start.or(rhsLeft).id();
+                                BDD x_new = start.or(rhsLeft);
                                 rhsLeft.free();
 
                                 x.free();
-                                x = rhs;
+                                x = x_new;
 
                                 if (x.equals(x_old)) {
                                     x_old.free();
@@ -218,67 +232,103 @@ public class RealizabilityChecker {
                                 x_old.free();
                             }
 
-                            // store x
-                            if (cy >= mem.x_mem[j][i].length) {
+                            // Guardar X[j][cy][i]
+                            if (cy >= mem.x_mem[j].length) {
                                 mem.x_mem = GR1Memory.extendX(mem.x_mem, cy + 10);
                             }
-                            mem.x_mem[j][i][cy] = x.id();
+                            if (mem.x_mem[j][cy] == null) {
+                                mem.x_mem[j][cy] = new BDD[m];
+                            }
 
-                            // accumulate into Y
-                            BDD tmpY = y.or(x).id();
+                            if (mem.x_mem[j][cy][i] != null) {
+                                mem.x_mem[j][cy][i].free();
+                            }
+                            mem.x_mem[j][cy][i] = x.id();
+
+                            // Acumular en Y: Y = ⋁_i X_i
+                            BDD y_new = y.or(x);
                             y.free();
-                            y = tmpY;
+                            y = y_new;
 
                             x.free();
                         }
-
                     }
 
-//                    start.free();
-
-                    // --- guardar y[j][cy] ---
+                    // Guardar Y[j][cy]
                     if (cy >= mem.y_mem[j].length) {
                         mem.y_mem = GR1Memory.extendY(mem.y_mem, cy + 10);
                     }
+                    if (mem.y_mem[j][cy] != null) {
+                        mem.y_mem[j][cy].free();
+                    }
                     mem.y_mem[j][cy] = y.id();
+
+                    start.free();
                     cy++;
 
-                    // --- fixpoint μY ---
+                    // Verificar convergencia de μY
                     if (y.equals(y_old)) {
                         y_old.free();
                         break;
                     }
+
+                    if (cy > 1000) {
+                        System.err.println("WARNING: μY no converge para j=" + j + " después de " + cy + " iteraciones");
+                        y_old.free();
+                        break;
+                    }
+
                     y_old.free();
                 }
 
-                // intersección acumulativa sobre j
-                BDD tmpZ = newZ.and(y).id();
+                // Acumular en newZ: newZ = ⋀_j Y_j
+                BDD newZ_tmp = newZ.and(y);
                 newZ.free();
-                newZ = tmpZ;
+                newZ = newZ_tmp;
 
+                // Guardar Z[j] (para estructura cíclica)
+                if (mem.z_mem[j] != null) {
+                    mem.z_mem[j].free();
+                }
                 mem.z_mem[j] = newZ.id();
+                mem.r_max[j] = cy - 1;
 
                 y.free();
             }
 
+            // Actualizar z
             z.free();
             z = newZ.id();
-            newZ.free();
-
             mem.z_fixpoints.add(z.id());
 
-            // --- fixpoint νZ ---
+            newZ.free();
+
+            // Verificar convergencia de νZ
             if (z.equals(z_old)) {
+                z_old.free();
+                System.out.println("νZ convergió en " + zIteration + " iteraciones");
+                break;
+            }
+
+            if (zIteration > 100) {
+                System.err.println("WARNING: νZ no converge después de " + zIteration + " iteraciones");
                 z_old.free();
                 break;
             }
+
             z_old.free();
         }
 
-        winningStates = z;
+        winningStates = z.id();
 
-        BDD initAndNotZ = initialStates.and(z.not());
+        // Verificar realizabilidad
+        BDD initAndNotZ = initialStates.and(winningStates.not());
         boolean realizable = initAndNotZ.isZero();
+
+        System.out.println("winningStates size: " + winningStates.satCount());
+        System.out.println("Initial states in winning: " +
+                initialStates.and(winningStates).satCount());
+
         initAndNotZ.free();
 
         return realizable;
