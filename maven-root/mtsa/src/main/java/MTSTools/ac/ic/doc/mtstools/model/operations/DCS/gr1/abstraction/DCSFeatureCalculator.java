@@ -98,16 +98,16 @@ public class DCSFeatureCalculator<State, Action> {
     public LinkedHashMap<String, Float> extractTransitionFeatures(Transition<State, Action> transition){
         Compostate<State, Action> parent = transition.getState();
         HAction<Action> action = transition.getAction();
-        Compostate<State, Action> child = transition.getChild();
+        Compostate<State, Action> successor = transition.getSuccessor();
 
         // Basic features (always include the full set returned by extractTransitionBasicFeatures)
         HashMap<String, Float> basicFeatures = extractTransitionBasicFeatures(transition);
 
-        // ternary binned abstract roles for parent, child and "local" ************
-        // for each lts get the submachine (role) for the parent and child
+        // ternary binned abstract roles for parent, successor and "local" ************
+        // for each lts get the submachine (role) for the parent and successor
         ArrayList<String> roles_parent = new ArrayList<>();
-        ArrayList<String> roles_child = new ArrayList<>();
-        ArrayList<String> roles_local = new ArrayList<>(); //only machines that changed roles between parent and child
+        ArrayList<String> roles_successor = new ArrayList<>();
+        ArrayList<String> roles_local = new ArrayList<>(); //only machines that changed roles between parent and successor
 
         for (int i = 0; i < ltsRoles.size(); i++) {
             HashMap<Integer, String> stateToRole = ltsRoles.get(i);
@@ -115,24 +115,24 @@ public class DCSFeatureCalculator<State, Action> {
             String stateRole = stateToRole.get(getIntStateOfSubmachine(parent, i));
             roles_parent.add(stateRole);
 
-            String childRole = stateToRole.get(getIntStateOfSubmachine(child, i));
-            roles_child.add(childRole);
+            String successorRole = stateToRole.get(getIntStateOfSubmachine(successor, i));
+            roles_successor.add(successorRole);
 
-            if(!stateRole.equals(childRole)){
-                roles_local.add(childRole);
+            if(!stateRole.equals(successorRole)){
+                roles_local.add(successorRole);
             }
         }
 
         HashMap<String, Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state");
-        HashMap<String, Float> encodedRoles_child = binarizeAndEncodeRoles(roles_child, "abstract_child");
-        HashMap<String, Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local, "abstract_child_local");
+        HashMap<String, Float> encodedRoles_successor = binarizeAndEncodeRoles(roles_successor, "abstract_successor");
+        HashMap<String, Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local, "abstract_successor_local");
 
         HashMap<String, Float> encodedAction = encodeAction(action.getAction());
 
         // Merge maps into a sorted map (alphabetical keys). They should not overlap in keys.
         TreeMap<String, Float> sorted = new TreeMap<>();
         sorted.putAll(encodedRoles_parent);
-        sorted.putAll(encodedRoles_child);
+        sorted.putAll(encodedRoles_successor);
         sorted.putAll(encodedRoles_local);
         sorted.putAll(encodedAction);
         sorted.putAll(basicFeatures);
@@ -173,9 +173,9 @@ public class DCSFeatureCalculator<State, Action> {
 
         basicFeatures.put("is_controllable_action", (transition.getAction().isControllable()) ? 1.0f : 0.0f);
         basicFeatures.put("is_uncontrollable_state", (transition.getState().isControlled()) ? 0.0f : 1.0f);
-        basicFeatures.put("is_uncontrollable_child", (transition.getChild().isControlled()) ? 0.0f : 1.0f);
-        basicFeatures.put("child_is_deadlock", (transition.getChild().isDeadlock()) ? 1.0f : 0.0f);
-        basicFeatures.put("child_is_error", (transition.getChild().isStatus(Status.ERROR)) ? 1.0f : 0.0f);
+        basicFeatures.put("is_uncontrollable_successor", (transition.getSuccessor().isControlled()) ? 0.0f : 1.0f);
+        basicFeatures.put("successor_is_deadlock", (transition.getSuccessor().isDeadlock()) ? 1.0f : 0.0f);
+        basicFeatures.put("successor_is_error", (transition.getSuccessor().isStatus(Status.ERROR)) ? 1.0f : 0.0f);
         // ^ this differs from the MonolithicFeatureCalculator definition of ERROR (it may cause problems?)
         basicFeatures.put("action_has_index", (actionHasIndex(transition.getAction())) ? 1.0f : 0.0f);
 

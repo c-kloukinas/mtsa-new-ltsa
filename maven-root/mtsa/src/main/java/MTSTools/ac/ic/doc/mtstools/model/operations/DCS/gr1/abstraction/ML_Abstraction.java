@@ -1,10 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
-import ai.onnxruntime.OnnxModelMetadata;
-import ai.onnxruntime.OrtEnvironment;
-import ai.onnxruntime.OrtException;
-import ai.onnxruntime.OrtSession;
+import ai.onnxruntime.*;
 
 import java.util.*;
 
@@ -21,7 +18,7 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
     protected OrtSession.SessionOptions opts;
     protected OrtSession session;
 
-    private String[] modelFeatureNames;
+    private ArrayList<String> modelFeatureNames;
 
     protected ML_Abstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         this.ortEnv = null;
@@ -34,23 +31,79 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
         this.featureCalculator = new DCSFeatureCalculator<>(dcs);
 
         // TODO ok using only the models features?
-        modelFeatureNames = getModelFeatureNames(session);
-        System.out.println("Model feature names: " + Arrays.toString(modelFeatureNames));
+        modelFeatureNames = extractModelFeatureNames(session);
+        System.out.println("Model feature names: " + modelFeatureNames);
     }
 
-    public String[] getModelFeatureNames() {
+    public ArrayList<String> getModelFeatureNames() {
         return modelFeatureNames;
     }
 
-    protected float[][] getFeatureVector(LinkedHashMap<String, Float> featureMap){
-        // with all features
-        float[][] featureVector = new float[1][featureMap.size()];
-        int i = 0;
-        for (Float value : featureMap.values()) {
-            featureVector[0][i] = value;
-            i++;
+    protected float callModel(float[][] features, Transition<State, Action> transition) {
+        OnnxTensor inputTensor = null;
+        OnnxTensor tRes = null;
+        OrtSession.Result result = null;
+        float predictedValue = 0f;
+
+        try {
+            inputTensor = OnnxTensor.createTensor(this.ortEnv, features);
+            result = session.run(Collections.singletonMap("input", inputTensor));
+            tRes = (OnnxTensor) result.get(0);
+
+            Object value = tRes.getValue();
+
+            if (value instanceof float[][]) {
+                predictedValue = ((float[][]) value)[0][0];
+            } else if (value instanceof float[]) {
+                predictedValue = ((float[]) value)[0];
+            } else if (value instanceof double[][]) {
+                predictedValue = (float) ((double[][]) value)[0][0];
+            } else if (value instanceof double[]) {
+                predictedValue = (float) ((double[]) value)[0];
+            } else if (value instanceof long[][]) {
+                predictedValue = (float) ((long[][]) value)[0][0];
+            } else if (value instanceof long[]) {
+                predictedValue = (float) ((long[]) value)[0];
+            } else if (value instanceof int[][]) {
+                predictedValue = (float) ((int[][]) value)[0][0];
+            } else if (value instanceof int[]) {
+                predictedValue = (float) ((int[]) value)[0];
+            } else {
+                throw new IllegalStateException("Unexpected ONNX output type: " + (value != null ? value.getClass() : "null"));
+            }
+        } catch (OrtException e) {
+            System.err.println("Error: " + e.getMessage() + "\npredicting ranking for transition '" + transition + "'");
+            e.printStackTrace();
         }
-        // TODO filter only model features, sort by modelFeatureNames
+
+        return predictedValue;
+    }
+
+    // java
+    protected float[][] getFeatureVector(LinkedHashMap<String, Float> featureMap){
+        float[][] featureVector;
+        if (modelFeatureNames != null && !modelFeatureNames.isEmpty()) {
+            featureVector = new float[1][modelFeatureNames.size()];
+            int i = 0;
+            for (String featureName : modelFeatureNames) {
+                Float value = featureMap.getOrDefault(featureName, null);
+                if (value == null) {
+                    throw new IllegalArgumentException("Missing feature '" + featureName + "' in feature map");
+                }
+                featureVector[0][i] = value;
+                i++;
+            }
+            System.out.println("All features found for model input.");
+        } else {
+            // Fallback: use all features in the provided featureMap order
+            featureVector = new float[1][featureMap.size()];
+            int i = 0;
+            for (Float value : featureMap.values()) {
+                featureVector[0][i] = value;
+                i++;
+            }
+        }
+
         return featureVector;
     }
 
@@ -67,8 +120,8 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
         }
     }
 
-    private String[] getModelFeatureNames(OrtSession session) {
-        String[] featureNames = new String[0];
+    private ArrayList<String> extractModelFeatureNames(OrtSession session) {
+        ArrayList<String> featureNames = new ArrayList<>();
         // get the feature names from the 'feature_names' metadata
         if (session != null) {
             try {
@@ -77,7 +130,9 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
                 // parse the feature names string (remove Optional[] and split by comma)
                 if (featureNamesString != null && !featureNamesString.isEmpty()) {
                     featureNamesString = featureNamesString.replace("Optional[", "").replace("]", "");
-                    featureNames = featureNamesString.split(",");
+                    for (String featureName : featureNamesString.split(",")) {
+                        featureNames.add(featureName.trim());
+                    }
                 }
             } catch (OrtException e) {
                 System.err.println("Error getting model's [" + session +

@@ -168,7 +168,7 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         // add the transitions as recommendations to the state, ordered, with index as the estimate
         for (int i = 0; i < stateTransitions.size(); i++) {
             Transition<State, Action> transition = stateTransitions.get(i);
-            state.addRecommendation(new Recommendation<>(transition.getAction(), i, transition.getChild()));
+            state.addRecommendation(new Recommendation<>(transition.getAction(), i, transition.getSuccessor()));
         }
 
         state.initRecommendations();
@@ -184,9 +184,9 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
         }
 
         // if a child is known (i.e., it already appeared in the exploration) we want to see it first
-        if(t1.getChild().isEvaluated()){
+        if(t1.getSuccessor().isEvaluated()){
             return true;
-        } else if(t2.getChild().isEvaluated()){
+        } else if(t2.getSuccessor().isEvaluated()){
             return false;
         }
         return null;
