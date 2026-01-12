@@ -19,6 +19,7 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
     protected OrtSession session;
 
     private ArrayList<String> modelFeatureNames;
+    private boolean informedFeaturesOK = false;
 
     protected ML_Abstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         this.ortEnv = null;
@@ -93,7 +94,7 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
                 featureVector[0][i] = value;
                 i++;
             }
-            System.out.println("All features found for model input.");
+            if (!informedFeaturesOK) System.out.println("All features found for model input.");
         } else {
             // Fallback: use all features in the provided featureMap order
             featureVector = new float[1][featureMap.size()];
