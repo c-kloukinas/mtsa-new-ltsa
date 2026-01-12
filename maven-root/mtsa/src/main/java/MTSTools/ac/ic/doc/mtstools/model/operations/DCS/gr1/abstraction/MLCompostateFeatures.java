@@ -72,7 +72,8 @@ public class MLCompostateFeatures<State, Action> extends ML_Abstraction<State, A
         HashMap<String, Float> rewards = new HashMap<>();
         ArrayList<Integer> encodedControllableActions = encodeActions(compostate.getControllableActions());
 
-        ArrayList<Float> features = getFeatureCalculator().getCompostateRolesAbstraction(compostate);
+        LinkedHashMap<String, Float> featuresMap = getFeatureCalculator().getCompostateRolesAbstraction(compostate);
+        float[][] features = getFeatureVector(featuresMap);
 
         try {
             OnnxTensor inputTensor = OnnxTensor.createTensor(getOrtEnv(), features);

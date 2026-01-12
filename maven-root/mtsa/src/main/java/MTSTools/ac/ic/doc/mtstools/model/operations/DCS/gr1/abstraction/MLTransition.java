@@ -50,21 +50,11 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
         try {
             // predict ranking
             Transition<State, Action> transition = new Transition<>(compostate, action, child);
-            ArrayList<Float> features = featureCalculator.extractTransitionFeatures(transition);
-            //show feature names
-            ArrayList<String> featureNames = featureCalculator.getFeatureNamesForDebug();
-            System.out.println("Features names " + featureNames);
-
-
-            float [][] featureVector = new float[1][features.size()]; // TODO receive the expected size from the model?
-            // TODO we have to be careful because of new "not seen" roles will change the size of the feature vector
-            //  this should not happen with our benchmark but it is a restriction
-            for (int i = 0; i < features.size(); i++) {
-                featureVector[0][i] = features.get(i);
-            }
+            LinkedHashMap<String, Float> featuresMap = featureCalculator.extractTransitionFeatures(transition);
+            float[][] features = getFeatureVector(featuresMap);
 
             // call the model
-            OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, featureVector);
+            OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, features);
             OnnxTensor tRes = (OnnxTensor)session.run(Collections.singletonMap("input", inputTensor)).get(0);
             float[][] res = (float[][])tRes.getValue();
             float predictedRankingFloat = res[0][0];
@@ -73,8 +63,8 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
             predictedRanking = (int) (predictedRankingFloat * 100000);
 
         } catch (OrtException e) {
-            System.err.println("Error: " + e.getMessage() + "\npredicting ranking for transition '" + action.toString()
-                    + "' from compostate '" + compostate.toString() + "' to compostate '" + child.toString() + "'");
+            System.err.println("Error: " + e.getMessage() + "\npredicting ranking for transition '" + action
+                    + "' from compostate '" + compostate + "' to compostate '" + child + "'");
             e.printStackTrace();
         }
 

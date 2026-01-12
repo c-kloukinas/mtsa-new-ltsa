@@ -22,8 +22,8 @@ public class Adhoc<State, Action> extends MLTransitionsPairwise<State, Action> {
 
     @Override
     public Boolean isSmaller(Transition<State, Action> t1, Transition<State, Action> t2) {
-        HashMap<String, Float> features1 = getFeaturesMap(t1);
-        HashMap<String, Float> features2 = getFeaturesMap(t2);
+        HashMap<String, Float> features1 = featureCalculator.extractTransitionFeatures(t1);
+        HashMap<String, Float> features2 = featureCalculator.extractTransitionFeatures(t2);
 
         // get the features that differ in value, with a tuple (feature, value1, value2)
         HashMap<String, String> diffFeatures = new HashMap<>();

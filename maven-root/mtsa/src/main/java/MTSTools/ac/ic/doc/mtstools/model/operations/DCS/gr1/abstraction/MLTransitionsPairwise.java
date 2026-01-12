@@ -34,7 +34,7 @@ public class MLTransitionsPairwise<State, Action> extends PairwiseAbstraction<St
 
         cache = new HashMap<>();
 
-        this.featureCalculator = new DCSFeatureCalculator<>(dcs, session, modelName);
+        this.featureCalculator = new DCSFeatureCalculator<>(dcs);
     }
 
     private void loadModelFromPath(String modelPath) {
@@ -59,8 +59,10 @@ public class MLTransitionsPairwise<State, Action> extends PairwiseAbstraction<St
 
         try {
             // predict ranking
-            ArrayList<Float> features_t1 = featureCalculator.extractTransitionFeatures(t1);
-            ArrayList<Float> features_t2 = featureCalculator.extractTransitionFeatures(t2);
+            LinkedHashMap<String, Float> featuresMap_t1 = featureCalculator.extractTransitionFeatures(t1);
+            LinkedHashMap<String, Float> featuresMap_t2 = featureCalculator.extractTransitionFeatures(t2);
+            ArrayList<Float> features_t1 = new ArrayList<>(featuresMap_t1.values()); // TODO test after refactoring
+            ArrayList<Float> features_t2 = new ArrayList<>(featuresMap_t2.values());
 
             // TODO receive the expected size from the model?
             // TODO we have to be careful because the new "not seen" roles will change the size of the feature vector

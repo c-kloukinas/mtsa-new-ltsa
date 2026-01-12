@@ -8,9 +8,6 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Status;
-import ai.onnxruntime.OnnxModelMetadata;
-import ai.onnxruntime.OrtException;
-import ai.onnxruntime.OrtSession;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
@@ -19,80 +16,40 @@ import java.util.*;
 
 public class DCSFeatureCalculator<State, Action> {
     private final DirectedControllerSynthesisGR1<State, Action> dcs;
-    private final List<String> stateRolesEncoder;
-    private final List<String> childRolesEncoder;
-    private final List<String> localChildRolesEncoder;
-    private final List<String> actionEncoder;
-    private final List<String> basicFeaturesEncoder;
-    private String modelName = "";
+    private final Set<String> allAbstractRoles;
+    private final List<String> allAbstractActions;
 
     private List<Set<Action>> ltsActions;
     private List<HashMap<Integer, String>> ltsRoles;
 
-    private ArrayList<String> featureNamesForDebug;
-    private String[] modelFeatureNames;
-    private HashSet<String> modelStateRoles;
-    private HashSet<String> modelChildRoles;
-    private HashSet<String> modelLocalChildRoles;
-    private HashSet<String> modelActions;
-    private HashSet<String> modelBasicFeatures;
-
-    public DCSFeatureCalculator(DirectedControllerSynthesisGR1<State, Action> dcs, OrtSession session, String modelName){
+    public DCSFeatureCalculator(DirectedControllerSynthesisGR1<State, Action> dcs){
         this.dcs = dcs;
-        this.modelName = modelName;
 
         // Roles
         ltsActions = new ArrayList<>();
         ltsRoles = new ArrayList<>();
         retrieveLTSsActionsAndRoles();
 
-        // TODO ok using only the models features?
-        modelFeatureNames = getModelFeatureNames(session);
-        System.out.println("Model feature names: " + Arrays.toString(modelFeatureNames));
-        // use the model feature names to get the roles, actions and basic features
-        parseModelFeatureNames(modelFeatureNames);
-
-        // Basic features
-        basicFeaturesEncoder = new ArrayList<>(new TreeSet<>(modelBasicFeatures)); // sort alphabetically
-
-        // Actions
-        actionEncoder = new ArrayList<>(new TreeSet<>(modelActions));
-
-        // Roles
-        stateRolesEncoder = new ArrayList<>(new TreeSet<>(modelStateRoles));
-        childRolesEncoder = new ArrayList<>(new TreeSet<>(modelChildRoles));
-        localChildRolesEncoder = new ArrayList<>(new TreeSet<>(modelLocalChildRoles));
-    }
-
-    private void parseModelFeatureNames(String[] modelFeatureNames) {
-        modelBasicFeatures = new HashSet<>();
-        modelActions = new HashSet<>();
-
-        modelStateRoles = new HashSet<>();
-        modelChildRoles = new HashSet<>();
-        modelLocalChildRoles = new HashSet<>();
-
-        for (String featureName : modelFeatureNames) {
-            if (featureName.startsWith("abstract_state__")) {
-                String role = featureName.trim().replace("abstract_state__", "");
-                modelStateRoles.add(role);
-            }
-            else if (featureName.startsWith("abstract_child__")) {
-                String role = featureName.trim().replace("abstract_child__", "");
-                modelChildRoles.add(role);
-            }
-            else if (featureName.startsWith("abstract_child_local__")) {
-                String role = featureName.trim().replace("abstract_child_local__", "");
-                modelLocalChildRoles.add(role);
-            }
-            else if (featureName.startsWith("abstract_action_")) {
-                String action = featureName.trim().replace("abstract_action_", "");
-                modelActions.add(action);
-            }
-            else if (!featureName.startsWith("abstract_")) {
-                modelBasicFeatures.add(featureName.trim());
+        // add the abstract version of the role (without index)
+        allAbstractRoles = new HashSet<>();
+        for (HashMap<Integer, String> stateToRole : ltsRoles) {
+            for (String role : stateToRole.values()) {
+                String abstractRole = removeIndexFrom(role);
+                allAbstractRoles.add(abstractRole);
             }
         }
+
+        // Abstract actions
+        Set<String> allActions = new HashSet<>();
+        for (Set<Action> actions : ltsActions) {
+            for (Action action : actions) {
+                String abstractAction = removeIndexFrom(action.toString());
+                if (abstractAction.equals("tau")) continue; // TODO add tau to the FeatureCalculator so it appears in the train data
+                allActions.add(abstractAction);
+            }
+        }
+        // add the abstract actions alphabetically
+        this.allAbstractActions = new ArrayList<>(new TreeSet<>(allActions));
     }
 
     private void retrieveLTSsActionsAndRoles() {
@@ -137,42 +94,14 @@ public class DCSFeatureCalculator<State, Action> {
         }
     }
 
-    private static String[] getModelFeatureNames(OrtSession session) {
-        String[] featureNames = new String[0];
-        // get the feature names from the 'feature_names' metadata
-        if (session != null) {
-            try {
-                OnnxModelMetadata metadata = session.getMetadata();
-                String featureNamesString = String.valueOf(metadata.getCustomMetadataValue("feature_names"));
-                // parse the feature names string (remove Optional[] and split by comma)
-                if (featureNamesString != null && !featureNamesString.isEmpty()) {
-                    featureNamesString = featureNamesString.replace("Optional[", "").replace("]", "");
-                    featureNames = featureNamesString.split(",");
-                }
-            } catch (OrtException e) {
-                System.err.println("Error getting model's [" + session +
-                        "] metadata 'feature_names': " + e.getMessage());
-            }
-        }
-        return featureNames;
-    }
 
-    public ArrayList<Float> extractTransitionFeatures(Transition<State, Action> transition){
+    public LinkedHashMap<String, Float> extractTransitionFeatures(Transition<State, Action> transition){
         Compostate<State, Action> parent = transition.getState();
         HAction<Action> action = transition.getAction();
         Compostate<State, Action> child = transition.getChild();
 
-        ArrayList<String> featureNames = new ArrayList<>();
-        ArrayList<Float> features = new ArrayList<>();
-        // Ejemplo para BW
-
-        // "basic" features ************
+        // Basic features (always include the full set returned by extractTransitionBasicFeatures)
         HashMap<String, Float> basicFeatures = extractTransitionBasicFeatures(transition);
-        for (String featureName : modelBasicFeatures){
-            featureNames.add(featureName);
-            Float value = basicFeatures.getOrDefault(featureName, 0.0f); // default to 0.0f if not present
-            features.add(value);
-        }
 
         // ternary binned abstract roles for parent, child and "local" ************
         // for each lts get the submachine (role) for the parent and child
@@ -194,30 +123,29 @@ public class DCSFeatureCalculator<State, Action> {
             }
         }
 
-        ArrayList<Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state",
-                featureNames, stateRolesEncoder);
-        features.addAll(encodedRoles_parent);
+        HashMap<String, Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state");
+        HashMap<String, Float> encodedRoles_child = binarizeAndEncodeRoles(roles_child, "abstract_child");
+        HashMap<String, Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local, "abstract_child_local");
 
-        ArrayList<Float> encodedRoles_child = binarizeAndEncodeRoles(roles_child, "abstract_child",
-                featureNames, childRolesEncoder);
-        features.addAll(encodedRoles_child);
+        HashMap<String, Float> encodedAction = encodeAction(action.getAction());
 
-        ArrayList<Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local, "abstract_child_local",
-                featureNames, localChildRolesEncoder);
-        features.addAll(encodedRoles_local);
+        // Merge maps into a sorted map (alphabetical keys). They should not overlap in keys.
+        TreeMap<String, Float> sorted = new TreeMap<>();
+        sorted.putAll(encodedRoles_parent);
+        sorted.putAll(encodedRoles_child);
+        sorted.putAll(encodedRoles_local);
+        sorted.putAll(encodedAction);
+        sorted.putAll(basicFeatures);
 
-        ArrayList<Float> encodedAction = encodeAction(action.getAction(), featureNames);
-        features.addAll(encodedAction);
+        // Preserve sorted iteration order using LinkedHashMap (LinkedHashMap extends HashMap)
+        LinkedHashMap<String, Float> featuresMap = new LinkedHashMap<>();
+        featuresMap.putAll(sorted);
 
-        featureNamesForDebug = featureNames;
-
-        return features;
+        return featuresMap;
     }
 
-    public ArrayList<Float> getCompostateRolesAbstraction(Compostate<State, Action> compostate){
-        ArrayList<String> featureNames = new ArrayList<>();
-        ArrayList<Float> features = new ArrayList<>();
 
+    public LinkedHashMap<String, Float> getCompostateRolesAbstraction(Compostate<State, Action> compostate){
         // ternary binned abstract roles for parent ************
         // for each lts get the submachine (role) for the parent
         ArrayList<String> roles_parent = new ArrayList<>();
@@ -229,13 +157,15 @@ public class DCSFeatureCalculator<State, Action> {
             roles_parent.add(stateRole);
         }
 
-        ArrayList<Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state",
-                featureNames, stateRolesEncoder);
-        features.addAll(encodedRoles_parent);
-
-        featureNamesForDebug = featureNames;
-
-        return features;
+        HashMap<String, Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state"
+        );
+        // Merge maps into a sorted map (alphabetical keys). They should not overlap in keys.
+        TreeMap<String, Float> sorted = new TreeMap<>();
+        sorted.putAll(encodedRoles_parent);
+        // Preserve sorted iteration order using LinkedHashMap (LinkedHashMap extends HashMap)
+        LinkedHashMap<String, Float> featuresMap = new LinkedHashMap<>();
+        featuresMap.putAll(sorted);
+        return featuresMap;
     }
 
     private HashMap<String, Float> extractTransitionBasicFeatures(Transition<State, Action> transition) {
@@ -252,10 +182,6 @@ public class DCSFeatureCalculator<State, Action> {
         return basicFeatures;
     }
 
-    public ArrayList<String> getFeatureNamesForDebug(){
-        return featureNamesForDebug;
-    }
-
     private Boolean actionHasIndex(HAction<Action> action){
         return action.toString().matches(".*\\d.*");
     }
@@ -265,10 +191,9 @@ public class DCSFeatureCalculator<State, Action> {
         return stateOfSubmachine.intValue();
     }
 
-    private ArrayList<Float> binarizeAndEncodeRoles(ArrayList<String> roles, String namePrefix,
-                                                    ArrayList<String> featuresNames, List<String> rolesEncoder){
+    private HashMap<String, Float> binarizeAndEncodeRoles(ArrayList<String> roles, String namePrefix){
         HashMap<String, Integer> roleCounts = new HashMap<>();
-        for (String abstractRole : rolesEncoder) {
+        for (String abstractRole : allAbstractRoles) {
             roleCounts.put(abstractRole, 0);
         }
 
@@ -279,39 +204,40 @@ public class DCSFeatureCalculator<State, Action> {
             }
         }
 
-        // encode to columns, in alphabetical order
-        ArrayList<Float> encodedRoles = new ArrayList<>();
+        HashMap<String, Float> encodedRoles = new HashMap<>();
 
-        TreeSet<String> keysOrdered = new TreeSet<>(roleCounts.keySet());
-
-        for (String role : keysOrdered) {
-            featuresNames.add(namePrefix + "__" + role);
+        for (String role : roleCounts.keySet()) {
+            String featureName = namePrefix + "__" + role;
             Integer amount = roleCounts.get(role);
+            float value;
             if(amount > 1){
-                encodedRoles.add(2.0f); // +1 is encoded as 2
+                value = 2.0f; // +1 is encoded as 2
             } else {
-                encodedRoles.add((float) amount); //0 or 1
+                value = (float) amount; //0 or 1
             }
+            encodedRoles.put(featureName, value);
         }
 
         return encodedRoles;
     }
 
-    private ArrayList<Float> encodeAction(Action action, ArrayList<String> featuresNames){
+    private HashMap<String, Float> encodeAction(Action action){
         String actionStr = removeIndexFrom(action.toString());
 
-        ArrayList<Float> encodedAction = new ArrayList<>();
-        for (String abstractAction : actionEncoder) {
-            featuresNames.add("abstract_action_" + abstractAction);
-            if (abstractAction.equals(actionStr)) {
-                encodedAction.add(1.0f);
+        HashMap<String, Float> encodedActions = new HashMap<>();
+        for (String abstractActionName : allAbstractActions) {
+            String featureName = "abstract_action_" + abstractActionName;
+            float value;
+            if (abstractActionName.equals(actionStr)) {
+                value = 1.0f;
             } else {
-                encodedAction.add(0.0f);
+                value = 0.0f;
             }
+            encodedActions.put(featureName, value);
         }
-        long count = encodedAction.stream().filter(f -> f == 1.0f).count();
+        long count = encodedActions.values().stream().filter(v -> v == 1.0f).count();
         assert count <= 1 : "Action encoding has more/less than one 1.0f";
-        return encodedAction;
+        return encodedActions;
     }
 
     private String removeIndexFrom(String str){

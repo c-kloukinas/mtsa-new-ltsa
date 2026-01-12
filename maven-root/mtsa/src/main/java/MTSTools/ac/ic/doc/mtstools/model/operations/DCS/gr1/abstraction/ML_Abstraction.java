@@ -1,9 +1,12 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import ai.onnxruntime.OnnxModelMetadata;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
+
+import java.util.*;
 
 /**
  * Shared ML abstraction: centralizes ONNX session handling, feature calculator and
@@ -18,6 +21,8 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
     protected OrtSession.SessionOptions opts;
     protected OrtSession session;
 
+    private String[] modelFeatureNames;
+
     protected ML_Abstraction(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         this.ortEnv = null;
         this.opts = null;
@@ -26,7 +31,27 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
         loadModelFromPath(modelPath);
 
         this.dcs = dcs;
-        this.featureCalculator = new DCSFeatureCalculator<>(dcs, session, modelName);
+        this.featureCalculator = new DCSFeatureCalculator<>(dcs);
+
+        // TODO ok using only the models features?
+        modelFeatureNames = getModelFeatureNames(session);
+        System.out.println("Model feature names: " + Arrays.toString(modelFeatureNames));
+    }
+
+    public String[] getModelFeatureNames() {
+        return modelFeatureNames;
+    }
+
+    protected float[][] getFeatureVector(LinkedHashMap<String, Float> featureMap){
+        // with all features
+        float[][] featureVector = new float[1][featureMap.size()];
+        int i = 0;
+        for (Float value : featureMap.values()) {
+            featureVector[0][i] = value;
+            i++;
+        }
+        // TODO filter only model features, sort by modelFeatureNames
+        return featureVector;
     }
 
     protected void loadModelFromPath(String modelPath) {
@@ -40,6 +65,26 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
                 throw new RuntimeException(e);
             }
         }
+    }
+
+    private String[] getModelFeatureNames(OrtSession session) {
+        String[] featureNames = new String[0];
+        // get the feature names from the 'feature_names' metadata
+        if (session != null) {
+            try {
+                OnnxModelMetadata metadata = session.getMetadata();
+                String featureNamesString = String.valueOf(metadata.getCustomMetadataValue("feature_names"));
+                // parse the feature names string (remove Optional[] and split by comma)
+                if (featureNamesString != null && !featureNamesString.isEmpty()) {
+                    featureNamesString = featureNamesString.replace("Optional[", "").replace("]", "");
+                    featureNames = featureNamesString.split(",");
+                }
+            } catch (OrtException e) {
+                System.err.println("Error getting model's [" + session +
+                        "] metadata 'feature_names': " + e.getMessage());
+            }
+        }
+        return featureNames;
     }
 
     // Protected getters for subclasses

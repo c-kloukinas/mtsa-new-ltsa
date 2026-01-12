@@ -55,15 +55,4 @@ public abstract class PairwiseAbstraction<State, Action> {
 
         return new float[][]{diffVector};
     }
-    
-    protected HashMap<String, Float> getFeaturesMap(Transition<State, Action> t){
-        ArrayList<Float> features = featureCalculator.extractTransitionFeatures(t);
-        ArrayList<String> featureNames = featureCalculator.getFeatureNamesForDebug();
-
-        HashMap<String, Float> featuresMap = new HashMap<>();
-        for(int i = 0; i < features.size(); i++){
-            featuresMap.put(featureNames.get(i), features.get(i));
-        }
-        return featuresMap;
-    }
 }
