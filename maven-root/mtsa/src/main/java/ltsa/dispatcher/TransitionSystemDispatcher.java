@@ -2784,12 +2784,8 @@ public class TransitionSystemDispatcher {
         controllableActions.addAll(goal.getControllableActions());
         Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
         uncontrollableActions.removeAll(controllableActions);
-
-
-        // Prepare next-state variables array
         int[] nextVars = sp.getNextStateVars();
 
-        // TODO: preparar bien los goals
         // Prepare justice sets for system and environment
         List<BDD> Ji_sys = sp.getJi_sys();    // list of BDDs
         List<BDD> Ji_env = sp.getJi_env();
@@ -2832,12 +2828,10 @@ public class TransitionSystemDispatcher {
 
             long buildingControllerStartTime = System.currentTimeMillis();
             System.out.print("Building controller ..");
-            SymbolicController controller = builder.buildLegalController(checker.getMem(), checker.getZ());
+            SymbolicController controller = builder.buildLegalController(checker.getMem(), checker.getZ(), sp.getJi_env(), sp.getJi_sys());
             output.out("Controller built in " + (System.currentTimeMillis()-buildingControllerStartTime) + "\n");
             System.out.print("Controller built in " + (System.currentTimeMillis()-buildingControllerStartTime) + "\n");
-
             System.out.println("Controller built: " + controller.toString() + " nodes");
-
             buildingControllerStartTime = System.currentTimeMillis();
             System.out.print("Building LTS ..");
             output.out("Building LTS .." + "\n");
