@@ -159,15 +159,6 @@ public class SymbolicPlantIterative {
         // Se devuelven con sus respectivos labels (revisar).
         public BDD outgoing(BDD state) {
             return transition.constrain(state);
-//            BDD asTargets = transition.constrain(state);
-//            BDD asSources = factory.zero();
-//            // Revisar como hacer esto con allsat que seguro esta mas optimizado
-//            while (!asTargets.isZero()) {
-//                BDD source = asTargets.satOne();
-//                asTargets.andWith(source.not());
-//                asSources.orWith(flipSourceTarget(source));
-//            }
-//            return asSources;
         }
 
         // "Renombre" que hace falta porque cuando queremos sacar los sucesores
