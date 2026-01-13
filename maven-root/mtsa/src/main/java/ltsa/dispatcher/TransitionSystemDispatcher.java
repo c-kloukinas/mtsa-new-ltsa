@@ -2781,7 +2781,7 @@ public class TransitionSystemDispatcher {
 
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
-//        while (!spi.fullyExpanded()) spi.expand();
+//        while (!spi.isFullyExpanded()) spi.expand();
 //        BDD composedi = spi.getTransition();
 
         Set<String> controllableActions = new HashSet<>();

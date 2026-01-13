@@ -4,11 +4,7 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import net.sf.javabdd.*;
 import java.util.*;
 import static org.junit.Assert.*;
-
-// Por que no puedo tener esto aca
-//Integer log2(Long n) {
-//    return Math.max(1, (int) Math.ceil(n) / Math.log(2)));;
-//}
+import static MTSTools.ac.ic.doc.mtstools.utils.Valen.*;
 
 public class SymbolicPlantIterative {
     // Ver bien que valores deberian ir aca
@@ -28,9 +24,9 @@ public class SymbolicPlantIterative {
         for (LTS<Long, String> lts : ltss) {
             lts.removeAction("tau"); // Preguntar si esto nunca da problemas
             alphabet.addAll(lts.getActions());
-            composedStateSize += Math.max(1, (int) Math.ceil(Math.log(lts.getStates().size()) / Math.log(2)));
+            composedStateSize += log2(lts.getStates().size());
         }
-        int labelSize = Math.max(1, (int) Math.ceil(Math.log(alphabet.size()) / Math.log(2)));
+        int labelSize = log2(alphabet.size());
         factory.setVarNum(labelSize + composedStateSize*2);
 
         Map<String, BDD> labelEncoding = new HashMap<>();
@@ -42,17 +38,20 @@ public class SymbolicPlantIterative {
         int stateVariableOffset = labelSize;
         for (LTS<Long, String> lts : ltss) {
             components.add(new Component(lts, stateVariableOffset, labelEncoding, factory));
-            stateVariableOffset += 2*Math.max(1, (int) Math.ceil(Math.log(lts.getStates().size()) / Math.log(2)));
+            stateVariableOffset += 2*log2(lts.getStates().size());
         }
 
         transition = factory.zero();
         statesExpanded = factory.zero();
-
-        BDD initialState = factory.one();
+        statesToExpand = initialState();
+    }
+    
+    public BDD initialState() {
+        BDD bdd = factory.one();
         for (Component c : components) {
-            initialState.andWith(c.initialState().id());
+            bdd.andWith(c.initialState().id());
         }
-        statesToExpand = initialState;
+        return bdd;
     }
 
     // Despues hay que ver como enchufar heuristicas en este proceso
@@ -85,7 +84,7 @@ public class SymbolicPlantIterative {
         }
     }
 
-    public boolean fullyExpanded() {
+    public boolean isFullyExpanded() {
         return statesToExpand.isZero();
     }
 
@@ -137,7 +136,7 @@ public class SymbolicPlantIterative {
             this.factory = factory;
 
             sourceTargetRelation = factory.zero();
-            Integer stateSize = Math.max(1, (int) Math.ceil(Math.log(lts.getStates().size()) / Math.log(2)));
+            Integer stateSize = log2(lts.getStates().size());
             for (Long state : lts.getStates()) {
                 BDD asSource = encoded(state, stateSize, stateVariableOffset);
                 BDD asTarget = encoded(state, stateSize, stateVariableOffset+stateSize);
