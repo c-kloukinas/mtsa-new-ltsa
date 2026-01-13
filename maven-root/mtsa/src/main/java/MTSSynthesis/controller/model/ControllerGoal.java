@@ -1,12 +1,11 @@
 package MTSSynthesis.controller.model;
 
+import MTSSynthesis.ar.dc.uba.model.condition.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.FormulaUtils;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 
 /**
  * This Goal represents the goal as defined in the model.
@@ -37,6 +36,8 @@ public class ControllerGoal<Action> implements Cloneable {
 	private boolean reachability;
 	private Set<Action> marking;
 	private Set<Action> disturbances;
+
+	private Set<String> selfLoopsUncontrollable = new HashSet<>();
 	
 	
 	public ControllerGoal() {
@@ -56,6 +57,8 @@ public class ControllerGoal<Action> implements Cloneable {
 		this.reachability = false;
 		this.marking = new HashSet<>();
 		this.disturbances = new HashSet<>();
+
+		this.selfLoopsUncontrollable = new HashSet<>();
 	}
 	
 	@Override
@@ -63,10 +66,26 @@ public class ControllerGoal<Action> implements Cloneable {
 		ControllerGoal<Action> clone = new ControllerGoal<>();
 		clone.faults = this.faults;
 		clone.assumptions = this.assumptions;
-		clone.guarantees = this.guarantees;
+
+		List<Formula> assumptionsCopy = new ArrayList<>();
+		List<Formula> guaranteesCopy = new ArrayList<>();
+		Set<Fluent> fluentsCopy = new HashSet<>();
+
+		for(Formula assumption : this.assumptions){
+			Formula newFormula = FormulaUtils.copyFormula(assumption, fluentsCopy);
+			assumptionsCopy.add(newFormula);
+		}
+		for(Formula guarantee : this.guarantees){
+			Formula newFormula = FormulaUtils.copyFormula(guarantee, fluentsCopy);
+			guaranteesCopy.add(newFormula);
+		}
+		clone.assumptions = assumptionsCopy;
+		clone.guarantees = guaranteesCopy;
+		clone.fluents = fluentsCopy;
+
 		clone.buchi = this.buchi;
-		clone.fluents = this.fluents;
-		clone.controllableActions = this.controllableActions;
+
+		clone.controllableActions = new HashSet<>(this.controllableActions);
 		clone.concurrencyFluents = this.concurrencyFluents;
 		clone.activityFluents = this.activityFluents;
 		clone.lazyness = this.lazyness;
@@ -77,8 +96,11 @@ public class ControllerGoal<Action> implements Cloneable {
 		clone.reachability = this.reachability;
 		clone.marking = this.marking;
 		clone.disturbances = this.disturbances;
+		clone.selfLoopsUncontrollable = this.selfLoopsUncontrollable;
 		return clone;
 	}
+
+
 	
 	public ControllerGoal<Action> cloneWithAssumptionsAsGoals(){
 		ControllerGoal<Action> reducedGoal;
@@ -87,7 +109,7 @@ public class ControllerGoal<Action> implements Cloneable {
 			reducedGoal.guarantees = reducedGoal.assumptions;
 			reducedGoal.assumptions = new ArrayList<Formula>();
 			reducedGoal.assumptions.add(Formula.TRUE_FORMULA);
-			
+
 		} catch (CloneNotSupportedException e) {
 			// TODO Auto-generated catch block
 			reducedGoal = this;
@@ -157,6 +179,9 @@ public class ControllerGoal<Action> implements Cloneable {
 	public Set<Fluent> getFluents() {
 		return this.fluents;
 	}
+	public void setFluents(Set<Fluent> fluents) {
+		 this.fluents = fluents;
+	}
 
 	public boolean addAllActivityFluents(Set<Fluent> fluents){
 		return this.activityFluents.addAll(fluents);
@@ -178,10 +203,13 @@ public class ControllerGoal<Action> implements Cloneable {
 	public List<Formula> getAssumptions() {
 		return assumptions;
 	}
+	public void setAssumptions(List<Formula> assumptions) { this.assumptions = assumptions; }
 
 	public List<Formula> getGuarantees() {
 		return guarantees;
 	}
+	public void setGuarantees(List<Formula> guarantees) { this.guarantees = guarantees; }
+
 
 	public List<Formula> getBuchi() {
 		return buchi;
@@ -195,6 +223,8 @@ public class ControllerGoal<Action> implements Cloneable {
 	{
 		this.controllableActions = controllableActions;
 	}
+
+
 
 	public void addAllControllableActions(Set<Action> controllableActions) {
 		this.controllableActions.addAll(controllableActions);
@@ -257,6 +287,9 @@ public class ControllerGoal<Action> implements Cloneable {
 	public Set<Action> getDisturbances() {
 		return disturbances;
 	}
+
+	public Set<String> getSelfLoopsUncontrollable(){ return selfLoopsUncontrollable; }
+	public void setSelfLoopsUncontrollable(Set<String> setLoops){ this.selfLoopsUncontrollable = setLoops; }
 
 	public ControllerGoal<Action> copy()
 	{

@@ -146,7 +146,7 @@ public abstract class TriggeredScenarioDefinition {
 		
 		// Use the converter from MTS<Long,String> to CompactState
 		return MTSToAutomataConverter.getInstance().convert(toLongStringMTSConverter.transform(synthesisedMTS), 
-				this.getName().toString());
+				this.getName().toString(), true);
 	}
 	
 	public Set<String> getInstances() {

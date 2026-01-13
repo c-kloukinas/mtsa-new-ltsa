@@ -135,4 +135,8 @@ public class LTSImpl<State, Action>
 		result += ".\n";
 		return result;
 	}
+
+	public int getNumberOfTransitions(){
+		throw new UnsupportedOperationException();
+	}
 }

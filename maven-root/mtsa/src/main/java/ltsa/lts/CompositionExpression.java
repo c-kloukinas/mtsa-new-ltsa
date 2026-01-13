@@ -183,6 +183,7 @@ public class CompositionExpression {
     boolean isControlledDet = false;
     boolean makeControlStack = false;
     boolean isHeuristic = false;
+    public boolean isCompositional;
     boolean isSymbolic = false;
     boolean isMonolithicDirector = false;
     boolean isPartialOrderReduction = false;
@@ -231,7 +232,6 @@ public class CompositionExpression {
         if (!makeControlStack) {// there is no body 
         	try {
             	body.compose(this, machines, locals);
-        		
         	} catch (StackOverflowError e) {
         		Diagnostics.fatal("recursive expression while parallel composing (2): " + name, name);
 			}
@@ -244,7 +244,7 @@ public class CompositionExpression {
                 flatmachines.addElement((CompactState) o);
             else {
                 CompositeState cs = (CompositeState) o;
-                if (isHeuristic || isSymbolic || isPartialOrderReduction) { // avoid computing the parallel composition in heuristic analysis or when using partial order reduction
+                if (isHeuristic || isSymbolic  || isPartialOrderReduction || isCompositional) { // avoid computing the parallel composition in heuristic analysis
 					flatmachines.addAll(cs.getMachines());
 				} else {
 	                // if (MTSUtils.isMTSRepresentation(cs)) {
@@ -335,6 +335,7 @@ public class CompositionExpression {
         c.isControlledDet = isControlledDet;
         c.makeControlStack = makeControlStack;
         c.isHeuristic = isHeuristic;
+        c.isCompositional = isCompositional;
         c.isSymbolic = isSymbolic;
         c.isMonolithicDirector = isMonolithicDirector;
         c.isPartialOrderReduction = isPartialOrderReduction;
@@ -347,10 +348,10 @@ public class CompositionExpression {
         }
         if (c.makeController || c.checkCompatible || c.isPlant
                 || c.isControlledDet || c.makeRTCController || c.makeRTCAnalysisController
-                || c.isHeuristic || c.isSymbolic || c.isMonolithicDirector || c.isPartialOrderReduction) {
+                || c.isHeuristic || c.isMonolithicDirector || c.isCompositional || c.isSymbolic || c.isPartialOrderReduction) {
             this.buildAndSetGoal(c);
         }
-        c.setComponentAlphabet(computeAlphabet(this.getComponentAlphabet()));
+        c.setComponentAlphabet((Set<String>) computeAlphabet(this.getComponentAlphabet()));
         return c;
     }
 
@@ -387,7 +388,7 @@ public class CompositionExpression {
                         .getInstance().convert(cs);
                 convert.removeAction("@" + safetyDef.getName());
                 cs = MTSToAutomataConverter.getInstance().convert(convert,
-                        safetyDef.getName());
+                        safetyDef.getName(), true);
                 safetyReqs.add(cs);
             } else {
                 CompositionExpression ce = LTSCompiler.getComposite(safetyDef.getName());
@@ -407,7 +408,7 @@ public class CompositionExpression {
 
                 CompactState convert2 = MTSToAutomataConverter
                         .getInstance().convert(convert,
-                                safetyDef.getName(), false);
+                                safetyDef.getName(), false, true);
 
                 safetyReqs.add(convert2);
                 // for (Iterator it = compile.getMachines().iterator();

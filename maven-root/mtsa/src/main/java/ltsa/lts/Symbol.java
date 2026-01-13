@@ -272,6 +272,8 @@ public class Symbol {
 			return "heuristic";
         case SYMBOLIC:
             return "symbolic";
+		case COMPOSITIONAL:
+			return "compositional";
 		case MARKING:
 			return "marking";
 		case BOOLEAN_TYPE:
@@ -567,9 +569,10 @@ public class Symbol {
 	public static final int MONOLITHIC_DIRECTOR = 3402;
 	public static final int DISTURBANCE = 3403;
 	public static final int PARTIAL_ORDER_REDUCTION = 3404;
-    public static final int SYMBOLIC = 3405;
+	public static final int COMPOSITIONAL = 3405;
+    public static final int SYMBOLIC = 3406;
 
-	
+
 	// _______________________________________________________________________________________
 	// Expression symbols
 
@@ -701,7 +704,8 @@ public class Symbol {
 		blueSymbols.add(GRAPH_INITIAL_STATE);
 		blueSymbols.add(GRAPH_TRANSITIONS);
 		blueSymbols.add(FOREACH);
-        blueSymbols.add(HEURISTIC);
+		blueSymbols.add(HEURISTIC);
+		blueSymbols.add(COMPOSITIONAL);
         blueSymbols.add(SYMBOLIC);
 		blueSymbols.add(MONOLITHIC_DIRECTOR);
 		blueSymbols.add(PARTIAL_ORDER_REDUCTION);
