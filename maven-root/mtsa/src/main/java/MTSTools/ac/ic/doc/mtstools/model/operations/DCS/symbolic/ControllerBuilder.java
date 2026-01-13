@@ -112,13 +112,12 @@ public class ControllerBuilder {
     /**
      * Extracts a symbolic controller from the stored fixpoint memory.
      */
-    public SymbolicController buildLegalController(GR1Memory mem, BDD winningStates) {
+    public SymbolicController buildLegalController(GR1Memory mem, BDD winningStates, List<BDD> jiEnv, List<BDD> jiSys) {
         SymbolicController controllerSym = new SymbolicController(factory, plant);
 
-        int n = mem.z_mem.length;
+        int n = jiSys.size();
         justiceGoalsNumber = n;
-        int m = (mem.x_mem != null && mem.x_mem[0] != null && mem.x_mem[0][0] != null) ?
-                mem.x_mem[0][0].length : 0;
+        int m = jiEnv.size();
         environmentAssumptionsNumber = m;
 
         // Transiciones separadas
@@ -151,113 +150,88 @@ public class ControllerBuilder {
             jxCurrToNext.set(currIdx, nextIdx);
         }
 
-        // ========== PASO 1: Agregar transiciones NO CONTROLABLES LEGALES ==========
-        // Incluir TODAS las transiciones no controlables que mantienen en winningStates
-        BDD safeUncontrollable = uncontrollableTrans
-                .and(winningStates)
-                .and(next(winningStates));
+        BDD[] encJ = new BDD[n];
+        BDD[] encNextJ = new BDD[n];
 
-        // Para cada valor de jx, agregar con jx apropiado
         for (int j = 0; j < n; j++) {
-            BDD transitionsWithJx = safeUncontrollable.and(encodeJx(j));
-
-            if (transitionsWithJx.isZero()) continue;
-
-            // Separar: ¿cumplen J_j^s o no?
-            BDD Ji_sys_j = plant.getJi_sys().get(j); // EN CURRENT VARS
-
-            // Versión en next vars para chequear estado destino
-            BDD nextJi_sys_j = next(Ji_sys_j);
-
-            BDD fulfillsGoal = transitionsWithJx.and(nextJi_sys_j);
-            BDD notFulfillsGoal = transitionsWithJx.and(nextJi_sys_j.not());
-
-            // Caso A: No cumple objetivo → mantener mismo jx
-            if (!notFulfillsGoal.isZero()) {
-                BDD sameJx = notFulfillsGoal.and(encodeNextJx(j));
-//                controllerSym.disjunctTrans(sameJx);
-            }
-
-            // Caso B: Cumple objetivo → avanzar jx
-            if (!fulfillsGoal.isZero()) {
-                int jp1 = (j + 1) % n;
-                BDD advancedJx = fulfillsGoal.and(encodeNextJx(jp1));
-//                controllerSym.disjunctTrans(advancedJx);
-            }
+            encJ[j] = encodeJx(j);
+            encNextJ[j] = encodeNextJx(j);
+        }
+        BDD[] notJiEnv = new BDD[m];
+        for (int i = 0; i < m; i++) {
+            notJiEnv[i] = plant.getJi_env().get(i).not();
         }
 
-
-        // ========== PASO 2: rho1 (igual pero solo con controlables) ==========
+        // ========== rho1 ==========
+        BDD nextWin = next(winningStates);
+        BDD ctrlTrans = allTrans.id(); // si ya es solo controlable
         for (int j = 0; j < n; j++) {
             int jp1 = (j + 1) % n;
 
-            BDD currentJx = encodeJx(j);
-            BDD nextJxEq = encodeNextJx(jp1);
-            BDD Ji2bdd = plant.getJi_sys().get(j).id(); // J_j^s en next vars
-
-            // Solo transiciones CONTROLABLES
+            BDD currentJx = encJ[j];
+            BDD nextJxEq = encNextJ[jp1];
+            BDD Ji2bdd = plant.getJi_sys().get(j);
             BDD term = currentJx
-                    .and(winningStates)
+                    .and(nextJxEq)
                     .and(Ji2bdd)
-                    .and(allTrans)  // ← SOLO CONTROLABLES
-                    .and(next(winningStates))
-                    .and(nextJxEq);
+                    .and(winningStates)
+                    .and(ctrlTrans)
+                    .and(nextWin);
 
             controllerSym.disjunctTrans(term);
-
-            currentJx.free();
-            nextJxEq.free();
             Ji2bdd.free();
             term.free();
         }
+        nextWin.free();
+        ctrlTrans.free();
 
-        // ========== PASO 3: rho2 (con !low pero solo controlables) ==========
+        // ========== rho2 ==========
         for (int j = 0; j < n; j++) {
             BDD[] yj = mem.y_mem[j];
             if (yj == null || yj.length == 0 || yj[1] == null) continue;
 
             BDD low = yj[0].id(); // y[j][1]
-
+            BDD nextLow = next(low); // inicial
+            BDD currentJx = encJ[j];
+            BDD nextJxEq = encNextJ[j];
             for (int r = 1; r < mem.r_max[j]; r++) {
                 if (yj[r] == null) break;
 
                 // from := y[j][r] & !low (manteniendo !low)
-                BDD from = yj[r].and(low.not());
+                BDD from = yj[r].id();
+                from.andWith(low.not());
 
                 if (from.isZero()) {
                     low.orWith(yj[r].id());
                     continue;
                 }
 
-                BDD nextLow = next(low);
-                BDD currentJx = encodeJx(j);
-                BDD nextJxEq = encodeNextJx(j);
-
-                // Solo transiciones CONTROLABLES
                 BDD candidate = from
-                        .and(allTrans)  // ← SOLO CONTROLABLES
-                        .and(nextLow)
                         .and(currentJx)
-                        .and(nextJxEq);
+                        .and(nextJxEq)
+                        .and(nextLow)
+                        .and(allTrans);
 
                 if (!candidate.isZero()) {
                     controllerSym.disjunctTrans(candidate);
                 }
 
                 low.orWith(yj[r].id());
+                nextLow.free();
+                nextLow = next(low);
 
                 from.free();
-                nextLow.free();
-                currentJx.free();
-                nextJxEq.free();
                 candidate.free();
             }
             low.free();
         }
 
-        // ========== PASO 4: rho3 (solo controlables) ==========
+        // ========== rho3 ==========
         for (int j = 0; j < n; j++) {
             if (m > 0 && mem.x_mem[j] != null) {
+                BDD currentJx = encJ[j];
+                BDD nextJxEq = encNextJ[j];
+
                 BDD lowX = factory.zero();
 
                 for (int r = 0; r < mem.r_max[j]; r++) {
@@ -266,51 +240,44 @@ public class ControllerBuilder {
                         BDD xjri = mem.x_mem[j][r][i];
                         if (xjri == null) continue;
 
-                        // Mantener !lowX
-                        BDD notLowX = lowX.not();
-                        BDD from = xjri.and(notLowX);
+                        // from = xjri \ lowX
+                        BDD from = xjri.id();
+                        from.andWith(lowX.not());
 
                         if (from.isZero()) {
-                            lowX = lowX.or(xjri);
+                            lowX.orWith(xjri.id());
+                            from.free();
                             continue;
                         }
 
-                        // ¬J_i^e en CURRENT vars
-                        BDD notJi_e = plant.getJi_env().get(i).not();
+                        BDD nextX = next(xjri);
+                        if (!nextX.isZero()) {
+                            BDD candidate = from
+                                    .and(currentJx)
+                                    .and(nextJxEq)
+                                    .and(notJiEnv[i]) // ¬J_i^e en CURRENT vars
+                                    .and(nextX)
+                                    .and(allTrans);
 
-                        BDD currentJx = encodeJx(j);
-                        BDD nextJxEq = encodeNextJx(j);
-
-                        // Solo transiciones CONTROLABLES
-                        BDD candidate = from
-                                .and(allTrans)  // ← SOLO CONTROLABLES
-                                .and(notJi_e)
-                                .and(next(xjri))
-                                .and(currentJx)
-                                .and(nextJxEq);
-
-                        if (!candidate.isZero()) {
-                            controllerSym.disjunctTrans(candidate);
+                            if (!candidate.isZero()) {
+                                controllerSym.disjunctTrans(candidate);
+                            }
+                            candidate.free();
                         }
 
                         lowX = lowX.or(xjri);
 
                         from.free();
-                        notLowX.free();
-                        notJi_e.free();
-                        currentJx.free();
-                        nextJxEq.free();
-                        candidate.free();
                     }
                 }
                 lowX.free();
             }
         }
 
-        // ========== PASO 5 (NUEVO): Agregar TODAS las transiciones controlables faltantes ==========
-        // Esto asegura que estados con única transición  la tengan
-//        ensureAtLeastOneTransition(controllerSym, winningStates, allTrans, controllableTrans);
-
+        for (int j = 0; j < n; j++) {
+            encJ[j].free();
+            encNextJ[j].free();
+        }
 
         symController = controllerSym;
         return controllerSym;

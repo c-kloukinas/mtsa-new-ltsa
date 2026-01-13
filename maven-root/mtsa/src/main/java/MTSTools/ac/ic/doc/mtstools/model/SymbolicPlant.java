@@ -63,7 +63,9 @@ public class SymbolicPlant {
         // ---------------------------------------
         // 2. Init BDD factory
         // ---------------------------------------
-        factory = JFactory.init(1_000_000, 100_000);
+        factory = JFactory.init(5_000_000, 500_000);
+        factory.setIncreaseFactor(2);
+        factory.setMinFreeNodes(0.20);
         factory.setVarNum(totalVars);
 
         // ---------------------------------------
