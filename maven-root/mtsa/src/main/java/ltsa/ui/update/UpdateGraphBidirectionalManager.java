@@ -184,7 +184,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			for (Iterator<Fluent> it = fluentsList.iterator(); it.hasNext(); ) {
 				Fluent fluent = it.next();
 				//TODO use a better heuristic
-				if (fluent.isInitialValue()) {
+				if (fluent.getInitialValue()) {
 					newFluents.add(fluent);
 				}
 			}

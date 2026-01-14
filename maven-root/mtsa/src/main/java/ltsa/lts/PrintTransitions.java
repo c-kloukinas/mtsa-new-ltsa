@@ -35,7 +35,20 @@ public class PrintTransitions {
     output.outln(fsp);
   }
 
-  public String getFSP(int MAXPRINT) {
+
+
+  private String prettyPrintAlphabet(Set<String> alphabet) {
+    if (alphabet.size() == 0) return "";
+    String retval = "+{";
+    Iterator<String> I = alphabet.iterator();
+    while (I.hasNext()) {
+      retval = retval + I.next();
+      if (I.hasNext()) retval = retval + ", ";
+    }
+    return retval + "}";
+  }
+
+  public String getFSP(int k) {
     int linecount = 0;
     StringBuilder fsp = new StringBuilder();
 
@@ -64,7 +77,7 @@ public class PrintTransitions {
         EventState nextList = current;
         while (current != null) {
           linecount++;
-          if (linecount > MAXPRINT) {
+          if (linecount > 9000) {
             fsp.append("EXCEEDED MAXPRINT SETTING\n");
             return fsp.toString();
           }
@@ -136,16 +149,5 @@ public class PrintTransitions {
       }
     }
     return fsp.toString();
-  }
-
-  private String prettyPrintAlphabet(Set<String> alphabet) {
-    if (alphabet.size() == 0) return "";
-    String retval = "+{";
-    Iterator<String> I = alphabet.iterator();
-    while (I.hasNext()) {
-      retval = retval + I.next();
-      if (I.hasNext()) retval = retval + ", ";
-    }
-    return retval + "}";
   }
 }

@@ -65,7 +65,7 @@ public class UpdatingControllerSynthesizer {
 
         uccs.setUpdateEnvironment(safetyEnv);
 
-        CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false);
+        CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false, true);
 //		CompactState compactMetaEnv = MTSToAutomataConverter.getInstance().convert(metaEnvironment, "meta E_u", false);
 //		CompactState compactEnv = MTSToAutomataConverter.getInstance().convert(E_u, "E_u", false);
 
@@ -139,7 +139,7 @@ public class UpdatingControllerSynthesizer {
                 }
             }
 
-            Fluent resultantFl = new FluentImpl(fl.getName(), fl.getInitiatingActions(), terminating, fl.isInitialValue());
+            Fluent resultantFl = new FluentImpl(fl.getName(), fl.getInitiatingActions(), terminating, fl.getInitialValue());
             resultantFluents.add(resultantFl);
             goalFluents.add(resultantFl);
         }
