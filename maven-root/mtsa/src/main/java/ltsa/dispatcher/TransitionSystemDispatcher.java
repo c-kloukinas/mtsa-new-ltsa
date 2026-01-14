@@ -2814,63 +2814,7 @@ public class TransitionSystemDispatcher {
      */
     public static void symbolicSynthesis(CompositeState compositeState, LTSOutput output, Statistics[] stats) {
         ControllerGoal<String> goal = compositeState.goal;
-
-        if(!goal.getFaults().isEmpty()){
-            output.outln("Failure tag is not supported for symbolic synthesis analysis.");
-            return;
-        }
-
-        if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
-            output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
-            return;
-        }
-        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
-            output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
-            return;
-        }
-
-        // ltss
-        List<LTS<Long, String>> ltss = new ArrayList<>();
-        List<LTS<Long, String>> ltssAssumptions = new ArrayList<>();
-        List<LTS<Long, String>> ltssGuarantees = new ArrayList<>();
-        Set<String> actions = new HashSet<>();
-        for (CompactState automata : compositeState.getMachines()) {
-            LTS<Long, String> lts = new LTSAdapter<>(
-                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
-            actions.addAll(lts.getActions());
-            ltss.add(lts);
-        }
-
-        // goal (marked or blocking)
-        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
-
-        Set<LTS<Long,String>> guarantees =
-                Collections.newSetFromMap(new IdentityHashMap<>());
-
-        Set<LTS<Long,String>> assumptions =
-                Collections.newSetFromMap(new IdentityHashMap<>());
-
-        if (!goal.getGuarantees().isEmpty()) { // GR(1)
-            for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
-                Formula a = goal.getAssumptions().get(ai);
-                LTS<Long,String> formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
-                ltss.add(formulaLTS);
-                assumptions.add(formulaLTS);
-            }
-            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
-                Formula g = goal.getGuarantees().get(gi);
-                LTS<Long,String> formulaLTS = ftm.translate(g);
-                ltss.add(formulaLTS);
-                guarantees.add(formulaLTS);
-            }
-        }
-
-        // initial states
-        List<Long> initialStatesOfLTSs = new ArrayList<>();
-        for(LTS<Long, String> automata : ltss) {
-            initialStatesOfLTSs.add(automata.getInitialState());
-        }
-        SymbolicPlant sp = new SymbolicPlant(ltss, assumptions, guarantees);
+        SymbolicPlant sp = new SymbolicPlant(compositeState);
 
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
@@ -2894,12 +2838,10 @@ public class TransitionSystemDispatcher {
 
         );
 
-//        // Method to set BDD initial states.
-        BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
         long checkRealizabilityStartTime = System.currentTimeMillis();
         System.out.print("Realizability Checking starts");
         output.out("Realizability Checking starts"+ "\n");
-        boolean realizable = checker.checkRealizability(initialStates);
+        boolean realizable = checker.checkRealizability(sp.getInitialStates());
         output.out("Realizability Checking end in " + (System.currentTimeMillis()-checkRealizabilityStartTime)+ "\n");
         System.out.print("Realizability Checking end in " + (System.currentTimeMillis()-checkRealizabilityStartTime));
 
@@ -2917,7 +2859,7 @@ public class TransitionSystemDispatcher {
                     sp.getStateVars(),
                     sp.getNextStateVars(),
                     sp,
-                    initialStates,
+                    sp.getInitialStates(),
                     checker.getZ()
             );
 

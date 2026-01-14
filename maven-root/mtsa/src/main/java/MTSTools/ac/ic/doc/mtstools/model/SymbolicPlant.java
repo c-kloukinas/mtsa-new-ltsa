@@ -1,15 +1,23 @@
 package MTSTools.ac.ic.doc.mtstools.model;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.lts.CompactState;
+import ltsa.lts.CompositeState;
 import net.sf.javabdd.*;
 import java.util.*;
 
 public class SymbolicPlant {
 
-    private final List<SymbolicComponent> components;
-    private final BDDFactory factory;
-    private final List<Map<String, Integer>> labelMaps;
+    private BDD initialStates;
+    private List<SymbolicComponent> components;
+    private BDDFactory factory;
+    private List<Map<String, Integer>> labelMaps;
     private final Set<String> alphabet = new HashSet<>();
     public Set<Integer> fluentVars = new HashSet<>();
     /** Single composed transition relation (state, label, next-state) */
@@ -102,6 +110,138 @@ public class SymbolicPlant {
         for (Map.Entry<String, Integer> e : getComponents().get(0).labelToInt.entrySet()) {
             intToLabel.put(e.getValue(), e.getKey());
         }
+    }
+
+    public SymbolicPlant(CompositeState compositeState) {
+        ControllerGoal<String> goal = compositeState.goal;
+
+        if(!goal.getFaults().isEmpty()){
+            System.out.println("Failure tag is not supported for symbolic synthesis analysis.");
+            return;
+        }
+
+        if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
+            System.out.println("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
+            return;
+        }
+        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+            System.out.println("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
+            return;
+        }
+
+        // ltss
+        List<LTS<Long, String>> ltss = new ArrayList<>();
+        Set<String> actions = new HashSet<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(automata), MTS.TransitionType.REQUIRED);
+            actions.addAll(lts.getActions());
+            ltss.add(lts);
+        }
+
+        // goal (marked or blocking)
+        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+
+        Set<LTS<Long,String>> guarantees =
+                Collections.newSetFromMap(new IdentityHashMap<>());
+
+        Set<LTS<Long,String>> assumptions =
+                Collections.newSetFromMap(new IdentityHashMap<>());
+
+        if (!goal.getGuarantees().isEmpty()) { // GR(1)
+            for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
+                Formula a = goal.getAssumptions().get(ai);
+                LTS<Long,String> formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
+                ltss.add(formulaLTS);
+                assumptions.add(formulaLTS);
+            }
+            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
+                Formula g = goal.getGuarantees().get(gi);
+                LTS<Long,String> formulaLTS = ftm.translate(g);
+                ltss.add(formulaLTS);
+                guarantees.add(formulaLTS);
+            }
+        }
+        this.labelMaps = new ArrayList<>();
+        for (LTS<Long,String> lts : ltss) {
+            Map<String,Integer> encoding = encodeAlphabet(lts.getActions());
+            labelMaps.add(encoding);
+        }
+        // initial states
+        List<Long> initialStatesOfLTSs = new ArrayList<>();
+        for(LTS<Long, String> automata : ltss) {
+            initialStatesOfLTSs.add(automata.getInitialState());
+        }
+
+        // ---------------------------------------
+        // 1. Compute number of BDD vars required
+        // ---------------------------------------
+        int totalVars = 0;
+        List<Integer> bitWidths = new ArrayList<>();
+        List<Integer> labelBits = new ArrayList<>();
+
+        for (int k = 0; k < ltss.size(); k++) {
+            LTS<Long,String> lts = ltss.get(k);
+            lts.removeAction("tau");
+
+            int nStates = lts.getStates().size();
+            int stateBits = Math.max(1, (int) Math.ceil(Math.log(nStates) / Math.log(2)));
+            bitWidths.add(stateBits);
+
+            totalVars += stateBits * 2;         // curr + next state bits
+
+            alphabet.addAll(lts.getActions());
+        }
+        int alphabetSize = alphabet.size();
+        int lBits = Math.max(1, (int) Math.ceil(Math.log(alphabetSize) / Math.log(2)));
+        totalVars += lBits;
+        Map<String,Integer> encoding = encodeAlphabet(alphabet);
+
+        // ---------------------------------------
+        // 2. Init BDD factory
+        // ---------------------------------------
+        factory = JFactory.init(5_000_000, 500_000);
+        factory.setIncreaseFactor(2);
+        factory.setMinFreeNodes(0.20);
+        factory.setVarNum(totalVars);
+
+        // ---------------------------------------
+        // 3. Build components
+        // ---------------------------------------
+        components = new ArrayList<>();
+        int offset = lBits;
+
+        for (int k = 0; k < ltss.size(); k++) {
+            LTS<Long,String> lts = ltss.get(k);
+            int sBits = bitWidths.get(k);
+
+            SymbolicComponent comp =
+                    new SymbolicComponent(lts, factory, offset, sBits, lBits, encoding, alphabet);
+
+            components.add(comp);
+            offset += sBits * 2;
+
+            // Collect justice sets
+            if (lts instanceof MarkedLTS) {
+                if(assumptions.contains(lts)){
+                    Ji_env.add(comp.getMarkedStatesBDD());
+                    nextJi_env.add(comp.getNextMarkedStatesBDD());
+                }
+                if(guarantees.contains(lts)){
+                    Ji_sys.add(comp.getMarkedStatesBDD());
+                    nextJi_sys.add(comp.getNextMarkedStatesBDD());
+                }
+                for (int v : comp.getStateVars()) { fluentVars.add(v); }
+                for (int v : comp.getNextStateVars()) { fluentVars.add(v); }
+            }
+        }
+
+        for (Map.Entry<String, Integer> e : getComponents().get(0).labelToInt.entrySet()) {
+            intToLabel.put(e.getValue(), e.getKey());
+        }
+
+        initialStates = encodeInitialState(initialStatesOfLTSs);
+
     }
 
     private Map<String,Integer> encodeAlphabet(Set<String> actions) {
@@ -262,6 +402,10 @@ public class SymbolicPlant {
         varFalse.free();
 
         return res;
+    }
+
+    public BDD getInitialStates() {
+        return initialStates;
     }
 
 
