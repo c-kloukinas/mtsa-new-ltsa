@@ -106,4 +106,16 @@ public class MTSAdapter<State, Action> implements MTS<State, Action> {
 	public void setInitialState(State state){
 		lts.setInitialState(state);
 	}
+
+	@Override
+	public int getNumberOfTransitions() { return lts.getNumberOfTransitions(); }
+
+	public void setWinningStates(Set<Long>  winningStatesOfPlant) {
+		throw new UnsupportedOperationException("This operation is not supported.");
+	}
+	public void setWinningStatesOfOriginalEnv(Set<Long> winningStates){
+		throw new UnsupportedOperationException("This operation is not supported.");
+	}
+	public Set<Long> getWinningStatesOfOriginalEnv() { throw new UnsupportedOperationException("This operation is not supported."); }
+
 }

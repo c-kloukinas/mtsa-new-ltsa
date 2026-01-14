@@ -6,6 +6,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
  *  heuristic procedure. */
 public class Recommendation<State, Action> implements Comparable<Recommendation<State, Action>> {
 
+    private final Compostate<State, Action> compostate;
     /** The action recommended to explore. */
     private HAction<State, Action> action;
 
@@ -14,6 +15,7 @@ public class Recommendation<State, Action> implements Comparable<Recommendation<
 
     /** Constructor for a recommendation. */
     public Recommendation(Compostate<State, Action> compostate, HAction<State, Action> action, HEstimate<State, Action> estimate) {
+        this.compostate = compostate;
         this.action = action;
         this.estimate = estimate;
     }

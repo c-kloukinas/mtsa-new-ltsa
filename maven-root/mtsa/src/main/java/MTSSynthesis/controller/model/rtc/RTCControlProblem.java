@@ -138,8 +138,8 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 		MTSToAutomataConverter instance = MTSToAutomataConverter.getInstance();
 		Vector<CompactState> machinesToCompose = new Vector<>();
 
-		machinesToCompose.add(instance.convert(env, " "));
-		machinesToCompose.add(instance.convert(new MTSAdapter<>(sync), " "));
+		machinesToCompose.add(instance.convert(env, " ", true));
+		machinesToCompose.add(instance.convert(new MTSAdapter<>(sync), " ", true));
 
 		CompositeState c = new CompositeState(machinesToCompose);
 		c.compose(new StandardOutput());
