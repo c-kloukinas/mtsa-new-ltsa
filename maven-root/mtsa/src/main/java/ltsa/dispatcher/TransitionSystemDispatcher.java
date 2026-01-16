@@ -210,7 +210,7 @@ public class TransitionSystemDispatcher {
         try {
             toCompose.applyOperations(ltsOutput, stats);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new LTSCompositionException("Error composing");
         }
 
         // switch old actions to actions without old after having the winning
@@ -357,14 +357,14 @@ public class TransitionSystemDispatcher {
 
             ltsOutput.outln("MTSs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
 
-            CompactState convert = MTSToAutomataConverter.getInstance().convert(mts, compositeState.name, true);
+            CompactState convert = MTSToAutomataConverter.getInstance().convert(mts, compositeState.name, true, true);
             compositeState.setComposition(convert);
 
         } else if (compositeState.makeMDP) {
             mdpComposeAbstraction(compositeState, ltsOutput);
         } else if (compositeState.makeEnactment) {
             mdpComposeEnactment(compositeState, compositeState.enactmentControlled, ltsOutput);
-        } else if (!compositeState.isHeuristic && !compositeState.isCompositional && !compositeState.isPartialOrderReduction && !compositeState.isSymbolic) {
+        } else if (!compositeState.isHeuristic && !compositeState.isPartialOrderReduction && !compositeState.isSymbolic && !compositeState.isCompositional) {
             compositeState.compose(ltsOutput);
         }
     }
@@ -635,9 +635,6 @@ public class TransitionSystemDispatcher {
         // get machines has the plant already composed, not the separate components
         LTS<Long, String> lts = new LTSAdapter<>(
                 AutomataToMTSConverter.getInstance().convert(compositeState.getMachines().get(0)), TransitionType.REQUIRED);
-
-
-
         MarkedWithIllegalLTSImpl<Long, String> plant = new MarkedWithIllegalLTSImpl<>(lts.getInitialState());
         plant.addActions(lts.getActions());
         plant.addStates(lts.getStates());
@@ -834,17 +831,17 @@ public class TransitionSystemDispatcher {
                 ltss.add(formulaLTS);
                 assumptions.put(ai, ltss.size()-1);
             }
-            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
+		    for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
                 Formula g = goal.getGuarantees().get(gi);
                 formulaLTS = ftm.translate(g);
                 ltss.add(formulaLTS);
                 guarantees.put(gi, ltss.size()-1);
             }
-        } else { // non blocking
-            Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
-            for (String action : actions)
-                (goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
-            formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
+		} else { // non blocking
+			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
+			for (String action : actions)
+				(goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
+			formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
             ltss.add(0,formulaLTS);
         }
 
@@ -949,7 +946,6 @@ public class TransitionSystemDispatcher {
             output.outln(statistics.toString());
         }
     }
-
 
     public static boolean isLTSRefinement(CompactState refines, CompactState refined, LTSOutput output) {
         LTSSimulationSemantics ss = new LTSSimulationSemantics(); // previously
@@ -2802,9 +2798,13 @@ public class TransitionSystemDispatcher {
         return ControlStackSynthesiser.synthesiseControlStack(cStackDef, output);
     }
 
-    public static void CompositionalApproach(CompositeState compositeState, final LTSOutput output, Statistics[] stats) throws Exception {
+    public static void CompositionalApproach(CompositeState compositeState, final LTSOutput output, Statistics[] stats) {
         CompositionalApproach compositionalApproachSynthesizer = new CompositionalApproach();
-        compositionalApproachSynthesizer.synthesize(compositeState, output);
+        try {
+            compositionalApproachSynthesizer.synthesize(compositeState, output);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
 
@@ -2814,7 +2814,63 @@ public class TransitionSystemDispatcher {
      */
     public static void symbolicSynthesis(CompositeState compositeState, LTSOutput output, Statistics[] stats) {
         ControllerGoal<String> goal = compositeState.goal;
-        SymbolicPlant sp = new SymbolicPlant(compositeState);
+
+        if(!goal.getFaults().isEmpty()){
+            output.outln("Failure tag is not supported for symbolic synthesis analysis.");
+            return;
+        }
+
+        if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
+            output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
+            return;
+        }
+        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+            output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
+            return;
+        }
+
+        // ltss
+        List<LTS<Long, String>> ltss = new ArrayList<>();
+        List<LTS<Long, String>> ltssAssumptions = new ArrayList<>();
+        List<LTS<Long, String>> ltssGuarantees = new ArrayList<>();
+        Set<String> actions = new HashSet<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+            actions.addAll(lts.getActions());
+            ltss.add(lts);
+        }
+
+        // goal (marked or blocking)
+        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+
+        Set<LTS<Long,String>> guarantees =
+                Collections.newSetFromMap(new IdentityHashMap<>());
+
+        Set<LTS<Long,String>> assumptions =
+                Collections.newSetFromMap(new IdentityHashMap<>());
+
+        if (!goal.getGuarantees().isEmpty()) { // GR(1)
+            for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
+                Formula a = goal.getAssumptions().get(ai);
+                LTS<Long,String> formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
+                ltss.add(formulaLTS);
+                assumptions.add(formulaLTS);
+            }
+            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
+                Formula g = goal.getGuarantees().get(gi);
+                LTS<Long,String> formulaLTS = ftm.translate(g);
+                ltss.add(formulaLTS);
+                guarantees.add(formulaLTS);
+            }
+        }
+
+        // initial states
+        List<Long> initialStatesOfLTSs = new ArrayList<>();
+        for(LTS<Long, String> automata : ltss) {
+            initialStatesOfLTSs.add(automata.getInitialState());
+        }
+        SymbolicPlant sp = new SymbolicPlant(ltss, assumptions, guarantees);
 
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
@@ -2838,10 +2894,12 @@ public class TransitionSystemDispatcher {
 
         );
 
+//        // Method to set BDD initial states.
+        BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
         long checkRealizabilityStartTime = System.currentTimeMillis();
         System.out.print("Realizability Checking starts");
         output.out("Realizability Checking starts"+ "\n");
-        boolean realizable = checker.checkRealizability(sp.getInitialStates());
+        boolean realizable = checker.checkRealizability(initialStates);
         output.out("Realizability Checking end in " + (System.currentTimeMillis()-checkRealizabilityStartTime)+ "\n");
         System.out.print("Realizability Checking end in " + (System.currentTimeMillis()-checkRealizabilityStartTime));
 
@@ -2859,7 +2917,7 @@ public class TransitionSystemDispatcher {
                     sp.getStateVars(),
                     sp.getNextStateVars(),
                     sp,
-                    sp.getInitialStates(),
+                    initialStates,
                     checker.getZ()
             );
 

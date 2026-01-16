@@ -43,10 +43,10 @@ public class MTSUtilsTest extends MTSTestBase {
 
 	public void testIsMTSRepresentation() throws Exception {
 		MTSImpl<Long, String> mts = this.buildBasicMTS();
-		assertFalse(MTSUtils.isMTSRepresentation(MTSToAutomataConverter.getInstance().convert(mts, "dipi")));
+		assertFalse(MTSUtils.isMTSRepresentation(MTSToAutomataConverter.getInstance().convert(mts, "dipi", true, true)));
 		
 		mts.addTransition(ESTADO_CERO, "tau", ESTADO_CERO, TransitionType.MAYBE);
-		assertTrue(MTSUtils.isMTSRepresentation(MTSToAutomataConverter.getInstance().convert(mts, "dipi")));
+		assertTrue(MTSUtils.isMTSRepresentation(MTSToAutomataConverter.getInstance().convert(mts, "dipi", true, true)));
 	}
 
 }

@@ -704,8 +704,8 @@ public class Symbol {
 		blueSymbols.add(GRAPH_INITIAL_STATE);
 		blueSymbols.add(GRAPH_TRANSITIONS);
 		blueSymbols.add(FOREACH);
-		blueSymbols.add(HEURISTIC);
 		blueSymbols.add(COMPOSITIONAL);
+        blueSymbols.add(HEURISTIC);
         blueSymbols.add(SYMBOLIC);
 		blueSymbols.add(MONOLITHIC_DIRECTOR);
 		blueSymbols.add(PARTIAL_ORDER_REDUCTION);

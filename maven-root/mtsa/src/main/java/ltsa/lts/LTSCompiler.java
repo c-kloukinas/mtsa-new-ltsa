@@ -626,12 +626,12 @@ public class LTSCompiler {
     					isHeuristic = true;
     					next_symbol();
     				}
-                    if (current.kind == Symbol.SYMBOLIC) {
-                        isSymbolic = true;
-                        next_symbol();
-                    }
                     if (current.kind == Symbol.COMPOSITIONAL) {
                         isCompositional = true;
+                        next_symbol();
+                    }
+                    if (current.kind == Symbol.SYMBOLIC) {
+                        isSymbolic = true;
                         next_symbol();
                     }
                     if (current.kind == Symbol.MONOLITHIC_DIRECTOR) {
@@ -713,8 +713,8 @@ public class LTSCompiler {
                         c.isPlant = makePlant;
                         c.isControlledDet = makeControlledDet;
                         c.isHeuristic = isHeuristic;
-                        c.isSymbolic = isSymbolic;
                         c.isCompositional = isCompositional;
+                        c.isSymbolic = isSymbolic;
                         c.isMonolithicDirector = isMonolithicDirector;
                         c.isPartialOrderReduction = isPartialOrderReduction;
                         c.setMakeComponent(makeComponent);

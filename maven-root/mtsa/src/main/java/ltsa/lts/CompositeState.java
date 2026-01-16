@@ -75,7 +75,7 @@ public class CompositeState{
 	 */
 	private Set<String> componentAlphabet;
 
-	public CompositeState(){
+    public CompositeState(){
 		
 	}
 	
@@ -221,16 +221,12 @@ public class CompositeState{
         	TransitionSystemDispatcher.hcs(this, output, stats);
         	applyHiding();
         }
+		if(isCompositional){
+			TransitionSystemDispatcher.CompositionalApproach(this, output, stats);
+            applyHiding();
+		}
         if(isSymbolic) {
             TransitionSystemDispatcher.symbolicSynthesis(this, output, stats);
-        }
-        if(isCompositional){
-            try{
-                TransitionSystemDispatcher.CompositionalApproach(this, output, stats);
-                applyHiding();
-            }catch (Exception e) {
-                throw new RuntimeException(e);
-            }
         }
 		if (isMonolithicDirector) {
 			TransitionSystemDispatcher.monolithicDirectorSynthesis(this, output, stats);
@@ -609,6 +605,7 @@ public class CompositeState{
     c.controlStackSpecificTier = controlStackSpecificTier;
     c.isProbabilistic= isProbabilistic;
     c.isHeuristic = isHeuristic;
+    c.isSymbolic = isSymbolic;
     c.isMonolithicDirector = isMonolithicDirector;
 	c.isPartialOrderReduction = isPartialOrderReduction;
 	  return c;

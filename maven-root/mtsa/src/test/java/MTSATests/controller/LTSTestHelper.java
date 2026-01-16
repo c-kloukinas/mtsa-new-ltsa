@@ -135,7 +135,7 @@ public class LTSTestHelper {
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);
-			TransitionSystemDispatcher.applyComposition(c, output);
+//			TransitionSystemDispatcher.applyComposition(c, output);
 			return c.goal.getControllableActions();
 		} catch (Exception e) {
 			return null;

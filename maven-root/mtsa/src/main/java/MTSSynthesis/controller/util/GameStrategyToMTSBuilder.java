@@ -11,8 +11,8 @@ import MTSSynthesis.controller.gr.StrategyState;
 
 //TODO: Change to GameStrategyToLTSBuilder
 public class GameStrategyToMTSBuilder {
-	// private static final String WORSE_PREFIX = "#w#_";
-	private static final String WORSE_PREFIX = "";
+	 private static final String WORSE_PREFIX = "#w#_";
+//	private static final String WORSE_PREFIX = "";
 	private static GameStrategyToMTSBuilder instance = new GameStrategyToMTSBuilder();
 	public static GameStrategyToMTSBuilder getInstance() { return instance; }
 	private GameStrategyToMTSBuilder() {}

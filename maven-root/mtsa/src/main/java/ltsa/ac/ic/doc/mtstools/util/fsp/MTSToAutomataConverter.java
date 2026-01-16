@@ -32,7 +32,7 @@ public class MTSToAutomataConverter {
 		return instance;
 	}
     public CompactState convert(MTS<Long, String> mts, String name) {
-        return convert(mts, name, true, true);
+        return convert(mts, name, false, true);
     }
 
 	public CompactState convert(MTS<Long, String> mts, String name, boolean transferRolesInfo) {
@@ -53,7 +53,7 @@ public class MTSToAutomataConverter {
 		this.addTransitions(mts, indexToAction, TransitionType.MAYBE, automataTransitionsList, indexToState);
 		this.addTransitions(mts, indexToAction, TransitionType.REQUIRED, automataTransitionsList, indexToState);
 		return new CompactState(size, name, statemap, automataTransitionsList, alphabet, endState);*/
-	  return convert(mts, name, true, transferRolesInfo);
+	  return convert(mts, name, false, transferRolesInfo);
 	}
 	
 	public CompactState convert(MTS<Long, String> mts, String name, boolean includeMaybes, boolean transferRolesInfo) {
