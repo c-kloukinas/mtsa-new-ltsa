@@ -2816,22 +2816,23 @@ public class TransitionSystemDispatcher {
         output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");
         System.out.println("======================================");
 
-//        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss, assumptions, guarantees);
-//        boolean reali = false;
-//        while (!reali && !spi.isFullyExpanded()) {
-//            spi.expand();
-//            List<BDD> sys = spi.getJi_sys();    // list of BDDs
-//            List<BDD> env = spi.getJi_env();
-//            RealizabilityCheckerIterative che = new RealizabilityCheckerIterative(
-//                    spi.getFactory(),
-//                    controllableActions,
-//                    sys,
-//                    env,
-//                    spi
-//            );
-//            reali = che.checkRealizability(spi.initialState());
-//        }
-//        assertEquals("Dio mal :(", realizable, reali);
+        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss, assumptions, guarantees);
+        boolean reali = false;
+        while (!reali && !spi.isFullyExpanded()) {
+            spi.expand();
+            List<BDD> sys = spi.getJi_sys();    // list of BDDs
+            List<BDD> env = spi.getJi_env();
+            RealizabilityCheckerIterative che = new RealizabilityCheckerIterative(
+                    spi.getFactory(),
+                    controllableActions,
+                    sys,
+                    env,
+                    spi
+            );
+            reali = che.checkRealizability(spi.initialState());
+        }
+        assertEquals("Dio mal :(", realizable, reali);
+        output.out("Yippee\n");
 
         if (realizable) {
             ControllerBuilder builder = new ControllerBuilder(

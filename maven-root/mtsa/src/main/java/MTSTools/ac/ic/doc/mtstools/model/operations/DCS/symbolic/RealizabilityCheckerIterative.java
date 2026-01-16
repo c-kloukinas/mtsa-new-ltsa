@@ -64,18 +64,18 @@ public class RealizabilityCheckerIterative {
      * according to the strict semantics: all uncontrollable transitions from s0 must go into X.
      */
     public BDD cox(BDD X) {
-//        BDD asTargets = plant.flipSourcesTargets(X);
-//        BDD predecessors = plant.predecessors(X);
-//
-//        BDD uncontrollableLabels = factory.zero();
-//        for (String label : uncontrollableActions) {
-//            uncontrollableLabels.orWith(plant.getLabelEncoding(label).id());
-//        }
-//        BDD uncontrollableTransitions = plant.getTransition().constrain(uncontrollableLabels);
-//
-//        BDD escapingStates = uncontrollableTransitions.constrain(asTargets.not());
-//        return predecessors.and(escapingStates.not());
-        return factory.zero();
+        BDD asTargets = plant.sourceToTarget(X);
+
+        BDD uncontrollableLabels = factory.zero();
+        for (String label : uncontrollableActions) {
+            uncontrollableLabels.orWith(plant.getLabelEncoding(label));
+        }
+        BDD uncontrollableTransitions = plant.getTransition().and(uncontrollableLabels);
+        BDD escapingTransitions = uncontrollableTransitions.and(asTargets.not());
+        BDD escapingStates = plant.sourceStates(escapingTransitions);
+
+        BDD safeTransitionsIntoX = plant.getTransition().and(asTargets).and(escapingStates.not());
+        return plant.sourceStates(safeTransitionsIntoX);
     }
 
     public boolean checkRealizability(BDD initialStates) {
@@ -94,7 +94,7 @@ public class RealizabilityCheckerIterative {
             notJiEnv.add(ji.not());
         }
 
-        BDD z = plant.getStates();   // ν Z
+        BDD z = factory.one();   // ν Z
         int zIteration = 0;
 
         while (true) {

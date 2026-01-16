@@ -117,8 +117,8 @@ public class SymbolicPlantIterative {
         return source.replace(sourceToTargetRelation);
     }
 
-    public BDD targetToSource(BDD target) {
-        return target.replace(targetToSourceRelation);
+    public BDD sourceStates(BDD transitions) {
+        return transitions.exist(targetVarSet).exist(labelDomain.set());
     }
 
     // Solo porque lo usa RealizabilityChecker
@@ -210,7 +210,8 @@ public class SymbolicPlantIterative {
             transition = factory.zero();
 
             Set<String> ownLabels = lts.getActions();
-            for (Long source : lts.getStates()) {
+            for (Long source : lts.getStates()) if (source != -1) {
+
                 BDD sourceBDD = sourceDomain.ithVar(source);
 
                 BinaryRelation<String, Long> outgoing = lts.getTransitions(source);
@@ -219,6 +220,8 @@ public class SymbolicPlantIterative {
                         Set<Long> image = outgoing.getImage(label);
                         if (image != null) { // La interfaz no tiene contains
                             for (Long target : image) {
+                                if (target == -1) target = (long) lts.getStates().size()-1; // Estado error
+
                                 BDD labelBDD = labelDomain.ithVar(labelEncoding.get(label));
                                 BDD targetBDD = targetDomain.ithVar(target);
                                 transition.orWith(labelBDD.and(sourceBDD).and(targetBDD));
