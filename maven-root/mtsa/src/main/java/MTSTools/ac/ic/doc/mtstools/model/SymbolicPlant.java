@@ -11,6 +11,7 @@ public class SymbolicPlant {
     private final BDDFactory factory;
     private final List<Map<String, Integer>> labelMaps;
     private final Set<String> alphabet = new HashSet<>();
+    private final BDD initial;
     public Set<Integer> fluentVars = new HashSet<>();
     /** Single composed transition relation (state, label, next-state) */
     private BDD composedTransitions;
@@ -102,6 +103,13 @@ public class SymbolicPlant {
         for (Map.Entry<String, Integer> e : getComponents().get(0).labelToInt.entrySet()) {
             intToLabel.put(e.getValue(), e.getKey());
         }
+
+        // initial states
+        List<Long> initialStatesOfLTSs = new ArrayList<>();
+        for(LTS<Long, String> automata : ltss) {
+            initialStatesOfLTSs.add(automata.getInitialState());
+        }
+        initial = encodeInitialState(initialStatesOfLTSs);
     }
 
     private Map<String,Integer> encodeAlphabet(Set<String> actions) {
@@ -113,6 +121,8 @@ public class SymbolicPlant {
         }
         return map;
     }
+
+    public void setComposedTransitions(BDD transitions){ composedTransitions = transitions; }
 
 
     // ================================================================
@@ -203,7 +213,7 @@ public class SymbolicPlant {
     public List<BDD> getJi_sys() { return Ji_sys; }
     public List<BDD> getNextJi_sys() { return nextJi_sys; }
     public List<BDD> getJi_env() { return Ji_env; }
-    public List<BDD> getNextJi_env() { return nextJi_sys; }
+    public List<BDD> getNextJi_env() { return nextJi_env; }
 
     public BDD encodeInitialState(List<Long> initialStatesOfLTSs) {
         BDDFactory factory = this.factory;
@@ -214,6 +224,98 @@ public class SymbolicPlant {
             compNum++; bdd.andWith(initialStateInBDD);
         }
         return bdd;
+    }
+
+    public BDD computeReachableStates(BDD initialStates) {
+        BDDFactory f = this.factory;
+
+        // 1. Crear el conjunto de variables a cuantificar (Estado Actual + Etiquetas)
+        BDD varsToEliminate = f.one();
+        for (int v : getStateVars()) {
+            varsToEliminate.andWith(f.ithVar(v));
+        }
+        for (int v : getLblVars()) {
+            varsToEliminate.andWith(f.ithVar(v));
+        }
+
+        // 2. Crear el mapeo de variables para renombrar Next -> Current
+        // Esto es crucial para poder iterar
+        int[] currentVars = getStateVars();
+        int[] nextVars = getNextStateVars();
+        BDDPairing nextToCurrent = f.makePair();
+        for (int i = 0; i < currentVars.length; i++) {
+            nextToCurrent.set(nextVars[i], currentVars[i]);
+        }
+
+        BDD reachable = initialStates.id();
+        BDD oldReachable;
+
+        // 3. Bucle de punto fijo
+        do {
+            oldReachable = reachable.id();
+
+            // Encontrar estados sucesores:
+            // exist( (Reachable AND Transitions), varsToEliminate )
+            BDD step = reachable.and(composedTransitions);
+            BDD successorsNext = step.exist(varsToEliminate);
+
+            // Renombrar variables de estado siguiente a estado actual
+            BDD successorsCurrent = successorsNext.replace(nextToCurrent);
+
+            // Unión de lo que ya teníamos con lo nuevo
+            reachable.orWith(successorsCurrent);
+
+            // Limpieza de memoria temporal
+            step.free();
+            successorsNext.free();
+
+            // Si reachable y oldReachable son iguales, hemos terminado
+        } while (!reachable.equals(oldReachable));
+
+        oldReachable.free();
+        varsToEliminate.free();
+        // No olvides liberar el pairing si tu versión de JavaBDD lo requiere
+
+        return reachable;
+    }
+
+    /**
+     * Filtra las transiciones compuestas basándose en un conjunto de estados de origen y/o destino.
+     * @param originSet BDD de estados permitidos como origen (usa variables de estado actual).
+     * Si es null, no se filtra por origen.
+     * @param targetSet BDD de estados permitidos como destino (usa variables de estado actual).
+     * Si es null, no se filtra por destino.
+     * @return Un nuevo BDD con las transiciones que cumplen los criterios.
+     */
+    public BDD filterTransitions(BDD originSet, BDD targetSet) {
+        // Empezamos con una copia de las transiciones totales
+        BDD filtered = composedTransitions.id();
+
+        // 1. Filtrar por Origen (Variables de estado actual)
+        if (originSet != null) {
+            filtered.andWith(originSet.id());
+        }
+
+        // 2. Filtrar por Destino (Variables de estado siguiente)
+        if (targetSet != null) {
+            // IMPORTANTE: El targetSet viene en variables "current".
+            // Debemos moverlas a variables "next" para que coincidan con la transición.
+            BDDPairing currentToNext = factory.makePair();
+            int[] currentVars = getStateVars();
+            int[] nextVars = getNextStateVars();
+
+            for (int i = 0; i < currentVars.length; i++) {
+                currentToNext.set(currentVars[i], nextVars[i]);
+            }
+
+            BDD targetNext = targetSet.replace(currentToNext);
+            filtered.andWith(targetNext);
+
+            // Limpiar temporales
+//            targetNext.free();
+        }
+
+        return filtered;
     }
 
     public Set<String> getAllActions() {
@@ -262,6 +364,10 @@ public class SymbolicPlant {
         varFalse.free();
 
         return res;
+    }
+
+    public BDD getInitial() {
+        return initial;
     }
 
 

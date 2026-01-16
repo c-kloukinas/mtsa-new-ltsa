@@ -2775,10 +2775,24 @@ public class TransitionSystemDispatcher {
         for(LTS<Long, String> automata : ltss) {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
+
+
         SymbolicPlant sp = new SymbolicPlant(ltss, assumptions, guarantees);
 
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
+
+        long startTime = System.nanoTime();
+
+        // ... El proceso de construcción de BDDs, composición, alcanzabilidad, etc.
+        BDD reachable = sp.computeReachableStates(sp.getInitial());
+        BDD transFromReachable = sp.filterTransitions(reachable, reachable);
+        sp.setComposedTransitions(transFromReachable);
+
+        long endTime = System.nanoTime();
+        double durationSeconds = (endTime - startTime) / 1e9;
+        // Imprimir con un prefijo claro
+        System.out.println("METRIC_REACHABILITY_TIME: " + durationSeconds);
 
         Set<String> controllableActions = new HashSet<>();
         controllableActions.addAll(goal.getControllableActions());
@@ -2789,6 +2803,7 @@ public class TransitionSystemDispatcher {
         // Prepare justice sets for system and environment
         List<BDD> Ji_sys = sp.getJi_sys();    // list of BDDs
         List<BDD> Ji_env = sp.getJi_env();
+
         RealizabilityChecker checker = new RealizabilityChecker(
                 sp.getFactory(),
                 controllableActions,
@@ -2799,21 +2814,23 @@ public class TransitionSystemDispatcher {
 
         );
 
-//        // Method to set BDD initial states.
+        startTime = System.nanoTime();
+        // ... El proceso de construcción de BDDs, composición, alcanzabilidad, etc.
         BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
-        long checkRealizabilityStartTime = System.currentTimeMillis();
-        System.out.print("Realizability Checking starts");
         output.out("Realizability Checking starts"+ "\n");
         boolean realizable = checker.checkRealizability(initialStates);
-        output.out("Realizability Checking end in " + (System.currentTimeMillis()-checkRealizabilityStartTime)+ "\n");
-        System.out.print("Realizability Checking end in " + (System.currentTimeMillis()-checkRealizabilityStartTime));
 
-        System.out.println("======================================");
-        System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
+        endTime = System.nanoTime();
+        durationSeconds = (endTime - startTime) / 1e9;
+        // Imprimir con un prefijo claro
+        System.out.println("METRIC_REALIZABILITY_CHECK_TIME: " + durationSeconds);
+
+
+//        // Method to set BDD initial states.
+
         output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");
-        System.out.println("======================================");
-
         if (realizable) {
+            startTime = System.nanoTime();
             ControllerBuilder builder = new ControllerBuilder(
                     sp.getFactory(),
                     controllableActions,
@@ -2825,25 +2842,24 @@ public class TransitionSystemDispatcher {
                     initialStates,
                     checker.getZ()
             );
-
-            long buildingControllerStartTime = System.currentTimeMillis();
-            System.out.print("Building controller ..");
             SymbolicController controller = builder.buildLegalController(checker.getMem(), checker.getZ(), sp.getJi_env(), sp.getJi_sys());
-            output.out("Controller built in " + (System.currentTimeMillis()-buildingControllerStartTime) + "\n");
-            System.out.print("Controller built in " + (System.currentTimeMillis()-buildingControllerStartTime) + "\n");
-            System.out.println("Controller built: " + controller.toString() + " nodes");
-            buildingControllerStartTime = System.currentTimeMillis();
-            System.out.print("Building LTS ..");
+            endTime = System.nanoTime();
+            durationSeconds = (endTime - startTime) / 1e9;
+            // Imprimir con un prefijo claro
+            System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
+
+
+            startTime = System.nanoTime();
             output.out("Building LTS .." + "\n");
             MTSImpl<Long, String> ltsController = builder.getLTSController();
-            output.out("LTS built in " + (System.currentTimeMillis()-buildingControllerStartTime)+ "\n");
-            System.out.print("LTS built in " + (System.currentTimeMillis()-buildingControllerStartTime));
 
             compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
+            endTime = System.nanoTime();
+            durationSeconds = (endTime - startTime) / 1e9;
+            // Imprimir con un prefijo claro
+            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
 
         }
-
-
         composed.free();
         sp.getFactory().done();
 
