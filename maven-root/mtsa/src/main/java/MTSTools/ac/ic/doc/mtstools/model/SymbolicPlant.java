@@ -4,6 +4,7 @@ import net.sf.javabdd.BDD;
 import net.sf.javabdd.BDDFactory;
 
 import java.util.List;
+import java.util.Set;
 
 public interface SymbolicPlant {
     BDDFactory getFactory();
@@ -16,5 +17,6 @@ public interface SymbolicPlant {
     List<BDD> getJi_env();
     BDD encodeInitialState(List<Long> initialStatesOfLTSs);
     List<SymbolicPlantMonolithic.SymbolicComponent> getComponents();
+    Set<String> getAllActions();
 
 }

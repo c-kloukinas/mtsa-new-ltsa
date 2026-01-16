@@ -5,7 +5,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import net.sf.javabdd.*;
 import java.util.*;
 
-public class SymbolicPlantMonolithic {
+public class SymbolicPlantMonolithic implements SymbolicPlant {
 
     private final List<SymbolicComponent> components;
     private final BDDFactory factory;

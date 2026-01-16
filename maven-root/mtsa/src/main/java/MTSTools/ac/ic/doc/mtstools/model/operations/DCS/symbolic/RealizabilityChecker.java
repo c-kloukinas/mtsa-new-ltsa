@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
+import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import net.sf.javabdd.*;
 import java.util.*;
@@ -23,7 +24,7 @@ public class RealizabilityChecker {
     private final List<BDD> Ji_sys; // system justice (index j: 0..n-1)
     private final List<BDD> Ji_env; // env justice (index i: 0..m-1)
     private final GR1Memory mem;    // will allocate dynamically
-    private final SymbolicPlantMonolithic plant; // optional reference if you need components
+    private final SymbolicPlant plant; // optional reference if you need components
     private BDD winningStates;
 
     public RealizabilityChecker(BDDFactory factory,
@@ -31,7 +32,7 @@ public class RealizabilityChecker {
                                 int[] nextVarSet,
                                 List<BDD> Ji_sys,
                                 List<BDD> Ji_env,
-                                SymbolicPlantMonolithic plant) {
+                                SymbolicPlant plant) {
         this.factory = factory;
         this.controllableActions = new HashSet<>(controllableActions);
 

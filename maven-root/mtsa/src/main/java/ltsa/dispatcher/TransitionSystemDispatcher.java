@@ -2778,16 +2778,10 @@ public class TransitionSystemDispatcher {
         for(LTS<Long, String> automata : ltss) {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
-        SymbolicPlant sp = new SymbolicPlantMonolithic(ltss, assumptions, guarantees);
-
-
-//        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss);
+        SymbolicPlantMonolithic sp = new SymbolicPlantMonolithic(ltss, assumptions, guarantees);
 
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
-//        while (!spi.isFullyExpanded()) spi.expand();
-//        BDD composedi = spi.getTransition();
-
         Set<String> controllableActions = new HashSet<>();
         controllableActions.addAll(goal.getControllableActions());
         Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
@@ -2804,7 +2798,6 @@ public class TransitionSystemDispatcher {
                 Ji_sys,
                 Ji_env,
                 sp
-
         );
 
         double startTime = System.nanoTime();

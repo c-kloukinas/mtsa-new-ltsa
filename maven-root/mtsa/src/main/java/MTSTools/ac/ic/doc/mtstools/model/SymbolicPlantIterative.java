@@ -5,7 +5,7 @@ import net.sf.javabdd.*;
 import java.util.*;
 import static org.junit.Assert.*;
 
-public class SymbolicPlantIterative {
+public class SymbolicPlantIterative implements SymbolicPlant {
     // Ver bien que valores deberian ir aca
     private final BDDFactory factory = JFactory.init(1_000_000, 100_000);
 
@@ -145,6 +145,19 @@ public class SymbolicPlantIterative {
         return factory;
     }
 
+
+    /** TODO: estos métodos fueron agregados porque están en la interfaz
+     *  getComponents() va a volar y chequear que hacemos uno por uno **/
+    @Override
+    public BDD getComposedTransitions() {
+        return null;
+    }
+
+    @Override
+    public int[] getStateVars() {
+        return new int[0];
+    }
+
     public List<BDD> getJi_sys() {
         return Ji_sys;
     }
@@ -152,6 +165,17 @@ public class SymbolicPlantIterative {
     public List<BDD> getJi_env() {
         return Ji_env;
     }
+
+    @Override
+    public BDD encodeInitialState(List<Long> initialStatesOfLTSs) {
+        return null;
+    }
+
+    @Override
+    public List<SymbolicPlantMonolithic.SymbolicComponent> getComponents() {
+        return List.of();
+    }
+    /****/
 
     // Por compatibilidad con RealizabilityChecker
     public int[] getNextStateVars() {
@@ -165,6 +189,11 @@ public class SymbolicPlantIterative {
         int[] vars = new int[varList.size()];
         for (int i = 0; i < varList.size(); i++) vars[i] = varList.get(i);
         return vars;
+    }
+
+    @Override
+    public int[] getLblVars() {
+        return new int[0];
     }
 
     // Deberia ser private y solo llamarse Component, esta asi por compatibilidad con RealizabilityChecker
