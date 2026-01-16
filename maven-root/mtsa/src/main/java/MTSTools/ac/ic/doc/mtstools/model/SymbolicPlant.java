@@ -8,15 +8,18 @@ import java.util.Set;
 
 public interface SymbolicPlant {
     BDDFactory getFactory();
+
+    BDD encodeInitialState(List<Long> initialStatesOfLTSs);
     BDD getComposedTransitions();
+    Set<String> getAllActions();
 
     int[] getStateVars();
     int[] getNextStateVars();
     int[] getLblVars();
+    BDD sourceToTarget(BDD sourceStates);
+    BDD sourceStates(BDD transitions);
+    BDD getLabelEncoding(String label);
+
     List<BDD> getJi_sys();
     List<BDD> getJi_env();
-    BDD encodeInitialState(List<Long> initialStatesOfLTSs);
-    List<SymbolicPlantMonolithic.SymbolicComponent> getComponents();
-    Set<String> getAllActions();
-
 }

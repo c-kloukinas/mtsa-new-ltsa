@@ -113,8 +113,8 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         return bdd;
     }
 
-    public BDD sourceToTarget(BDD source) {
-        return source.replace(sourceToTargetRelation);
+    public BDD sourceToTarget(BDD sourceStates) {
+        return sourceStates.replace(sourceToTargetRelation);
     }
 
     public BDD sourceStates(BDD transitions) {
@@ -127,7 +127,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
     }
 
     // Solo porque lo usa TransitionSystemDispatcher
-    public BDD getTransition() {
+    public BDD getComposedTransitions() {
         return transition;
     }
 
@@ -136,26 +136,12 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         return statesExpanded.or(statesToExpand);
     }
 
-    // Horrible
     public BDD getLabelEncoding(String label) {
         return labelDomain.ithVar(labelEncoding.get(label));
     }
 
     public BDDFactory getFactory() {
         return factory;
-    }
-
-
-    /** TODO: estos métodos fueron agregados porque están en la interfaz
-     *  getComponents() va a volar y chequear que hacemos uno por uno **/
-    @Override
-    public BDD getComposedTransitions() {
-        return null;
-    }
-
-    @Override
-    public int[] getStateVars() {
-        return new int[0];
     }
 
     public List<BDD> getJi_sys() {
@@ -166,18 +152,9 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         return Ji_env;
     }
 
-    @Override
-    public BDD encodeInitialState(List<Long> initialStatesOfLTSs) {
-        return null;
-    }
+    /** TODO: estos métodos fueron agregados porque están en la interfaz
+     *  getComponents() va a volar y chequear que hacemos uno por uno **/
 
-    @Override
-    public List<SymbolicPlantMonolithic.SymbolicComponent> getComponents() {
-        return List.of();
-    }
-    /****/
-
-    // Por compatibilidad con RealizabilityChecker
     public int[] getNextStateVars() {
         ArrayList<Integer> varList = new ArrayList<>();
         for (int i = 0; i < factory.varNum(); i++) {
@@ -191,13 +168,29 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         return vars;
     }
 
-    @Override
-    public int[] getLblVars() {
-        return new int[0];
+    public int[] getStateVars() {
+        ArrayList<Integer> varList = new ArrayList<>();
+        for (int i = 0; i < factory.varNum(); i++) {
+            if (sourceVarSet.and(factory.nithVar(i)).isZero()) {
+                varList.add(i);
+            }
+        }
+
+        int[] vars = new int[varList.size()];
+        for (int i = 0; i < varList.size(); i++) vars[i] = varList.get(i);
+        return vars;
     }
 
-    // Deberia ser private y solo llamarse Component, esta asi por compatibilidad con RealizabilityChecker
+    public int[] getLblVars() {
+        return labelDomain.vars();
+    }
+
+    public BDD encodeInitialState(List<Long> initialStatesOfLTSs) {
+        return initialState();
+    }
+
     private static class Component {
+
         private final LTS<Long, String> lts; // Borrable capaz
         private final BDDFactory factory;
 

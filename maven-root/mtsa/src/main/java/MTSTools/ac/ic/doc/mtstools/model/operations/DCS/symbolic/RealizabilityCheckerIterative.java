@@ -70,11 +70,11 @@ public class RealizabilityCheckerIterative {
         for (String label : uncontrollableActions) {
             uncontrollableLabels.orWith(plant.getLabelEncoding(label));
         }
-        BDD uncontrollableTransitions = plant.getTransition().and(uncontrollableLabels);
+        BDD uncontrollableTransitions = plant.getComposedTransitions().and(uncontrollableLabels);
         BDD escapingTransitions = uncontrollableTransitions.and(asTargets.not());
         BDD escapingStates = plant.sourceStates(escapingTransitions);
 
-        BDD safeTransitionsIntoX = plant.getTransition().and(asTargets).and(escapingStates.not());
+        BDD safeTransitionsIntoX = plant.getComposedTransitions().and(asTargets).and(escapingStates.not());
         return plant.sourceStates(safeTransitionsIntoX);
     }
 

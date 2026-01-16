@@ -33,7 +33,6 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedCont
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.DirectedControllerSynthesisPartialOrderReduction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.ControllerBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityChecker;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityCheckerIterative;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.SymbolicController;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;

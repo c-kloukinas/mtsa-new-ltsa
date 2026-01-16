@@ -370,6 +370,55 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         return initial;
     }
 
+    // ===================
+    // Cosas que saco de RealizabilityChecker para evitar getComponents. Ver bien donde poner despues.
+    // ===================
+    // En RealizabilityChecker estaba como shiftNext
+    public BDD sourceToTarget(BDD X) {
+        // Build a variable pairing: currentVar -> nextVar
+        BDDPairing pair = factory.makePair();
+
+        BDD support = X.support();
+        // For each component, map current state variable to its corresponding next variable
+        for (SymbolicComponent c : components) {
+            int[] s = c.getStateVars();       // current variables
+            int[] ns = c.getNextStateVars();  // next variables
+
+            for (int k = 0; k < s.length; k++) {
+                int cur = s[k];
+                int nxt = ns[k];
+                boolean present = X.varProfile()[nxt] != 0;
+                if(!present) {
+                    pair.set(cur, nxt);
+                }
+            }
+        }
+        // Apply the renaming
+        BDD res = X.replace(pair);
+        return res;
+    }
+
+    // En RealizabilityChecker estaba como existNext
+    public BDD sourceStates(BDD transitions) {
+        BDD result = transitions.id();  // make a copy because we’ll mutate it
+        for (int var : components.get(0).labelVars) {  // assume this array holds the indices of “next” variables
+            BDD tmp = result.exist(factory.ithVar(var));
+            result.free();
+            result = tmp;
+        }
+        for (int var : getNextStateVars()) {  // assume this array holds the indices of “next” variables
+            BDD tmp = result.exist(factory.ithVar(var));
+            result.free();
+            result = tmp;
+        }
+        return result;
+    }
+
+    // En RealizabilityChecker era parte de encodeUncontrollableLabels
+    public BDD getLabelEncoding(String label) {
+        return components.get(0).encodeLabelAsBDD(label);
+    }
+
 
     // =======================
     // Inner class: SymbolicComponent
