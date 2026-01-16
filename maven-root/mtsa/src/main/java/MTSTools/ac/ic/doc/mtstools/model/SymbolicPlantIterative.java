@@ -153,6 +153,21 @@ public class SymbolicPlantIterative {
         return Ji_env;
     }
 
+    // Por compatibilidad con RealizabilityChecker
+    public int[] getNextStateVars() {
+        ArrayList<Integer> varList = new ArrayList<>();
+        for (int i = 0; i < factory.varNum(); i++) {
+            if (targetVarSet.and(factory.nithVar(i)).isZero()) {
+                varList.add(i);
+            }
+        }
+
+        int[] vars = new int[varList.size()];
+        for (int i = 0; i < varList.size(); i++) vars[i] = varList.get(i);
+        return vars;
+    }
+
+    // Deberia ser private y solo llamarse Component, esta asi por compatibilidad con RealizabilityChecker
     private static class Component {
         private final LTS<Long, String> lts; // Borrable capaz
         private final BDDFactory factory;

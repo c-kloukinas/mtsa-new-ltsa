@@ -2817,14 +2817,16 @@ public class TransitionSystemDispatcher {
         System.out.println("======================================");
 
         SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss, assumptions, guarantees);
+        int[] nexti = spi.getNextStateVars()
         boolean reali = false;
         while (!reali && !spi.isFullyExpanded()) {
             spi.expand();
             List<BDD> sys = spi.getJi_sys();    // list of BDDs
             List<BDD> env = spi.getJi_env();
-            RealizabilityCheckerIterative che = new RealizabilityCheckerIterative(
+            RealizabilityChecker che = new RealizabilityChecker(
                     spi.getFactory(),
                     controllableActions,
+                    nexti,
                     sys,
                     env,
                     spi
