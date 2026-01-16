@@ -64,17 +64,18 @@ public class RealizabilityCheckerIterative {
      * according to the strict semantics: all uncontrollable transitions from s0 must go into X.
      */
     public BDD cox(BDD X) {
-        BDD asTargets = plant.flipSourcesTargets(X);
-        BDD predecessors = plant.predecessors(X);
-
-        BDD uncontrollableLabels = factory.zero();
-        for (String label : uncontrollableActions) {
-            uncontrollableLabels.orWith(plant.getLabelEncoding(label).id());
-        }
-        BDD uncontrollableTransitions = plant.getTransition().constrain(uncontrollableLabels);
-
-        BDD escapingStates = uncontrollableTransitions.constrain(asTargets.not());
-        return predecessors.and(escapingStates.not());
+//        BDD asTargets = plant.flipSourcesTargets(X);
+//        BDD predecessors = plant.predecessors(X);
+//
+//        BDD uncontrollableLabels = factory.zero();
+//        for (String label : uncontrollableActions) {
+//            uncontrollableLabels.orWith(plant.getLabelEncoding(label).id());
+//        }
+//        BDD uncontrollableTransitions = plant.getTransition().constrain(uncontrollableLabels);
+//
+//        BDD escapingStates = uncontrollableTransitions.constrain(asTargets.not());
+//        return predecessors.and(escapingStates.not());
+        return factory.zero();
     }
 
     public boolean checkRealizability(BDD initialStates) {

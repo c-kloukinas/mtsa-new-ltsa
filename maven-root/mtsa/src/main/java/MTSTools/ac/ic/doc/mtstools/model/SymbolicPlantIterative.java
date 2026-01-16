@@ -4,15 +4,22 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import net.sf.javabdd.*;
 import java.util.*;
 import static org.junit.Assert.*;
-import static MTSTools.ac.ic.doc.mtstools.utils.Valen.*;
 
 public class SymbolicPlantIterative {
     // Ver bien que valores deberian ir aca
     private final BDDFactory factory = JFactory.init(1_000_000, 100_000);
 
-    private final Map<String, BDD> labelEncoding = new HashMap<>();
+    private final Map<String, Integer> labelEncoding = new HashMap<>();
+    private final BDDDomain labelDomain;
 
     private final List<Component> components = new ArrayList<>();
+
+    // "mascaras". Tengo que usar esto porque no funciona overlapDomain
+    private final BDD sourceVarSet = factory.one();
+    private final BDD targetVarSet = factory.one();
+
+    private final BDDPairing sourceToTargetRelation = factory.makePair();
+    private final BDDPairing targetToSourceRelation = factory.makePair();
 
     private final BDD transition;
     private final BDD statesExpanded;
@@ -29,26 +36,30 @@ public class SymbolicPlantIterative {
             Set<LTS<Long, String>> assumptions,
             Set<LTS<Long, String>> guarantees
     ) {
-        Set<String> alphabet = new HashSet<>();
-        int composedStateSize = 0;
+        int nextLabel = 0;
         for (LTS<Long, String> lts : ltss) {
             lts.removeAction("tau"); // Preguntar si esto nunca da problemas
-            alphabet.addAll(lts.getActions());
-            composedStateSize += log2(lts.getStates().size());
+            for (String label : lts.getActions()) if (!labelEncoding.containsKey(label)) {
+                labelEncoding.put(label, nextLabel++);
+            }
         }
-        int labelSize = log2(alphabet.size());
-        factory.setVarNum(labelSize + composedStateSize*2);
+        labelDomain = factory.extDomain(labelEncoding.size());
 
-        long nextLabel = 0;
-        for (String label : alphabet) {
-            labelEncoding.put(label, encodedLabel(nextLabel++, labelSize));
-        }
-
-        int stateVariableOffset = labelSize;
         for (LTS<Long, String> lts : ltss) {
-            Component c = new Component(lts, stateVariableOffset, labelEncoding, factory);
+            // Ahora por comodidad para debuggear voy agregando los dominios de a uno,
+            // pero despues para que esto ande bien hay que tenerlos intercalados y
+            // la biblioteca hace eso solo cuando los agregas todos juntos
+            BDDDomain sourceDomain = factory.extDomain(lts.getStates().size());
+            sourceVarSet.andWith(sourceDomain.set());
+
+            BDDDomain targetDomain = factory.extDomain(lts.getStates().size());
+            targetVarSet.andWith(targetDomain.set());
+
+            sourceToTargetRelation.set(sourceDomain, targetDomain);
+            targetToSourceRelation.set(targetDomain, sourceDomain);
+
+            Component c = new Component(lts, labelDomain, sourceDomain, targetDomain, labelEncoding, factory);
             components.add(c);
-            stateVariableOffset += 2*log2(lts.getStates().size());
 
             // Despues hay que adaptar bien
             if (lts instanceof MarkedLTS) {
@@ -69,7 +80,7 @@ public class SymbolicPlantIterative {
     // Despues hay que ver como enchufar heuristicas en este proceso
     public void expand() {
         assertFalse("No states left to expand.", statesToExpand.isZero());
-        BDD expandingState = statesToExpand.satOne();
+        BDD expandingState = statesToExpand.satOne(sourceVarSet, true);
         statesExpanded.orWith(expandingState.id());
         statesToExpand.andWith(expandingState.not());
 
@@ -85,15 +96,9 @@ public class SymbolicPlantIterative {
         // source + label(s) y target(s)
         transition.orWith(expandingState.and(outgoing));
 
-        // Ver como hacer con allsat
-        while (!outgoing.isZero()) {
-            BDD labelAndTarget = outgoing.satOne();
-            BDD asSource = flipSourceTarget(labelAndTarget);
-            outgoing.andWith(labelAndTarget.not());
-            if (statesExpanded.constrain(asSource).isZero()) {
-                statesToExpand.orWith(asSource);
-            }
-        }
+        BDD outgoingStates = outgoing.exist(labelDomain.set()).replace(targetToSourceRelation);
+        BDD newStates = outgoingStates.and(statesExpanded.not());
+        statesToExpand.orWith(newStates);
     }
 
     public boolean isFullyExpanded() {
@@ -108,20 +113,12 @@ public class SymbolicPlantIterative {
         return bdd;
     }
 
-    // Los estados (expandidos) que llegan en un paso a states, con sus respectivos labels
-    public BDD incoming(BDD states) {
-        BDD asTargets = flipSourcesTargets(states);
-        return transition.constrain(asTargets);
+    public BDD sourceToTarget(BDD source) {
+        return source.replace(sourceToTargetRelation);
     }
 
-    // Los estados (expandidos) que llegan en un paso a states
-    public BDD predecessors(BDD states) {
-        BDD incomingTransitions = incoming(states);
-        BDD pre = factory.zero();
-        for (String label : getAllActions()) {
-            pre.orWith(incomingTransitions.constrain(labelEncoding.get(label)));
-        }
-        return pre;
+    public BDD targetToSource(BDD target) {
+        return target.replace(targetToSourceRelation);
     }
 
     // Solo porque lo usa RealizabilityChecker
@@ -141,7 +138,7 @@ public class SymbolicPlantIterative {
 
     // Horrible
     public BDD getLabelEncoding(String label) {
-        return labelEncoding.get(label);
+        return labelDomain.ithVar(labelEncoding.get(label));
     }
 
     public BDDFactory getFactory() {
@@ -156,76 +153,36 @@ public class SymbolicPlantIterative {
         return Ji_env;
     }
 
-    // Mergear con el encoded de Compontent.
-    // Idealmente querria un encodeNumber mas general por fuera de estas clases.
-    private BDD encodedLabel(Long label, Integer size) {
-        BDD bdd = factory.one();
-        for (int i = 0; i < size; i++) {
-            if (((label >> i) & 1) == 1) {
-                bdd.andWith(factory.ithVar(i));
-            } else {
-                bdd.andWith(factory.nithVar(i));
-            }
-        }
-        return bdd;
-    }
-
-    // Puede venir con bits de label, no deberia importar pero estar atento a bugs.
-    private BDD flipSourceTarget(BDD state) {
-        BDD flipped = factory.one();
-        for (Component c : components) {
-            flipped.andWith(c.flipSourceTarget(state));
-        }
-        return flipped;
-    }
-
-    // REVISAR .replace() con BDDPairing
-    public BDD flipSourcesTargets(BDD states) {
-        BDD flipped = factory.zero();
-        BDD S = states.id();
-        while (!S.isZero()) {
-            BDD state = S.satOne(); // REVISAR
-            S.andWith(state.not());
-            flipped.orWith(flipSourceTarget(state));
-        }
-        return flipped;
-    }
-
     private static class Component {
         private final LTS<Long, String> lts; // Borrable capaz
         private final BDDFactory factory;
 
-        private final Map<Long, BDD> sourceStateEncoding = new HashMap<>();
-        private final Map<Long, BDD> targetStateEncoding = new HashMap<>();
-        private final BDD sourceTargetRelation;
+        private final BDDDomain labelDomain;
+        private final BDDDomain sourceDomain;
+        private final BDDDomain targetDomain;
 
         private BDD transition; // el unico motivo por el que esto no es final es porque quiero
-                                // hacer transition = factory.zero() en buildTransitionBDD
+                                // hacer transition = factory.zero() en buildTransitionBDD y java
+                                // no se da cuenta de que eso solo ocurre en el constructor
 
         public Component(
                 LTS<Long, String> lts,
-                Integer stateVariableOffset,
-                Map<String, BDD> labelEncoding,
+                BDDDomain labelDomain,
+                BDDDomain sourceDomain,
+                BDDDomain targetDomain,
+                Map<String, Integer> labelEncoding,
                 BDDFactory factory
         ) {
             this.lts = lts;
             this.factory = factory;
-
-            sourceTargetRelation = factory.zero();
-            Integer stateSize = log2(lts.getStates().size());
-            for (Long state : lts.getStates()) {
-                BDD asSource = encoded(state, stateSize, stateVariableOffset);
-                BDD asTarget = encoded(state, stateSize, stateVariableOffset+stateSize);
-                sourceStateEncoding.put(state, asSource);
-                targetStateEncoding.put(state, asTarget);
-                sourceTargetRelation.orWith(asSource.and(asTarget));
-            }
-
+            this.labelDomain = labelDomain;
+            this.sourceDomain = sourceDomain;
+            this.targetDomain = targetDomain;
             buildTransitionBDD(labelEncoding);
         }
 
         public BDD initialState() {
-            return sourceStateEncoding.get(lts.getInitialState());
+            return sourceDomain.ithVar(lts.getInitialState());
         }
 
         // state en realidad va a tener bits de mas porque es un estado de la planta.
@@ -236,49 +193,25 @@ public class SymbolicPlantIterative {
             return transition.constrain(state);
         }
 
-        // "Renombre" que hace falta porque cuando queremos sacar los sucesores
-        // de un estado conseguimos las versiones target pero queremos las source.
-        // Aca seguramente vengan bits de label y de otras componentes, no deberian importar.
-        // REVISAR: .replace() con BDDPairing
-        public BDD flipSourceTarget(BDD state) {
-            return sourceTargetRelation.constrain(state);
-        }
-
-        // Solo porque lo usa RealizabilityChecker
-        public Set<String> getActions() {
-            return lts.getActions();
-        }
-
         // Despues hay que adaptar bien
         public BDD getMarkedStatesBDD() {
             assertTrue("This component doesn't represent a MarkedLTS.", lts instanceof MarkedLTS);
 
             BDD states = factory.zero();
             for (Long state : ((MarkedLTS<Long, String>) lts).getMarkedStates()) {
-                states.orWith(sourceStateEncoding.get(state).id());
+                states.orWith(sourceDomain.ithVar(state).id());
             }
             return states;
         }
 
-        // Hecho asi nomas, despues hay que ver bien el tema del orden
-        private BDD encoded(Long state, Integer size, Integer offset) {
-            BDD bdd = factory.one();
-            for (int i = 0; i < size; i++) {
-                if (((state >> i) & 1) == 1) {
-                    bdd.andWith(factory.ithVar(i + offset));
-                } else {
-                    bdd.andWith(factory.nithVar(i + offset));
-                }
-            }
-            return bdd;
-        }
-
-        private void buildTransitionBDD(Map<String, BDD> labelEncoding) {
+        private void buildTransitionBDD(Map<String, Integer> labelEncoding) {
+            // No entiendo por que mas abajo intellij se me queja de que transition
+            // podria ser null si justamente aca le estoy poniendo que es false
             transition = factory.zero();
 
             Set<String> ownLabels = lts.getActions();
             for (Long source : lts.getStates()) {
-                BDD sourceBDD = sourceStateEncoding.get(source);
+                BDD sourceBDD = sourceDomain.ithVar(source);
 
                 BinaryRelation<String, Long> outgoing = lts.getTransitions(source);
                 for (String label : labelEncoding.keySet()) {
@@ -286,14 +219,14 @@ public class SymbolicPlantIterative {
                         Set<Long> image = outgoing.getImage(label);
                         if (image != null) { // La interfaz no tiene contains
                             for (Long target : image) {
-                                BDD labelBDD = labelEncoding.get(label);
-                                BDD targetBDD = targetStateEncoding.get(target);
+                                BDD labelBDD = labelDomain.ithVar(labelEncoding.get(label));
+                                BDD targetBDD = targetDomain.ithVar(target);
                                 transition.orWith(labelBDD.and(sourceBDD).and(targetBDD));
                             }
                         }
                     } else {
-                        BDD labelBDD = labelEncoding.get(label);
-                        BDD targetBDD = targetStateEncoding.get(source);
+                        BDD labelBDD = labelDomain.ithVar(labelEncoding.get(label));
+                        BDD targetBDD = targetDomain.ithVar(source);
                         transition.orWith(labelBDD.and(sourceBDD).and(targetBDD));
                     }
                 }
@@ -306,3 +239,13 @@ public class SymbolicPlantIterative {
 // Motivo para no hacer eso: El algoritmo aprovecha que los labels estan
 // codificados y cuando pido los sucesores de un estado solo da en los
 // que coincide el label (que es lo que tiene que dar).
+
+// Creo que hay un bug en la biblioteca lol
+//        factory.setVarNum(10);
+//        int amount = factory.numberOfDomains();
+//        BDDDomain a = factory.extDomain(4);
+//        amount = factory.numberOfDomains();
+//        BDDDomain b = factory.extDomain(4);
+//        amount = factory.numberOfDomains();
+//        BDDDomain d = factory.overlapDomain(a, b);
+//        amount = factory.numberOfDomains();
