@@ -33,6 +33,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedCont
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.DirectedControllerSynthesisPartialOrderReduction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.ControllerBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityChecker;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityCheckerIterative;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.SymbolicController;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
@@ -64,6 +65,7 @@ import java.util.*;
 import java.util.Map.Entry;
 
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 /**
@@ -2777,12 +2779,9 @@ public class TransitionSystemDispatcher {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
         SymbolicPlant sp = new SymbolicPlant(ltss, assumptions, guarantees);
-//        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss);
 
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
-//        while (!spi.isFullyExpanded()) spi.expand();
-//        BDD composedi = spi.getTransition();
 
         Set<String> controllableActions = new HashSet<>();
         controllableActions.addAll(goal.getControllableActions());
@@ -2816,6 +2815,23 @@ public class TransitionSystemDispatcher {
         System.out.println("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE"));
         output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");
         System.out.println("======================================");
+
+        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss, assumptions, guarantees);
+        boolean reali = false;
+        while (!reali && !spi.isFullyExpanded()) {
+            spi.expand();
+            List<BDD> sys = spi.getJi_sys();    // list of BDDs
+            List<BDD> env = spi.getJi_env();
+            RealizabilityCheckerIterative che = new RealizabilityCheckerIterative(
+                    spi.getFactory(),
+                    controllableActions,
+                    sys,
+                    env,
+                    spi
+            );
+            reali = che.checkRealizability(spi.initialState());
+        }
+        assertEquals("Dio mal :(", realizable, reali);
 
         if (realizable) {
             ControllerBuilder builder = new ControllerBuilder(

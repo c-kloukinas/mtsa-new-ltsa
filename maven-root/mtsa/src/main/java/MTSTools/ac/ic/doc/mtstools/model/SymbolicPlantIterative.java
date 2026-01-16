@@ -10,7 +10,7 @@ public class SymbolicPlantIterative {
     // Ver bien que valores deberian ir aca
     private final BDDFactory factory = JFactory.init(1_000_000, 100_000);
 
-//    private final Map<String, BDD> labelEncoding = new HashMap<>();
+    private final Map<String, BDD> labelEncoding = new HashMap<>();
 
     private final List<Component> components = new ArrayList<>();
 
@@ -18,7 +18,17 @@ public class SymbolicPlantIterative {
     private final BDD statesExpanded;
     private final BDD statesToExpand;
 
-    public SymbolicPlantIterative(List<LTS<Long, String>> ltss) {
+    // Copiado casi exacto de SymbolicPlant. Despues hay que adaptar bien
+    // toda esta parte
+    /** Justice sets (system) */
+    private final List<BDD> Ji_sys = new ArrayList<>();
+    private final List<BDD> Ji_env = new ArrayList<>();
+
+    public SymbolicPlantIterative(
+            List<LTS<Long, String>> ltss,
+            Set<LTS<Long, String>> assumptions,
+            Set<LTS<Long, String>> guarantees
+    ) {
         Set<String> alphabet = new HashSet<>();
         int composedStateSize = 0;
         for (LTS<Long, String> lts : ltss) {
@@ -29,7 +39,6 @@ public class SymbolicPlantIterative {
         int labelSize = log2(alphabet.size());
         factory.setVarNum(labelSize + composedStateSize*2);
 
-        Map<String, BDD> labelEncoding = new HashMap<>();
         long nextLabel = 0;
         for (String label : alphabet) {
             labelEncoding.put(label, encodedLabel(nextLabel++, labelSize));
@@ -37,8 +46,19 @@ public class SymbolicPlantIterative {
 
         int stateVariableOffset = labelSize;
         for (LTS<Long, String> lts : ltss) {
-            components.add(new Component(lts, stateVariableOffset, labelEncoding, factory));
+            Component c = new Component(lts, stateVariableOffset, labelEncoding, factory);
+            components.add(c);
             stateVariableOffset += 2*log2(lts.getStates().size());
+
+            // Despues hay que adaptar bien
+            if (lts instanceof MarkedLTS) {
+                if (assumptions.contains(lts)) {
+                    Ji_env.add(c.getMarkedStatesBDD());
+                }
+                if (guarantees.contains(lts)) {
+                    Ji_sys.add(c.getMarkedStatesBDD());
+                }
+            }
         }
 
         transition = factory.zero();
@@ -46,14 +66,6 @@ public class SymbolicPlantIterative {
         statesToExpand = initialState();
     }
     
-    public BDD initialState() {
-        BDD bdd = factory.one();
-        for (Component c : components) {
-            bdd.andWith(c.initialState().id());
-        }
-        return bdd;
-    }
-
     // Despues hay que ver como enchufar heuristicas en este proceso
     public void expand() {
         assertFalse("No states left to expand.", statesToExpand.isZero());
@@ -88,8 +100,60 @@ public class SymbolicPlantIterative {
         return statesToExpand.isZero();
     }
 
+    public BDD initialState() {
+        BDD bdd = factory.one();
+        for (Component c : components) {
+            bdd.andWith(c.initialState().id());
+        }
+        return bdd;
+    }
+
+    // Los estados (expandidos) que llegan en un paso a states, con sus respectivos labels
+    public BDD incoming(BDD states) {
+        BDD asTargets = flipSourcesTargets(states);
+        return transition.constrain(asTargets);
+    }
+
+    // Los estados (expandidos) que llegan en un paso a states
+    public BDD predecessors(BDD states) {
+        BDD incomingTransitions = incoming(states);
+        BDD pre = factory.zero();
+        for (String label : getAllActions()) {
+            pre.orWith(incomingTransitions.constrain(labelEncoding.get(label)));
+        }
+        return pre;
+    }
+
+    // Solo porque lo usa RealizabilityChecker
+    public Set<String> getAllActions() {
+        return labelEncoding.keySet();
+    }
+
+    // Solo porque lo usa TransitionSystemDispatcher
     public BDD getTransition() {
         return transition;
+    }
+
+    // Revisar
+    public BDD getStates() {
+        return statesExpanded.or(statesToExpand);
+    }
+
+    // Horrible
+    public BDD getLabelEncoding(String label) {
+        return labelEncoding.get(label);
+    }
+
+    public BDDFactory getFactory() {
+        return factory;
+    }
+
+    public List<BDD> getJi_sys() {
+        return Ji_sys;
+    }
+
+    public List<BDD> getJi_env() {
+        return Ji_env;
     }
 
     // Mergear con el encoded de Compontent.
@@ -111,6 +175,18 @@ public class SymbolicPlantIterative {
         BDD flipped = factory.one();
         for (Component c : components) {
             flipped.andWith(c.flipSourceTarget(state));
+        }
+        return flipped;
+    }
+
+    // REVISAR .replace() con BDDPairing
+    public BDD flipSourcesTargets(BDD states) {
+        BDD flipped = factory.zero();
+        BDD S = states.id();
+        while (!S.isZero()) {
+            BDD state = S.satOne(); // REVISAR
+            S.andWith(state.not());
+            flipped.orWith(flipSourceTarget(state));
         }
         return flipped;
     }
@@ -163,8 +239,25 @@ public class SymbolicPlantIterative {
         // "Renombre" que hace falta porque cuando queremos sacar los sucesores
         // de un estado conseguimos las versiones target pero queremos las source.
         // Aca seguramente vengan bits de label y de otras componentes, no deberian importar.
+        // REVISAR: .replace() con BDDPairing
         public BDD flipSourceTarget(BDD state) {
             return sourceTargetRelation.constrain(state);
+        }
+
+        // Solo porque lo usa RealizabilityChecker
+        public Set<String> getActions() {
+            return lts.getActions();
+        }
+
+        // Despues hay que adaptar bien
+        public BDD getMarkedStatesBDD() {
+            assertTrue("This component doesn't represent a MarkedLTS.", lts instanceof MarkedLTS);
+
+            BDD states = factory.zero();
+            for (Long state : ((MarkedLTS<Long, String>) lts).getMarkedStates()) {
+                states.orWith(sourceStateEncoding.get(state).id());
+            }
+            return states;
         }
 
         // Hecho asi nomas, despues hay que ver bien el tema del orden
