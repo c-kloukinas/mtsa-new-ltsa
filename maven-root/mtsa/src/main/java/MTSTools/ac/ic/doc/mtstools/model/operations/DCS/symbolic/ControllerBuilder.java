@@ -1,6 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
-import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
+import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import net.sf.javabdd.*;
 import java.util.*;
@@ -20,7 +20,7 @@ public class ControllerBuilder {
     private final int[] lblVars;
     private final int[] currVars;
     private final int[] nextVars;
-    private final SymbolicPlant plant;
+    private final SymbolicPlantMonolithic plant;
     private BDDPairing pairCurrToNext;
     private final Map<Integer, Integer> mapCurrToNext = new LinkedHashMap<>();
     private final BDD initialStates;
@@ -52,7 +52,7 @@ public class ControllerBuilder {
             Set<String> sysActions,
             Set<String> envActions,
             int[] lblVars, int[] currVars,
-            int[] nextVars, SymbolicPlant plant,
+            int[] nextVars, SymbolicPlantMonolithic plant,
             BDD initialStates,
             BDD winningStates) {
 
@@ -77,7 +77,7 @@ public class ControllerBuilder {
                 mapCurrToNext.put(curr, next);  // ← Guardamos el mapping
             }
         } else {
-            for (SymbolicPlant.SymbolicComponent c : plant.getComponents()) {
+            for (SymbolicPlantMonolithic.SymbolicComponent c : plant.getComponents()) {
                 int[] s = c.getStateVars();
                 int[] ns = c.getNextStateVars();
                 for (int k = 0; k < s.length; k++) {
@@ -441,7 +441,7 @@ public class ControllerBuilder {
 
         BDD support = X.support();
         // For each component, map current state variable to its corresponding next variable
-        for (SymbolicPlant.SymbolicComponent c : plant.getComponents()) {
+        for (SymbolicPlantMonolithic.SymbolicComponent c : plant.getComponents()) {
             int[] s = c.getStateVars();       // current variables
             int[] ns = c.getNextStateVars();  // next variables
 
@@ -464,92 +464,10 @@ public class ControllerBuilder {
     public List<Integer> getJxVars() { return jxVarsIndex; }
     public List<Integer> getNextJxVars() { return jxNextVarsIndex; }
 
-    public String extractLabel(BDD fullTransitionBDD) {
-        int labelId = 0;
-
-        for (int i = 0; i < plant.getComponents().get(0).labelVars.length; i++) {
-            int var = plant.getComponents().get(0).labelVars[i];
-
-            // Check if bit is 1
-            BDD restricted = fullTransitionBDD.restrict(factory.ithVar(var));
-
-            boolean bitIsOne = !restricted.isZero();
-            restricted.free();
-
-            if (bitIsOne) {
-                labelId |= (1 << i);
-            }
-        }
-
-        return plant.intToLabel.get(labelId);
-    }
-
-
-
-    /**
-     * Deterministically extracts the controller state from a symbolic valuation.
-     *
-     * Rule:
-     *  - If variable is forced to 1 -> bit = 1
-     *  - If variable is free or forced to 0 -> bit = 0
-     *
-     * This guarantees:
-     *  - Same logical state => same ID
-     *  - No state explosion
-     */
-    private static long decodeControllerState(BDD sat, int[] vars, BDDFactory factory) {
-
-        long bits = 0L;
-
-        for (int i = 0; i < vars.length; i++) {
-            int v = vars[i];
-
-            // Can v be 1?
-            BDD with1 = sat.and(factory.ithVar(v));
-            boolean canBe1 = !with1.isZero();
-            with1.free();
-
-            if (!canBe1) {
-                // cannot be 1 -> must be 0
-                continue;
-            }
-
-            // Can v be 0?
-            BDD with0 = sat.and(factory.nithVar(v));
-            boolean canBe0 = !with0.isZero();
-            with0.free();
-
-            if (!canBe0) {
-                // forced to 1
-                bits |= (1L << i);
-            }
-            // else: don't care -> canonical = 0
-        }
-
-        return bits;
-    }
-
-
-
-    static boolean valueFor(int v, BDD sat) {
-        BDD high = sat.restrict(factory.ithVar(v));        // x=1
-        if (!high.isZero()) {
-            high.free();
-            return true;
-        }
-        BDD low = sat.restrict(factory.nithVar(v));        // x=0
-        boolean result = !low.isZero();
-        low.free();
-        return result;
-    }
-
     public BDDPairing getPairCurrToNext(){ return pairCurrToNext; }
 
     public Map<Integer, BDD> getJxPairing(){ return jxVars; }
     public Map<Integer, Integer> getMapCurrToNext() { return mapCurrToNext; }
 
-    public int getJusticeGoalsNumber() {
-        return justiceGoalsNumber;
-    }
 
 }

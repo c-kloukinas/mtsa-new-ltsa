@@ -1,6 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
-import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
+import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import net.sf.javabdd.*;
 
@@ -19,7 +19,7 @@ public class LTSCreator {
         FREE
     }
     private final BDDFactory factory;
-    private final SymbolicPlant plant;
+    private final SymbolicPlantMonolithic plant;
 
     private final int[] currVars;
     private final int[] nextVars;
@@ -30,7 +30,7 @@ public class LTSCreator {
 
     public LTSCreator(
             BDDFactory factory,
-            SymbolicPlant plant,
+            SymbolicPlantMonolithic plant,
             int[] currVars,
             int[] nextVars,
             int[] labelVars, ControllerBuilder controllerBuilder) {

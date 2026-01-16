@@ -1,7 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
-import MTSSynthesis.ar.dc.uba.util.ConcurrentSetQueue;
-import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
+import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import net.sf.javabdd.*;
 import java.util.*;
 import java.util.function.Function;
@@ -28,7 +27,7 @@ import java.util.function.Function;
 
 public class ControllerSynthesis {
 
-    private final SymbolicPlant plant;
+    private final SymbolicPlantMonolithic plant;
     private final BDDFactory factory;
     private final List<BDD> Ji1;   // index 0..m-1 for Ji(i,1)
     private final List<BDD> Ji2;   // index 0..n-1 for Ji(j,2)
@@ -43,7 +42,7 @@ public class ControllerSynthesis {
     public final int[] maxr;
     private Set<String> controllableActions;
 
-    public ControllerSynthesis(BDDFactory factory, List<BDD> Ji1, List<BDD> Ji2, Function<BDD,BDD> cox, SymbolicPlant plant) {
+    public ControllerSynthesis(BDDFactory factory, List<BDD> Ji1, List<BDD> Ji2, Function<BDD,BDD> cox, SymbolicPlantMonolithic plant) {
         this.factory = factory;
         this.Ji1 = Ji1;
         this.Ji2 = Ji2;

@@ -2778,7 +2778,7 @@ public class TransitionSystemDispatcher {
         }
 
 
-        SymbolicPlant sp = new SymbolicPlant(ltss, assumptions, guarantees);
+        SymbolicPlantMonolithic sp = new SymbolicPlantMonolithic(ltss, assumptions, guarantees);
 //        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss);
 
         // Compose transitions into a global symbolic representation
@@ -2815,7 +2815,6 @@ public class TransitionSystemDispatcher {
                 Ji_sys,
                 Ji_env,
                 sp
-
         );
 
         startTime = System.nanoTime();

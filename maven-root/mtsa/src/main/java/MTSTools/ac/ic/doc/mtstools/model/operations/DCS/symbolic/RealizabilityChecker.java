@@ -1,6 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
-import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
+import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import net.sf.javabdd.*;
 import java.util.*;
 
@@ -23,7 +23,7 @@ public class RealizabilityChecker {
     private final List<BDD> Ji_sys; // system justice (index j: 0..n-1)
     private final List<BDD> Ji_env; // env justice (index i: 0..m-1)
     private final GR1Memory mem;    // will allocate dynamically
-    private final SymbolicPlant plant; // optional reference if you need components
+    private final SymbolicPlantMonolithic plant; // optional reference if you need components
     private BDD winningStates;
 
     public RealizabilityChecker(BDDFactory factory,
@@ -31,7 +31,7 @@ public class RealizabilityChecker {
                                 int[] nextVarSet,
                                 List<BDD> Ji_sys,
                                 List<BDD> Ji_env,
-                                SymbolicPlant plant) {
+                                SymbolicPlantMonolithic plant) {
         this.factory = factory;
         this.controllableActions = new HashSet<>(controllableActions);
 
@@ -58,7 +58,7 @@ public class RealizabilityChecker {
 
         BDD support = X.support();
         // For each component, map current state variable to its corresponding next variable
-        for (SymbolicPlant.SymbolicComponent c : plant.getComponents()) {
+        for (SymbolicPlantMonolithic.SymbolicComponent c : plant.getComponents()) {
             int[] s = c.getStateVars();       // current variables
             int[] ns = c.getNextStateVars();  // next variables
 
@@ -71,10 +71,8 @@ public class RealizabilityChecker {
                 }
             }
         }
-
         // Apply the renaming
         BDD res = X.replace(pair);
-//        pair.free();  // free pairing resources if needed
         return res;
     }
 
@@ -94,8 +92,6 @@ public class RealizabilityChecker {
         return result;
     }
 
-
-
     /**
      * Strict controllable predecessor:
      * Returns the set of current states from which the system can force a transition into X
@@ -111,6 +107,7 @@ public class RealizabilityChecker {
 
         // ---------- Uncontrollable transitions ----------
         // Compute BDD for (label ∈ uncontrollableCodes)
+
         BDD uncontLabelBDD = encodeUncontrollableLabels();
 
         // uncontrollable transitions = T ∧ uncontrollable label
@@ -327,8 +324,6 @@ public class RealizabilityChecker {
         initAndNotZ.free();
         return realizable;
     }
-
-
 
     public BDD getZ() { return winningStates; }
     public GR1Memory getMem() { return mem; }
