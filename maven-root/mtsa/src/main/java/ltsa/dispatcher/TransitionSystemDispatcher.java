@@ -33,6 +33,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedCont
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.DirectedControllerSynthesisPartialOrderReduction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.ControllerBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityChecker;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityCheckerIterative;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.SymbolicController;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
@@ -64,6 +65,7 @@ import java.util.*;
 import java.util.Map.Entry;
 
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 /**
@@ -2776,27 +2778,15 @@ public class TransitionSystemDispatcher {
         for(LTS<Long, String> automata : ltss) {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
+        SymbolicPlant sp = new SymbolicPlantMonolithic(ltss, assumptions, guarantees);
 
 
-        SymbolicPlantMonolithic sp = new SymbolicPlantMonolithic(ltss, assumptions, guarantees);
 //        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss);
 
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
 //        while (!spi.isFullyExpanded()) spi.expand();
 //        BDD composedi = spi.getTransition();
-
-        long startTime = System.nanoTime();
-
-        // ... El proceso de construcción de BDDs, composición, alcanzabilidad, etc.
-        BDD reachable = sp.computeReachableStates(sp.getInitial());
-        BDD transFromReachable = sp.filterTransitions(reachable, reachable);
-        sp.setComposedTransitions(transFromReachable);
-
-        long endTime = System.nanoTime();
-        double durationSeconds = (endTime - startTime) / 1e9;
-        // Imprimir con un prefijo claro
-        System.out.println("METRIC_REACHABILITY_TIME: " + durationSeconds);
 
         Set<String> controllableActions = new HashSet<>();
         controllableActions.addAll(goal.getControllableActions());
@@ -2807,7 +2797,6 @@ public class TransitionSystemDispatcher {
         // Prepare justice sets for system and environment
         List<BDD> Ji_sys = sp.getJi_sys();    // list of BDDs
         List<BDD> Ji_env = sp.getJi_env();
-
         RealizabilityChecker checker = new RealizabilityChecker(
                 sp.getFactory(),
                 controllableActions,
@@ -2815,16 +2804,17 @@ public class TransitionSystemDispatcher {
                 Ji_sys,
                 Ji_env,
                 sp
+
         );
 
-        startTime = System.nanoTime();
+        double startTime = System.nanoTime();
         // ... El proceso de construcción de BDDs, composición, alcanzabilidad, etc.
         BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
         output.out("Realizability Checking starts"+ "\n");
         boolean realizable = checker.checkRealizability(initialStates);
 
-        endTime = System.nanoTime();
-        durationSeconds = (endTime - startTime) / 1e9;
+        double endTime = System.nanoTime();
+        double durationSeconds = (endTime - startTime) / 1e9;
         // Imprimir con un prefijo claro
         System.out.println("METRIC_REALIZABILITY_CHECK_TIME: " + durationSeconds);
 
@@ -2832,6 +2822,28 @@ public class TransitionSystemDispatcher {
 //        // Method to set BDD initial states.
 
         output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");
+        System.out.println("======================================");
+
+        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss, assumptions, guarantees);
+        int[] nexti = spi.getNextStateVars();
+        boolean reali = false;
+        while (!reali && !spi.isFullyExpanded()) {
+            spi.expand();
+            List<BDD> sys = spi.getJi_sys();    // list of BDDs
+            List<BDD> env = spi.getJi_env();
+            RealizabilityChecker che = new RealizabilityChecker(
+                    spi.getFactory(),
+                    controllableActions,
+                    nexti,
+                    sys,
+                    env,
+                    spi
+            );
+            reali = che.checkRealizability(spi.initialState());
+        }
+        assertEquals("Dio mal :(", realizable, reali);
+        output.out("Yippee\n");
+
         if (realizable) {
             startTime = System.nanoTime();
             ControllerBuilder builder = new ControllerBuilder(
@@ -2863,6 +2875,8 @@ public class TransitionSystemDispatcher {
             System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
 
         }
+
+
         composed.free();
         sp.getFactory().done();
 
