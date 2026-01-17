@@ -6,7 +6,7 @@ import java.util.*;
 import static org.junit.Assert.*;
 
 public class SymbolicPlantIterative implements SymbolicPlant {
-    // Ver bien que valores deberian ir aca
+    // Ver bien que valores deberían ir acá
     private final BDDFactory factory = JFactory.init(1_000_000, 100_000);
 
     private final Map<String, Integer> labelEncoding = new HashMap<>();
@@ -14,7 +14,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
 
     private final List<Component> components = new ArrayList<>();
 
-    // "mascaras". Tengo que usar esto porque no funciona overlapDomain
+    // "Máscaras". Tengo que usar esto porque no funciona overlapDomain
     private final BDD sourceVarSet = factory.one();
     private final BDD targetVarSet = factory.one();
 
@@ -25,7 +25,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
     private final BDD statesExpanded;
     private final BDD statesToExpand;
 
-    // Copiado casi exacto de SymbolicPlant. Despues hay que adaptar bien
+    // Copiado casi exacto de SymbolicPlant. Después hay que adaptar bien
     // toda esta parte
     /** Justice sets (system) */
     private final List<BDD> Ji_sys = new ArrayList<>();
@@ -47,7 +47,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
 
         for (LTS<Long, String> lts : ltss) {
             // Ahora por comodidad para debuggear voy agregando los dominios de a uno,
-            // pero despues para que esto ande bien hay que tenerlos intercalados y
+            // pero después para que esto ande bien hay que tenerlos intercalados y
             // la biblioteca hace eso solo cuando los agregas todos juntos
             BDDDomain sourceDomain = factory.extDomain(lts.getStates().size());
             sourceVarSet.andWith(sourceDomain.set());
@@ -61,7 +61,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
             Component c = new Component(lts, labelDomain, sourceDomain, targetDomain, labelEncoding, factory);
             components.add(c);
 
-            // Despues hay que adaptar bien
+            // Después hay que adaptar bien
             if (lts instanceof MarkedLTS) {
                 if (assumptions.contains(lts)) {
                     Ji_env.add(c.getMarkedStatesBDD());
@@ -77,7 +77,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         statesToExpand = initialState();
     }
     
-    // Despues hay que ver como enchufar heuristicas en este proceso
+    // Después hay que ver como enchufar heurísticas en este proceso
     public void expand() {
         assertFalse("No states left to expand.", statesToExpand.isZero());
         BDD expandingState = statesToExpand.satOne(sourceVarSet, true);
@@ -86,10 +86,10 @@ public class SymbolicPlantIterative implements SymbolicPlant {
 
         BDD outgoing = factory.one();
         for (Component c : components) {
-            // Esto deberia funcionar sin tener cuidado con los labels porque la formula es una
-            // conjuncion de disyunciones pero en cada or si o si hay un label y, como solo
-            // se puede satisfacer un label a la vez, la formula solo es satisfacible si
-            // se elije una transicion para cada componente con el mismo label en todas.
+            // Esto debería funcionar sin tener cuidado con los labels porque la fórmula es una
+            // conjunción de disyunciones, pero en cada or si o si hay un label y, como solo
+            // se puede satisfacer un label a la vez, la fórmula solo es satisfacible si
+            // se elige una transición para cada componente con el mismo label en todas.
             // (hacer dibujito para entender)
             outgoing.andWith(c.outgoing(expandingState));
         }
@@ -129,11 +129,6 @@ public class SymbolicPlantIterative implements SymbolicPlant {
     // Solo porque lo usa TransitionSystemDispatcher
     public BDD getComposedTransitions() {
         return transition;
-    }
-
-    // Revisar
-    public BDD getStates() {
-        return statesExpanded.or(statesToExpand);
     }
 
     public BDD getLabelEncoding(String label) {
@@ -198,7 +193,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         private final BDDDomain sourceDomain;
         private final BDDDomain targetDomain;
 
-        private BDD transition; // el unico motivo por el que esto no es final es porque quiero
+        private BDD transition; // el único motivo por el que esto no es final es porque quiero
                                 // hacer transition = factory.zero() en buildTransitionBDD y java
                                 // no se da cuenta de que eso solo ocurre en el constructor
 
@@ -222,15 +217,15 @@ public class SymbolicPlantIterative implements SymbolicPlant {
             return sourceDomain.ithVar(lts.getInitialState());
         }
 
-        // state en realidad va a tener bits de mas porque es un estado de la planta.
-        // Creo que eso no deberia importar porque transition no deberia decir nada
+        // En realidad state va a tener bits de más porque es un estado de la planta.
+        // Creo que eso no debería importar porque transition no debería decir nada
         // de esos bits, pero estar atento a bugs por aca.
         // Se devuelven con sus respectivos labels (revisar).
         public BDD outgoing(BDD state) {
             return transition.constrain(state);
         }
 
-        // Despues hay que adaptar bien
+        // Después hay que adaptar bien
         public BDD getMarkedStatesBDD() {
             assertTrue("This component doesn't represent a MarkedLTS.", lts instanceof MarkedLTS);
 
@@ -242,9 +237,8 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         }
 
         private void buildTransitionBDD(Map<String, Integer> labelEncoding) {
-            // No entiendo por que mas abajo intellij se me queja de que transition
-            // podria ser null si justamente aca le estoy poniendo que es false
             transition = factory.zero();
+            assert(transition != null); // Al pedo pero sino IntelliJ me pone warnings y me molestan
 
             Set<String> ownLabels = lts.getActions();
             for (Long source : lts.getStates()) if (source != -1) {
@@ -276,7 +270,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
 }
 
 // Idea: En vez de codificar los labels usar diccionarios para cada uno
-// Motivo para no hacer eso: El algoritmo aprovecha que los labels estan
+// Motivo para no hacer eso: El algoritmo aprovecha que los labels están
 // codificados y cuando pido los sucesores de un estado solo da en los
 // que coincide el label (que es lo que tiene que dar).
 
@@ -289,3 +283,5 @@ public class SymbolicPlantIterative implements SymbolicPlant {
 //        amount = factory.numberOfDomains();
 //        BDDDomain d = factory.overlapDomain(a, b);
 //        amount = factory.numberOfDomains();
+
+// El test 28 ahora mismo tarda 12 minutos con 30 segundos
