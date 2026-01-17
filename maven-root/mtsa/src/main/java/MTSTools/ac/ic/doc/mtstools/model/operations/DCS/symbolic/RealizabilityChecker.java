@@ -1,7 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
-import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import net.sf.javabdd.*;
 import java.util.*;
 

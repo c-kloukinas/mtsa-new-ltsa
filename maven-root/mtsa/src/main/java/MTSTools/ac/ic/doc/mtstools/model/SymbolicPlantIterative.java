@@ -157,6 +157,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
     /** TODO: estos métodos fueron agregados porque están en la interfaz
      *  getComponents() va a volar y chequear que hacemos uno por uno **/
 
+    // Creo que todas las get*Vars deberían volar y esa info debería quedar encerrada en la planta.
     public int[] getNextStateVars() {
         ArrayList<Integer> varList = new ArrayList<>();
         for (int i = 0; i < factory.varNum(); i++) {
@@ -288,7 +289,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
 //        amount = factory.numberOfDomains();
 //        BDDDomain b = factory.extDomain(4);
 //        amount = factory.numberOfDomains();
-//        BDDDomain d = factory.overlapDomain(a, b);
+//        BDDDomain d = factory.overlapDomain(a, b);  // Excepción
 //        amount = factory.numberOfDomains();
 
 // El test 28 ahora mismo tarda 12 minutos con 30 segundos
