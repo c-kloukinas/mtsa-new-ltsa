@@ -13,12 +13,15 @@ public interface SymbolicPlant {
     BDD getComposedTransitions();
     Set<String> getAllActions();
 
+    // Quiero borrar estas tres
     int[] getStateVars();
     int[] getNextStateVars();
     int[] getLblVars();
+
     BDD sourceToTarget(BDD sourceStates);
     BDD sourceStates(BDD transitions);
     BDD getLabelEncoding(String label);
+    String decodeLabel(BDD label);
 
     List<BDD> getJi_sys();
     List<BDD> getJi_env();

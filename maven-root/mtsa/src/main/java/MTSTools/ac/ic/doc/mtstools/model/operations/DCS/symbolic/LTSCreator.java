@@ -1,6 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
-import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
+import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import net.sf.javabdd.*;
 
@@ -19,7 +19,7 @@ public class LTSCreator {
         FREE
     }
     private final BDDFactory factory;
-    private final SymbolicPlantMonolithic plant;
+    private final SymbolicPlant plant;
 
     private final int[] currVars;
     private final int[] nextVars;
@@ -30,7 +30,7 @@ public class LTSCreator {
 
     public LTSCreator(
             BDDFactory factory,
-            SymbolicPlantMonolithic plant,
+            SymbolicPlant plant,
             int[] currVars,
             int[] nextVars,
             int[] labelVars, ControllerBuilder controllerBuilder) {
@@ -80,7 +80,7 @@ public class LTSCreator {
 
             // Agrego transición al LTS
             Long firstDstState = decodeState(nextStateToAdd);
-            String initialLabel = decodeLabel(initialTrans);
+            String initialLabel = plant.decodeLabel(initialTrans);
             lts.addAction(initialLabel);
             lts.addState(firstDstState);
             lts.addRequired(initialState, initialLabel, firstDstState);
@@ -105,7 +105,7 @@ public class LTSCreator {
 
                 // Decodificar destino y label
                 long dst  = decodeState(nextToCurrent(transToProcess, builder.getMapCurrToNext()).and(jxExtractNextAndBuildCurr(transToProcess)));
-                String label = decodeLabel(transToProcess);
+                String label = plant.decodeLabel(transToProcess);
                 lts.addAction(label);
                 lts.addState(dst);
                 lts.addState(src);
@@ -174,6 +174,7 @@ public class LTSCreator {
         }
     }
 
+    // Creo que esto debería ser trabajo de la planta (targetToSource)
     private BDD nextToCurrent(BDD X, Map<Integer,Integer> currToNext) {
         BDD result = factory.one();
 
@@ -223,27 +224,6 @@ public class LTSCreator {
         }
 
         return value;
-    }
-
-    /**
-     * Extract label ID from valuation of labelVars.
-     */
-    public String decodeLabel(BDD sat) {
-        BDD cube = sat.satOne();   // fija una valuación concreta
-        int id = 0;
-
-        for (int i = 0; i < labelVars.length; i++) {
-            int v = labelVars[i];
-
-            BDD test = cube.and(factory.ithVar(v));
-            boolean is1 = !test.isZero();
-            test.free();
-            if(is1)
-                id |= (1 << i);   // i = peso del bit (LSB → MSB)
-        }
-
-        cube.free();
-        return plant.intToLabel.get(id);
     }
 
     /**

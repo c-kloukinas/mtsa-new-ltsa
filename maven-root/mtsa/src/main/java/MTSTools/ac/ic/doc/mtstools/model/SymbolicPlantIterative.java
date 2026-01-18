@@ -9,7 +9,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
     // Ver bien que valores deberían ir acá
     private final BDDFactory factory = JFactory.init(1_000_000, 100_000);
 
-    private final Map<String, Integer> labelEncoding = new HashMap<>();
+    private final Map<String, Integer> labelAsInt = new HashMap<>();
     private final BDDDomain labelDomain;
 
     private final List<Component> components = new ArrayList<>();
@@ -39,11 +39,11 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         int nextLabel = 0;
         for (LTS<Long, String> lts : ltss) {
             lts.removeAction("tau"); // Preguntar si esto nunca da problemas
-            for (String label : lts.getActions()) if (!labelEncoding.containsKey(label)) {
-                labelEncoding.put(label, nextLabel++);
+            for (String label : lts.getActions()) if (!labelAsInt.containsKey(label)) {
+                labelAsInt.put(label, nextLabel++);
             }
         }
-        labelDomain = factory.extDomain(labelEncoding.size());
+        labelDomain = factory.extDomain(labelAsInt.size());
 
         for (LTS<Long, String> lts : ltss) {
             // Ahora por comodidad para debuggear voy agregando los dominios de a uno,
@@ -58,7 +58,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
             sourceToTargetRelation.set(sourceDomain, targetDomain);
             targetToSourceRelation.set(targetDomain, sourceDomain);
 
-            Component c = new Component(lts, labelDomain, sourceDomain, targetDomain, labelEncoding, factory);
+            Component c = new Component(lts, labelDomain, sourceDomain, targetDomain, labelAsInt, factory);
             components.add(c);
 
             // Después hay que adaptar bien
@@ -123,7 +123,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
 
     // Solo porque lo usa RealizabilityChecker
     public Set<String> getAllActions() {
-        return labelEncoding.keySet();
+        return labelAsInt.keySet();
     }
 
     // Solo porque lo usa TransitionSystemDispatcher
@@ -132,7 +132,19 @@ public class SymbolicPlantIterative implements SymbolicPlant {
     }
 
     public BDD getLabelEncoding(String label) {
-        return labelDomain.ithVar(labelEncoding.get(label));
+        return labelDomain.ithVar(labelAsInt.get(label));
+    }
+
+    public String decodeLabel(BDD labelEncoding) {
+        labelEncoding = labelEncoding.exist(sourceVarSet).exist(targetVarSet);
+        // Seguro es más óptimo pasar de BDD a int primero, pero esto es más fácil de escribir por ahora.
+        for (String label : getAllActions()) {
+            if (labelDomain.ithVar(labelAsInt.get(label)).equals(labelEncoding)) {
+                return label;
+            }
+        }
+        fail("Tried to decode a label that's not part of the plant's alphabet.");
+        return "BAD_LABEL"; // No debería pasar
     }
 
     public BDDFactory getFactory() {

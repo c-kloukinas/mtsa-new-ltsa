@@ -324,24 +324,6 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         return allActions;
     }
 
-    /** Existentially eliminate label-vars and next-state-vars from BDD */
-    public BDD existLabelAndNext(BDD b) {
-
-        BDD result = b.id();   // work on a copy
-
-        // eliminate label variables
-        for (int v : components.get(0).labelVars) {
-            result = eliminateVar(result, v);
-        }
-
-        // eliminate next-state variables
-        for (int v : getNextStateVars()) {
-            result = eliminateVar(result, v);
-        }
-
-        return result;
-    }
-
     /** Implements ∃v . f  =  f[v=0] ∨ f[v=1]  */
     public BDD eliminateVar(BDD f, int varIndex) {
 
@@ -371,9 +353,10 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     }
 
     // ===================
-    // Cosas que saco de RealizabilityChecker para evitar getComponents. Ver bien donde poner despues.
+    // Cosas que saco de lugares para enchufar la interfaz. Ver bien donde poner después.
     // ===================
     // En RealizabilityChecker estaba como shiftNext
+    // En ControllerBuilder estaba como next
     public BDD sourceToTarget(BDD X) {
         // Build a variable pairing: currentVar -> nextVar
         BDDPairing pair = factory.makePair();
@@ -395,10 +378,12 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         }
         // Apply the renaming
         BDD res = X.replace(pair);
+//        pair.free();  // free pairing resources if needed // este comentario solo estaba en ControllerBuilder
         return res;
     }
 
     // En RealizabilityChecker estaba como existNext
+    // También estaba acá más arriba como existLabelAndNext (sin usar)
     public BDD sourceStates(BDD transitions) {
         BDD result = transitions.id();  // make a copy because we’ll mutate it
         for (int var : components.get(0).labelVars) {  // assume this array holds the indices of “next” variables
@@ -419,6 +404,30 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         return components.get(0).encodeLabelAsBDD(label);
     }
 
+    // Estaba en LTSCreator con el mismo nombre
+    /**
+     * Extract label ID from valuation of labelVars.
+     */
+    public String decodeLabel(BDD sat) {
+        BDD cube = sat.satOne();   // fija una valuación concreta
+        int id = 0;
+
+        // Esta línea la agregué yo porque labelVars nunca se inicializaba
+        if (labelVars == null) labelVars = getLblVars();
+
+        for (int i = 0; i < labelVars.length; i++) {
+            int v = labelVars[i];
+
+            BDD test = cube.and(factory.ithVar(v));
+            boolean is1 = !test.isZero();
+            test.free();
+            if(is1)
+                id |= (1 << i);   // i = peso del bit (LSB → MSB)
+        }
+
+        cube.free();
+        return intToLabel.get(id);
+    }
 
     // =======================
     // Inner class: SymbolicComponent
