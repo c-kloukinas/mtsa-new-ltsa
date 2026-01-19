@@ -4,7 +4,6 @@ import net.sf.javabdd.BDD;
 import net.sf.javabdd.BDDFactory;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 public interface SymbolicPlant {

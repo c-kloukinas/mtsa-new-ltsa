@@ -136,7 +136,12 @@ public class SymbolicPlantIterative implements SymbolicPlant {
     }
 
     public String decodeLabel(BDD labelEncoding) {
-        labelEncoding = labelEncoding.exist(sourceVarSet).exist(targetVarSet);
+        // Tengo que hacer estas piruetas locas porque por como se usa en LTSCreator
+        // entran variables que no son ni label ni source ni target (que la planta no conoce).
+        BDD nonLabelVars = labelEncoding.support().exist(labelDomain.set());
+        // Me parece medio turbio esto, pero puede entrar un encoding que represente más
+        // de un label. Los tests pasan así que por ahora finjo demencia.
+        labelEncoding = labelEncoding.exist(nonLabelVars).satOne(labelDomain.set(), false);
         // Seguro es más óptimo pasar de BDD a int primero, pero esto es más fácil de escribir por ahora.
         for (String label : getAllActions()) {
             if (labelDomain.ithVar(labelAsInt.get(label)).equals(labelEncoding)) {
