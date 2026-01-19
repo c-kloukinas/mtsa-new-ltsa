@@ -215,7 +215,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
                 BDDDomain labelDomain,
                 BDDDomain sourceDomain,
                 BDDDomain targetDomain,
-                Map<String, Integer> labelEncoding,
+                Map<String, Integer> labelAsInt,
                 BDDFactory factory
         ) {
             this.lts = lts;
@@ -223,7 +223,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
             this.labelDomain = labelDomain;
             this.sourceDomain = sourceDomain;
             this.targetDomain = targetDomain;
-            buildTransitionBDD(labelEncoding);
+            buildTransitionBDD(labelAsInt);
         }
 
         public BDD initialState() {
@@ -249,7 +249,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
             return states;
         }
 
-        private void buildTransitionBDD(Map<String, Integer> labelEncoding) {
+        private void buildTransitionBDD(Map<String, Integer> labelAsInt) {
             transition = factory.zero();
             assert(transition != null); // Al pedo pero sino IntelliJ me pone warnings y me molestan
 
@@ -259,20 +259,20 @@ public class SymbolicPlantIterative implements SymbolicPlant {
                 BDD sourceBDD = sourceDomain.ithVar(source);
 
                 BinaryRelation<String, Long> outgoing = lts.getTransitions(source);
-                for (String label : labelEncoding.keySet()) {
+                for (String label : labelAsInt.keySet()) {
                     if (ownLabels.contains(label)) {
                         Set<Long> image = outgoing.getImage(label);
                         if (image != null) { // La interfaz no tiene contains
                             for (Long target : image) {
                                 if (target == -1) target = (long) lts.getStates().size()-1; // Estado error
 
-                                BDD labelBDD = labelDomain.ithVar(labelEncoding.get(label));
+                                BDD labelBDD = labelDomain.ithVar(labelAsInt.get(label));
                                 BDD targetBDD = targetDomain.ithVar(target);
                                 transition.orWith(labelBDD.and(sourceBDD).and(targetBDD));
                             }
                         }
                     } else {
-                        BDD labelBDD = labelDomain.ithVar(labelEncoding.get(label));
+                        BDD labelBDD = labelDomain.ithVar(labelAsInt.get(label));
                         BDD targetBDD = targetDomain.ithVar(source);
                         transition.orWith(labelBDD.and(sourceBDD).and(targetBDD));
                     }

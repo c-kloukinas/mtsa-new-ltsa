@@ -2865,8 +2865,6 @@ public class TransitionSystemDispatcher {
             durationSeconds = (endTime - startTime) / 1e9;
             // Imprimir con un prefijo claro
             System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
-
-            // No faltan cosas acá?
         }
 
 
