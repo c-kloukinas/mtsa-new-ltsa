@@ -12,6 +12,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     private final List<Map<String, Integer>> labelMaps;
     private final Set<String> alphabet = new HashSet<>();
     private final BDD initial;
+    private final Map<String, Integer> labelEncoding;
     public Set<Integer> fluentVars = new HashSet<>();
     /** Single composed transition relation (state, label, next-state) */
     private BDD composedTransitions;
@@ -24,7 +25,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     private final List<BDD> nextJi_env = new ArrayList<>();
 
     private int[] labelVars;
-    private Map<Integer, String> intToLabel = new HashMap<>();
+    private final Map<Integer, String> intToLabel = new HashMap<>();
 
 
     public SymbolicPlantMonolithic(List<LTS<Long, String>> ltss,
@@ -60,7 +61,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         int lBits = Math.max(1, (int) Math.ceil(Math.log(alphabetSize) / Math.log(2)));
         totalVars += lBits;
         Map<String,Integer> encoding = encodeAlphabet(alphabet);
-
+        labelEncoding = encoding;
         // ---------------------------------------
         // 2. Init BDD factory
         // ---------------------------------------
@@ -100,9 +101,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
             }
         }
 
-        for (Map.Entry<String, Integer> e : getComponents().get(0).labelToInt.entrySet()) {
-            intToLabel.put(e.getValue(), e.getKey());
-        }
+        encoding.forEach((label, code) -> intToLabel.put(code, label));
 
         // initial states
         List<Long> initialStatesOfLTSs = new ArrayList<>();
@@ -114,7 +113,6 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
 
     private Map<String,Integer> encodeAlphabet(Set<String> actions) {
         Map<String,Integer> map = new HashMap<>();
-
         int counter = 0;
         for (String a : actions) {
             map.put(a, counter++);
@@ -147,31 +145,14 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     /* ============================
        LABEL ENCODING
        ============================ */
-
-    private BDD encodeLabel(int labelId) {
-        BDD b = factory.one();
-        for (int i = 0; i < labelVars.length; i++) {
-            boolean bit = ((labelId >> i) & 1) != 0;
-            BDD lit = bit ? factory.ithVar(labelVars[i])
-                    : factory.nithVar(labelVars[i]);
-            BDD tmp = b.and(lit);
-            b.free();
-            lit.free();
-            b = tmp;
-        }
-        return b;
-    }
-
     public BDD getComposedTransitions() {
         return composedTransitions.id();
     }
-
-
-    // ================================================================
+    // ===================
+    // =============================================
     // ACCESSORS
     // ================================================================
     public BDDFactory getFactory() { return factory; }
-
     public List<SymbolicComponent> getComponents() {
         return components;
     }
@@ -420,6 +401,10 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         return components.get(0).encodeLabelAsBDD(label);
     }
 
+    public Map<String, Integer> getLabelEncoding() {
+        return labelEncoding;
+    }
+
 
     // =======================
     // Inner class: SymbolicComponent
@@ -515,7 +500,6 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     /* ============================
        NEXT STATE ENCODING
        ============================ */
-
         private BDD encodeNextState(long id) {
             BDD b = factory.one();
             for (int i = 0; i < nextStateVars.length; i++) {
@@ -585,13 +569,9 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
                         dstBDD.free();
                     }
                 }
-
-
             }
-
             return trans;
         }
-
         public BDD encodeLabelAsBDD(String label) {
             int labelId = labelToInt.get(label);
 
@@ -611,27 +591,6 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
 
             return b;
         }
-
-        public int decodeLabelFromBDD(BDD b) {
-            int labelId = 0;
-
-            for (int i = 0; i < labelVars.length; i++) {
-                int var = labelVars[i];
-
-                // Check if the BDD is compatible with var = 1
-                BDD one = b.restrict(factory.ithVar(var));     // force bit = 1
-
-                boolean bitIsOne = !one.isZero();
-                one.free();
-
-                if (bitIsOne) {
-                    labelId |= (1 << i);
-                }
-            }
-
-            return labelId;
-        }
-
 
         public BDD getMarkedStatesBDD() { return markedStatesBDD; }
         public BDD getNextMarkedStatesBDD() { return nextMarkedStatesBDD; }
