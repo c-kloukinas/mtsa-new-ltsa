@@ -6,7 +6,7 @@ import java.util.*;
 import static org.junit.Assert.*;
 
 public class SymbolicPlantIterative implements SymbolicPlant {
-    // Ver bien que valores deberían ir acá
+    // TODO: Ver bien que valores deberían ir acá
     private final BDDFactory factory = JFactory.init(1_000_000, 100_000);
 
     private final Map<String, Integer> labelAsInt = new HashMap<>();
@@ -288,7 +288,6 @@ public class SymbolicPlantIterative implements SymbolicPlant {
 // que coincide el label (que es lo que tiene que dar).
 
 // Creo que hay un bug en la biblioteca lol
-//        factory.setVarNum(10);
 //        int amount = factory.numberOfDomains();
 //        BDDDomain a = factory.extDomain(4);
 //        amount = factory.numberOfDomains();
@@ -296,5 +295,3 @@ public class SymbolicPlantIterative implements SymbolicPlant {
 //        amount = factory.numberOfDomains();
 //        BDDDomain d = factory.overlapDomain(a, b);  // Excepción
 //        amount = factory.numberOfDomains();
-
-// El test 28 ahora mismo tarda 12 minutos con 30 segundos
