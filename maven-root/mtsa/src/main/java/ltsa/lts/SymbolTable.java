@@ -108,6 +108,7 @@ public class SymbolTable {
 
         addSymbols("heuristic", Symbol.HEURISTIC);
         addSymbols("symbolic", Symbol.SYMBOLIC);
+        addSymbols("dcssymbolic", Symbol.DCSSYMBOLIC);
         addSymbols("monolithicDirector", Symbol.MONOLITHIC_DIRECTOR);
         addSymbols("marking", Symbol.MARKING);
         addSymbols("disturbances", Symbol.DISTURBANCE);

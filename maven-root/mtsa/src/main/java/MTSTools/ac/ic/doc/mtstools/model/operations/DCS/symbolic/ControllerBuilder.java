@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
+import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import net.sf.javabdd.*;
@@ -20,7 +21,7 @@ public class ControllerBuilder {
     private final int[] lblVars;
     private final int[] currVars;
     private final int[] nextVars;
-    private final SymbolicPlantMonolithic plant;
+    private final SymbolicPlant plant;
     private BDDPairing pairCurrToNext;
     private final Map<Integer, Integer> mapCurrToNext = new LinkedHashMap<>();
     private final BDD initialStates;
@@ -52,7 +53,8 @@ public class ControllerBuilder {
             Set<String> sysActions,
             Set<String> envActions,
             int[] lblVars, int[] currVars,
-            int[] nextVars, SymbolicPlantMonolithic plant,
+            int[] nextVars,
+            SymbolicPlant plant,
             BDD initialStates,
             BDD winningStates) {
 
@@ -75,17 +77,6 @@ public class ControllerBuilder {
                 int next = nextVars[i];
                 pairCurrToNext.set(curr, next);
                 mapCurrToNext.put(curr, next);  // ← Guardamos el mapping
-            }
-        } else {
-            for (SymbolicPlantMonolithic.SymbolicComponent c : plant.getComponents()) {
-                int[] s = c.getStateVars();
-                int[] ns = c.getNextStateVars();
-                for (int k = 0; k < s.length; k++) {
-                    int curr = s[k];
-                    int next = ns[k];
-                    pairCurrToNext.set(curr, next);
-                    mapCurrToNext.put(curr, next); // ← Acá también
-                }
             }
         }
     }
@@ -121,9 +112,7 @@ public class ControllerBuilder {
         environmentAssumptionsNumber = m;
 
         // Transiciones separadas
-        BDD controllableTrans = this.controllableTrans();
-        BDD uncontrollableTrans = this.uncontrollableTrans();
-        BDD allTrans = controllableTrans.or(uncontrollableTrans);
+        BDD allTrans = plant.getComposedTransitions();
 
         // Configurar jx variables (igual que antes)
         int numberOfVariables = currVars.length + nextVars.length + lblVars.length;
@@ -163,7 +152,7 @@ public class ControllerBuilder {
         }
 
         // ========== rho1 ==========
-        BDD nextWin = next(winningStates);
+        BDD nextWin = plant.sourceToTarget(winningStates);
         BDD ctrlTrans = allTrans.id(); // si ya es solo controlable
         for (int j = 0; j < n; j++) {
             int jp1 = (j + 1) % n;
@@ -191,7 +180,7 @@ public class ControllerBuilder {
             if (yj == null || yj.length == 0 || yj[1] == null) continue;
 
             BDD low = yj[0].id(); // y[j][1]
-            BDD nextLow = next(low); // inicial
+            BDD nextLow = plant.sourceToTarget(low); // inicial
             BDD currentJx = encJ[j];
             BDD nextJxEq = encNextJ[j];
             for (int r = 1; r < mem.r_max[j]; r++) {
@@ -218,7 +207,7 @@ public class ControllerBuilder {
 
                 low.orWith(yj[r].id());
                 nextLow.free();
-                nextLow = next(low);
+                nextLow = plant.sourceToTarget(low);
 
                 from.free();
                 candidate.free();
@@ -250,7 +239,7 @@ public class ControllerBuilder {
                             continue;
                         }
 
-                        BDD nextX = next(xjri);
+                        BDD nextX = plant.sourceToTarget(xjri);
                         if (!nextX.isZero()) {
                             BDD candidate = from
                                     .and(currentJx)
@@ -283,190 +272,15 @@ public class ControllerBuilder {
         return controllerSym;
     }
 
-    /**
-     * Asegura que cada estado en winningStates tenga al menos una transición controlable.
-     * Solo agrega transiciones si el estado no tiene ninguna ya.
-     */
-    private void ensureAtLeastOneTransition(SymbolicController controllerSym,
-                                            BDD winningStates,
-                                            BDD allTrans,
-                                            BDD controllableTrans) {
-
-        // PASO 1: Encontrar TODOS los estados sin transiciones (eficiente)
-        BDD[] statesWithoutTransPerJ = findAllStatesWithNoTransitions(controllerSym, winningStates);
-
-        // PASO 2: Para cada j, agregar transiciones si faltan
-        for (int j = 0; j < justiceGoalsNumber; j++) {
-            BDD statesWithoutTrans = statesWithoutTransPerJ[j];
-
-            if (statesWithoutTrans.isZero()) {
-                statesWithoutTrans.free();
-                continue;
-            }
-
-            // Agregar TODAS las transiciones controlables desde estos estados
-            BDD transitionsToAdd = controllableTrans
-                    .and(statesWithoutTrans)
-                    .and(next(winningStates))
-                    .and(this.plant.getNextJi_sys().get(j).not())
-                    .and(encodeNextJx(j)); // Mantener mismo jx
-
-            if (!transitionsToAdd.isZero()) {
-                controllerSym.disjunctTrans(transitionsToAdd);
-            }
-
-            // Liberar
-            statesWithoutTrans.free();
-            transitionsToAdd.free();
-        }
-    }
-
-    private BDD[] findAllStatesWithNoTransitions(SymbolicController controllerSym,
-                                                 BDD winningStates) {
-        BDD[] result = new BDD[justiceGoalsNumber];
-
-        // PASO 1: Computar UNA VES los estados con transiciones
-        BDD allStatesWithTransitions = factory.zero();
-        if (controllerSym.trans() != null && !controllerSym.trans().isZero()) {
-            // Cubo para eliminar variables (computar UNA VES)
-            int totalSize = plant.getNextStateVars().length +
-                    plant.getLblVars().length +
-                    jxNextVarsIndex.size();
-
-            int[] elimVars = new int[totalSize];
-            int idx = 0;
-
-            for (int v : plant.getNextStateVars()) elimVars[idx++] = v;
-            for (int v : plant.getLblVars()) elimVars[idx++] = v;
-            for (int i = 0; i < jxNextVarsIndex.size(); i++) elimVars[idx++] = jxNextVarsIndex.get(i);
-
-            allStatesWithTransitions.orWith(controllerSym.trans().id());
-
-            BDD elimCube = factory.buildCube(0, elimVars);
-            for(int v : elimVars){
-                allStatesWithTransitions = this.plant.eliminateVar(allStatesWithTransitions, v);
-            }
-
-
-            // allStatesWithTransitions = controllerSym.trans().exist(elimCube);
-            elimCube.free();
-        }
-
-        // PASO 2: Para cada j, computar estados sin transiciones
-        for (int j = 0; j < justiceGoalsNumber; j++) {
-            BDD statesWithJx = winningStates.and(encodeJx(j));
-            result[j] = statesWithJx.and(allStatesWithTransitions.not());
-            statesWithJx.free();
-        }
-
-        // Liberar
-        allStatesWithTransitions.free();
-
-        return result;
-    }
-
-    /**
-     * Agrega la primera transición controlable posible para cada estado sin transiciones.
-     */
-    /**
-     * Agrega TODAS las transiciones controlables posibles.
-     * Versión ultra-simple: solo agrega, sin verificar nada más.
-     */
-    private void addAllControllableTransitionsSimple(SymbolicController controllerSym,
-                                                     BDD winningStates,
-                                                     BDD controllableTrans) {
-
-        // Para cada índice de justicia j
-        for (int j = 0; j < justiceGoalsNumber; j++) {
-            BDD currentJx = encodeJx(j);
-
-            // Todas las transiciones controlables desde estados winning con jx=j
-            BDD transitions = controllableTrans
-                    .and(winningStates)
-                    .and(currentJx)
-                    .and(next(this.winningStates))
-                    .and(encodeNextJx(j)); // Mantener mismo jx (lo más simple)
-
-            if (!transitions.isZero()) {
-                controllerSym.disjunctTrans(transitions);
-            }
-
-            currentJx.free();
-            transitions.free();
-        }
-    }
-
-
-
-
-
     public MTSImpl<Long, String> getLTSController(){
         if (symController==null)
             throw new NullPointerException("You have to build symbolic controller first.");
         LTSCreator ltsCreator = new LTSCreator(factory, plant, currVars, nextVars, lblVars, this );
         return ltsCreator.getLTSFromTransBDD(symController.trans(), initialStates);
-//        return buildLTSFromBDD(symController.trans(), lblVars, currVars, nextVars, plant, initialStates, winningStates);
-    }
-
-    private BDD controllableTrans() {
-        BDD result = factory.zero();
-        Set<String> allActions = plant.getAllActions();
-        for (String a : allActions) {
-            if(envActions.contains(a)) continue;
-            BDD lblBDD = plant.getComponents().get(0).encodeLabelAsBDD(a);   // over labelVars
-            result.orWith(lblBDD);                     // accumulation
-        }
-        result.andWith(plant.getComposedTransitions());
-        return result;
-    }
-
-    private BDD uncontrollableTrans() {
-        BDD result = factory.zero();
-        Set<String> allActions = plant.getAllActions();
-        for (String a : allActions) {
-            if(sysActions.contains(a)) continue;
-            BDD lblBDD = plant.getComponents().get(0).encodeLabelAsBDD(a);   // over labelVars
-            result.orWith(lblBDD);                     // accumulation
-        }
-        result.andWith(plant.getComposedTransitions());
-        return result;
-    }
-
-    /**
-     * Returns the primed version of a BDD (replacing currVars with nextVars).
-     */
-    private BDD next(BDD X) {
-        // Build a variable pairing: currentVar -> nextVar
-        BDDPairing pair = factory.makePair();
-
-        BDD support = X.support();
-        // For each component, map current state variable to its corresponding next variable
-        for (SymbolicPlantMonolithic.SymbolicComponent c : plant.getComponents()) {
-            int[] s = c.getStateVars();       // current variables
-            int[] ns = c.getNextStateVars();  // next variables
-
-            for (int k = 0; k < s.length; k++) {
-                int cur = s[k];
-                int nxt = ns[k];
-                boolean present = X.varProfile()[nxt] != 0;
-                if(!present) {
-                    pair.set(cur, nxt);
-                }
-            }
-        }
-
-        // Apply the renaming
-        BDD res = X.replace(pair);
-//        pair.free();  // free pairing resources if needed
-        return res;
     }
 
     public List<Integer> getJxVars() { return jxVarsIndex; }
     public List<Integer> getNextJxVars() { return jxNextVarsIndex; }
-
-    public BDDPairing getPairCurrToNext(){ return pairCurrToNext; }
-
-    public Map<Integer, BDD> getJxPairing(){ return jxVars; }
     public Map<Integer, Integer> getMapCurrToNext() { return mapCurrToNext; }
 
 

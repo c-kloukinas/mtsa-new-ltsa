@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
+import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import net.sf.javabdd.BDD;
 import net.sf.javabdd.BDDFactory;
@@ -14,7 +15,7 @@ import net.sf.javabdd.BDDFactory;
  */
 public class SymbolicController {
 
-    private SymbolicPlantMonolithic plant;
+    private SymbolicPlant plant;
     private BDDFactory factory;
     private BDD initial;
     private BDD trans;
@@ -23,7 +24,7 @@ public class SymbolicController {
      * creates a new controller from given BDDs (consumed)
      *
      */
-    public SymbolicController(BDDFactory factory, SymbolicPlantMonolithic plant) {
+    public SymbolicController(BDDFactory factory, SymbolicPlant plant) {
         this.factory = factory;
         this.initial = factory.zero();
         this.trans = factory.zero();

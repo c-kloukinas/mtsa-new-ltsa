@@ -24,7 +24,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     private final List<BDD> nextJi_env = new ArrayList<>();
 
     private int[] labelVars;
-    public Map<Integer, String> intToLabel = new HashMap<>();
+    private Map<Integer, String> intToLabel = new HashMap<>();
 
 
     public SymbolicPlantMonolithic(List<LTS<Long, String>> ltss,
@@ -214,6 +214,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     public List<BDD> getNextJi_sys() { return nextJi_sys; }
     public List<BDD> getJi_env() { return Ji_env; }
     public List<BDD> getNextJi_env() { return nextJi_env; }
+    public Map<Integer, String> getIntToLabel() { return intToLabel; }
 
     public BDD encodeInitialState(List<Long> initialStatesOfLTSs) {
         BDDFactory factory = this.factory;

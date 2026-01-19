@@ -4,6 +4,7 @@ import net.sf.javabdd.BDD;
 import net.sf.javabdd.BDDFactory;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public interface SymbolicPlant {
@@ -19,7 +20,7 @@ public interface SymbolicPlant {
     BDD sourceToTarget(BDD sourceStates);
     BDD sourceStates(BDD transitions);
     BDD getLabelEncoding(String label);
-
+    Map<Integer, String> getIntToLabel();
     List<BDD> getJi_sys();
     List<BDD> getJi_env();
 }

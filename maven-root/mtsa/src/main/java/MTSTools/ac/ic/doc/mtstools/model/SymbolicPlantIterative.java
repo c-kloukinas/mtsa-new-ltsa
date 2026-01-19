@@ -135,6 +135,12 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         return labelDomain.ithVar(labelEncoding.get(label));
     }
 
+    // TODO: se usa en LTSCreator, completar
+    @Override
+    public Map<Integer, String> getIntToLabel() {
+        return Map.of();
+    }
+
     public BDDFactory getFactory() {
         return factory;
     }

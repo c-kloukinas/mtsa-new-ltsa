@@ -515,6 +515,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.RTC_ANALYSIS_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
                         || current.kind == Symbol.SYMBOLIC
+                        || current.kind == Symbol.DCSSYMBOLIC
                         || current.kind == Symbol.MONOLITHIC_DIRECTOR
                         || current.kind == Symbol.PARTIAL_ORDER_REDUCTION
                         ) {
@@ -543,6 +544,7 @@ public class LTSCompiler {
                     boolean makeControlledDet = false;
                     boolean isHeuristic = false;
                     boolean isSymbolic = false;
+                    boolean isDCSSymbolic = false;
                     boolean isMonolithicDirector = false;
                     boolean isPartialOrderReduction = false;
                     Symbol controlledActions = null;
@@ -628,6 +630,10 @@ public class LTSCompiler {
                         isSymbolic = true;
                         next_symbol();
                     }
+                    if (current.kind == Symbol.DCSSYMBOLIC) {
+                        isDCSSymbolic = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.MONOLITHIC_DIRECTOR) {
                         isMonolithicDirector = true;
                         next_symbol();
@@ -708,6 +714,7 @@ public class LTSCompiler {
                         c.isControlledDet = makeControlledDet;
                         c.isHeuristic = isHeuristic;
                         c.isSymbolic = isSymbolic;
+                        c.isDCSSymbolic = isDCSSymbolic;
                         c.isMonolithicDirector = isMonolithicDirector;
                         c.isPartialOrderReduction = isPartialOrderReduction;
                         c.setMakeComponent(makeComponent);

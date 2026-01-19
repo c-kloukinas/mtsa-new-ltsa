@@ -568,6 +568,7 @@ public class Symbol {
 	public static final int DISTURBANCE = 3403;
 	public static final int PARTIAL_ORDER_REDUCTION = 3404;
     public static final int SYMBOLIC = 3405;
+	public static final int DCSSYMBOLIC = 3406;
 
 	
 	// _______________________________________________________________________________________
