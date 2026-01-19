@@ -52,7 +52,8 @@ public class ControllerBuilder {
             Set<String> sysActions,
             Set<String> envActions,
             int[] lblVars, int[] currVars,
-            int[] nextVars, SymbolicPlant plant,
+            int[] nextVars,
+            SymbolicPlant plant,
             BDD initialStates,
             BDD winningStates) {
 
@@ -134,9 +135,7 @@ public class ControllerBuilder {
         environmentAssumptionsNumber = m;
 
         // Transiciones separadas
-        BDD controllableTrans = this.controllableTrans();
-        BDD uncontrollableTrans = this.uncontrollableTrans();
-        BDD allTrans = controllableTrans.or(uncontrollableTrans);
+        BDD allTrans = plant.getComposedTransitions();
 
         // Configurar jx variables (igual que antes)
         int numberOfVariables = currVars.length + nextVars.length + lblVars.length;
@@ -296,159 +295,15 @@ public class ControllerBuilder {
         return controllerSym;
     }
 
-    // Comentado porque no se usaba, revisar
-//    /**
-//     * Asegura que cada estado en winningStates tenga al menos una transición controlable.
-//     * Solo agrega transiciones si el estado no tiene ninguna ya.
-//     */
-//    private void ensureAtLeastOneTransition(SymbolicController controllerSym,
-//                                            BDD winningStates,
-//                                            BDD allTrans,
-//                                            BDD controllableTrans) {
-//
-//        // PASO 1: Encontrar TODOS los estados sin transiciones (eficiente)
-//        BDD[] statesWithoutTransPerJ = findAllStatesWithNoTransitions(controllerSym, winningStates);
-//
-//        // PASO 2: Para cada j, agregar transiciones si faltan
-//        for (int j = 0; j < justiceGoalsNumber; j++) {
-//            BDD statesWithoutTrans = statesWithoutTransPerJ[j];
-//
-//            if (statesWithoutTrans.isZero()) {
-//                statesWithoutTrans.free();
-//                continue;
-//            }
-//
-//            // Agregar TODAS las transiciones controlables desde estos estados
-//            BDD transitionsToAdd = controllableTrans
-//                    .and(statesWithoutTrans)
-//                    .and(next(winningStates))
-//                    .and(this.plant.getNextJi_sys().get(j).not())
-//                    .and(encodeNextJx(j)); // Mantener mismo jx
-//
-//            if (!transitionsToAdd.isZero()) {
-//                controllerSym.disjunctTrans(transitionsToAdd);
-//            }
-//
-//            // Liberar
-//            statesWithoutTrans.free();
-//            transitionsToAdd.free();
-//        }
-//    }
-//
-//    private BDD[] findAllStatesWithNoTransitions(SymbolicController controllerSym,
-//                                                 BDD winningStates) {
-//        BDD[] result = new BDD[justiceGoalsNumber];
-//
-//        // PASO 1: Computar UNA VES los estados con transiciones
-//        BDD allStatesWithTransitions = factory.zero();
-//        if (controllerSym.trans() != null && !controllerSym.trans().isZero()) {
-//            // Cubo para eliminar variables (computar UNA VES)
-//            int totalSize = plant.getNextStateVars().length +
-//                    plant.getLblVars().length +
-//                    jxNextVarsIndex.size();
-//
-//            int[] elimVars = new int[totalSize];
-//            int idx = 0;
-//
-//            for (int v : plant.getNextStateVars()) elimVars[idx++] = v;
-//            for (int v : plant.getLblVars()) elimVars[idx++] = v;
-//            for (int i = 0; i < jxNextVarsIndex.size(); i++) elimVars[idx++] = jxNextVarsIndex.get(i);
-//
-//            allStatesWithTransitions.orWith(controllerSym.trans().id());
-//
-//            BDD elimCube = factory.buildCube(0, elimVars);
-//            for(int v : elimVars){
-//                allStatesWithTransitions = this.plant.eliminateVar(allStatesWithTransitions, v);
-//            }
-//
-//
-//            // allStatesWithTransitions = controllerSym.trans().exist(elimCube);
-//            elimCube.free();
-//        }
-//
-//        // PASO 2: Para cada j, computar estados sin transiciones
-//        for (int j = 0; j < justiceGoalsNumber; j++) {
-//            BDD statesWithJx = winningStates.and(encodeJx(j));
-//            result[j] = statesWithJx.and(allStatesWithTransitions.not());
-//            statesWithJx.free();
-//        }
-//
-//        // Liberar
-//        allStatesWithTransitions.free();
-//
-//        return result;
-//    }
-
-    // Comentado porque no se usaba
-//    /**
-//     * Agrega la primera transición controlable posible para cada estado sin transiciones.
-//     */
-//    /**
-//     * Agrega TODAS las transiciones controlables posibles.
-//     * Versión ultra-simple: solo agrega, sin verificar nada más.
-//     */
-//    private void addAllControllableTransitionsSimple(SymbolicController controllerSym,
-//                                                     BDD winningStates,
-//                                                     BDD controllableTrans) {
-//
-//        // Para cada índice de justicia j
-//        for (int j = 0; j < justiceGoalsNumber; j++) {
-//            BDD currentJx = encodeJx(j);
-//
-//            // Todas las transiciones controlables desde estados winning con jx=j
-//            BDD transitions = controllableTrans
-//                    .and(winningStates)
-//                    .and(currentJx)
-//                    .and(next(this.winningStates))
-//                    .and(encodeNextJx(j)); // Mantener mismo jx (lo más simple)
-//
-//            if (!transitions.isZero()) {
-//                controllerSym.disjunctTrans(transitions);
-//            }
-//
-//            currentJx.free();
-//            transitions.free();
-//        }
-//    }
-
     public MTSImpl<Long, String> getLTSController(){
         if (symController==null)
             throw new NullPointerException("You have to build symbolic controller first.");
         LTSCreator ltsCreator = new LTSCreator(factory, plant, currVars, nextVars, lblVars, this );
         return ltsCreator.getLTSFromTransBDD(symController.trans(), initialStates);
-//        return buildLTSFromBDD(symController.trans(), lblVars, currVars, nextVars, plant, initialStates, winningStates);
-    }
-
-    private BDD controllableTrans() {
-        BDD result = factory.zero();
-        Set<String> allActions = plant.getAllActions();
-        for (String a : allActions) {
-            if(envActions.contains(a)) continue;
-            BDD lblBDD = plant.getLabelEncoding(a);   // over labelVars
-            result.orWith(lblBDD);                     // accumulation
-        }
-        result.andWith(plant.getComposedTransitions());
-        return result;
-    }
-
-    private BDD uncontrollableTrans() {
-        BDD result = factory.zero();
-        Set<String> allActions = plant.getAllActions();
-        for (String a : allActions) {
-            if(sysActions.contains(a)) continue;
-            BDD lblBDD = plant.getLabelEncoding(a);   // over labelVars
-            result.orWith(lblBDD);                     // accumulation
-        }
-        result.andWith(plant.getComposedTransitions());
-        return result;
     }
 
     public List<Integer> getJxVars() { return jxVarsIndex; }
     public List<Integer> getNextJxVars() { return jxNextVarsIndex; }
-
-    public BDDPairing getPairCurrToNext(){ return pairCurrToNext; }
-
-    public Map<Integer, BDD> getJxPairing(){ return jxVars; }
     public Map<Integer, Integer> getMapCurrToNext() { return mapCurrToNext; }
 
 
