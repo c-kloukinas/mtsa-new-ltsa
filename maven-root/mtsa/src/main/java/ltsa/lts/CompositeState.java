@@ -218,7 +218,8 @@ public class CompositeState{
         }
         if (isHeuristic) {
 			try {
-				TransitionSystemDispatcher.hcs(this, output, stats);
+				//TransitionSystemDispatcher.hcs(this, output, stats);
+                TransitionSystemDispatcher.synthesiseWithSpectraEngine(this, output);
 				applyHiding();
 			} catch (Exception e) {
 				throw new RuntimeException(e);
