@@ -1,5 +1,5 @@
-package ltsa.dispatcher;
 
+package ltsa.dispatcher;
 import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
@@ -26,6 +26,8 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.SpectraBDDParserAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.SpectraBDDParserIntegration;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionalApproach;
@@ -2948,4 +2950,85 @@ public class TransitionSystemDispatcher {
 
         }
     }
+
+    /**
+     * Síntesis usando Spectra engine con spectra-bdd-parser.
+     *
+     * @param compositeState Estado compuesto con modelos y goal
+     * @param output Output para reportar progreso
+     */
+    public static void synthesiseWithSpectraEngine(CompositeState compositeState,
+                                                   final LTSOutput output) {
+
+        ControllerGoal<String> goal = compositeState.goal;
+
+        if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
+            output.outln("Marking or liveness requirements (exactly one of them) are required.");
+            return;
+        }
+
+        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+            output.outln("Multiple assumptions not supported with marking goals.");
+            return;
+        }
+
+        output.outln("\n=== Spectra-BDD-Parser Synthesis ===");
+
+        // Convert models
+        List<MTS<Long, String>> ltss = new ArrayList<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            MTS<Long, String> lts = AutomataToMTSConverter.getInstance().convert(automata);
+            ltss.add(lts);
+        }
+
+        // Configuration
+        String parserJarPath = System.getProperty("mtsa.spectra.parser.jar.path",
+                "/Users/brunogomez/Documents/tesis/master/maven-root/mtsa/SpectraEngineResources/spectra-bdd-parser.jar");
+        String spectraCliJar = System.getProperty("mtsa.spectra.cli.jar.path",
+                "/Users/brunogomez/Documents/tesis/master/maven-root/mtsa/SpectraEngineResources/spectra-cli.jar");
+        String basePath = System.getProperty("mtsa.spectra.base.path",
+                "/Users/brunogomez/Documents/tesis/master/maven-root/mtsa/SpectraEngineResources/input/spectra2LTS/");
+        String synthesisPath = System.getProperty("mtsa.spectra.synthesis.path",
+                "/Users/brunogomez/Documents/tesis/master/maven-root/mtsa/SpectraEngineResources/in/synth/");
+        String outputPath = System.getProperty("mtsa.spectra.output.path",
+                "/Users/brunogomez/Documents/tesis/master/maven-root/mtsa/SpectraEngineResources/out/automata");
+
+        try {
+            // STEP 1: Generate Spectra file FIRST
+            output.outln("Generating Spectra specification...");
+            TranslateToSpectra<Long, String> translator = new TranslateToSpectra<>();
+            File spectraFile = new File(basePath, "spec.spectra");
+            translator.translate(ltss, goal.getControllableActions(),
+                    new ArrayList<>(goal.getAssumptions()),
+                    new ArrayList<>(goal.getGuarantees()));
+            output.outln("Spectra file written to: " + spectraFile.getAbsolutePath());
+
+            // STEP 2: Now run the parser with the generated file
+            output.outln("Starting BDD parser...");
+            SpectraBDDParserIntegration integration =
+                    new SpectraBDDParserIntegration(output, parserJarPath);
+
+            String controllerLTS = integration.synthesizeWithFullCLIParams(
+                    ltss,
+                    goal.getControllableActions(),
+                    new ArrayList<>(goal.getAssumptions()),
+                    new ArrayList<>(goal.getGuarantees()),
+                    spectraCliJar,
+                    basePath,
+                    synthesisPath,
+                    outputPath,
+                    true // enableMtsaGuide
+            );
+
+            output.outln("\n=== Synthesis Complete ===");
+            output.outln("Controller generated successfully");
+
+        } catch (Exception e) {
+            output.outln("\n=== ERROR: Synthesis Failed ===");
+            output.outln("Error: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+
 }
