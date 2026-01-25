@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Queue;
 
 import ltsa.lts.CompactState;
+import ltsa.lts.CompositeState;
 import ltsa.lts.MyList;
 import ltsa.lts.util.MTSUtils;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;

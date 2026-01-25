@@ -257,10 +257,17 @@ public class Analyser implements Animator, Automata {
         CompactState[] components = null;
         if (explorerContext.statePlusActionToComponentStates == null || explorerContext.statePlusActionToComponentStates.isEmpty()) {
             //it's a composition to one machine (entire Plant), the info is lost we need to recover it from the Plant
-            if(cs != null && cs.env!=null){ // TODO see WHEN they are null and fix
-                stateToComponentStates = cs.env.getStateToComponentStates();
-                statePlusActionToComponentStates = cs.env.getStatePlusActionToComponentStates();
-                components = cs.env.getComponents();
+            if(cs != null){ // TODO see WHEN they are null and fix
+                if (cs.env!=null){
+                    stateToComponentStates = cs.env.getStateToComponentStates();
+                    statePlusActionToComponentStates = cs.env.getStatePlusActionToComponentStates();
+                    components = cs.env.getComponents();
+                } else if (cs.machines != null && cs.machines.size() == 1) {
+                    CompactState onlyMachine = (CompactState) cs.machines.elements().nextElement();
+                    stateToComponentStates = onlyMachine.getStateToComponentStates();
+                    statePlusActionToComponentStates = onlyMachine.getStatePlusActionToComponentStates();
+                    components = new CompactState[]{onlyMachine};
+                }
             }
         } else {
             stateToComponentStates = explorerContext.stateToComponentStates;

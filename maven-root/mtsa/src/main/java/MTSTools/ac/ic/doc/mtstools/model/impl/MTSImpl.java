@@ -303,7 +303,6 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 
             // Remove last comma and newline, add .
             fsp.setLength(fsp.length() - 2);
-            fsp.append(".");
 
             // If the last state has a self-loop, add +{{alphabet}} (basic implementation)
             State lastState = states.get(states.size() - 1);
@@ -312,6 +311,8 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
             if (hasSelfLoop) {
                 fsp.append("+{{").append(String.join(", ", alphabet)).append("}}");
             }
+
+			fsp.append(".");
 
             return fsp.toString();
         }

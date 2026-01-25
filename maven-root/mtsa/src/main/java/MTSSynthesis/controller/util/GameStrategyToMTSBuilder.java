@@ -87,6 +87,7 @@ public class GameStrategyToMTSBuilder {
 
     private <Action, State> void outputSubgraph(MTSImpl<State, Action> subgraphMTS) {
         String openFileName = EnvConfiguration.getInstance().getOpenFileName().split("\\.")[0];
+		if (openFileName.equals("*")) openFileName = "default";
         String outputFileName = openFileName + "_subgraph.fsp";
 
         try (FileWriter writer = new FileWriter(outputFileName)) {

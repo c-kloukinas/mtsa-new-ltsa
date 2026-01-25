@@ -381,10 +381,10 @@ public class CompositionExpression {
             } else if (cs != null) {
                 Validate.notNull(cs, "LTL PROPERTY: " + safetyDef.getName()
                         + " not defined.");
-                MTS<Long, String> convert = AutomataToMTSConverter
+                MTS<Long, String> toConvert = AutomataToMTSConverter
                         .getInstance().convert(cs);
-                convert.removeAction("@" + safetyDef.getName());
-                cs = MTSToAutomataConverter.getInstance().convert(convert,
+                toConvert.removeAction("@" + safetyDef.getName());
+                cs = MTSToAutomataConverter.getInstance().convert(toConvert,
                         safetyDef.getName(), true);
                 safetyReqs.add(cs);
             } else {

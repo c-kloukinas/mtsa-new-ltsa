@@ -227,6 +227,9 @@ public class MonolithicFeatureCalculator<S, A> {
     public void outputCsvWithFeatures() {
         // output to a csv file for now
         String openFileName = EnvConfiguration.getInstance().getOpenFileName().split("\\.")[0];
+        if (openFileName == null || openFileName.isEmpty() || openFileName.equals("*")) {
+            openFileName = "default";
+        }
         try (FileWriter writer = new FileWriter(openFileName + "_features.csv")) {
             writer.append(String.join(",", Arrays.asList(header)));
             writer.write("\n");

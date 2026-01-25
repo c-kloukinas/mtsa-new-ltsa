@@ -245,7 +245,14 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         }
 
         // save the exploration trace to a file
-        try (FileWriter writer = new FileWriter(explorationTraceOutputFile + "_exploration_trace.txt")) {
+        // if explorationTraceOutputFile is not set, use a default name
+        String filename;
+        if(explorationTraceOutputFile == null || explorationTraceOutputFile.isEmpty() || explorationTraceOutputFile.equals("*")) {
+            filename = "exploration_trace.txt";
+        } else {
+            filename = explorationTraceOutputFile + "_exploration_trace.txt";
+        }
+        try (FileWriter writer = new FileWriter(filename)) {
             for (String line : explorationTrace) {
                 writer.write(line);
                 writer.write("\n");

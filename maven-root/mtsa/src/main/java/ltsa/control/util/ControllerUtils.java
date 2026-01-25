@@ -64,7 +64,8 @@ public class ControllerUtils {
 
 		CompositeState c = new CompositeState(machinesToCompose);
 		c.compose(new StandardOutput());
-		return AutomataToMTSConverter.getInstance().convert(c.composition);
+		MTS<Long, String> result = AutomataToMTSConverter.getInstance().convert(c.composition);
+		return result;
 
 //		CompositionRuleApplier compositionRuleApplier = new CompositionRuleApplier();
 //		MTS<Long, String> result = new MTSMultipleComposer<Long, String>(compositionRuleApplier).compose(toCompose);

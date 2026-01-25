@@ -15,7 +15,7 @@ public enum AbstractionMode {
      */
     public static AbstractionMode fromString(String s) {
         if (s == null || s.trim().isEmpty()) {
-            throw new IllegalArgumentException("Invalid AbstractionMode: " + s);
+            return null;
         }
         for (AbstractionMode m : values()) {
             if (m.name().equalsIgnoreCase(s.trim())) {
