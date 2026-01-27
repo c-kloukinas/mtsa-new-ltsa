@@ -4,10 +4,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.PrintStream;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.Vector;
+import java.util.*;
 
 import MTSSynthesis.controller.model.Strategy;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -16,6 +13,7 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSSynthesis.controller.gr.StrategyState;
+import MTSTools.ac.ic.doc.mtstools.model.operations.TraceInclusionClosure;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.lts.*;
 import ltsa.ui.EnvConfiguration;
@@ -47,8 +45,17 @@ public class GameStrategyToMTSBuilder {
 		result.addStates(strategy.getStates());
 		result.addActions(mts.getActions());
 
+		// create subgraph MTS for feature calculation
         MTSImpl<State, Action> subgraphMTS = new MTSImpl<>(mts.getInitialState());
-        subgraphMTS.addActions(mts.getActions());
+        // add mts actions but not "-1" action (comes from ControllerUtils::getControllableDeterminisationFor)
+//		Set<Action> allButMinusOneActions = new HashSet<>();
+//		for (Action action : mts.getActions()) {
+//			if (!action.toString().equals("-1")) {
+//				allButMinusOneActions.add(action);
+//			}
+//		}
+//		subgraphMTS.addActions(allButMinusOneActions);
+		subgraphMTS.addActions(mts.getActions());
 
         for (StrategyState<State, Integer> strategyState : strategy.getStates()) {
             State from = strategyState.getState();
@@ -70,9 +77,14 @@ public class GameStrategyToMTSBuilder {
 					} else {
 						result.addRequired(strategyState, transition.getFirst(), rankedState);
 					}
-                    subgraphMTS.addState(from);
-                    subgraphMTS.addState(to);
-                    subgraphMTS.addRequired(from, transition.getFirst(), to);
+					Action action = transition.getFirst();
+
+					//add to subgraph if it is not "-1" action
+//					if (!action.toString().equals("-1")) {
+						subgraphMTS.addState(from);
+						subgraphMTS.addState(to);
+						subgraphMTS.addRequired(from, transition.getFirst(), to);
+//					}
 				}
 			}
 		}
@@ -87,6 +99,20 @@ public class GameStrategyToMTSBuilder {
 
     private <Action, State> void outputSubgraph(MTSImpl<State, Action> subgraphMTS) {
         String openFileName = EnvConfiguration.getInstance().getOpenFileName().split("\\.")[0];
+
+		try{
+			// this is to remove "-1" transition that is added during controllable determinisation
+			// TODO move the creation and output of this subgraph to a place after this removal is applied to the controller?
+			//  is applied in TransitionSystemDispatcher::synthesize (MTS<Long, String> temp = AutomataToMTSConverter.getInstance().convert(synthesiseController);)
+			TraceInclusionClosure.getInstance().applyMTSClosure((MTSImpl<State, String>) subgraphMTS, Collections.singleton("-1"));
+			// remove "-1" action from the action set
+			subgraphMTS.removeAction((Action) "-1");
+			//remove unreachable states
+			subgraphMTS.removeUnreachableStates();
+		} catch (Exception e){
+			e.printStackTrace();
+		}
+
 		if (openFileName.equals("*")) openFileName = "default";
         String outputFileName = openFileName + "_subgraph.fsp";
 

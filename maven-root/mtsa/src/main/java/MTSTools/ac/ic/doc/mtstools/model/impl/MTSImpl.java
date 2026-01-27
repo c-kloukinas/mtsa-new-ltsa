@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.impl;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import MTSSynthesis.controller.MonolithicFeatureCalculator;
 import ltsa.lts.CompactState;
@@ -288,14 +289,11 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
             List<State> states = new ArrayList<>(getStates());
             states.sort(Comparator.comparing(State::toString));
 
-            Set<String> alphabet = new HashSet<>();
-
             for (State state : states) {
                 fsp.append("\tQ").append(state.toString()).append(" = (");
                 List<String> transList = new ArrayList<>();
                 for (Pair<Action, State> trans : getTransitions(state, TransitionType.REQUIRED)) {
                     transList.add(trans.getFirst().toString() + " -> Q" + trans.getSecond().toString());
-                    alphabet.add(trans.getFirst().toString());
                 }
                 fsp.append(String.join(" | ", transList));
                 fsp.append("),\n");
@@ -304,13 +302,11 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
             // Remove last comma and newline, add .
             fsp.setLength(fsp.length() - 2);
 
-            // If the last state has a self-loop, add +{{alphabet}} (basic implementation)
-            State lastState = states.get(states.size() - 1);
-            boolean hasSelfLoop = getTransitions(lastState, TransitionType.REQUIRED).stream()
-                    .anyMatch(trans -> trans.getSecond().equals(lastState));
-            if (hasSelfLoop) {
-                fsp.append("+{{").append(String.join(", ", alphabet)).append("}}");
-            }
+			// add alphabet
+			String alphabet = this.getActions().stream()
+					.map(Object::toString)
+					.collect(Collectors.joining(","));
+			fsp.append("+{{").append(alphabet).append("}}");
 
 			fsp.append(".");
 

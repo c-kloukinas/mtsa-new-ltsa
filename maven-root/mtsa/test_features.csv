@@ -1,0 +1,9 @@
+state,action,successor,state_rank,successor_rank,abstract_state,abstract_successor,state_comp_states,successor_comp_states,component_names,is_controllable_action,action_has_index,successor_is_deadlock,successor_is_error,is_uncontrollable_state,is_uncontrollable_successor
+0,-1,1,"[[assume:1, value:0]]","[[assume:1, value:0]]","[MonolithicController_s0]","[MonolithicController_s5]","[0]","[3]","MonolithicController",false,true,false,false,true,false
+1,a,4,"[[assume:1, value:0]]","[[assume:1, value:1]]","[MonolithicController_s5]","[MonolithicController_s1]","[3]","[5]","MonolithicController",true,false,false,false,false,true
+1,b,2,"[[assume:1, value:0]]","[[assume:1, value:0]]","[MonolithicController_s5]","[MonolithicController_s7]","[3]","[6]","MonolithicController",true,false,false,false,false,true
+2,-1,3,"[[assume:1, value:0]]","[[assume:1, value:0]]","[MonolithicController_s7]","[MonolithicController_s2]","[6]","[7]","MonolithicController",false,true,false,false,true,false
+3,b,2,"[[assume:1, value:0]]","[[assume:1, value:0]]","[MonolithicController_s2]","[MonolithicController_s7]","[7]","[6]","MonolithicController",true,false,false,false,false,true
+4,-1,5,"[[assume:1, value:1]]","[[assume:1, value:1]]","[MonolithicController_s1]","[MonolithicController_s3]","[5]","[2]","MonolithicController",false,true,false,false,true,false
+5,a,6,"[[assume:1, value:1]]","[[assume:1, value:1]]","[MonolithicController_s3]","[MonolithicController_s4]","[2]","[1]","MonolithicController",true,false,false,false,false,true
+6,-1,7,"[[assume:1, value:1]]","[[assume:1, value:1]]","[MonolithicController_s4]","[null]","[1]","[4]","MonolithicController",false,true,true,false,true,false

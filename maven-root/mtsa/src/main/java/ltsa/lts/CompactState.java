@@ -1,6 +1,9 @@
 package ltsa.lts;
 
 import MTSSynthesis.controller.MonolithicFeatureCalculator;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.util.MTSUtils;
 
 import java.io.PrintStream;
@@ -475,6 +478,12 @@ public class CompactState implements Automata {
                 entry.setValue( prefix + ":" + oldRole);
             }
         }
+    }
+
+    public String toFSP(){
+        // convert to MTSImpl
+        MTSImpl<Long, String> asMTS = (MTSImpl<Long, String>) AutomataToMTSConverter.getInstance().convert(this);
+        return asMTS.toFSP();
     }
 
     private boolean hasduplicates = false;
