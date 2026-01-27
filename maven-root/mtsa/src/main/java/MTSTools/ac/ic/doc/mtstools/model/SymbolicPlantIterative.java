@@ -7,7 +7,7 @@ import static org.junit.Assert.*;
 
 public class SymbolicPlantIterative implements SymbolicPlant {
     // TODO: Ver bien que valores deberían ir acá
-    private final BDDFactory factory = JFactory.init(1_000_000, 100_000);
+    private final BDDFactory factory = JFactory.init(5_000_000, 500_000);
 
     private final Map<String, Integer> labelAsInt = new HashMap<>();
     private final BDDDomain labelDomain;
@@ -25,6 +25,10 @@ public class SymbolicPlantIterative implements SymbolicPlant {
     private final BDD statesExpanded;
     private final BDD statesToExpand;
 
+    private long timeExpanding = 0;
+    private long timeGettingTransition = 0;
+    private long timeAddingTransition = 0;
+
     // Copiado casi exacto de SymbolicPlant. Después hay que adaptar bien
     // toda esta parte
     /** Justice sets (system) */
@@ -36,6 +40,10 @@ public class SymbolicPlantIterative implements SymbolicPlant {
             Set<LTS<Long, String>> assumptions,
             Set<LTS<Long, String>> guarantees
     ) {
+        // Revisar
+        factory.setIncreaseFactor(2);
+        factory.setMinFreeNodes(0.20);
+
         int nextLabel = 0;
         for (LTS<Long, String> lts : ltss) {
             lts.removeAction("tau"); // Preguntar si esto nunca da problemas
@@ -43,16 +51,28 @@ public class SymbolicPlantIterative implements SymbolicPlant {
                 labelAsInt.put(label, nextLabel++);
             }
         }
-        labelDomain = factory.extDomain(labelAsInt.size());
 
-        for (LTS<Long, String> lts : ltss) {
-            // Ahora por comodidad para debuggear voy agregando los dominios de a uno,
-            // pero después para que esto ande bien hay que tenerlos intercalados y
-            // la biblioteca hace eso solo cuando los agregas todos juntos
-            BDDDomain sourceDomain = factory.extDomain(lts.getStates().size());
+        long[] domainSizes = new long[ltss.size()*2 + 1];
+        domainSizes[0] = labelAsInt.size();
+        for (int i = 0; i < ltss.size(); i++) {
+            int stateAmount = ltss.get(i).getStates().size();
+            domainSizes[1 + i] = stateAmount;
+            domainSizes[1 + i + ltss.size()] = stateAmount;
+        }
+        // Se supone que la biblioteca los intercala si los hacemos asi
+        BDDDomain[] domains = factory.extDomain(domainSizes);
+        labelDomain = domains[0];
+        labelDomain.setName("Label");
+
+        for (int i = 0; i < ltss.size(); i++) {
+            var lts = ltss.get(i);
+
+            BDDDomain sourceDomain = domains[1 + i];
+            sourceDomain.setName("Source " + i);
             sourceVarSet.andWith(sourceDomain.set());
 
-            BDDDomain targetDomain = factory.extDomain(lts.getStates().size());
+            BDDDomain targetDomain = domains[1 + i + ltss.size()];
+            targetDomain.setName("Target " + i);
             targetVarSet.andWith(targetDomain.set());
 
             sourceToTargetRelation.set(sourceDomain, targetDomain);
@@ -80,10 +100,13 @@ public class SymbolicPlantIterative implements SymbolicPlant {
     // Después hay que ver como enchufar heurísticas en este proceso
     public void expand() {
         assertFalse("No states left to expand.", statesToExpand.isZero());
+        long expansionStart = System.nanoTime();
+
         BDD expandingState = statesToExpand.satOne(sourceVarSet, true);
         statesExpanded.orWith(expandingState.id());
         statesToExpand.andWith(expandingState.not());
 
+        long gettingStart = System.nanoTime();
         BDD outgoing = factory.one();
         for (Component c : components) {
             // Esto debería funcionar sin tener cuidado con los labels porque la fórmula es una
@@ -93,12 +116,29 @@ public class SymbolicPlantIterative implements SymbolicPlant {
             // (hacer dibujito para entender)
             outgoing.andWith(c.outgoing(expandingState));
         }
+        timeGettingTransition += System.nanoTime() - gettingStart;
+
+        long addingStart = System.nanoTime();
         // source + label(s) y target(s)
-        transition.orWith(expandingState.and(outgoing));
+        transition.orWith(outgoing.and(expandingState));
+        timeAddingTransition += System.nanoTime() - addingStart;
 
         BDD outgoingStates = outgoing.exist(labelDomain.set()).replace(targetToSourceRelation);
         BDD newStates = outgoingStates.and(statesExpanded.not());
         statesToExpand.orWith(newStates);
+
+        expandingState.free();
+        outgoing.free();
+        outgoingStates.free();
+        timeExpanding += System.nanoTime() - expansionStart;
+    }
+
+    public void printExpandingStats() {
+        System.out.println("Seconds expanding: " + ((double)(timeExpanding)/1e9));
+        System.out.println("Seconds getting transition: " + ((double)(timeGettingTransition)/1e9));
+        System.out.println("Seconds adding transition: " + ((double)(timeAddingTransition)/1e9));
+        System.out.println("Percentage of sum: " + (double)(timeGettingTransition+timeAddingTransition)/(double)timeExpanding);
+        System.out.println("Percentage of adding: " + (double)(timeAddingTransition)/(double)(timeExpanding));
     }
 
     public boolean isFullyExpanded() {
@@ -108,7 +148,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
     public BDD initialState() {
         BDD bdd = factory.one();
         for (Component c : components) {
-            bdd.andWith(c.initialState().id());
+            bdd.andWith(c.initialState());
         }
         return bdd;
     }
@@ -142,6 +182,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         // Me parece medio turbio esto, pero puede entrar un encoding que represente más
         // de un label. Los tests pasan así que por ahora finjo demencia.
         labelEncoding = labelEncoding.exist(nonLabelVars).satOne(labelDomain.set(), false);
+        nonLabelVars.free();
         // Seguro es más óptimo pasar de BDD a int primero, pero esto es más fácil de escribir por ahora.
         for (String label : getAllActions()) {
             if (labelDomain.ithVar(labelAsInt.get(label)).equals(labelEncoding)) {
@@ -202,6 +243,16 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         return initialState();
     }
 
+    // Solo para testear
+    public BDD superCompose() {
+        BDD T = factory.one();
+        for (Component c : components) T.andWith(c.getTransition().id());
+        return T;
+    }
+    public BDD getSourceVarSet() {
+        return sourceVarSet;
+    }
+
     private static class Component {
 
         private final LTS<Long, String> lts; // Borrable capaz
@@ -241,6 +292,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         // Se devuelven con sus respectivos labels (revisar).
         public BDD outgoing(BDD state) {
             return transition.constrain(state);
+//            return transition.and(state);
         }
 
         // Después hay que adaptar bien
@@ -252,6 +304,11 @@ public class SymbolicPlantIterative implements SymbolicPlant {
                 states.orWith(sourceDomain.ithVar(state).id());
             }
             return states;
+        }
+
+        // Solo para testear
+        public BDD getTransition() {
+            return transition;
         }
 
         private void buildTransitionBDD(Map<String, Integer> labelAsInt) {
@@ -274,14 +331,21 @@ public class SymbolicPlantIterative implements SymbolicPlant {
                                 BDD labelBDD = labelDomain.ithVar(labelAsInt.get(label));
                                 BDD targetBDD = targetDomain.ithVar(target);
                                 transition.orWith(labelBDD.and(sourceBDD).and(targetBDD));
+
+                                labelBDD.free();
+                                targetBDD.free();
                             }
                         }
                     } else {
                         BDD labelBDD = labelDomain.ithVar(labelAsInt.get(label));
                         BDD targetBDD = targetDomain.ithVar(source);
                         transition.orWith(labelBDD.and(sourceBDD).and(targetBDD));
+
+                        labelBDD.free();
+                        targetBDD.free();
                     }
                 }
+                sourceBDD.free();
             }
         }
     }

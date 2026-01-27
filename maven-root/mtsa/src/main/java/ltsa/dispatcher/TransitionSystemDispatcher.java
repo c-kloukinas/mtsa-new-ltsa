@@ -2917,7 +2917,7 @@ public class TransitionSystemDispatcher {
         controllableActions.retainAll(compositeState.goal.getControllableActions());
 
         int[] nexti = spi.getNextStateVars();
-        boolean reali = false;
+        boolean realizable = false;
         List<BDD> sys = spi.getJi_sys();    // list of BDDs
         List<BDD> env = spi.getJi_env();
         RealizabilityChecker checker = new RealizabilityChecker(
@@ -2928,19 +2928,47 @@ public class TransitionSystemDispatcher {
                 env,
                 spi
         );
-        while (!reali && !spi.isFullyExpanded()) {
+
+//        long timerStart;
+//        long timerEnd;
+//        long timerStart = System.nanoTime();
+//        BDD fullPlant = spi.superCompose();
+//        long timerEnd = System.nanoTime();
+//        System.out.println("Full composition time: " + ((double)(timerEnd - timerStart)/1e9));
+//        System.out.println("Total transitions: " + fullPlant.satCount());
+//        System.out.println("Total states: " + spi.sourceStates(fullPlant).satCount(spi.getSourceVarSet()));
+
+        long times = 0;
+        while (!realizable && !spi.isFullyExpanded()) {
+            times++;
             spi.expand();
-            checker = new RealizabilityChecker(
-                    spi.getFactory(),
-                    controllableActions,
-                    nexti,
-                    sys,
-                    env,
-                    spi
-            );
-            reali = checker.checkRealizability(spi.initialState());
+            if (times % 10000 == 0 || spi.isFullyExpanded()) {
+                System.out.println(times);
+                spi.printExpandingStats();
+//                checker = new RealizabilityChecker(
+//                        spi.getFactory(),
+//                        controllableActions,
+//                        nexti,
+//                        sys,
+//                        env,
+//                        spi
+//                );
+//                realizable = checker.checkRealizability(spi.initialState());
+            }
+            if (times % 100000 == 0) {
+                checker = new RealizabilityChecker(
+                        spi.getFactory(),
+                        controllableActions,
+                        nexti,
+                        sys,
+                        env,
+                        spi
+                );
+                realizable = checker.checkRealizability(spi.initialState());
+            }
         }
-        if (reali) {
+
+        if (realizable) {
             long startTime = System.nanoTime();
             BDD initialStates = spi.encodeInitialState(initialStatesOfLTSs);
             ControllerBuilder builder = new ControllerBuilder(

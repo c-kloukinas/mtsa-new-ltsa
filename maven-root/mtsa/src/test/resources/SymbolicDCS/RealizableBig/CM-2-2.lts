@@ -12,8 +12,8 @@ The problem scales in two dimensions:
 *****************************************************************************/
 
 /* Estaban las dos en 3 para el benchmark */
-const N = 2
-const K = 2
+const N = 3
+const K = 3
 
 const Mice = N
 const Cats = N
