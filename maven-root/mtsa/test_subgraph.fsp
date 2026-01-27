@@ -1,3 +1,0 @@
-PROCESS = Q0,
-	Q0 = (b -> Q2),
-	Q2 = (b -> Q2)+{{a,b,tau}}.
