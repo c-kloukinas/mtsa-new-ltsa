@@ -6,6 +6,7 @@ import MTSSynthesis.controller.model.Rank;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.operations.TraceInclusionClosure;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.lts.CompactState;
 import ltsa.ui.EnvConfiguration;
@@ -18,24 +19,26 @@ import java.util.AbstractMap.SimpleEntry;
 public class MonolithicFeatureCalculator<S, A> {
     public static String delimiterForComponentsRole = "--";
 
-    private final MTSImpl<S, A> plant;
-    private final ControllerGoal<A> goal;
-    private final CompactState[] plantComponents;
-    private final HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> plantStatePlusActionToComponentStates;
+    private MTSImpl<S, A> plant;
+    private ControllerGoal<A> goal;
+    private GRGameSolver<S> grSolver;
+
+    private CompactState[] plantComponents;
+    private HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> plantStatePlusActionToComponentStates;
     public HashMap<Integer, int[]> plantStateToComponentStates;
-    private final List<List<String>> outputInfo;
-    private final GRGameSolver<S> grSolver;
-    private final String[] header;
+    private List<List<String>> outputInfo;
+    private String[] header;
 
     private HashMap<Integer, String> stateToRoles;
-
     private List<String> features = new ArrayList<>();
 
-    public MonolithicFeatureCalculator(MTS<S, A> plant_mts, ControllerGoal<A> goal, GRGameSolver<S> grSolver) {
-        this.plant = (MTSImpl<S, A>) plant_mts;
-        this.goal = goal;
-        this.grSolver = grSolver;
+    public MonolithicFeatureCalculator() {
+    }
 
+    public void calculateFeatures() {
+        if (plant == null || goal == null || grSolver == null) {
+            throw new IllegalStateException("Plant, goal, and GR solver must be set before calculating features.");
+        }
         this.plantComponents = plant.getComponents();
         this.plantStatePlusActionToComponentStates = plant.getStatePlusActionToComponentStates();
         this.plantStateToComponentStates = plant.getStateToComponentStates();
@@ -65,6 +68,30 @@ public class MonolithicFeatureCalculator<S, A> {
         }
 
         this.outputInfo = rows;
+    }
+
+    public MTSImpl<S, A> getPlant() {
+        return plant;
+    }
+
+    public void setPlant(MTSImpl<S, A> plant) {
+        this.plant = plant;
+    }
+
+    public ControllerGoal<A> getGoal() {
+        return goal;
+    }
+
+    public void setGoal(ControllerGoal<A> goal) {
+        this.goal = goal;
+    }
+
+    public GRGameSolver<S> getGrSolver() {
+        return grSolver;
+    }
+
+    public void setGrSolver(GRGameSolver<S> grSolver) {
+        this.grSolver = grSolver;
     }
 
     private List<String> getTransitionInfo(S state, A action, S successor) {
@@ -203,21 +230,30 @@ public class MonolithicFeatureCalculator<S, A> {
     }
 
     private String getRanksInfo(S state) {
-        ArrayList<Rank> ranks = grSolver.getAllRanks(state);
-        if(ranks == null) {
-            return "[]";
-        }else{
-            StringBuilder ranksString = new StringBuilder("[");
-            for (Rank rank : ranks) {
-                if (rank.isInfinity()){
-                    String rankString = rank.toString();
-                    // replace its value (the number after 'value:') with -1 (representing infinity)
-                    rankString = rankString.replaceAll("value: \\d+", "value: -1");
-                    ranksString.append(rankString).append(", ");
-                }
-            }
-            return "\""+ ranks +"\"";
+        ArrayList<Rank> ranks = (grSolver == null) ? null : grSolver.getAllRanks(state);
+        if (ranks == null || ranks.isEmpty()) {
+            return "\"[]\"";
         }
+
+        StringBuilder ranksString = new StringBuilder("[");
+        for (int i = 0; i < ranks.size(); i++) {
+            Rank rank = ranks.get(i);
+            if (rank == null) {
+                // TODO make it work for more than one assumption/guarantee
+                ranksString.append("[[assume:1, value:-1]]");
+            } else {
+                String rankString = rank.toString();
+                if (rank.isInfinity()) {
+                    rankString = rankString.replaceAll("value: \\d+", "value: -1");
+                }
+                ranksString.append(rankString);
+            }
+            if (i < ranks.size() - 1) {
+                ranksString.append(", ");
+            }
+        }
+        ranksString.append("]");
+        return "\"" + ranksString.toString() + "\"";
     }
 
     private boolean isDeadlock(S state) {

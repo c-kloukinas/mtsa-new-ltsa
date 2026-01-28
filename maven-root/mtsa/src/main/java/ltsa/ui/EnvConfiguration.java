@@ -1,8 +1,12 @@
 package ltsa.ui;
 
+import MTSSynthesis.controller.MonolithicFeatureCalculator;
+
 public class EnvConfiguration {
     private String openFileName = null;
     private boolean outputFeatureData = true;
+
+    private MonolithicFeatureCalculator<?, ?> featureCalculator = null;
 
     private static EnvConfiguration instance = null;
 
@@ -14,6 +18,16 @@ public class EnvConfiguration {
             instance = new EnvConfiguration();
         }
         return instance;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <S, A> MonolithicFeatureCalculator<S, A> getFeatureCalculator() {
+        return (MonolithicFeatureCalculator<S, A>) featureCalculator;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <S, A> void setFeatureCalculator(MonolithicFeatureCalculator<S, A> featureCalculator) {
+        this.featureCalculator = featureCalculator;
     }
 
     public String getOpenFileName() {

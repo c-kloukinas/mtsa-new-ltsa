@@ -66,12 +66,16 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			result.removeUnreachableStates();
 		}
 
-		// Feature calculator for ML // TODO refactor maybe
+		// Feature calculator for ML
 		EnvConfiguration config = EnvConfiguration.getInstance();
-		if (config.outputFeatureData()){
-			MonolithicFeatureCalculator<S, A> monolithicFeatureCalculator = new MonolithicFeatureCalculator<>(plant, goal, grSolver);
-			monolithicFeatureCalculator.outputCsvWithFeatures();
+		MonolithicFeatureCalculator<S, A> featureCalculator = config.getFeatureCalculator();
+		if (featureCalculator == null) {
+			featureCalculator = new MonolithicFeatureCalculator<>();
+			config.setFeatureCalculator(featureCalculator);
 		}
+		featureCalculator.setGoal(goal);
+		featureCalculator.setGrSolver(grSolver);
+		// plant is not set here because here it is not the whole composition (no idea why)
 
 		return result;
 	}

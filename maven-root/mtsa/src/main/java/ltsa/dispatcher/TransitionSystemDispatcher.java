@@ -47,6 +47,7 @@ import ltsa.lts.Minimiser;
 import ltsa.lts.distribution.DistributionDefinition;
 import ltsa.lts.distribution.DistributionTransformationException;
 import ltsa.lts.util.MTSUtils;
+import ltsa.ui.EnvConfiguration;
 import ltsa.ui.MTSAnimator;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.synthesis.UpdatingControllerSynthesizer;
@@ -2061,6 +2062,15 @@ public class TransitionSystemDispatcher {
         if (!isMTS && (c.isNonDeterministic() || c.hasTau())) {
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
 
+            // Feature calculator for ML
+            EnvConfiguration config = EnvConfiguration.getInstance();
+            MonolithicFeatureCalculator<Long, String> featureCalculator = config.getFeatureCalculator();
+            if (featureCalculator == null) {
+                featureCalculator = new MonolithicFeatureCalculator<>();
+                config.setFeatureCalculator(featureCalculator);
+            }
+            featureCalculator.setPlant((MTSImpl<Long, String>) env);
+
             if (c.hasTau()) {
                 output.outln("Solving the partial observability control problem.");
                 TauRemoval.muAddition(env, "-2", MTSConstants.TAU);
@@ -2100,7 +2110,8 @@ public class TransitionSystemDispatcher {
                         TauRemoval.muRemoval(temp, "-2");
                     // compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(temp,
                     // compositeState.name));
-                    return MTSToAutomataConverter.getInstance().convert(temp, compositeState.name, isMTS, true);
+                    CompactState controller = MTSToAutomataConverter.getInstance().convert(temp, compositeState.name, isMTS, true);
+                    return controller;
                 } else {
                     return null;
                 }

@@ -9,6 +9,7 @@ import java.util.Vector;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.ui.EnvConfiguration;
 
 public class CompositeState{
 
@@ -201,6 +202,11 @@ public class CompositeState{
 		if (makeController && !checkCompatible) {
 			TransitionSystemDispatcher.synthesise(this, output);
 			applyHiding();
+			EnvConfiguration config = EnvConfiguration.getInstance();
+			if (config.outputFeatureData()) {
+				config.getFeatureCalculator().calculateFeatures();
+				config.getFeatureCalculator().outputCsvWithFeatures();
+			}
 		}
 		if (makeRTCController) {
 			TransitionSystemDispatcher.synthesiseRTCController(this, output);

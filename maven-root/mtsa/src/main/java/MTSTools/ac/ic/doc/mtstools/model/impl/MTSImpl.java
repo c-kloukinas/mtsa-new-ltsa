@@ -277,41 +277,35 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 	}
 
     public String toFSP() {
-        if (isComposition()) {
-            // Not implemented yet
-            System.err.println("FSP generation for compositions is not implemented yet.");
-            return null;
-        } else {
-            StringBuilder fsp = new StringBuilder();
-            fsp.append(getName() != null ? getName() : "PROCESS").append(" = Q").append(getInitialState().toString()).append(",\n");
+		StringBuilder fsp = new StringBuilder();
+		fsp.append(getName() != null ? getName() : "PROCESS").append(" = Q").append(getInitialState().toString()).append(",\n");
 
-            // Sort states by toString() assuming names like 0, 1, etc.
-            List<State> states = new ArrayList<>(getStates());
-            states.sort(Comparator.comparing(State::toString));
+		// Sort states by toString() assuming names like 0, 1, etc.
+		List<State> states = new ArrayList<>(getStates());
+		states.sort(Comparator.comparing(State::toString));
 
-            for (State state : states) {
-                fsp.append("\tQ").append(state.toString()).append(" = (");
-                List<String> transList = new ArrayList<>();
-                for (Pair<Action, State> trans : getTransitions(state, TransitionType.REQUIRED)) {
-                    transList.add(trans.getFirst().toString() + " -> Q" + trans.getSecond().toString());
-                }
-                fsp.append(String.join(" | ", transList));
-                fsp.append("),\n");
-            }
+		for (State state : states) {
+			fsp.append("\tQ").append(state.toString()).append(" = (");
+			List<String> transList = new ArrayList<>();
+			for (Pair<Action, State> trans : getTransitions(state, TransitionType.REQUIRED)) {
+				transList.add(trans.getFirst().toString() + " -> Q" + trans.getSecond().toString());
+			}
+			fsp.append(String.join(" | ", transList));
+			fsp.append("),\n");
+		}
 
-            // Remove last comma and newline, add .
-            fsp.setLength(fsp.length() - 2);
+		// Remove last comma and newline, add .
+		fsp.setLength(fsp.length() - 2);
 
-			// add alphabet
-			String alphabet = this.getActions().stream()
-					.map(Object::toString)
-					.collect(Collectors.joining(","));
-			fsp.append("+{{").append(alphabet).append("}}");
+		// add alphabet
+		String alphabet = this.getActions().stream()
+				.map(Object::toString)
+				.collect(Collectors.joining(","));
+		fsp.append("+{{").append(alphabet).append("}}");
 
-			fsp.append(".");
+		fsp.append(".");
 
-            return fsp.toString();
-        }
+		return fsp.toString();
     }
 
 
