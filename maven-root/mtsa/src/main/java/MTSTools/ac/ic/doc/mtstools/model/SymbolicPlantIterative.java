@@ -2,6 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import net.sf.javabdd.*;
+
 import java.util.*;
 import static org.junit.Assert.*;
 
@@ -114,7 +115,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
             // se puede satisfacer un label a la vez, la fórmula solo es satisfacible si
             // se elige una transición para cada componente con el mismo label en todas.
             // (hacer dibujito para entender)
-            outgoing.andWith(c.outgoing(expandingState));
+            outgoing.andWith(c.outgoing(expandingState).id());
         }
         timeGettingTransition += System.nanoTime() - gettingStart;
 
@@ -262,9 +263,9 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         private final BDDDomain sourceDomain;
         private final BDDDomain targetDomain;
 
-        private BDD transition; // el único motivo por el que esto no es final es porque quiero
-                                // hacer transition = factory.zero() en buildTransitionBDD y java
-                                // no se da cuenta de que eso solo ocurre en el constructor
+        // Parece que las arrays de java tienen límite de tamaño dado por int, ver que no sea problemático
+        // (creo que no debería serlo porque cada componente debería ser relativamente chica)
+        private final BDD[] outgoing;
 
         public Component(
                 LTS<Long, String> lts,
@@ -279,6 +280,7 @@ public class SymbolicPlantIterative implements SymbolicPlant {
             this.labelDomain = labelDomain;
             this.sourceDomain = sourceDomain;
             this.targetDomain = targetDomain;
+            outgoing = new BDD[lts.getStates().size()];
             buildTransitionBDD(labelAsInt);
         }
 
@@ -290,9 +292,8 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         // Creo que eso no debería importar porque transition no debería decir nada
         // de esos bits, pero estar atento a bugs por aca.
         // Se devuelven con sus respectivos labels (revisar).
-        public BDD outgoing(BDD state) {
-            return transition.constrain(state);
-//            return transition.and(state);
+        public BDD outgoing(BDD composedState) {
+            return outgoing[composedState.scanVar(sourceDomain).intValue()];
         }
 
         // Después hay que adaptar bien
@@ -308,29 +309,27 @@ public class SymbolicPlantIterative implements SymbolicPlant {
 
         // Solo para testear
         public BDD getTransition() {
-            return transition;
+            return factory.zero();
         }
 
         private void buildTransitionBDD(Map<String, Integer> labelAsInt) {
-            transition = factory.zero();
-            assert(transition != null); // Al pedo pero sino IntelliJ me pone warnings y me molestan
-
             Set<String> ownLabels = lts.getActions();
-            for (Long source : lts.getStates()) if (source != -1) {
+            for (Long source : lts.getStates()) {
+                BinaryRelation<String, Long> outgoingFromSource = lts.getTransitions(source);
 
-                BDD sourceBDD = sourceDomain.ithVar(source);
+                if (source == -1) source = (long) lts.getStates().size()-1; // Estado error
+                outgoing[source.intValue()] = factory.zero();
 
-                BinaryRelation<String, Long> outgoing = lts.getTransitions(source);
                 for (String label : labelAsInt.keySet()) {
                     if (ownLabels.contains(label)) {
-                        Set<Long> image = outgoing.getImage(label);
+                        Set<Long> image = outgoingFromSource.getImage(label);
                         if (image != null) { // La interfaz no tiene contains
                             for (Long target : image) {
                                 if (target == -1) target = (long) lts.getStates().size()-1; // Estado error
 
                                 BDD labelBDD = labelDomain.ithVar(labelAsInt.get(label));
                                 BDD targetBDD = targetDomain.ithVar(target);
-                                transition.orWith(labelBDD.and(sourceBDD).and(targetBDD));
+                                outgoing[source.intValue()].orWith(labelBDD.and(targetBDD));
 
                                 labelBDD.free();
                                 targetBDD.free();
@@ -339,13 +338,12 @@ public class SymbolicPlantIterative implements SymbolicPlant {
                     } else {
                         BDD labelBDD = labelDomain.ithVar(labelAsInt.get(label));
                         BDD targetBDD = targetDomain.ithVar(source);
-                        transition.orWith(labelBDD.and(sourceBDD).and(targetBDD));
+                        outgoing[source.intValue()].orWith(labelBDD.and(targetBDD));
 
                         labelBDD.free();
                         targetBDD.free();
                     }
                 }
-                sourceBDD.free();
             }
         }
     }

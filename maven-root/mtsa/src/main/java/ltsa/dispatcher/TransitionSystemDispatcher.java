@@ -2955,7 +2955,7 @@ public class TransitionSystemDispatcher {
 //                );
 //                realizable = checker.checkRealizability(spi.initialState());
             }
-            if (times % 100000 == 0) {
+            if (times % 100000 == 0 || spi.isFullyExpanded()) {
                 checker = new RealizabilityChecker(
                         spi.getFactory(),
                         controllableActions,
