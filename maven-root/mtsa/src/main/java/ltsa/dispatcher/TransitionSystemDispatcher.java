@@ -57,6 +57,7 @@ import org.apache.commons.collections15.ListUtils;
 import org.apache.commons.lang.Validate;
 import org.junit.Assert;
 
+import javax.annotation.Nullable;
 import java.util.*;
 import java.util.Map.Entry;
 
@@ -2059,18 +2060,12 @@ public class TransitionSystemDispatcher {
 
         boolean isMTS = MTSUtils.isMTSRepresentation(c);
 
+        CompactState controller = null;
+        MTS<Long, String> plant = null;
+
+        MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+
         if (!isMTS && (c.isNonDeterministic() || c.hasTau())) {
-            MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
-
-            // Feature calculator for ML
-            EnvConfiguration config = EnvConfiguration.getInstance();
-            MonolithicFeatureCalculator<Long, String> featureCalculator = config.getFeatureCalculator();
-            if (featureCalculator == null) {
-                featureCalculator = new MonolithicFeatureCalculator<>();
-                config.setFeatureCalculator(featureCalculator);
-            }
-            featureCalculator.setPlant((MTSImpl<Long, String>) env);
-
             if (c.hasTau()) {
                 output.outln("Solving the partial observability control problem.");
                 TauRemoval.muAddition(env, "-2", MTSConstants.TAU);
@@ -2081,55 +2076,12 @@ public class TransitionSystemDispatcher {
                 output.outln("Solving the nondeterministic control problem.");
             }
 
-            MTS<StrategyState<Set<Long>, Integer>, String> synthesised = null;
             if (goal.isNonBlocking()) {
-                // Synthesising nonblocking controllers
-                output.outln("Checking for Nonblocking LTS controllers.");
-                env = ControllerUtils.embedFluents(env, goal, output);
-                NondetControlProblem<Long, String> cp = new NondetControlProblem<Long, String>(env, goal);
-                LTS<StrategyState<Set<Long>, Integer>, String> synthesisResult = new ControllerSynthesisFacade<StrategyState<Set<Long>, Integer>, String, Integer>()
-                        .synthesiseController(cp);
-                if (synthesisResult != null) {
-                    synthesised = new MTSAdapter<StrategyState<Set<Long>, Integer>, String>(synthesisResult);
-                    if (synthesised != null && c.hasTau())
-                        TauRemoval.muRemoval(synthesised, "-2");
-                }
+                plant = ControllerUtils.embedFluents(env, goal, output);
+                controller = synthesizeNonBlocking(compositeState.getName(), goal, output, c.hasTau(), initialTime, isMTS, plant);
             } else {
-                // synthesising Legal Controllers
-                output.outln("Checking for Legal LTS controllers.");
-                output.outln("Building controlled determinisation.");
-                // check: do i need to embed fluents?
-                long time = System.currentTimeMillis();
-                makeControlledDeterminisation(compositeState, output);
-                output.outln("Determinisation time: " + (System.currentTimeMillis() - time) + "ms.");
-                CompactState synthesiseController = synthesise(compositeState, goal, output);
-                if (synthesiseController != null) {
-                    MTS<Long, String> temp = AutomataToMTSConverter.getInstance().convert(synthesiseController);
-                    TraceInclusionClosure.getInstance().applyMTSClosure(temp, Collections.singleton("-1"));
-                    if (c.hasTau())
-                        TauRemoval.muRemoval(temp, "-2");
-                    // compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(temp,
-                    // compositeState.name));
-                    CompactState controller = MTSToAutomataConverter.getInstance().convert(temp, compositeState.name, isMTS, true);
-                    return controller;
-                } else {
-                    return null;
-                }
-            }
-
-            if (synthesised == null) {
-                output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
-                output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
-                return null;
-            } else {
-                MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Set<Long>, Integer>, String>()
-                        .transform(synthesised);
-                output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
-                output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
-                CompactState compactState = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName(), isMTS, true);
-                compactState = minimise(compactState, output);
-                return compactState;
+                plant = env; // is this ok for this case?
+                controller = synthesizeLegalControllers(compositeState, goal, output, c, isMTS);
             }
 
         } else if (!isMTS) {
@@ -2137,66 +2089,14 @@ public class TransitionSystemDispatcher {
             // LTSControlProblem
             output.outln("Solving the LTS control problem.");
 
-
-            MTS<StrategyState<Long, Integer>, String> synthesised = null;
-            MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
-            MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
-
-
+            plant = ControllerUtils.embedFluents(env, goal, output);
 
             // If we are solving BGR
             if (goal.getBuchi().size() > 0) {
-                BGRControlProblem<Long, String> cp = new BGRControlProblem<>(plant, goal);
-                ControllerSynthesisFacade<StrategyState<Long, Integer>, String, Integer> facade = new ControllerSynthesisFacade<>();
-                LTS<StrategyState<Long, Integer>, String> synthesisResult = facade.synthesiseController(cp);
-                synthesised = new MTSAdapter<>(synthesisResult);
-                if (synthesisResult == null) {
-                    output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
-                    output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
-                    return null;
-                } else {
-                    GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
-                    MTS<Long, String> plainController = transformer.transform(synthesised);
-
-                    // for
-                    // MDP
-                    // translation
-
-                    output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
-                    output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
-                    CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                            compositeState.getName(), isMTS, true);
-                    controller.setMtsControlProblemAnswer("ALL");
-                    return controller;
-                }
+                controller = synthesizeBGR(compositeState, goal, output, plant, initialTime, isMTS);
             } else {
-                ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
-                synthesised = facade.synthesiseControllerWithPlantInformation(plant, goal, c);
-                // TODO move the feature calculation here and remove method synthesiseControllerWithPlantInformation
-
-                if (synthesised == null) {
-                    output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
-                    output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
-                    return null;
-                } else {
-                    GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
-                    MTS<Long, String> plainController = transformer.transform(synthesised);
-
-                    recordControllerStateLabels(transformer.getStateMapping(), facade.getGame(), goal); // needed
-                    // for
-                    // MDP
-                    // translation
-
-                    output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
-                    output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
-                    CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                            compositeState.getName(), isMTS, true);
-                    controller.setMtsControlProblemAnswer("ALL");
-                    return controller;
-                }
+                controller = synthesizeGR1(compositeState, goal, output, plant, c, initialTime, isMTS);
             }
-
-
         } else {
             // Checking MTS control problem
             if (c.isNonDeterministic()) {
@@ -2205,61 +2105,191 @@ public class TransitionSystemDispatcher {
             }
 
             output.outln("Solving the MTS control problem.");
-
-            MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
-
             MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(env);
 
-            MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>()
+            plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>()
                     .transform(envStar);
-
             plant = ControllerUtils.embedFluents(plant, goal, output);
+            controller = synthesizeMTSControlProblem(compositeState, goal, output, env, plant, envStar);
+        }
 
-            // Is it true that for all implementations of mts there exists an
-            // LTS controller?
-            output.outln("Checking whether all implementations are controllable.");
-            MTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>()
-                    .synthesiseController(plant, goal);
+        // Feature calculator for ML
+        EnvConfiguration config = EnvConfiguration.getInstance();
+        MonolithicFeatureCalculator<Long, String> featureCalculator = config.getFeatureCalculator();
+        if (featureCalculator == null) {
+            featureCalculator = new MonolithicFeatureCalculator<>();
+            config.setFeatureCalculator(featureCalculator);
+        }
+        featureCalculator.setPlant((MTSImpl<Long, String>) plant);
 
-            if (synthesised != null) {
-                MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
-                        .transform(synthesised);
-                // Set<String> disjunction =
-                // Sets.difference(synthesised.getActions(), env.getActions());
-                // TraceInclusionClosure.getInstance().applyMTSClosure(plainController,
-                // disjunction);
-                output.outln("All implementations of " + compositeState.getName() + " can be controlled");
-                CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName(), true);
-                controller.setMtsControlProblemAnswer("ALL");
-                return controller;
+        return controller;
+    }
+
+    @Nullable
+    private static CompactState synthesizeMTSControlProblem(CompositeState compositeState, ControllerGoal<String> goal,
+                                                            LTSOutput output, MTS<Long, String> env,
+                                                            MTS<Long, String> plant,
+                                                            MTS<Pair<Long, Set<String>>, String> envStar) {
+
+        // Is it true that for all implementations of mts there exists an
+        // LTS controller?
+        output.outln("Checking whether all implementations are controllable.");
+        MTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>()
+                .synthesiseController(plant, goal);
+
+        if (synthesised != null) {
+            MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
+                    .transform(synthesised);
+            // Set<String> disjunction =
+            // Sets.difference(synthesised.getActions(), env.getActions());
+            // TraceInclusionClosure.getInstance().applyMTSClosure(plainController,
+            // disjunction);
+            output.outln("All implementations of " + compositeState.getName() + " can be controlled");
+            CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
+                    compositeState.getName(), true);
+            controller.setMtsControlProblemAnswer("ALL");
+            return controller;
+        }
+
+        // Is it true that there is no implementation of mts for which there
+        // exists an LTS controller?
+        output.outln("Checking whether no implementation is controllable.");
+        Set<String> newActions = new HashSet<String>();
+        for (String action : envStar.getActions()) {
+            if (!env.getActions().contains(action)) {
+                newActions.add(action);
             }
+        }
 
-            // Is it true that there is no implementation of mts for which there
-            // exists an LTS controller?
-            output.outln("Checking whether no implementation is controllable.");
-            Set<String> newActions = new HashSet<String>();
-            for (String action : envStar.getActions()) {
-                if (!env.getActions().contains(action)) {
-                    newActions.add(action);
-                }
-            }
+        goal.addAllControllableActions(newActions);
+        synthesised = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseController(plant, goal);
+        if (synthesised == null) {
+            output.outln("No implementation of " + compositeState.getName() + " can be controlled");
+            return null;
+        } else {
+            output.outln(
+                    "Some implementations of " + compositeState.getName() + " can be controlled and some cannot.");
+            MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
+                    .transform(synthesised);
+            CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
+                    compositeState.getName(), true);
+            controller.setMtsControlProblemAnswer("SOME");
+            return controller;
+        }
+    }
 
-            goal.addAllControllableActions(newActions);
-            synthesised = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseController(plant, goal);
-            if (synthesised == null) {
-                output.outln("No implementation of " + compositeState.getName() + " can be controlled");
-                return null;
-            } else {
-                output.outln(
-                        "Some implementations of " + compositeState.getName() + " can be controlled and some cannot.");
-                MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
-                        .transform(synthesised);
-                CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName(), true);
-                controller.setMtsControlProblemAnswer("SOME");
-                return controller;
-            }
+    @Nullable
+    private static CompactState synthesizeGR1(CompositeState compositeState, ControllerGoal<String> goal, LTSOutput output, MTS<Long, String> plant, CompactState c, long initialTime, boolean isMTS) {
+        // at least I think this is the GR1 logic, not sure
+        MTS<StrategyState<Long, Integer>, String> synthesised;
+        ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
+        synthesised = facade.synthesiseControllerWithPlantInformation(plant, goal, c);
+
+        if (synthesised == null) {
+            output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+            output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+            return null;
+        } else {
+            GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
+            MTS<Long, String> plainController = transformer.transform(synthesised);
+
+            recordControllerStateLabels(transformer.getStateMapping(), facade.getGame(), goal); // needed
+            // for
+            // MDP
+            // translation
+
+            output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+            output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
+            CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
+                    compositeState.getName(), isMTS, true);
+            controller.setMtsControlProblemAnswer("ALL");
+            return controller;
+        }
+    }
+
+    @Nullable
+    private static CompactState synthesizeBGR(CompositeState compositeState, ControllerGoal<String> goal,
+                                              LTSOutput output, MTS<Long, String> plant, long initialTime, boolean isMTS) {
+        MTS<StrategyState<Long, Integer>, String> synthesised;
+        BGRControlProblem<Long, String> cp = new BGRControlProblem<>(plant, goal);
+        ControllerSynthesisFacade<StrategyState<Long, Integer>, String, Integer> facade = new ControllerSynthesisFacade<>();
+        LTS<StrategyState<Long, Integer>, String> synthesisResult = facade.synthesiseController(cp);
+        synthesised = new MTSAdapter<>(synthesisResult);
+        if (synthesisResult == null) {
+            output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+            output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+            return null;
+        } else {
+            GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
+            MTS<Long, String> plainController = transformer.transform(synthesised);
+
+            // for
+            // MDP
+            // translation
+
+            output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+            output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
+            CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
+                    compositeState.getName(), isMTS, true);
+            controller.setMtsControlProblemAnswer("ALL");
+            return controller;
+        }
+    }
+
+    @Nullable
+    private static CompactState synthesizeLegalControllers(CompositeState compositeState, ControllerGoal<String> goal,
+                                                           LTSOutput output, CompactState c, boolean isMTS) {
+        // synthesising Legal Controllers
+        output.outln("Checking for Legal LTS controllers.");
+        output.outln("Building controlled determinisation.");
+        // check: do i need to embed fluents?
+        long time = System.currentTimeMillis();
+        makeControlledDeterminisation(compositeState, output);
+        output.outln("Determinisation time: " + (System.currentTimeMillis() - time) + "ms.");
+        CompactState synthesiseController = synthesise(compositeState, goal, output);
+        if (synthesiseController != null) {
+            MTS<Long, String> temp = AutomataToMTSConverter.getInstance().convert(synthesiseController);
+            TraceInclusionClosure.getInstance().applyMTSClosure(temp, Collections.singleton("-1"));
+            if (c.hasTau())
+                TauRemoval.muRemoval(temp, "-2");
+            // compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(temp,
+            // compositeState.name));
+            CompactState controller = MTSToAutomataConverter.getInstance().convert(temp, compositeState.name, isMTS, true);
+            return controller;
+        } else {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static CompactState synthesizeNonBlocking(String compositeStateName, ControllerGoal<String> goal,
+                                                      LTSOutput output, boolean cHasTau,
+                                                      long initialTime, boolean isMTS, MTS<Long, String> plant) {
+        MTS<StrategyState<Set<Long>, Integer>, String> synthesised = null;
+        // Synthesising nonblocking controllers
+        output.outln("Checking for Nonblocking LTS controllers.");
+        NondetControlProblem<Long, String> cp = new NondetControlProblem<Long, String>(plant, goal);
+        LTS<StrategyState<Set<Long>, Integer>, String> synthesisResult = new ControllerSynthesisFacade<StrategyState<Set<Long>, Integer>, String, Integer>()
+                .synthesiseController(cp);
+        if (synthesisResult != null) {
+            synthesised = new MTSAdapter<StrategyState<Set<Long>, Integer>, String>(synthesisResult);
+            if (synthesised != null && cHasTau)
+                TauRemoval.muRemoval(synthesised, "-2");
+        }
+
+        if (synthesised == null) {
+            output.outln("There is no controller for model " + compositeStateName + " for the given setting.");
+            output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+            return null;
+        } else {
+            MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Set<Long>, Integer>, String>()
+                    .transform(synthesised);
+            output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+            output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
+            CompactState compactState = MTSToAutomataConverter.getInstance().convert(plainController,
+                    compositeStateName, isMTS, true);
+            compactState = minimise(compactState, output);
+            return compactState;
         }
     }
 

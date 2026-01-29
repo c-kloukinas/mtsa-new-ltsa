@@ -37,7 +37,8 @@ public class MonolithicFeatureCalculator<S, A> {
 
     public void calculateFeatures() {
         if (plant == null || goal == null || grSolver == null) {
-            throw new IllegalStateException("Plant, goal, and GR solver must be set before calculating features.");
+            // show a warning instead of throwing an exception
+            System.err.println("Warning: Plant, goal, and GR solver must be set before calculating features.");
         }
         this.plantComponents = plant.getComponents();
         this.plantStatePlusActionToComponentStates = plant.getStatePlusActionToComponentStates();
