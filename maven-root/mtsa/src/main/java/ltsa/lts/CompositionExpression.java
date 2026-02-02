@@ -183,7 +183,8 @@ public class CompositionExpression {
     boolean isControlledDet = false;
     boolean makeControlStack = false;
     boolean isHeuristic = false;
-    public boolean isCompositional;
+    boolean isSpectraController = false;
+    boolean isCompositional = false;
     boolean isMonolithicDirector = false;
     boolean isPartialOrderReduction = false;
     public Symbol goal;
@@ -243,7 +244,7 @@ public class CompositionExpression {
                 flatmachines.addElement((CompactState) o);
             else {
                 CompositeState cs = (CompositeState) o;
-                if (isHeuristic || isCompositional) { // avoid computing the parallel composition in heuristic analysis
+                if (isHeuristic || isSpectraController || isCompositional) { // avoid computing the parallel composition in heuristic analysis
 					flatmachines.addAll(cs.getMachines());
 				} else {
 	                // if (MTSUtils.isMTSRepresentation(cs)) {
@@ -334,6 +335,7 @@ public class CompositionExpression {
         c.isControlledDet = isControlledDet;
         c.makeControlStack = makeControlStack;
         c.isHeuristic = isHeuristic;
+        c.isSpectraController = isSpectraController;
         c.isCompositional = isCompositional;
         c.isMonolithicDirector = isMonolithicDirector;
         c.isPartialOrderReduction = isPartialOrderReduction;
@@ -346,7 +348,7 @@ public class CompositionExpression {
         }
         if (c.makeController || c.checkCompatible || c.isPlant
                 || c.isControlledDet || c.makeRTCController || c.makeRTCAnalysisController
-                || c.isHeuristic || c.isMonolithicDirector || c.isCompositional || c.isPartialOrderReduction) {
+                || c.isHeuristic || c.isSpectraController || c.isMonolithicDirector || c.isCompositional || c.isPartialOrderReduction) {
             this.buildAndSetGoal(c);
         }
         c.setComponentAlphabet((Set<String>) computeAlphabet(this.getComponentAlphabet()));

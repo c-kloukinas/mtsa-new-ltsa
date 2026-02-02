@@ -38,7 +38,9 @@ public class TranslateToSpectra<State, Action> {
                           Set controllable,
                           List<Formula> formulasAss, List<Formula> formulasGar) {
         System.out.print("Translating ..");
-        File myObj = new File("/tmp/"+"filename"+".spectra");
+        String basePath = System.getProperty("mtsa.spectra.input.base.path",
+                Paths.get("maven-root", "mtsa","SpectraEngineResources", "input").toString());
+        File myObj = new File(basePath + File.separator + "filename" + ".spectra");
 
         try {
             if (myObj.createNewFile()) {}
@@ -436,9 +438,10 @@ public class TranslateToSpectra<State, Action> {
             }
 
             writerFile.close();
-            replaceAll("/tmp/"+"filename"+".spectra", ".", "");
-            replaceAll("/tmp/"+"filename"+".spectra", "-1", "e");
-            replaceAll("/tmp/"+"filename"+".spectra", "or ;", ";");
+
+            replaceAll(myObj.getAbsolutePath(), ".", "");
+            replaceAll(myObj.getAbsolutePath(), "-1", "e");
+            replaceAll(myObj.getAbsolutePath(), "or ;", ";");
             System.currentTimeMillis();
 
 

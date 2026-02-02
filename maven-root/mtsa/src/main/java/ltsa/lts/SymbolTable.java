@@ -108,6 +108,7 @@ public class SymbolTable {
 
         addSymbols("heuristic", Symbol.HEURISTIC);
         addSymbols("compositional", Symbol.COMPOSITIONAL);
+        addSymbols("SpectraController", Symbol.SPECTRA_CONTROLLER);
 
         addSymbols("monolithicDirector", Symbol.MONOLITHIC_DIRECTOR);
         addSymbols("marking", Symbol.MARKING);
