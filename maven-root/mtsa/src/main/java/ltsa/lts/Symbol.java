@@ -270,6 +270,8 @@ public class Symbol {
 			return "foreach";
 		case HEURISTIC:
 			return "heuristic";
+        case SPECTRA_CONTROLLER:
+            return "SpectraController";
 		case COMPOSITIONAL:
 			return "compositional";
 		case MARKING:
@@ -568,6 +570,7 @@ public class Symbol {
 	public static final int DISTURBANCE = 3403;
 	public static final int PARTIAL_ORDER_REDUCTION = 3404;
 	public static final int COMPOSITIONAL = 3405;
+	public static final int SPECTRA_CONTROLLER = 3406;
 
 
 	// _______________________________________________________________________________________
@@ -702,6 +705,7 @@ public class Symbol {
 		blueSymbols.add(GRAPH_TRANSITIONS);
 		blueSymbols.add(FOREACH);
 		blueSymbols.add(HEURISTIC);
+		blueSymbols.add(SPECTRA_CONTROLLER);
 		blueSymbols.add(COMPOSITIONAL);
 		blueSymbols.add(MONOLITHIC_DIRECTOR);
 		blueSymbols.add(PARTIAL_ORDER_REDUCTION);

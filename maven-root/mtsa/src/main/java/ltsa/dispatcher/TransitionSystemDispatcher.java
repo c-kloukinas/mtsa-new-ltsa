@@ -1,4 +1,3 @@
-
 package ltsa.dispatcher;
 import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
@@ -26,7 +25,6 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.SpectraBDDParserAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.SpectraBDDParserIntegration;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
@@ -365,7 +363,7 @@ public class TransitionSystemDispatcher {
             mdpComposeAbstraction(compositeState, ltsOutput);
         } else if (compositeState.makeEnactment) {
             mdpComposeEnactment(compositeState, compositeState.enactmentControlled, ltsOutput);
-        } else if (!compositeState.isHeuristic && !compositeState.isCompositional && !compositeState.isPartialOrderReduction) {
+        } else if (!compositeState.isHeuristic && !compositeState.isSpectraController && !compositeState.isCompositional && !compositeState.isPartialOrderReduction) {
             compositeState.compose(ltsOutput);
         }
     }
@@ -2846,11 +2844,9 @@ public class TransitionSystemDispatcher {
 
         // ltss
         List<MTS<Long, String>> ltss = new ArrayList<>();
-        Set<String> actions = new HashSet<>();
         for (CompactState automata : compositeState.getMachines()) {
             MTS<Long, String> lts =
                     AutomataToMTSConverter.getInstance().convert(automata);
-            actions.addAll(lts.getActions());
             ltss.add(lts);
         }
 
@@ -2949,7 +2945,6 @@ public class TransitionSystemDispatcher {
 
     /**
      * Síntesis usando Spectra engine con spectra-bdd-parser.
-     *
      * @param compositeState Estado compuesto con modelos y goal
      * @param output Output para reportar progreso
      */
@@ -2958,7 +2953,7 @@ public class TransitionSystemDispatcher {
 
         ControllerGoal<String> goal = compositeState.goal;
 
-        if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
+        if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
             output.outln("Marking or liveness requirements (exactly one of them) are required.");
             return;
         }
@@ -2977,43 +2972,20 @@ public class TransitionSystemDispatcher {
             ltss.add(lts);
         }
 
-        // Configuration
-        String parserJarPath = System.getProperty("mtsa.spectra.parser.jar.path",
-                "/Users/brunogomez/Documents/tesis/master/maven-root/mtsa/SpectraEngineResources/spectra-bdd-parser.jar");
-        String spectraCliJar = System.getProperty("mtsa.spectra.cli.jar.path",
-                "/Users/brunogomez/Documents/tesis/master/maven-root/mtsa/SpectraEngineResources/spectra-cli.jar");
-        String basePath = System.getProperty("mtsa.spectra.base.path",
-                "/Users/brunogomez/Documents/tesis/master/maven-root/mtsa/SpectraEngineResources/input/spectra2LTS/");
-        String synthesisPath = System.getProperty("mtsa.spectra.synthesis.path",
-                "/Users/brunogomez/Documents/tesis/master/maven-root/mtsa/SpectraEngineResources/in/synth/");
-        String outputPath = System.getProperty("mtsa.spectra.output.path",
-                "/Users/brunogomez/Documents/tesis/master/maven-root/mtsa/SpectraEngineResources/out/automata");
-
         try {
-            // STEP 1: Generate Spectra file FIRST
+            // STEP 1: Generate Spectra file (single translation point)
             output.outln("Generating Spectra specification...");
             TranslateToSpectra<Long, String> translator = new TranslateToSpectra<>();
-            File spectraFile = new File(basePath, "spec.spectra");
             translator.translate(ltss, goal.getControllableActions(),
-                    new ArrayList<>(goal.getAssumptions()),
-                    new ArrayList<>(goal.getGuarantees()));
-            output.outln("Spectra file written to: " + spectraFile.getAbsolutePath());
+                    new ArrayList<>(goal.getAssumptions()), new ArrayList<>(goal.getGuarantees()));
 
-            // STEP 2: Now run the parser with the generated file
+            // STEP 2: Run the parser with the generated file
             output.outln("Starting BDD parser...");
             SpectraBDDParserIntegration integration =
-                    new SpectraBDDParserIntegration(output, parserJarPath);
+                    new SpectraBDDParserIntegration(output);
 
             String controllerLTS = integration.synthesizeWithFullCLIParams(
-                    ltss,
-                    goal.getControllableActions(),
-                    new ArrayList<>(goal.getAssumptions()),
-                    new ArrayList<>(goal.getGuarantees()),
-                    spectraCliJar,
-                    basePath,
-                    synthesisPath,
-                    outputPath,
-                    true // enableMtsaGuide
+                    true
             );
 
             output.outln("\n=== Synthesis Complete ===");
@@ -3026,5 +2998,5 @@ public class TransitionSystemDispatcher {
         }
     }
 
-
 }
+

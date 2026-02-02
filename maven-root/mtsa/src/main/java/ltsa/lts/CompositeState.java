@@ -44,6 +44,7 @@ public class CompositeState{
 	public boolean makeEnactment = false;
 	public boolean makeControlStack = false;
 	public boolean isHeuristic = false;
+	public boolean isSpectraController = false;
 	public boolean isCompositional = false;
 	public boolean isMonolithicDirector = false;
 	public boolean isPartialOrderReduction = false;
@@ -218,12 +219,19 @@ public class CompositeState{
         }
         if (isHeuristic) {
 			try {
-				//TransitionSystemDispatcher.hcs(this, output, stats);
-                TransitionSystemDispatcher.synthesiseWithSpectraEngine(this, output);
-				applyHiding();
+				TransitionSystemDispatcher.hcs(this, output, stats);
+                applyHiding();
 			} catch (Exception e) {
 				throw new RuntimeException(e);
 			}
+        }
+        if (isSpectraController) {
+            try {
+                TransitionSystemDispatcher.synthesiseWithSpectraEngine(this, output);
+                applyHiding();
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
         }
 		if(isCompositional){
 			try{
@@ -608,7 +616,8 @@ public class CompositeState{
     c.controlStackSpecificTier = controlStackSpecificTier;
     c.isProbabilistic= isProbabilistic;
     c.isHeuristic = isHeuristic;
-    c.isMonolithicDirector = isMonolithicDirector;
+    c.isSpectraController = isSpectraController;
+    c.isCompositional = isCompositional;
 	c.isPartialOrderReduction = isPartialOrderReduction;
 	  return c;
 	}
