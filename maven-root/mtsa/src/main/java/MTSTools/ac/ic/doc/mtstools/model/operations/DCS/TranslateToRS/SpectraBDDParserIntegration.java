@@ -100,7 +100,7 @@ public class SpectraBDDParserIntegration {
             output.outln("\n=== Controller Preview (first 500 chars) ===");
             output.outln(controllerContent.substring(0, Math.min(500, controllerContent.length())));
 
-            removeJitFilesGenerated(inputBasePath);
+            //removeJitFilesGenerated(inputBasePath);
 
             return controllerContent;
         } else {
