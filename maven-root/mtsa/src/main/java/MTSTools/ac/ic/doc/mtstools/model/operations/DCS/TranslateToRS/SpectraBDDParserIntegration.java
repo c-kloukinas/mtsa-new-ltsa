@@ -1,11 +1,10 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS;
 
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import ltsa.lts.LTSOutput;
 
 import java.io.*;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 
@@ -20,22 +19,12 @@ import java.util.*;
 public class SpectraBDDParserIntegration {
 
     private final LTSOutput output;
-    private final TranslateToSpectra<Long, String> translator;
-    private final String parserJarPath;
 
-    private boolean debugMode = false;
+    private boolean debugMode = true;
+
 
     public SpectraBDDParserIntegration(LTSOutput output) {
         this.output = output;
-        this.translator = new TranslateToSpectra<>();
-        this.parserJarPath = System.getProperty("mtsa.spectra.parser.jar.path",
-            "spectra-bdd-parser.jar");
-    }
-
-    public SpectraBDDParserIntegration(LTSOutput output, String parserJarPath) {
-        this.output = output;
-        this.translator = new TranslateToSpectra<>();
-        this.parserJarPath = parserJarPath;
     }
 
     /**
@@ -53,79 +42,39 @@ public class SpectraBDDParserIntegration {
      *   --jit-config.output-path=<synthesisPath> \
      *   --parser-config.mtsa-guide-enabled=<true/false>
      *
-     * @param ltss Modelos MTS
-     * @param controllableActions Acciones controlables
-     * @param assumptions Assumptions GR(1)
-     * @param guarantees Guarantees GR(1)
-     * @param spectraCliJar Path a spectra-cli.jar
-     * @param basePath Path base para archivos (equivalente a --path)
-     * @param synthesisPath Path donde generar archivos de síntesis
-     * @param outputPath Path donde generar el controlador LTS
      * @param enableMtsaGuide Si activar MTSA guide
-     * @return Controller en formato LTS
+     * @return LTS format Controller
      */
-    public String synthesizeWithFullCLIParams(List<MTS<Long, String>> ltss,
-                                             Set controllableActions,
-                                             List<Formula> assumptions,
-                                             List<Formula> guarantees,
-                                             String spectraCliJar,
-                                             String basePath,
-                                             String synthesisPath,
-                                             String outputPath,
-                                             boolean enableMtsaGuide) throws Exception {
+    public String synthesizeWithFullCLIParams(boolean enableMtsaGuide) throws Exception {
 
         long startTime = System.currentTimeMillis();
 
-        // Paso 1: Traducir a Spectra
-        output.outln("=== Step 1/3: Translating MTSA to Spectra ===");
-        translator.translate(ltss, controllableActions, assumptions, guarantees);
-        // TranslateToSpectra genera el archivo en /tmp/filename.spectra
-        String spectraFile = "/tmp/filename.spectra";
-        output.outln("Generated: " + spectraFile);
+        // Resolve paths internally to avoid leaking config to callers
+        String inputBasePath = resolveInputBasePath();
+        String outputPath = resolveOutputPath();
+        String logPath = resolveLogPath(outputPath);
+        String spectraCliJar = resolveSpectraCliJar(inputBasePath);
+        String parserJar = resolveParserJarPath(inputBasePath);
+        String actionVar = resolveActionVar();
 
-        // Verificar que el archivo existe
-        File spectraFileObj = new File(spectraFile);
-        if (!spectraFileObj.exists()) {
-            throw new Exception("Spectra file not generated: " + spectraFile);
-        }
-        output.outln("Spectra file size: " + spectraFileObj.length() + " bytes");
-
-        // Crear directorios si no existen
-        Files.createDirectories(Paths.get(basePath));
-        Files.createDirectories(Paths.get(synthesisPath));
-        Files.createDirectories(Paths.get(outputPath));
+        // Paso 1: El .spectra ya fue generado por el caller (para evitar doble traducción).
+        validateIfSpectraWasTranslated(inputBasePath);
+        output.outln("=== Step 1/3: MTSA to Spectra translated ===");
 
         // Paso 2 y 3: Ejecutar parser con parámetros CLI completos
-        output.outln("\n=== Step 2/3: Running Spectra synthesis ===");
-        output.outln("=== Step 3/3: Parsing BDD to LTS ===");
-
-        List<String> command = buildFullCLICommand(spectraFile, spectraCliJar, basePath,
-                                                   synthesisPath, outputPath, enableMtsaGuide);
+        output.outln("\n=== Step 2/3: Preparing Spectra synthesis ===");
+        List<String> command = buildFullCLICommand(spectraCliJar, parserJar,
+                                                   inputBasePath, outputPath, logPath,
+                                                   enableMtsaGuide, actionVar, resolveNativeLibPath());
 
         if (debugMode) {
             output.outln("\nExecuting command:");
             output.outln(String.join(" \\\n  ", command));
         }
 
-        ProcessBuilder processBuilder = new ProcessBuilder(command);
-        processBuilder.redirectErrorStream(true);
-
-        Process process = processBuilder.start();
-
-        // Capturar output
         StringBuilder parserOutput = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(process.getInputStream()))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                parserOutput.append(line).append("\n");
-                if (debugMode) {
-                    output.outln("[Parser] " + line);
-                }
-            }
-        }
-
-        int exitCode = process.waitFor();
+        int exitCode = executeParser(command, parserOutput);
+        output.outln("=== Step 3/3: Parsing BDD to LTS ===");
         long elapsed = System.currentTimeMillis() - startTime;
 
         output.outln("\n=== Results ===");
@@ -143,13 +92,15 @@ public class SpectraBDDParserIntegration {
 
         if (ltsFile != null && ltsFile.exists()) {
             output.outln("\n=== Controller Generated ===");
-            output.outln("File: " + ltsFile.getAbsolutePath());
+            output.outln("File: " + ltsFile.getName());
             output.outln("Size: " + ltsFile.length() + " bytes");
 
             String controllerContent = readFileContent(ltsFile);
 
             output.outln("\n=== Controller Preview (first 500 chars) ===");
             output.outln(controllerContent.substring(0, Math.min(500, controllerContent.length())));
+
+            removeJitFilesGenerated(inputBasePath);
 
             return controllerContent;
         } else {
@@ -160,96 +111,176 @@ public class SpectraBDDParserIntegration {
         }
     }
 
-    /**
-     * Workflow simplificado usando parseFromSpectra (síntesis interna).
-     */
-    public String synthesizeAndParse(List<MTS<Long, String>> ltss,
-                                     Set controllableActions,
-                                     List<Formula> assumptions,
-                                     List<Formula> guarantees,
-                                     String spectraCliJar) throws Exception {
+    private int executeParser(List<String> command, StringBuilder parserOutput) throws IOException, InterruptedException {
+        ProcessBuilder processBuilder = new ProcessBuilder(command);
+        processBuilder.redirectErrorStream(true);
 
-        long startTime = System.currentTimeMillis();
+        Process process = processBuilder.start();
 
-        // Paso 1: Traducir a Spectra
-        output.outln("=== Step 1/2: Translating MTSA to Spectra ===");
-        translator.translate(ltss, controllableActions, assumptions, guarantees);
-        String spectraFile = "/tmp/filename.spectra";
-        output.outln("Generated: " + spectraFile);
-
-        // Paso 2: Invocar parser (que internamente ejecuta spectra-cli)
-        output.outln("\n=== Step 2/2: Synthesizing and Parsing ===");
-
-        SpectraBDDParserAdapter parser = new SpectraBDDParserAdapter(parserJarPath);
-        parser.setDebug(debugMode);
-
-        SpectraBDDParserAdapter.ParseResult result =
-            parser.parseFromSpectra(spectraFile, spectraCliJar, "lts");
-
-        long elapsed = System.currentTimeMillis() - startTime;
-
-        output.outln("\n=== Results ===");
-        output.outln("Total time: " + elapsed + " ms");
-        output.outln("Parser time: " + result.getExecutionTimeMs() + " ms");
-        output.outln("Controller size: " + result.getContent().length() + " chars");
-
-        if (!result.isSuccess()) {
-            throw new Exception("Parsing failed:\n" + result.getParserOutput());
+        // Capturar output
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(process.getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                parserOutput.append(line).append("\n");
+                if (debugMode) {
+                    output.outln("[Parser] " + line);
+                }
+            }
         }
+        int exitCode = process.waitFor();
+        return exitCode;
+    }
 
-        return result.getContent();
+    private void removeJitFilesGenerated(String inputBasePath) {
+        // Cleanup synthesized artifacts after adapter initialization
+        Path synthFiles = Paths.get(inputBasePath, "synth","jit","filename");
+        try (var walk = java.nio.file.Files.walk(synthFiles)) {
+            walk.sorted(java.util.Comparator.reverseOrder())
+                    .filter(p -> !p.equals(synthFiles)) // keep the root directory
+                    .forEach(p -> {
+                        try { java.nio.file.Files.deleteIfExists(p); }
+                        catch (Exception ex) { output.outln(String.format("Failed to delete %s: %s", p, ex.getMessage())); }
+                    });
+        } catch (Exception ex) {
+            output.outln(String.format("Failed to clean synthesized files under %s: %s", synthFiles, ex.getMessage()));
+        }
+    }
+
+    private String resolveActionVar() {
+        return System.getProperty("mtsa.spectra.action.var", "l_e");
+    }
+
+    private static void validateIfSpectraWasTranslated(String inputBasePath) throws Exception {
+        String spectraFile = Paths.get(inputBasePath, "filename.spectra").toString();
+        File spectraFileObj = new File(spectraFile);
+        if (!spectraFileObj.exists()) {
+            throw new Exception("Spectra file not generated: " + spectraFile);
+        }
     }
 
     /**
      * Construye el comando CLI completo con todos los parámetros.
      */
-    private List<String> buildFullCLICommand(String spectraFile, String spectraCliJar,
-                                             String basePath, String synthesisPath,
-                                             String outputPath, boolean enableMtsaGuide) {
+    private List<String> buildFullCLICommand(String spectraCliJar,
+                                             String parserJar, String inputBasePath,
+                                             String outputPath, String logPath,
+                                             boolean enableMtsaGuide, String actionVar, String nativeLibPath) {
         List<String> command = new ArrayList<>();
 
-        // Usar Java del sistema actual
-        command.add( "/Library/Java/JavaVirtualMachines/openjdk-24.0.1/Contents/Home/bin/java");
+        // Prefer system java; caller can override JAVA_HOME if needed
+        command.add("java");
+        command.add("--enable-native-access=ALL-UNNAMED");
+        command.add("-Djava.library.path=" + nativeLibPath);
         command.add("-jar");
-        command.add(parserJarPath);
+        command.add(parserJar);
 
-        // Path base (directorio de trabajo)
-        command.add("--path=" + basePath);
-
-        // Parser config
-        command.add("--parser-config.from-jit-controller.enabled=true");
+        // Parser config con nuevos parámetros
         command.add("--parser-config.output-format=lts");
         command.add("--parser-config.output=" + outputPath);
-        command.add("--parser-config.log=" + outputPath + "/log.txt");
-        command.add("--parser-config.action-var=l_e");
-
-        if (debugMode) {
-            command.add("--parser-config.debug=true");
-        }
-
-        // JIT config (configuración de síntesis)
-        // IMPORTANTE: spectra-path debe ser el archivo .spectra completo
-        command.add("--jit-config.spectra-path=" + spectraFile);
-        command.add("--jit-config.cli-jar=" + spectraCliJar);
-        command.add("--jit-config.output-path=" + synthesisPath);
-
-        // MTSA guide
+        command.add("--parser-config.log=" + logPath);
+        command.add("--parser-config.input-base=" + inputBasePath);
+        command.add("--parser-config.cli-jar=" + spectraCliJar);
         if (enableMtsaGuide) {
             command.add("--parser-config.mtsa-guide-enabled=true");
+        }
+        if (actionVar != null && !actionVar.isEmpty()) {
+            command.add("--parser-config.action-var=" + actionVar);
         }
 
         return command;
     }
 
-    /**
-     * Busca el archivo LTS generado recursivamente.
-     */
-    private File findGeneratedLTSFile(File dir) {
+    private String resolveInputBasePath() throws FileNotFoundException {
+        return resolvePathWithCandidate(
+                "mtsa.spectra.input.base.path",
+                 "input"
+        );
+    }
+
+    private String resolveOutputPath() throws FileNotFoundException {
+        return resolvePathWithCandidate(
+                "mtsa.spectra.output.path",
+                 "out"
+        );
+    }
+
+    private String resolveNativeLibPath() throws FileNotFoundException {
+        return resolvePathWithCandidate(
+                "mtsa.spectra.native.path",
+                "native"
+        );
+    }
+
+    private String resolveLogPath(String outputPath) {
+        return System.getProperty("mtsa.spectra.log.path", outputPath + File.separator + "log.txt");
+    }
+
+    private String resolveJarPath(String inputBasePath, String propertyName, String jarName) throws FileNotFoundException {
+        String prop = System.getProperty(propertyName);
+        if (prop != null && !prop.isEmpty()) {
+            return prop;
+        }
+        File resourcesDir = new File(inputBasePath).getParentFile();
+        if (resourcesDir != null) {
+            File cand = new File(resourcesDir, jarName);
+            if (cand.exists()) {
+                return cand.getAbsolutePath();
+            }
+        }
+        String cliPathCandidate = new File("maven-root", "mtsa" + File.separator + "SpectraEngineResources" + File.separator + jarName).toString();
+        if (new File(cliPathCandidate).exists()) {
+            return new File(cliPathCandidate).getAbsolutePath();
+        }
+
+        throw new FileNotFoundException(jarName+" not found. Please set '"+propertyName+"' system property.");
+    }
+
+    private String resolveSpectraCliJar(String inputBasePath) throws FileNotFoundException {
+        return resolveJarPath(inputBasePath, "mtsa.spectra.cli.jar.path", "spectra-cli.jar");
+    }
+
+    private String resolveParserJarPath(String inputBasePath) throws FileNotFoundException {
+        return resolveJarPath(inputBasePath, "mtsa.spectra.parser.jar.path", "spectra-bdd-parser.jar");
+   }
+
+    private String resolvePathWithCandidate(String systemPropertyKey, String candidate) throws FileNotFoundException {
+        if (systemPropertyKey != null) {
+            String prop = System.getProperty(systemPropertyKey);
+            if (prop != null && !prop.isEmpty()) {
+                return prop;
+            }
+        }
+        File f = new File(java.nio.file.Paths.get("maven-root", "mtsa", "SpectraEngineResources",candidate).toString());
+        if (f.exists()) {
+            return f.getAbsolutePath();
+        }
+
+        throw new FileNotFoundException("Path not found: " + candidate +
+                (systemPropertyKey != null ? " (also check system property '" + systemPropertyKey + "')" : ""));
+    }
+
+    private File findGeneratedLTSFile(File dirOrFile) {
+        if (dirOrFile.exists()) {
+            if (dirOrFile.isFile() && dirOrFile.getName().endsWith("automata.lts")) {
+                return dirOrFile;
+            }
+            // if a file named <output>.lts exists
+            if (!dirOrFile.isDirectory()) {
+                File maybeLts = new File(dirOrFile.getPath() + (dirOrFile.getPath().endsWith(".lts") ? "" : ".lts"));
+                if (maybeLts.exists()) {
+                    return maybeLts;
+                }
+            }
+        }
+
+        // Treat as directory search (recursive)
+        File dir = dirOrFile;
         if (!dir.exists() || !dir.isDirectory()) {
             return null;
         }
 
-        File[] ltsFiles = dir.listFiles((d, name) -> name.endsWith(".lts"));
+        File[] ltsFiles = dir.listFiles((d, name) -> name.endsWith("automata.lts"));
         if (ltsFiles != null && ltsFiles.length > 0) {
             return ltsFiles[0];
         }
@@ -285,4 +316,3 @@ public class SpectraBDDParserIntegration {
         this.debugMode = debug;
     }
 }
-
