@@ -47,14 +47,6 @@ public class GameStrategyToMTSBuilder {
 
 		// create subgraph MTS for feature calculation
         MTSImpl<State, Action> subgraphMTS = new MTSImpl<>(mts.getInitialState());
-        // add mts actions but not "-1" action (comes from ControllerUtils::getControllableDeterminisationFor)
-//		Set<Action> allButMinusOneActions = new HashSet<>();
-//		for (Action action : mts.getActions()) {
-//			if (!action.toString().equals("-1")) {
-//				allButMinusOneActions.add(action);
-//			}
-//		}
-//		subgraphMTS.addActions(allButMinusOneActions);
 		subgraphMTS.addActions(mts.getActions());
 
         for (StrategyState<State, Integer> strategyState : strategy.getStates()) {
@@ -77,14 +69,10 @@ public class GameStrategyToMTSBuilder {
 					} else {
 						result.addRequired(strategyState, transition.getFirst(), rankedState);
 					}
-					Action action = transition.getFirst();
 
-					//add to subgraph if it is not "-1" action
-//					if (!action.toString().equals("-1")) {
-						subgraphMTS.addState(from);
-						subgraphMTS.addState(to);
-						subgraphMTS.addRequired(from, transition.getFirst(), to);
-//					}
+					subgraphMTS.addState(from);
+					subgraphMTS.addState(to);
+					subgraphMTS.addRequired(from, transition.getFirst(), to);
 				}
 			}
 		}
