@@ -1,6 +1,6 @@
 // GR1 Dining Philosophers Problem
-
-const N = 2
+// En mi compu el maximo para monolitico es 7
+const N = 7
 const Philosophers = N
 range Phil = 0..Philosophers-1
 
