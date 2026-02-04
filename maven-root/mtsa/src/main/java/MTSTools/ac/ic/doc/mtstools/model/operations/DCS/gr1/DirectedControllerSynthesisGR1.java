@@ -167,23 +167,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         this.controllable = controllable;
         /** Indicates whether the procedure tries to reach a goal state (by default we look for live controllers). */
 
-        componentNames = new ArrayList<>();
-        for (LTS<State, Action> lts : ltss) {
-            String name;
-            if (lts instanceof LTSAdapter) {
-                name = ((LTSAdapter<State, Action>) lts).getName().replace("Plant.", "");
-            } else if (lts instanceof MarkedLTSImpl) {
-                if (((MarkedLTSImpl<State, Action>) lts).getFluent() != null){
-                    name = ((MarkedLTSImpl<State, Action>) lts).getFluent().getName();
-                } else {
-                    name = "marked_LTS_" + ltss.indexOf(lts);
-                }
-            } else {
-                logger.warning("LTS " + lts + " does not have a name, using default name.");
-                name = "LTS_" + ltss.indexOf(lts);
-            }
-            componentNames.add(name);
-        }
+        setComponentNames(ltss);
 
         statistics.clear();
         statistics.start();
@@ -266,6 +250,22 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         }
 
         return result;
+    }
+
+    private void setComponentNames(List<LTS<State, Action>> ltss) {
+        componentNames = new ArrayList<>();
+        for (LTS<State, Action> lts : ltss) {
+            String name;
+            if (lts instanceof LTSAdapter) {
+                name = ((LTSAdapter<State, Action>) lts).getName().replace("Plant.", "");
+            } else if (lts instanceof MarkedLTSImpl) {
+                name = ((MarkedLTSImpl<State, Action>) lts).getName();
+            } else {
+                logger.warning("LTS " + lts + " does not have a name, using default name.");
+                name = "LTS_" + ltss.indexOf(lts);
+            }
+            componentNames.add(name);
+        }
     }
 
     private void setupHeuristic() {

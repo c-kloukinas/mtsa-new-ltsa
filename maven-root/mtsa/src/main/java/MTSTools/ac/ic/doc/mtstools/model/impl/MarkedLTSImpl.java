@@ -10,6 +10,8 @@ public class MarkedLTSImpl<State, Action> extends LTSImpl<State, Action> impleme
 
 	private Set<State> markedStates;
 	private Fluent fluent = null;
+
+	private String name = "DEFAULT_MARKED_LTS";
 	
 	public MarkedLTSImpl(State initialState) {
 		super(initialState);
@@ -19,6 +21,14 @@ public class MarkedLTSImpl<State, Action> extends LTSImpl<State, Action> impleme
 	public MarkedLTSImpl(State initialState, Fluent fluent) {
 		this(initialState);
 		this.fluent = fluent;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
 	}
 	
 	public Set<State> getMarkedStates() {

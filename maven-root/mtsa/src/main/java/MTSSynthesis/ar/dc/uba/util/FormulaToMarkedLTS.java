@@ -74,6 +74,7 @@ public class FormulaToMarkedLTS {
 		}
 		result.removeAction("tau");
 
+		result.setName(formula.toString());
 		return result;
 	}
 
