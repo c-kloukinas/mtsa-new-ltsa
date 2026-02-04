@@ -9,9 +9,7 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
-import com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable;
-
-public class LTSImpl<State, Action> 
+public class LTSImpl<State, Action>
 	extends AbstractTransitionSystem<State, Action>
 	implements LTS<State, Action> {
 
@@ -32,7 +30,7 @@ public class LTSImpl<State, Action>
 
 	protected Map<State, BinaryRelation<Action, State>> getInternalTransitions() {
 		if (this.transitions == null) {
-			this.transitions = new HashMap<State, BinaryRelation<Action, State>>();
+			this.transitions = new HashMap<>();
 		}
 		return this.transitions;
 	}
@@ -83,7 +81,7 @@ public class LTSImpl<State, Action>
 
 	@Override
 	public String toString() {
-		Hashtable dict = new Hashtable();
+		Map<State, String> dict = new HashMap<>();
 		int i = 0;
 		String stateName = "";
 		
@@ -93,12 +91,12 @@ public class LTSImpl<State, Action>
 				stateName = "M";
 			}else{
 				stateName = String.format("E_%d",i);
-			}			
+			}
 			dict.put(state, stateName);
 		}
 		
-		String result = "";
-		String stateValues = "";
+		StringBuilder result = new StringBuilder();
+		StringBuilder stateValues = new StringBuilder();
 		i = 0;
 		int j = 0;
 		boolean firstState = true;
@@ -109,11 +107,11 @@ public class LTSImpl<State, Action>
 				stateName = "M";
 				firstState = false;
 			}else{
-				result += ",\n";
+				result.append(",\n");
 				stateName = String.format("E_%d",i);
 			}
 			
-			stateValues = "";
+			stateValues.setLength(0);
 			firstAction = true;
 			j = 0;
 			for (Pair<Action, State> transition: getTransitionsFrom(state)) {
@@ -121,18 +119,18 @@ public class LTSImpl<State, Action>
 				if(firstAction){
 					firstAction = false;
 				}else{
-					stateValues += " | ";
+					stateValues.append(" | ");
 				}
 				try{
-					stateValues += String.format("%s -> %s", (String)transition.getFirst(), dict.get(transition.getSecond()));
+					stateValues.append(String.format("%s -> %s", (String)transition.getFirst(), dict.get(transition.getSecond())));
 				}catch(Exception e){
-					stateValues += String.format("action_%d -> %s", j, dict.get(transition.getSecond()));
+					stateValues.append(String.format("action_%d -> %s", j, dict.get(transition.getSecond())));
 				}
 			}
-			result += String.format("%s = (%s)", stateName, stateValues);
-			
+			result.append(String.format("%s = (%s)", stateName, stateValues));
+
 		}
-		result += ".\n";
-		return result;
+		result.append(".\n");
+		return result.toString();
 	}
 }

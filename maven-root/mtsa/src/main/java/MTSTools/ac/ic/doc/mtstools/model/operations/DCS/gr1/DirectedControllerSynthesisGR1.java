@@ -173,7 +173,11 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
             if (lts instanceof LTSAdapter) {
                 name = ((LTSAdapter<State, Action>) lts).getName().replace("Plant.", "");
             } else if (lts instanceof MarkedLTSImpl) {
-                name = ((MarkedLTSImpl<State, Action>) lts).getFluent().getName();
+                if (((MarkedLTSImpl<State, Action>) lts).getFluent() != null){
+                    name = ((MarkedLTSImpl<State, Action>) lts).getFluent().getName();
+                } else {
+                    name = "marked_LTS_" + ltss.indexOf(lts);
+                }
             } else {
                 logger.warning("LTS " + lts + " does not have a name, using default name.");
                 name = "LTS_" + ltss.indexOf(lts);
