@@ -2909,7 +2909,7 @@ public class TransitionSystemDispatcher {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
 
-        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss, assumptions, guarantees);
+        SymbolicPlantIterative2 spi = new SymbolicPlantIterative2(ltss, assumptions, guarantees);
         Set<String> alphabet = spi.getAllActions();
         Set<String> controllableActions = new HashSet<>(alphabet);
         Set<String> uncontrollableActions = new HashSet<>(alphabet);
@@ -2944,7 +2944,7 @@ public class TransitionSystemDispatcher {
             spi.expand();
             if (times % 10000 == 0 || spi.isFullyExpanded()) {
                 System.out.println(times);
-                spi.printExpandingStats();
+//                spi.printExpandingStats();
 //                checker = new RealizabilityChecker(
 //                        spi.getFactory(),
 //                        controllableActions,
@@ -2964,7 +2964,7 @@ public class TransitionSystemDispatcher {
                         env,
                         spi
                 );
-                realizable = checker.checkRealizability(spi.initialState());
+                realizable = checker.checkRealizability(spi.encodeInitialState(null));
             }
         }
 
