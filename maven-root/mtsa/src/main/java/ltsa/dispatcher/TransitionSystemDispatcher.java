@@ -2909,7 +2909,8 @@ public class TransitionSystemDispatcher {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
 
-        SymbolicPlantIterative2 spi = new SymbolicPlantIterative2(ltss, assumptions, guarantees);
+        SymbolicPlantIterative2 spi = new SymbolicPlantIterative2(ltss, assumptions, guarantees, compositeState.goal.getControllableActions());
+//        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss, assumptions, guarantees);
         Set<String> alphabet = spi.getAllActions();
         Set<String> controllableActions = new HashSet<>(alphabet);
         Set<String> uncontrollableActions = new HashSet<>(alphabet);
@@ -2939,11 +2940,15 @@ public class TransitionSystemDispatcher {
 //        System.out.println("Total states: " + spi.sourceStates(fullPlant).satCount(spi.getSourceVarSet()));
 
         long times = 0;
+        long tens = 0;
+        long checks = 0;
         while (!realizable && !spi.isFullyExpanded()) {
             times++;
             spi.expand();
-            if (times % 10000 == 0 || spi.isFullyExpanded()) {
+//            if (times % 10000 == 0 || spi.isFullyExpanded()) {
+            if ((times / 10000 > tens && !spi.uncontrollableInFrontier()) || spi.isFullyExpanded()) {
                 System.out.println(times);
+                tens = times / 10000;
 //                spi.printExpandingStats();
 //                checker = new RealizabilityChecker(
 //                        spi.getFactory(),
@@ -2955,7 +2960,9 @@ public class TransitionSystemDispatcher {
 //                );
 //                realizable = checker.checkRealizability(spi.initialState());
             }
-            if (times % 100000 == 0 || spi.isFullyExpanded()) {
+//            if (times % 100000 == 0 || spi.isFullyExpanded()) {
+            if ((times / 300000 > checks && !spi.uncontrollableInFrontier()) || spi.isFullyExpanded()) {
+                checks = times / 300000;
                 checker = new RealizabilityChecker(
                         spi.getFactory(),
                         controllableActions,

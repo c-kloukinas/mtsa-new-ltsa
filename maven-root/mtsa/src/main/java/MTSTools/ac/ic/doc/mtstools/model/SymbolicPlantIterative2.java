@@ -13,7 +13,10 @@ public class SymbolicPlantIterative2 implements SymbolicPlant {
 
     private final List<LTS<Long, String>> components;
 
-    private final Deque<Transition> frontier = new ArrayDeque<>();
+    private final Set<String> controllableLabels;
+
+    private final Deque<Transition> controllableFrontier = new ArrayDeque<>();
+    private final Deque<Transition> uncontrollableFrontier = new ArrayDeque<>();
     // Esto creo que arruina un poco el simbolismo, revisar
     private final Set<List<Long>> statesSeen = new HashSet<>();
 
@@ -33,7 +36,8 @@ public class SymbolicPlantIterative2 implements SymbolicPlant {
     public SymbolicPlantIterative2(
             List<LTS<Long, String>> ltss,
             Set<LTS<Long, String>> assumptions,
-            Set<LTS<Long, String>> guarantees
+            Set<LTS<Long, String>> guarantees,
+            Set<String> controllableLabels
     ) {
         // Revisar
         factory.setIncreaseFactor(2);
@@ -48,6 +52,9 @@ public class SymbolicPlantIterative2 implements SymbolicPlant {
                 labelAsInt.put(label, nextLabel++);
             }
         }
+
+        this.controllableLabels = new HashSet<>(labelAsInt.keySet());
+        this.controllableLabels.retainAll(controllableLabels);
 
         long[] domainSizes = new long[ltss.size()*2 + 1];
         domainSizes[0] = labelAsInt.size();
@@ -84,11 +91,16 @@ public class SymbolicPlantIterative2 implements SymbolicPlant {
             initialState.add(lts.getInitialState());
         statesSeen.add(initialState);
         for (String label : labelsFrom(initialState))
-            frontier.addLast(new Transition(initialState, label));
+            if (controllableLabels.contains(label))
+                controllableFrontier.addLast(new Transition(initialState, label));
+            else
+                uncontrollableFrontier.addLast(new Transition(initialState, label));
     }
 
     public void expand() {
-        Transition expandingTransition = frontier.removeLast();
+        Transition expandingTransition = uncontrollableFrontier.isEmpty()
+                                        ? controllableFrontier.removeLast()
+                                        : uncontrollableFrontier.removeLast();
         List<Long> target = targetThrough(expandingTransition);
 
         assertNotNull("Bad transition", target);
@@ -97,14 +109,20 @@ public class SymbolicPlantIterative2 implements SymbolicPlant {
 
         if (!statesSeen.contains(target)) {
             statesSeen.add(target);
-            for (String newLabel : labelsFrom(target)) {
-                frontier.addLast(new Transition(target, newLabel));
-            }
+            for (String newLabel : labelsFrom(target))
+                if (controllableLabels.contains(newLabel))
+                    controllableFrontier.addLast(new Transition(target, newLabel));
+                else
+                    uncontrollableFrontier.addLast(new Transition(target, newLabel));
         }
     }
 
     public boolean isFullyExpanded() {
-        return frontier.isEmpty();
+        return controllableFrontier.isEmpty() && uncontrollableFrontier.isEmpty();
+    }
+
+    public boolean uncontrollableInFrontier() {
+        return !uncontrollableFrontier.isEmpty();
     }
 
     // Asumo determinismo. Sino esto no sirve.
@@ -148,7 +166,7 @@ public class SymbolicPlantIterative2 implements SymbolicPlant {
         BDD transition = factory.one();
         transition.andWith(labelDomain.ithVar(labelAsInt.get(label)));
         for (int i = 0; i < components.size(); i++) {
-            if (target.get(i) == -1)
+            if (source.get(i) == -1)
                 transition.andWith(sourceDomains[i].ithVar(components.get(i).getStates().size()-1));
             else
                 transition.andWith(sourceDomains[i].ithVar(source.get(i)));
