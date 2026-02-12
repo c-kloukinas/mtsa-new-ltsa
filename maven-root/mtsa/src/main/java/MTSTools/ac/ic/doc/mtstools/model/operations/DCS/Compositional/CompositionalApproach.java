@@ -332,7 +332,6 @@ public class CompositionalApproach<State, Action> {
                 statistics.registerTimeToReduce(mtsaEndTime-mtsaStartTime);
 
             if (checkLocalControllerNotNull(localController, statistics)) {
-
                 return;
             }
 
@@ -396,9 +395,23 @@ public class CompositionalApproach<State, Action> {
                     output);
             referenceStateToClass = syntEq.getReferenceStateToClass();
             end = System.currentTimeMillis();
+
             if (!justCSV)
                 System.out.print("WSOE method finishes in " + (end - started) + "ms" + "\n");
             statistics.registerWsoeTime(end-started);
+
+            started = System.currentTimeMillis();
+            // Acá ejecutar minimización de Branching y medir dos cosas:
+            // 1) Tiempo de branching
+            // 2) Cantidad de estados de branching
+
+            //
+            end = System.currentTimeMillis();
+            if (!justCSV)
+                System.out.print("Branching method finishes in " + (end - started) + "ms" + "\n");
+            statistics.registerWsoeTime(end-started);
+
+
 
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
             MTS<Long, String> minimizationResult
