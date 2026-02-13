@@ -1,0 +1,4 @@
+ToMinimise = A0,
+A0 = (a -> A1),
+A1 = (b -> A2 | c -> A0),
+A2 = (c -> A0).

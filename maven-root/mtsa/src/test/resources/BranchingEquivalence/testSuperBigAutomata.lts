@@ -1,0 +1,129 @@
+ToMinimise = A_1_1, // El estado inicial del único autómata
+
+// --- 4 Estados "Sink" (Destinos finales) ---
+SINK_A = STOP,
+SINK_B = STOP,
+SINK_C = STOP,
+SINK_D = STOP,
+
+// --- Gadget 1 ---
+// A_1_1 y A_1_3 deben ser separados (a vs b)
+// A_1_2 y A_1_4 deben ser juntados
+A_1_1 = (tau1 -> A_1_2 | a -> SINK_A),
+A_1_2 = (b -> SINK_B),
+A_1_3 = (a -> SINK_A | b -> SINK_A), // "Taint": A_1_1 puede hacer b (via tau1), A_1_3 no
+A_1_4 = (b -> SINK_B),
+
+// --- Gadget 2 ---
+A_2_1 = (tau1 -> A_2_2 | c -> SINK_C),
+A_2_2 = (d -> SINK_D),
+A_2_3 = (c -> SINK_C),
+A_2_4 = (d -> SINK_D),
+
+// --- Gadget 3 ---
+A_3_1 = (tau1 -> A_3_2 | e -> SINK_A),
+A_3_2 = (f -> SINK_B),
+A_3_3 = (e -> SINK_A | f -> SINK_A), // Taint
+A_3_4 = (f -> SINK_B),
+
+// --- Gadget 4 ---
+A_4_1 = (tau1 -> A_4_2 | g -> SINK_C),
+A_4_2 = (h -> SINK_D),
+A_4_3 = (g -> SINK_C),
+A_4_4 = (h -> SINK_D),
+
+// --- Gadget 5 ---
+A_5_1 = (tau1 -> A_5_2 | a -> SINK_B),
+A_5_2 = (b -> SINK_A),
+A_5_3 = (a -> SINK_B | b -> SINK_B), // Taint
+A_5_4 = (b -> SINK_A),
+
+// --- Gadget 6 ---
+A_6_1 = (tau1 -> A_6_2 | c -> SINK_D),
+A_6_2 = (d -> SINK_C),
+A_6_3 = (c -> SINK_D),
+A_6_4 = (d -> SINK_C),
+
+// --- Gadget 7 ---
+A_7_1 = (tau1 -> A_7_2 | e -> SINK_B),
+A_7_2 = (f -> SINK_A),
+A_7_3 = (e -> SINK_B | f -> SINK_B), // Taint
+A_7_4 = (f -> SINK_A),
+
+// --- Gadget 8 ---
+A_8_1 = (tau1 -> A_8_2 | g -> SINK_D),
+A_8_2 = (h -> SINK_C),
+A_8_3 = (g -> SINK_D),
+A_8_4 = (h -> SINK_C),
+
+// --- Gadget 9 ---
+A_9_1 = (tau1 -> A_9_2 | a -> SINK_A),
+A_9_2 = (c -> SINK_C),
+A_9_3 = (a -> SINK_A | c -> SINK_A), // Taint
+A_9_4 = (c -> SINK_C),
+
+// --- Gadget 10 ---
+A_10_1 = (tau1 -> A_10_2 | b -> SINK_B),
+A_10_2 = (d -> SINK_D),
+A_10_3 = (b -> SINK_B),
+A_10_4 = (d -> SINK_D),
+
+// --- Gadget 11 ---
+A_11_1 = (tau1 -> A_11_2 | e -> SINK_C),
+A_11_2 = (g -> SINK_A),
+A_11_3 = (e -> SINK_C | g -> SINK_C), // Taint
+A_11_4 = (g -> SINK_A),
+
+// --- Gadget 12 ---
+A_12_1 = (tau1 -> A_12_2 | f -> SINK_D),
+A_12_2 = (h -> SINK_B),
+A_12_3 = (f -> SINK_D),
+A_12_4 = (h -> SINK_B),
+
+// --- Gadget 13 ---
+A_13_1 = (tau1 -> A_13_2 | a -> SINK_D),
+A_13_2 = (b -> SINK_C),
+A_13_3 = (a -> SINK_D | b -> SINK_D), // Taint
+A_13_4 = (b -> SINK_C),
+
+// --- Gadget 14 ---
+A_14_1 = (tau1 -> A_14_2 | c -> SINK_B),
+A_14_2 = (d -> SINK_A),
+A_14_3 = (c -> SINK_B),
+A_14_4 = (d -> SINK_A),
+
+// --- Gadget 15 ---
+A_15_1 = (tau1 -> A_15_2 | e -> SINK_A),
+A_15_2 = (f -> SINK_D),
+A_15_3 = (e -> SINK_A | f -> SINK_A), // Taint
+A_15_4 = (f -> SINK_D),
+
+// --- Gadget 16 ---
+A_16_1 = (tau1 -> A_16_2 | g -> SINK_B),
+A_16_2 = (h -> SINK_C),
+A_16_3 = (g -> SINK_B),
+A_16_4 = (h -> SINK_C),
+
+// --- Gadget 17 ---
+A_17_1 = (tau1 -> A_17_2 | a -> SINK_C),
+A_17_2 = (d -> SINK_B),
+A_17_3 = (a -> SINK_C | d -> SINK_C), // Taint
+A_17_4 = (d -> SINK_B),
+
+// --- Gadget 18 ---
+A_18_1 = (tau1 -> A_18_2 | b -> SINK_D),
+A_18_2 = (c -> SINK_A),
+A_18_3 = (b -> SINK_D),
+A_18_4 = (c -> SINK_A),
+
+// --- Gadget 19 ---
+A_19_1 = (tau1 -> A_19_2 | e -> SINK_D),
+A_19_2 = (h -> SINK_A),
+A_19_3 = (e -> SINK_D | h -> SINK_D), // Taint
+A_19_4 = (h -> SINK_A),
+
+// --- Gadget 20 ---
+A_20_1 = (tau1 -> A_20_2 | f -> SINK_C),
+A_20_2 = (g -> SINK_B),
+A_20_3 = (f -> SINK_C),
+A_20_4 = (g -> SINK_B).

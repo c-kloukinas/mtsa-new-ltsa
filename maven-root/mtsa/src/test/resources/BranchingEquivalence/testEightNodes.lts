@@ -1,0 +1,7 @@
+ToMinimise = A1,
+A1 = (tau1 -> A2 | a -> A5),
+A2 = (b -> A6),
+A3 = (a -> A5),
+A4 = (b -> A6),
+A5 = STOP,
+A6 = STOP.
