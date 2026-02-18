@@ -78,6 +78,10 @@ public class Statistics {
         current_iteration.wsoeTimeMS = t;
     }
 
+    public void registerBranchingTime(long t) {
+        current_iteration.branchingTimeMS = t;
+    }
+
     public void registerLocalControllerTime(long l) {
         current_iteration.localControllerMS = l;
     }
@@ -103,6 +107,7 @@ public class Statistics {
         public int minimizedStates = -1;
         public long totalTimeMS = -1;
         public long wsoeTimeMS = -1;
+        public long branchingTimeMS = -1;
         public long localControllerMS = -1;
         public long heuristicRunningTimeMS = -1;
         public long preprocessMinimizationStates = -1;
@@ -176,29 +181,33 @@ public class Statistics {
      * Returns a string with the statistic data.
      */
     public String toString(PrintWriter writer) {
-        long WSOETime = 0; long SyntTime=0;
+        long WSOETime = 0; long SyntTime = 0; long BranchingTime = 0;
         for(Iteration i : iterations_history) {
             WSOETime += i.wsoeTimeMS;
-            SyntTime+=i.localControllerMS;
+            SyntTime += i.localControllerMS;
+            BranchingTime += i.branchingTimeMS;
         }
         writer.write("\n\n");
         writer.write(
                 "Elapsed in Total: " + (ended - started) + " ms\n" +
                         "Elapsed in Local Synt: " + SyntTime + " ms\n" +
-                        "Elapsed in WSOE: " + WSOETime + " ms\n");
+                        "Elapsed in WSOE: " + WSOETime + " ms\n" +
+                        "Elapsed in Branching: " + BranchingTime + " ms\n");
         return "";
     }
 
     public String toString() {
-        long WSOETime = 0; long SyntTime=0;
+        long WSOETime = 0; long SyntTime = 0; long BranchingTime = 0;
         for(Iteration i : iterations_history) {
             WSOETime += i.wsoeTimeMS;
-            SyntTime+=i.localControllerMS;
+            SyntTime += i.localControllerMS;
+            BranchingTime += i.branchingTimeMS;
         }
         long lastIterationMS = iterations_history.get(iterations_history.size() - 1).lastIterationMS;
         return "Elapsed in Comp. Synthesis: " + (ended - started) + " ms\n" +
                 "Elapsed in Last Synt: " + lastIterationMS + " ms\n" +
                 "Elapsed in WSOE: " + WSOETime + " ms\n" +
+                "Elapsed in Branching: " + BranchingTime + " ms\n" +
                 "Elapsed in Local Synt: " + SyntTime + " ms\n";
     }
 

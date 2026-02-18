@@ -16,6 +16,7 @@ import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
 import ltsa.lts.PrintTransitions;
 import org.javatuples.Triplet;
+import org.jgrapht.alg.util.Triple;
 
 import java.io.FileWriter;
 import java.util.*;
@@ -399,10 +400,22 @@ public class CompositionalApproach<State, Action> {
             if (!justCSV)
                 System.out.print("WSOE method finishes in " + (end - started) + "ms" + "\n");
             statistics.registerWsoeTime(end-started);
+            statistics.registerTimeToReduce(end-started);
+
+            long branchingStarted = System.currentTimeMillis();
+            Pair<List<Set<Long>>, Set<Triple<Long, String, Long>>> branchingPartition
+                    = BranchingEquivalence.getPartitions(localControllerMTS, localUncontrollableAndFormulaLabels);
+            long branchingEnd = System.currentTimeMillis();
+            if (!justCSV) {
+                System.out.print("BranchingEquivalence getPartitions method finishes in " + (branchingEnd - branchingStarted) + "ms" + "\n");
+                System.out.print("WSOE blocks: " + partition.size() + " | BranchingEquivalence blocks: " + branchingPartition.getFirst().size() + "\n");
+            }
+            statistics.registerBranchingTime(branchingEnd-branchingStarted);
+            statistics.registerTimeToReduce(branchingEnd-branchingStarted);
 
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
             MTS<Long, String> minimizationResult
-                    = syntEq.minimiseWithPartition(partition, localControllerMTS, localAlphabet, translatedControllableLabels, translatorControllable);
+                    = BranchingEquivalence.buildMinimisedMTS(localControllerMTS, localUncontrollableAndFormulaLabels);
 
             minimizationResult.removeUnreachableStates();
             statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimizationResult, translatorControllable);
