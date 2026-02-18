@@ -9,7 +9,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class BranchingEquivalence {
-    public static MTS<Long, String> buildMinimisedMTS(MTS<Long, String> toMinimise,  Set<String> tauLabels) {
+    public static MTS<Long, String> buildMinimisedMTS(MTS<Long, String> toMinimise, Set<String> tauLabels, Map<String, String> translatorControllable) {
         MTS<Long, String> result = new MTSImpl<>(0L);
         result.removeUnreachableStates();
         result.addActions(toMinimise.getActions());
@@ -53,8 +53,36 @@ public class BranchingEquivalence {
                     Long newStateToId = oldStateToNewStateId.get(oldStateTo);
 
                     if (newStateToId != null) {
-                        result.addRequired(newStateFromId, action, newStateToId);
+                        if(!newStateFromId.equals(newStateToId) || !tauLabels.contains(action)){
+                            result.addAction(action);
+                            result.addRequired(newStateFromId, action, newStateToId);
+                        }else {
+                            String translatedLabel = "c_" + action;
+                            if(translatorControllable.containsKey(action)){
+                                translatedLabel = action;
+                            }else{
+                                translatorControllable.put(translatedLabel, action);
+                            }
+                            result.addAction(action);
+                            result.addRequired(newStateFromId, action, newStateToId);
+                        }
                     }
+
+                    /*
+                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label)){
+                        result.addAction(label);
+                        result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
+                    }else {
+                        String translatedLabel = "c_" + label;
+                        if(translatorControllable.containsKey(label)){
+                            translatedLabel = label;
+                        }else{
+                            translatorControllable.put(translatedLabel, label);
+                        }
+                        result.addAction(label);
+                        result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
+                    }
+                     */
                 }
             }
         }

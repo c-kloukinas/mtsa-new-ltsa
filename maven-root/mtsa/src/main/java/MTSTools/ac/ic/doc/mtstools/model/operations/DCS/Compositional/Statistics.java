@@ -204,6 +204,7 @@ public class Statistics {
             BranchingTime += i.branchingTimeMS;
         }
         long lastIterationMS = iterations_history.get(iterations_history.size() - 1).lastIterationMS;
+
         return "Elapsed in Comp. Synthesis: " + (ended - started) + " ms\n" +
                 "Elapsed in Last Synt: " + lastIterationMS + " ms\n" +
                 "Elapsed in WSOE: " + WSOETime + " ms\n" +

@@ -415,7 +415,9 @@ public class CompositionalApproach<State, Action> {
 
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
             MTS<Long, String> minimizationResult
-                    = BranchingEquivalence.buildMinimisedMTS(localControllerMTS, localUncontrollableAndFormulaLabels);
+                    = BranchingEquivalence.buildMinimisedMTS(localControllerMTS, localUncontrollableAndFormulaLabels, translatorControllable);
+            // MTS<Long, String> minimizationResultWSOE = syntEq.minimiseWithPartition(partition, localControllerMTS, localAlphabet, translatedControllableLabels, translatorControllable);
+
 
             minimizationResult.removeUnreachableStates();
             statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimizationResult, translatorControllable);

@@ -8,9 +8,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.BranchingEquivalence;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.SyntEquivalence;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
-import ltsa.lts.ltl.AssertDefinition;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.jgrapht.alg.util.Triple;
@@ -21,9 +19,6 @@ import org.junit.runners.Parameterized;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
-import java.util.stream.Collectors;
-
-import static org.junit.Assert.*;
 
 @RunWith(Parameterized.class)
 public class TestBranchingEquivalence {
@@ -69,7 +64,7 @@ public class TestBranchingEquivalence {
 
         log.debug(p.getFirst());
 
-        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels);
+        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels, translatorControllable);
 
         log.debug(p.getFirst());
     }
@@ -97,7 +92,7 @@ public class TestBranchingEquivalence {
 
         log.debug(p.getFirst());
 
-        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels);
+        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels, translatorControllable);
 
         log.debug(p.getFirst());
     }
@@ -128,7 +123,7 @@ public class TestBranchingEquivalence {
 
         log.debug(p.getFirst());
 
-        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels);
+        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels, translatorControllable);
 
         log.debug(p.getFirst());
     }
@@ -162,7 +157,7 @@ public class TestBranchingEquivalence {
 
         log.debug(p.getFirst());
 
-        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels);
+        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels, translatorControllable);
 
         log.debug(p.getFirst());
     }
@@ -200,7 +195,7 @@ public class TestBranchingEquivalence {
             }
         }
 
-        MTS<Long, String> minimizedBB = BranchingEquivalence.buildMinimisedMTS(automata, tauLabels);
+        MTS<Long, String> minimizedBB = BranchingEquivalence.buildMinimisedMTS(automata, tauLabels, translatorControllable);
 
     }
 
@@ -245,7 +240,7 @@ public class TestBranchingEquivalence {
 
             report.append("\nEjecutando Branching Equivalence (BB)...\n");
             long startTimeBB = System.nanoTime();
-            MTS<Long, String> minimizedBB = BranchingEquivalence.buildMinimisedMTS(originalMTS, tauLabels);
+            MTS<Long, String> minimizedBB = BranchingEquivalence.buildMinimisedMTS(originalMTS, tauLabels, translatorControllable);
             long endTimeBB = System.nanoTime();
             double durationBB_ms = (endTimeBB - startTimeBB) / 1_000_000.0;
             report.append(String.format("  -> BB minimizado. Estados: %d\n", minimizedBB.getStates().size()));
