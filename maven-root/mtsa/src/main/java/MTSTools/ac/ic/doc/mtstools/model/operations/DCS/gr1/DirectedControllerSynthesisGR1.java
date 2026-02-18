@@ -115,7 +115,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     /** Logger */
     private final Logger logger = Logger.getLogger(DirectedControllerSynthesisGR1.class.getName());
-    public static boolean verbose = false;
+    public static boolean verbose = true;
 
     public static String explorationTraceOutputFile = EnvConfiguration.getInstance().getOpenFileName().split("\\.")[0];
     private ArrayList<String> explorationTrace;
@@ -929,7 +929,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     private boolean forcedToError(Compostate<State, Action> state) {
         boolean existsActionLeadingToNoneOrGoal = false;
-        boolean fullyExplored = state.recommendation == null;
+        boolean fullyExplored = !state.hasValidRecommendation();
 
         for (Compostate<State, Action> child : state.getChildrenExploredThroughUncontrollable()){
             if(isError(child)){

@@ -4,6 +4,7 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.HAction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.HDist;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.HEstimate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.Recommendation;
 
@@ -41,6 +42,9 @@ public class Compostate<State, Action> {
 
     /** Current recommendation (or null). */
     public Recommendation<State, Action> recommendation;
+
+    // this is used to keep track of the size of the estimates in the recommendations, to avoid calling getEstimate() on the recommendation when it is null
+    int hestimate_capacity = 0;
 
     /** Indicates whether the state is actively being used. */
     boolean live;
@@ -213,10 +217,11 @@ public class Compostate<State, Action> {
 
 
     /** Sets this state's status. */
-    public void setStatus(Status status) {
+    public void setStatus(Status new_status) {
 //            logger.fine(this.toString() + " status was: " + this.status + " now is: " + status);
-        if (this.status != Status.ERROR || status == Status.ERROR)
-            this.status = status;
+        clearRecommendations();
+        if (status != Status.ERROR || new_status == Status.ERROR)
+            status = new_status;
     }
 
 
@@ -263,6 +268,7 @@ public class Compostate<State, Action> {
      *  Recommendations should not be added after they have been sorted and
      *  with an iterator in use. */
     public void addRecommendation(Recommendation<State, Action> recommendation) {
+        hestimate_capacity = recommendation.getEstimate().capacity;
         if (!recommendation.isControllable()){
             uncontrollableUnexplored++;
         }
@@ -322,6 +328,12 @@ public class Compostate<State, Action> {
     /** Returns whether this state is being actively used. */
     public boolean isLive() {
         return live;
+    }
+
+    public boolean isExpandable() {
+        return isStatus(Status.NONE)
+                && live
+                && hasValidRecommendation();
     }
 
     public boolean hasGoalChild(){
@@ -509,10 +521,20 @@ public class Compostate<State, Action> {
     /** Returns the string representation of a composed state. */
     @Override
     public String toString() {
-        return states.toString();
+        return states.toString() + "(" + status + ")";
     }
 
     public HEstimate getEstimate() {
+        // the state could already have a verdict (lazy removal from open queue)
+        if(recommendation == null){
+            if (isStatus(Status.NONE)){
+                throw new IllegalStateException("Trying to get estimate of a NONE state with no recommendation");
+            } else{
+                // new estimate: infinity, since we want to "explore" it last
+                return new HEstimate(hestimate_capacity, HDist.chasm);
+                // TODO do we need to use hestimate_capacity or can we only add 1 HDist?
+            }
+        }
         return recommendation.getEstimate();
     }
 

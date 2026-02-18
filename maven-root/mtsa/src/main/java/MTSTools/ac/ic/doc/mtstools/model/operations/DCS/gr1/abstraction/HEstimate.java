@@ -16,10 +16,13 @@ public class HEstimate implements Comparable<HEstimate>, Cloneable {
      */
     public final List<HDist> values;
 
+    public final int capacity;
+
     /**
      * Constructor for an HEstimate.
      */
     public HEstimate(int capacity) {
+        this.capacity = capacity;
         values = new ArrayList<>(capacity);
     }
 

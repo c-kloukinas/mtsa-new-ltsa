@@ -109,7 +109,6 @@ public class TransitionComparisonHeuristic<State, Action> implements Exploration
             state.inExplorationList = false;
         }
         state.live = false;
-        state.clearRecommendations();
     }
 
     @Override

@@ -94,7 +94,10 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
                 featureVector[0][i] = value;
                 i++;
             }
-            if (!informedFeaturesOK) System.out.println("All features found for model input.");
+            if (!informedFeaturesOK){
+                System.out.println("All features found for model input.");
+                informedFeaturesOK = true;
+            }
         } else {
             // Fallback: use all features in the provided featureMap order
             featureVector = new float[1][featureMap.size()];

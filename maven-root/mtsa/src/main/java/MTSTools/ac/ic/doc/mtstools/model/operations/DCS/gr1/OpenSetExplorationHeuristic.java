@@ -82,16 +82,15 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public Compostate<State,Action> getNextState() {
-        // Remove all the states that do not have a valid recommendation (are already fully explored)
-        // TODO ok to solve it this way?
-        while (!open.isEmpty() && !open.peek().hasValidRecommendation()) {
-            Compostate<State, Action> state = open.remove();
-            state.inExplorationList = false;
-            // we don't change the state.live to false here since we don't have any verdict about it yet
+        while (!open.isEmpty()) {
+            Compostate<State,Action> candidate = open.remove();
+            candidate.inExplorationList = false;
+
+            if (candidate.isExpandable()) {
+                return candidate;
+            }
         }
-        Compostate<State,Action> state = open.remove();
-        state.inExplorationList = false;
-        return state;
+        return null;
     }
 
     public boolean somethingLeftToExplore() {
@@ -102,6 +101,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     public boolean open(Compostate<State,Action> state) {
         // System.err.println("opening" + state);
         boolean result = false;
+
+        if(!state.isStatus(Status.NONE))
+            return false;
+
         state.live = true;
         if (!state.inExplorationList) {
             if (!state.hasStatusChild(Status.NONE)) {
@@ -109,7 +112,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
                 for (Pair<HAction<Action>, Compostate<State, Action>> transition : state.getExploredChildren()) {
                     Compostate<State, Action> child = transition.getSecond();
-                    if (!child.isLive() && child.isStatus(Status.NONE) && !fullyExplored(child)) // !isGoal(child)
+                    if (!child.isLive() && child.isStatus(Status.NONE) && !fullyExplored(child))
                         result |= open(child);
                 }
                 if (!result || state.isControlled()){
@@ -121,6 +124,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public boolean addToOpen(Compostate<State, Action> state) {
+        // do not add states that are not NONE
+        if(!state.isStatus(Status.NONE))
+            return false;
+
         state.inExplorationList = true;
         return open.add(state);
     }
@@ -141,7 +148,8 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
         state.live = false;
-        state.clearRecommendations();
+        // lazy deletion from the open queue, we will remove it when we pop it from the queue in getNextState
+        state.inExplorationList = false;
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<Action> action, Compostate<State, Action> child) {
