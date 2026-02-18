@@ -20,6 +20,7 @@ import org.jgrapht.alg.util.Triple;
 
 import java.io.FileWriter;
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -406,12 +407,20 @@ public class CompositionalApproach<State, Action> {
             Pair<List<Set<Long>>, Set<Triple<Long, String, Long>>> branchingPartition
                     = BranchingEquivalence.getPartitions(localControllerMTS, localUncontrollableAndFormulaLabels);
             long branchingEnd = System.currentTimeMillis();
+            long blockDiff = partition.size() - branchingPartition.getFirst().size();
             if (!justCSV) {
                 System.out.print("BranchingEquivalence getPartitions method finishes in " + (branchingEnd - branchingStarted) + "ms" + "\n");
-                System.out.print("WSOE blocks: " + partition.size() + " | BranchingEquivalence blocks: " + branchingPartition.getFirst().size() + "\n");
+                System.out.print("WSOE blocks: " + partition.size() + " | BranchingEquivalence blocks: " + branchingPartition.getFirst().size() + " | diff: " + blockDiff + "\n");
             }
             statistics.registerBranchingTime(branchingEnd-branchingStarted);
+            statistics.registerWsoeBlocks(partition.size());
+            statistics.registerBranchingBlocks(branchingPartition.getFirst().size());
+            statistics.registerBlockDifference(blockDiff);
             statistics.registerTimeToReduce(branchingEnd-branchingStarted);
+
+            boolean branchingCoarserThanWSOE = branchingPartition.getFirst().stream().allMatch(block ->
+                    block.stream().map(referenceStateToClass::get).collect(Collectors.toSet()).size() <= 1);
+            System.out.print("Branching coarser than WSOE: " + branchingCoarserThanWSOE + "\n");
 
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
             MTS<Long, String> minimizationResult

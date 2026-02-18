@@ -82,6 +82,18 @@ public class Statistics {
         current_iteration.branchingTimeMS = t;
     }
 
+    public void registerWsoeBlocks(long blocks) {
+        current_iteration.wsoeBlocks = blocks;
+    }
+
+    public void registerBranchingBlocks(long blocks) {
+        current_iteration.branchingBlocks = blocks;
+    }
+
+    public void registerBlockDifference(long diff) {
+        current_iteration.blockDifference = diff;
+    }
+
     public void registerLocalControllerTime(long l) {
         current_iteration.localControllerMS = l;
     }
@@ -107,7 +119,10 @@ public class Statistics {
         public int minimizedStates = -1;
         public long totalTimeMS = -1;
         public long wsoeTimeMS = -1;
+        public long wsoeBlocks = -1;
         public long branchingTimeMS = -1;
+        public long branchingBlocks = -1;
+        public long blockDifference = -1;
         public long localControllerMS = -1;
         public long heuristicRunningTimeMS = -1;
         public long preprocessMinimizationStates = -1;
@@ -197,18 +212,24 @@ public class Statistics {
     }
 
     public String toString() {
-        long WSOETime = 0; long SyntTime = 0; long BranchingTime = 0;
+        long WSOETime = 0; long SyntTime = 0; long BranchingTime = 0; long TotalBlockDiff = 0;
+        long TotalWsoeBlocks = 0; long TotalBranchingBlocks = 0;
         for(Iteration i : iterations_history) {
             WSOETime += i.wsoeTimeMS;
             SyntTime += i.localControllerMS;
             BranchingTime += i.branchingTimeMS;
+            TotalBlockDiff += i.blockDifference;
+            TotalWsoeBlocks += i.wsoeBlocks;
+            TotalBranchingBlocks += i.branchingBlocks;
         }
         long lastIterationMS = iterations_history.get(iterations_history.size() - 1).lastIterationMS;
 
         return "Elapsed in Comp. Synthesis: " + (ended - started) + " ms\n" +
                 "Elapsed in Last Synt: " + lastIterationMS + " ms\n" +
-                "Elapsed in WSOE: " + WSOETime + " ms\n" +
-                "Elapsed in Branching: " + BranchingTime + " ms\n" +
+                "Elapsed in WSOE: " + WSOETime + " ms | blocks: " + TotalWsoeBlocks + "\n" +
+                "Elapsed in Branching: " + BranchingTime + " ms | blocks: " + TotalBranchingBlocks + "\n" +
+                "WSOE vs Branching time diff: " + (WSOETime - BranchingTime) + " ms\n" +
+                "WSOE vs Branching block diff (total): " + TotalBlockDiff + "\n" +
                 "Elapsed in Local Synt: " + SyntTime + " ms\n";
     }
 
