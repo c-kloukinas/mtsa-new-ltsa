@@ -2,12 +2,12 @@ package IntegrationTests.TranslationToRS;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
 import IntegrationTests.LTSTestsUtils;
+import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.TranslateToSpectra;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.dispatcher.TransitionSystemDispatcher;
-import ltsa.lts.CompositeState;
-import ltsa.lts.FileInput;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSOutput;
+import ltsa.lts.*;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -15,7 +15,9 @@ import org.junit.runners.Parameterized;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -50,7 +52,14 @@ public class TestTranslationToSpectra {
 
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
         TranslateToSpectra translator = new TranslateToSpectra();
-//        translator.translate();
+
+        // Controllable labels
+        List<MTS<Long, String>> ltss = new ArrayList<>();
+        for(CompactState machine : compositeStateC.getMachines()){
+            ltss.add(AutomataToMTSConverter.getInstance().convert(machine));
+        }
+
+        translator.translate(ltss, compositeStateC.goal.getControllableActions(), compositeStateC.goal.getAssumptions(), compositeStateC.goal.getGuarantees());
 
         TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 

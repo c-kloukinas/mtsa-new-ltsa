@@ -52,7 +52,7 @@ public class TranslateToSpectra<State, Action> {
                           List<Formula> formulasAss, List<Formula> formulasGar) {
         System.out.print("Translating ..");
         String basePath = System.getProperty("mtsa.spectra.input.base.path",
-                Paths.get("maven-root", "mtsa","SpectraEngineResources", "input").toString());
+                Paths.get("SpectraEngineResources", "input").toString());
         File specFile = new File(basePath, "filename.spectra");
 
         // Try-with-resources para manejo automático de streams
@@ -76,9 +76,16 @@ public class TranslateToSpectra<State, Action> {
                         .map(this::getCleanStringAction)
                         .collect(Collectors.toSet());
 
+                // 2. Limpieza de las acciones controlables de referencia
+                Set<String> cleanControllableReference = (Set<String>) controllable.stream()
+                        .map(this::getCleanStringAction)
+                        .collect(Collectors.toSet());
+
                 meta.actions = cleanActions;
+
+                // 3. Ahora el filtro funcionará correctamente
                 meta.controllable = cleanActions.stream()
-                        .filter(controllable::contains) // Asumiendo 'controllable' global es el set de referencia
+                        .filter(cleanControllableReference::contains)
                         .collect(Collectors.toSet());
 
                 meta.uncontrollable = new HashSet<>(cleanActions);
@@ -104,9 +111,6 @@ public class TranslateToSpectra<State, Action> {
             // --- Escritura en el archivo .spectra ---
             writer.write("// Environment variables (L_e)\n");
             writer.write(String.format("env { %s } l_e;\n\n", String.join(", ", allEnvActions)));
-
-            writer.write("// Controllable variables (L_c)\n");
-            writer.write(String.format("sys { %s } l_c;\n\n", String.join(", ", allControllableActions)));
 
             // Seteo las variables que representan a los estados de cada LTS
             for (int i = 0; i < processedLTS.size(); i++) {
@@ -300,28 +304,85 @@ public class TranslateToSpectra<State, Action> {
             }
 
             writerFile.write("// Regla: l_c no puede ser None si solo hay acciones controlables habilitadas\n");
+            // 1. Pre-limpiamos el set de controlables para que coincida con getCleanStringAction
+            Set<String> cleanControllable = (Set<String>) controllable.stream()
+                    .map(this::getCleanStringAction)
+                    .collect(Collectors.toSet());
+
+// 2. Identificamos qué estados de cada LTS NO tienen salidas no controlables POSIBLES
+// Ojo: Una acción no controlable en el LTS 'i' puede estar bloqueada por el LTS 'j'
+            Map<Integer, Set<Long>> statesSafeFromUncontrollableByLTS = new HashMap<>();
+
             for (int i = 0; i < processedLTS.size(); i++) {
                 LTSMetadata meta = processedLTS.get(i);
-                String stateVar = "states_" + i;
+                statesSafeFromUncontrollableByLTS.put(i, new HashSet<>());
 
                 for (Long state : meta.states) {
                     BinaryRelation<String, Long> transitions = meta.transitions.get(state);
-                    if (transitions == null) continue;
+                    if (transitions == null) {
+                        // Si no hay transiciones, técnicamente no hay no controlables
+                        statesSafeFromUncontrollableByLTS.get(i).add(state);
+                        continue;
+                    }
 
-                    // Verificamos si existe alguna acción  no controlable en este estado
-                    boolean hasUncontrollable = transitions.stream()
+                    // Verificamos si existe alguna acción no controlable que pueda ocurrir en la COMPOSICIÓN
+                    // cuando este LTS está en este estado específico.
+                    int finalI = i;
+                    boolean hasPossibleUncontrollable = transitions.stream()
                             .map(rel -> getCleanStringAction(rel.getFirst()))
-                            .anyMatch(meta.uncontrollable::contains);
+                            .filter(action -> !cleanControllable.contains(action)) // Es no controlable
+                            .anyMatch(action -> isCompositionTransition(finalI, action, processedLTS));
 
-                    // Si NO hay no controlables, el sistema ESTÁ OBLIGADO a elegir una acción controlable (l_c != None)
-                    if (!hasUncontrollable) {
-                        writerFile.write(String.format(
-                                "gar always (%s = s%d -> l_c != None);\n",
-                                stateVar, state
-                        ));
+                    if (!hasPossibleUncontrollable) {
+                        statesSafeFromUncontrollableByLTS.get(i).add(state);
                     }
                 }
             }
+
+// 3. Generamos la regla: Si CUALQUIER LTS está en un estado donde sus no controlables
+// están bloqueadas globalmente, l_c != None
+// (O ajusta a '&' si tu semántica requiere que TODOS estén en estados seguros simultáneamente)
+            StringBuilder ruleGar = new StringBuilder();
+            ruleGar.append("gar always (");
+            boolean firstLts = true;
+
+            for (Map.Entry<Integer, Set<Long>> entry : statesSafeFromUncontrollableByLTS.entrySet()) {
+                if (entry.getValue().isEmpty()) continue;
+
+                if (!firstLts) ruleGar.append(" & "); // Usamos OR: si algún LTS está bloqueando lo no controlable
+                firstLts = false;
+
+                ruleGar.append("(");
+                String statesExpr = entry.getValue().stream()
+                        .map(s -> "states_" + entry.getKey() + "=s" + s)
+                        .collect(Collectors.joining(" | "));
+                ruleGar.append(statesExpr).append(")");
+            }
+
+            ruleGar.append(" -> l_c != None);");
+            writerFile.write(ruleGar.toString());
+//            for (int i = 0; i < processedLTS.size(); i++) {
+//                LTSMetadata meta = processedLTS.get(i);
+//                String stateVar = "states_" + i;
+//
+//                for (Long state : meta.states) {
+//                    BinaryRelation<String, Long> transitions = meta.transitions.get(state);
+//                    if (transitions == null) continue;
+//
+//                    // Verificamos si existe alguna acción  no controlable en este estado
+//                    boolean hasUncontrollable = transitions.stream()
+//                            .map(rel -> getCleanStringAction(rel.getFirst()))
+//                            .anyMatch(meta.uncontrollable::contains);
+//
+//                    // Si NO hay no controlables, el sistema ESTÁ OBLIGADO a elegir una acción controlable (l_c != None)
+//                    if (!hasUncontrollable) {
+//                        writerFile.write(String.format(
+//                                "gar always (%s = s%d -> l_c != None);\n",
+//                                stateVar, state
+//                        ));
+//                    }
+//                }
+//            }
 
             writerFile.write("\n//// *************************\n");
             writerFile.write("//// Reglas de Liveness (Justicia)\n");
@@ -343,7 +404,7 @@ public class TranslateToSpectra<State, Action> {
             // 3. Cierre y limpieza del archivo
             writerFile.flush();
             writerFile.close();
-
+            System.currentTimeMillis();
         } catch (IOException e) {
             System.err.println("Error al escribir la especificación Spectra: " + e.getMessage());
             e.printStackTrace();
@@ -775,30 +836,26 @@ public class TranslateToSpectra<State, Action> {
             // Initiating Actions
             Iterator<Symbol> initiatingActionsIt = ((FluentPropositionalVariable) formG).getFluent().getInitiatingActions().iterator();
             writerFile.write("asm always !" + fluentName + " & " );
-            writerFile.write("next(l_e!=" + initiatingActionsIt.next());
+            writerFile.write("next(l_e!=" + getCleanStringAction(initiatingActionsIt.next().toString()));
 
             while(initiatingActionsIt.hasNext()){
-                writerFile.write(" & l_e!=" + initiatingActionsIt.next());
+                writerFile.write(" & l_e!=" + getCleanStringAction(initiatingActionsIt.next().toString()));
             }
 
             writerFile.write(") -> next(!"+ fluentName +");");
             writeLine();
 
-            /*
             // TErminating Actions
             Iterator<Symbol> terminatingActionsIt = ((FluentPropositionalVariable) formG).getFluent().getTerminatingActions().iterator();
             writerFile.write("asm always " + ((FluentPropositionalVariable) formG).getName() + " & " );
-            writerFile.write("next(l_e!=" + terminatingActionsIt.next());
+            writerFile.write("next(l_e!=" + getCleanStringAction(terminatingActionsIt.next().toString()));
 
             while(terminatingActionsIt.hasNext()){
-                writerFile.write(" & l_e!=" + terminatingActionsIt.next());
+                writerFile.write(" & l_e!=" + getCleanStringAction(terminatingActionsIt.next().toString()));
             }
 
             writerFile.write(") -> next("+ ((FluentPropositionalVariable) formG).getName() +");");
             writeLine();
-
-             */
-
 
         }else if(formG instanceof AndFormula){
             writeEnvVarFluent(((AndFormula) formG).getLeftFormula());
@@ -824,6 +881,7 @@ public class TranslateToSpectra<State, Action> {
             List<String> initiators = var.getFluent().getInitiatingActions()
                     .stream()
                     .map(Object::toString)
+                    .map(this::getCleanStringAction)
                     .collect(Collectors.toList());
 
             if (!initiators.isEmpty()) {
@@ -838,6 +896,7 @@ public class TranslateToSpectra<State, Action> {
             List<String> terminators = var.getFluent().getTerminatingActions()
                     .stream()
                     .map(Object::toString)
+                    .map(this::getCleanStringAction)
                     .collect(Collectors.toList());
 
             if (!terminators.isEmpty()) {
