@@ -1,5 +1,8 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS;
 
+import ltsa.lts.CompositeState;
+import ltsa.lts.FileInput;
+import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSOutput;
 
 import java.io.*;
@@ -94,6 +97,17 @@ public class SpectraBDDParserIntegration {
             output.outln("\n=== Controller Generated ===");
             output.outln("File: " + ltsFile.getName());
             output.outln("Size: " + ltsFile.length() + " bytes");
+
+            // TODO: Acá si te dejo el comentario para que en vez de devolver un .lts puedas devolver el archivo lts, pero esto
+            // lo dejaría para después de FACAS cuando hagamos la integración final, porque no afecta mucho a la performance, es más
+            // que nada parsing ..
+//            FileInput lts = new FileInput(ltsFile);
+//            LTSOutput output = new TestLTSOuput();
+//            LTSCompiler compiled = new LTSCompiler(lts, output, ".");
+//            compiled.compile();
+//            CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
+
+            // FIN TODO
 
             String controllerContent = readFileContent(ltsFile);
 
