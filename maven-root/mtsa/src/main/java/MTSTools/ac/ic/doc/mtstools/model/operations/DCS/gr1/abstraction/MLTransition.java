@@ -3,6 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.rankers.DefaultRanker;
+import ai.onnxruntime.*;
 
 import java.util.*;
 
@@ -35,6 +36,37 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
         }
     }
 
+    @Override
+    protected float callModel(float[][] features, Transition<State, Action> transition) {
+        float predictedValue = 0f;
+
+        try {
+            OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, features);
+            OrtSession.Result result = session.run(Collections.singletonMap("input", inputTensor));
+
+            // Predicted label (equivalent to .predict())
+//            OnnxTensor labelTensor = (OnnxTensor) result.get("output_label").get();
+//            long[] predictedLabel = (long[]) labelTensor.getValue();
+
+            // Probabilities (equivalent to .predict_proba())
+            OnnxSequence probSeq = (OnnxSequence) result.get("output_probability").get();
+            OnnxMap probMap = (OnnxMap) probSeq.getValue().get(0);
+
+            // Now probMap is essentially Map<Long, Float> (class index → probability)
+            @SuppressWarnings("unchecked")
+            Map<Long, Float> probabilities = (Map<Long, Float>) probMap.getValue();
+
+            // Since we want to behave like "ranking" (bigger is worse) we return the probability of class 0,
+            // if it's bigger then there's more chance this transition is not part of the controller
+            predictedValue = probabilities.get(0L);
+        } catch (OrtException e) {
+            System.err.println("Error: " + e.getMessage() + "\npredicting ranking for transition '" + transition + "'");
+            e.printStackTrace();
+        }
+
+        return predictedValue;
+    }
+
     private int predictRanking(Transition<State, Action> transition){
         String transitionRep = transition.toString();
 
@@ -48,10 +80,10 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
         float[][] features = getFeatureVector(featuresMap);
 
         // call the model
-        float predictedRankingFloat = callModel(features, transition);
+        float predictedValue = callModel(features, transition);
         // TODO check this, it's mostly because HDist uses integers
-        // convert from a float between 0 and 1 to an int between 0 and 100000
-        int predictedRanking = (int) (predictedRankingFloat * 100000);
+        // convert from a float between 0 and 1 to an int between 0 and 10000
+        int predictedRanking = (int) (predictedValue * 10000);
 
         transitionsRanking.put(transitionRep, predictedRanking);
         return predictedRanking;

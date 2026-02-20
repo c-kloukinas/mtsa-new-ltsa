@@ -115,7 +115,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     /** Logger */
     private final Logger logger = Logger.getLogger(DirectedControllerSynthesisGR1.class.getName());
-    public static boolean verbose = true;
+    public static boolean verbose = false;
 
     public static String explorationTraceOutputFile = EnvConfiguration.getInstance().getOpenFileName().split("\\.")[0];
     private ArrayList<String> explorationTrace;
