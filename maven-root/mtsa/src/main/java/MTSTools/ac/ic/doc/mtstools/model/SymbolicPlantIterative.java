@@ -159,6 +159,11 @@ public class SymbolicPlantIterative implements SymbolicPlant {
         return Ji_env;
     }
 
+    @Override
+    public BDD pipelinePreImage(BDD and) {
+        return null;
+    }
+
     /** TODO: estos métodos fueron agregados porque están en la interfaz
      *  getComponents() va a volar y chequear que hacemos uno por uno **/
 

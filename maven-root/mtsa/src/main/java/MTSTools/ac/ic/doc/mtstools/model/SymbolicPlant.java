@@ -26,4 +26,6 @@ public interface SymbolicPlant {
 
     List<BDD> getJi_sys();
     List<BDD> getJi_env();
+
+    BDD pipelinePreImage(BDD and);
 }

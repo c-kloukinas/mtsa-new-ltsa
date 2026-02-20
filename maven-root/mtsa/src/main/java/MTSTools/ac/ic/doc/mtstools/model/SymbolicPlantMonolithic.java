@@ -9,8 +9,8 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
 
     private final List<SymbolicComponent> components;
     private final BDDFactory factory;
-    private final List<Map<String, Integer>> labelMaps;
-    private final Set<String> alphabet = new HashSet<>();
+    private List<Map<String, Integer>> labelMaps;
+    private Set<String> alphabet = new HashSet<>();
     private final BDD initial;
     private final Map<String, Integer> labelEncoding;
     public Set<Integer> fluentVars = new HashSet<>();
@@ -25,6 +25,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     private final List<BDD> nextJi_env = new ArrayList<>();
 
     private int[] labelVars;
+    private BDD lblVarsBDD;
     private final Map<Integer, String> intToLabel = new HashMap<>();
 
 
@@ -32,67 +33,72 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
                                    Set<LTS<Long, String>> assumptions,
                                    Set<LTS<Long, String>> guarantees) {
 
-        this.labelMaps = new ArrayList<>();
-        for (LTS<Long,String> lts : ltss) {
-            Map<String,Integer> encoding = encodeAlphabet(lts.getActions());
-            labelMaps.add(encoding);
-        }
-
-        // ---------------------------------------
-        // 1. Compute number of BDD vars required
-        // ---------------------------------------
-        int totalVars = 0;
-        List<Integer> bitWidths = new ArrayList<>();
-        List<Integer> labelBits = new ArrayList<>();
-
-        for (int k = 0; k < ltss.size(); k++) {
-            LTS<Long,String> lts = ltss.get(k);
+        this.alphabet = new HashSet<>();
+        for (LTS<Long, String> lts : ltss) {
             lts.removeAction("tau");
-
-            int nStates = lts.getStates().size();
-            int stateBits = Math.max(1, (int) Math.ceil(Math.log(nStates) / Math.log(2)));
-            bitWidths.add(stateBits);
-
-            totalVars += stateBits * 2;         // curr + next state bits
-
             alphabet.addAll(lts.getActions());
         }
+
+        // 1. Calcular el orden modular por afinidad (Jaccard)
+        List<Integer> modularOrder = getAffinitiveOrder(ltss);
+
+        // 2. Codificar Alfabeto Global
         int alphabetSize = alphabet.size();
         int lBits = Math.max(1, (int) Math.ceil(Math.log(alphabetSize) / Math.log(2)));
+        labelEncoding = encodeAlphabet(alphabet);
+        labelEncoding.forEach((label, code) -> intToLabel.put(code, label));
+
+        // 3. Pre-calcular bitWidths y totalVars en el orden modular
+        int totalVars = 0;
+        int[] bitWidthsOrdered = new int[ltss.size()];
+        for (int k : modularOrder) {
+            LTS<Long, String> lts = ltss.get(k);
+            int nStates = lts.getStates().size();
+            int sBits = Math.max(1, (int) Math.ceil(Math.log(nStates) / Math.log(2)));
+            bitWidthsOrdered[k] = sBits;
+            totalVars += sBits * 2; // curr + next
+        }
+
+        // El offset de las etiquetas será después de todas las variables de estado
+        int labelStartOffset = totalVars;
         totalVars += lBits;
-        Map<String,Integer> encoding = encodeAlphabet(alphabet);
-        labelEncoding = encoding;
-        // ---------------------------------------
-        // 2. Init BDD factory
-        // ---------------------------------------
+
+        // 4. Init BDD factory
         factory = JFactory.init(5_000_000, 500_000);
         factory.setIncreaseFactor(2);
         factory.setMinFreeNodes(0.20);
         factory.setVarNum(totalVars);
 
-        // ---------------------------------------
-        // 3. Build components
-        // ---------------------------------------
+        // 5. Build components siguiendo el orden modular
         components = new ArrayList<>();
-        int offset = lBits;
+        // Inicializamos un array para mantener el orden original para Ji_env/sys
+        SymbolicComponent[] orderedComponents = new SymbolicComponent[ltss.size()];
 
-        for (int k = 0; k < ltss.size(); k++) {
-            LTS<Long,String> lts = ltss.get(k);
-            int sBits = bitWidths.get(k);
+        int currentStateOffset = 0;
+        for (int k : modularOrder) {
+            LTS<Long, String> lts = ltss.get(k);
+            int sBits = bitWidthsOrdered[k];
 
-            SymbolicComponent comp =
-                    new SymbolicComponent(lts, factory, offset, sBits, lBits, encoding, alphabet);
+            // Se pasa labelStartOffset para que las etiquetas queden al final
+            SymbolicComponent comp = new SymbolicComponent(
+                    lts, factory, currentStateOffset, sBits, lBits, labelEncoding, alphabet, labelStartOffset);
 
+            orderedComponents[k] = comp;
+            currentStateOffset += sBits * 2;
+        }
+
+        // 6. Coleccionar componentes y sets de justicia en el orden original de la lista
+        for (int i = 0; i < ltss.size(); i++) {
+            SymbolicComponent comp = orderedComponents[i];
             components.add(comp);
-            offset += sBits * 2;
+            LTS<Long, String> lts = ltss.get(i);
 
-            // Collect justice sets
             if (lts instanceof MarkedLTS) {
-                if(assumptions.contains(lts)){
+                if (assumptions.contains(lts)) {
                     Ji_env.add(comp.getMarkedStatesBDD());
                     nextJi_env.add(comp.getNextMarkedStatesBDD());
                 }
-                if(guarantees.contains(lts)){
+                if (guarantees.contains(lts)) {
                     Ji_sys.add(comp.getMarkedStatesBDD());
                     nextJi_sys.add(comp.getNextMarkedStatesBDD());
                 }
@@ -101,14 +107,59 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
             }
         }
 
-        encoding.forEach((label, code) -> intToLabel.put(code, label));
-
-        // initial states
+        // Initial state encoding
         List<Long> initialStatesOfLTSs = new ArrayList<>();
-        for(LTS<Long, String> automata : ltss) {
+        for (LTS<Long, String> automata : ltss) {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
         initial = encodeInitialState(initialStatesOfLTSs);
+
+        // Label vars BDD
+        lblVarsBDD = factory.one();
+        for (int index : this.getLblVars()) {
+            lblVarsBDD.andWith(factory.ithVar(index));
+        }
+    }
+
+    /**
+     * Heurística de afinidad: Ordena los LTS de modo que los que comparten más etiquetas
+     * estén cerca en el BDD, reduciendo el "ancho" de los niveles intermedios.
+     */
+    private List<Integer> getAffinitiveOrder(List<LTS<Long, String>> ltss) {
+        List<Integer> order = new ArrayList<>();
+        if (ltss.isEmpty()) return order;
+
+        Set<Integer> remaining = new HashSet<>();
+        for (int i = 0; i < ltss.size(); i++) remaining.add(i);
+
+        int current = 0; // Empezamos por el primero
+        order.add(current);
+        remaining.remove(current);
+
+        while (!remaining.isEmpty()) {
+            int bestNext = -1;
+            double maxAffinity = -1.0;
+
+            for (int candidate : remaining) {
+                double aff = calculateJaccard(ltss.get(current), ltss.get(candidate));
+                if (aff > maxAffinity) {
+                    maxAffinity = aff;
+                    bestNext = candidate;
+                }
+            }
+            current = bestNext;
+            order.add(current);
+            remaining.remove(current);
+        }
+        return order;
+    }
+
+    private double calculateJaccard(LTS<?, String> a, LTS<?, String> b) {
+        Set<String> s1 = a.getActions();
+        Set<String> s2 = b.getActions();
+        long intersect = s1.stream().filter(s2::contains).count();
+        if (s1.isEmpty() && s2.isEmpty()) return 1.0;
+        return (double) intersect / (s1.size() + s2.size() - intersect);
     }
 
     private Map<String,Integer> encodeAlphabet(Set<String> actions) {
@@ -194,6 +245,9 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     public List<BDD> getJi_sys() { return Ji_sys; }
     public List<BDD> getNextJi_sys() { return nextJi_sys; }
     public List<BDD> getJi_env() { return Ji_env; }
+
+
+
     public List<BDD> getNextJi_env() { return nextJi_env; }
     public Map<Integer, String> getIntToLabel() { return intToLabel; }
 
@@ -410,6 +464,32 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         cube.free();
         return intToLabel.get(id);
     }
+    @Override
+    public BDD pipelinePreImage(BDD targetConstraint) {
+        BDD res = targetConstraint;
+
+        for (SymbolicComponent comp : this.components) {
+            // A) Intersección con la transición del componente
+            BDD nextStep = res.and(comp.getTransitionBDD());
+            res.free();
+            res = nextStep;
+
+            // B) Cuantificación manual de variables 'next' del componente
+            // comp.getNextStateVarsSet() devuelve el BDD con el set de variables
+            BDD simplified = res.exist(comp.getNextStateVarsBDD());
+            res.free();
+            res = simplified;
+        }
+
+        // C) Finalmente quitamos las etiquetas
+        BDD allLabels = this.getLblVarsBDD();
+        BDD finalSource = res.exist(allLabels);
+        res.free();
+
+        return finalSource; // Devuelve un BDD solo con variables 'source' (x)
+    }
+
+    private BDD getLblVarsBDD() { return lblVarsBDD; }
 
     // =======================
     // Inner class: SymbolicComponent
@@ -430,6 +510,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         public final Map<String, Integer> labelToInt;
         private final BDD markedStatesBDD;
         private final BDD nextMarkedStatesBDD;
+        private final BDD nextStateVarsBDD;
 
         public SymbolicComponent(
                 LTS<Long, String> lts,
@@ -437,7 +518,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
                 int varOffset,
                 int stateBits,
                 int labelBits,
-                Map<String,Integer> labelToInt, Set<String> alphabet)
+                Map<String,Integer> labelToInt, Set<String> alphabet, int labelStartOffset)
         {
             this.lts = lts;
             this.factory = factory;
@@ -449,12 +530,19 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
             this.nextStateVars = new int[stateBits];
 
             for (int i = 0; i < labelBits; i++) {
-                this.labelVars[i] = i;
+                this.labelVars[i] = labelStartOffset+i;
             }
 
             for (int i = 0; i < stateBits; i++) {
-                this.stateVars[i] = varOffset + i;
-                this.nextStateVars[i] = varOffset + i + stateBits;
+                // Intercalado fino: x0, x'0, x1, x'1...
+                this.stateVars[i] = varOffset + (2 * i);
+                this.nextStateVars[i] = varOffset + (2 * i) + 1;
+            }
+
+            // Dentro de tu SymbolicComponent o al inicializar
+            nextStateVarsBDD = factory.one();
+            for (int index : this.nextStateVars) {
+                nextStateVarsBDD.andWith(factory.ithVar(index));
             }
 
             encodeStates();
@@ -473,6 +561,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
                 this.markedStatesBDD = factory.one();
                 this.nextMarkedStatesBDD = factory.one();
             }
+
         }
 
 
@@ -601,6 +690,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         public BDD getNextMarkedStatesBDD() { return nextMarkedStatesBDD; }
         public int[] getStateVars()      { return stateVars; }
         public int[] getNextStateVars()  { return nextStateVars; }
+        public BDD getNextStateVarsBDD()  { return nextStateVarsBDD; }
         private Set<String> getActions() { return lts.getActions(); }
     }
 

@@ -12,7 +12,7 @@ The problem scales in two dimensions:
 *****************************************************************************/
 
 const N = 3
-const K = 3
+const K = 4
 
 const Mice = N
 const Cats = N

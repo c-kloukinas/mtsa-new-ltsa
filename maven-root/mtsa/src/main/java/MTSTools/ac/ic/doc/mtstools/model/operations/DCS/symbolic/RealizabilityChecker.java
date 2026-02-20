@@ -24,6 +24,9 @@ public class RealizabilityChecker {
     private final List<BDD> Ji_env; // env justice (index i: 0..m-1)
     private final GR1Memory mem;    // will allocate dynamically
     private final SymbolicPlant plant; // optional reference if you need components
+    private final BDD uncontLabels;
+    private final BDD contLabels;
+    private final BDD allLabels;
     private BDD winningStates;
 
     public RealizabilityChecker(BDDFactory factory,
@@ -48,6 +51,17 @@ public class RealizabilityChecker {
         int n = Ji_sys.size();
         int m = Ji_env.size();
         this.mem = new GR1Memory(n, m, 50);
+
+        uncontLabels = factory.zero();
+        contLabels = factory.zero();
+        for (String label : all) {
+            if(controllableActions.contains(label)){
+                contLabels.orWith(plant.getLabelEncoding(label));
+            }else{
+                uncontLabels.orWith(plant.getLabelEncoding(label));
+            }
+        }
+        allLabels = uncontLabels.or(contLabels);
     }
 
     /**
@@ -56,21 +70,22 @@ public class RealizabilityChecker {
      * according to the strict semantics: all uncontrollable transitions from s0 must go into X.
      */
     public BDD cox(BDD X) {
+        return limitedCox(X, factory.one()); // Replace with your actual default
+    }
+    public BDD limitedCox(BDD X, BDD limitSources) {
         // 1. Shift X to next-state vars
         BDD Xnext = plant.sourceToTarget(X);
 
         // All transitions that go into X
         BDD transToX = plant.getComposedTransitions().and(Xnext);
 
-        // ---------- Uncontrollable transitions ----------
-        // Compute BDD for (label ∈ uncontrollableCodes)
-        BDD uncontLabelBDD = factory.zero();
-        for (String label : uncontrollableActions) {
-            uncontLabelBDD.orWith(plant.getLabelEncoding(label));
-        }
+        // this would be the optimization because I want to limit transitions
+        // just for source's states cointained in limitSources
+        transToX = transToX.and(limitSources);
 
+        // ---------- Uncontrollable transitions ----------
         // uncontrollable transitions = T ∧ uncontrollable label
-        BDD uncontTrans = plant.getComposedTransitions().and(uncontLabelBDD);
+        BDD uncontTrans = plant.getComposedTransitions().and(uncontLabels);
 
         // uncontrollable transitions that escape X
         BDD badUncont = uncontTrans.and(Xnext.not());
@@ -88,7 +103,6 @@ public class RealizabilityChecker {
         // Free
         Xnext.free();
         transToX.free();
-        uncontLabelBDD.free();
         uncontTrans.free();
         badUncont.free();
         badUncontSrc.free();
@@ -97,6 +111,26 @@ public class RealizabilityChecker {
 
         return result;
     }
+
+    public BDD coxOptimized(BDD X) {
+        // 1. Preparamos el objetivo: X en variables 'next'
+        BDD Xnext = plant.sourceToTarget(X);
+
+        // 3. Calculamos Pre-imagen para Sistema y Entorno
+        // Pasamos Xnext ya filtrado por el tipo de etiqueta
+        BDD sysCanEnter = plant.pipelinePreImage(Xnext.and(allLabels));
+        BDD envCanEscape = plant.pipelinePreImage(Xnext.not().and(uncontLabels));
+
+        // 4. Lógica de controlabilidad: (Sist puede entrar) AND NOT (Env puede escapar)
+        BDD result = sysCanEnter.and(envCanEscape.not());
+
+        // Limpieza
+        Xnext.free();
+        sysCanEnter.free(); envCanEscape.free();
+
+        return result;
+    }
+
 
     public boolean checkRealizability(BDD initialStates) {
         int n = Ji_sys.size();
