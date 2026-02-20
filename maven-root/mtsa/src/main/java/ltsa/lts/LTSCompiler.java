@@ -516,6 +516,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.HEURISTIC
                         || current.kind == Symbol.SYMBOLIC
                         || current.kind == Symbol.DCSSYMBOLIC
+                        || current.kind == Symbol.COMPOSITIONAL
                         || current.kind == Symbol.MONOLITHIC_DIRECTOR
                         || current.kind == Symbol.PARTIAL_ORDER_REDUCTION
                         ) {
@@ -545,6 +546,7 @@ public class LTSCompiler {
                     boolean isHeuristic = false;
                     boolean isSymbolic = false;
                     boolean isDCSSymbolic = false;
+                    boolean isCompositional = false;
                     boolean isMonolithicDirector = false;
                     boolean isPartialOrderReduction = false;
                     Symbol controlledActions = null;
@@ -634,6 +636,10 @@ public class LTSCompiler {
                         isDCSSymbolic = true;
                         next_symbol();
                     }
+                    if (current.kind == Symbol.COMPOSITIONAL) {
+                        isCompositional = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.MONOLITHIC_DIRECTOR) {
                         isMonolithicDirector = true;
                         next_symbol();
@@ -715,6 +721,7 @@ public class LTSCompiler {
                         c.isHeuristic = isHeuristic;
                         c.isSymbolic = isSymbolic;
                         c.isDCSSymbolic = isDCSSymbolic;
+                        c.isCompositional = isCompositional;
                         c.isMonolithicDirector = isMonolithicDirector;
                         c.isPartialOrderReduction = isPartialOrderReduction;
                         c.setMakeComponent(makeComponent);
@@ -904,7 +911,8 @@ public class LTSCompiler {
 
     private void relabelBoth(Vector<RelabelDefn> v, RelabelDefn relabelDefn) {
         v.addElement(relabelDefn);
-        this.relabelMTS(v, relabelDefn);
+        if (relabelDefn.defns == null)
+        	this.relabelMTS(v, relabelDefn);
     }
 
     private RelabelDefn relabelDefn() {

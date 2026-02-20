@@ -34,7 +34,8 @@ public class ProgressCheck {
 		tracer = t;
 	}
 
-	public void doProgressCheck() {
+	public boolean doProgressCheck() {
+	    boolean result = false;
 		progress = true;
 		output.outln("Progress Check...");
 		long start = System.currentTimeMillis();
@@ -45,11 +46,14 @@ public class ProgressCheck {
 		long finish = System.currentTimeMillis();
 		if (hasERROR)
 			output.outln("Safety property violation detected - check safety.");
-		else if (violation == 0)
+		else if (violation == 0) {
 			output.outln("No progress violations detected.");
+			result = true;
+		}
 		else if (violation > Maxviolation)
 			output.outln("More than " + Maxviolation + " violations");
 		output.outln("Progress Check in: " + (finish - start) + "ms");
+		return result;
 	}
 
 	public void doLTLCheck() {

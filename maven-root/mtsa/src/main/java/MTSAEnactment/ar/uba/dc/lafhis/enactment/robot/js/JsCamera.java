@@ -10,7 +10,6 @@ import de.devoxx4kids.dronecontroller.command.PacketType;
 import de.devoxx4kids.dronecontroller.command.multimedia.VideoStreaming;
 import de.devoxx4kids.dronecontroller.listener.EventListener;
 import de.devoxx4kids.dronecontroller.network.DroneConnection;
-import edu.emory.mathcs.backport.java.util.concurrent.TimeUnit;
 
 /**
  * The camera of the drone.
@@ -109,7 +108,7 @@ public class JsCamera implements Runnable {
 	/** The expected number of frames per second the drone's video stream contains. */
 	public static final double FPS = 15;
 	/** The expected time in milliseconds between two consecutive frames of the drone's video stream. */
-	public static final long FRAME_RATE = Math.round(TimeUnit.SECONDS.toMillis(1) / FPS);
+	public static final long FRAME_RATE = Math.round(3 / FPS);
 
 	/** The lock for {@link #nextImage}. */
 	private final Object nextImageLock = new Object();

@@ -122,4 +122,6 @@ public class MarkedLTSAdapter<State, Action> implements MarkedLTS<State, Action>
 		return marked.contains(state);
 	}
 
+	@Override
+	public int getNumberOfTransitions() { throw new UnsupportedOperationException(); }
 }

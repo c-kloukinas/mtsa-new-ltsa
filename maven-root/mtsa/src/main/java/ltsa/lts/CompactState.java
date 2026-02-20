@@ -1,33 +1,56 @@
 package ltsa.lts;
 
+import MTSSynthesis.controller.MonolithicFeatureCalculator;
 import ltsa.lts.util.MTSUtils;
 
 import java.io.PrintStream;
 import java.math.BigDecimal;
 import static org.junit.Assert.*;
 import java.util.*;
+import java.util.AbstractMap.SimpleEntry;
 
 public class CompactState implements Automata {
-
     public String name;
     public int maxStates;
     public String[] alphabet;
     public EventState[] states; // each state is to a vector of <event, nextstate>
+
+    // information for ROLES feature for ML //TODO refactor ------------------
+    private HashMap<Integer, String> stateToRole;
+
+    // for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
+    public CompactState[] components;
+    public HashMap<Integer, int[]> stateToComponentStates;
+    public HashMap<SimpleEntry<Integer, String>, int[]>  statePlusActionToComponentStates;
+        // ^ mostly because -1 leads to multiple combinations of component states
+    //-------------------------------------------------------------------------
+
     private String mtsControlProblemAnswer;
 
     /* AMES: Promoted visibility to public. */
     public int endseq = -9999; //number of end of sequence state if any
-	private StateCodec coder;
+    private StateCodec coder;
 	private MyHashStack stateMap; // TODO: refactor
 
     public CompactState() {
-    } // null constructor
+    }
+
+    public CompactState(String name) {
+        this.name = name;
+    }
+
+    public CompactState(String name, HashMap<Integer, String> stateToRole){
+        this.name = name;
+        this.stateToRole = stateToRole;
+    }
 
     public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence) {
         this.mtsControlProblemAnswer = "";
         this.alphabet = alphabet;
         this.name = name;
         maxStates = size;
+
+        stateToRole = new HashMap<>();
 
         initStates(transitions);
         while (!transitions.empty()) {
@@ -43,8 +66,13 @@ public class CompactState implements Automata {
             } else {
                 states[fromState] = EventStateUtils.add(states[fromState], new EventState(transitions.getAction(), toState));
             }
+
+            // info for ROLES feature for ML, there are no explicit submachines because it's an automatically generated CompactState
+            stateToRole.put(fromState, name + "_s" + fromState);
+
             transitions.next();
         }
+
         endseq = endSequence;
     }
     
@@ -54,6 +82,148 @@ public class CompactState implements Automata {
         this.coder = coder;
 
         this.stateMap = (MyHashStack) statemap;
+    }
+
+    public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet,
+                        int endSequence, StateCodec coder,
+                        HashMap<SimpleEntry<Integer, String>, int[]> statePlusActionToComponentStates,
+                        CompactState[] components, HashMap<Integer, int[]> stateToComponentStates) {
+        this(size, name, statemap, transitions, alphabet, endSequence, coder);
+        this.statePlusActionToComponentStates = statePlusActionToComponentStates;
+        this.stateToComponentStates = stateToComponentStates;
+        this.components = components;
+        this.stateToRole = null; // this is a composition // TODO refactor to one logic to rule them all
+    }
+
+    public HashMap<Integer, String> getStateToRoleMap() {
+        return stateToRole;
+    }
+
+    public Boolean isComposition() {
+        return components != null && components.length > 0
+                && stateToComponentStates != null && !stateToComponentStates.isEmpty();
+    }
+
+    public ArrayList<Integer> getPrimitiveStates(Integer fromState, String actionName, Integer toState) {
+        // Returns the primitive states representation for the given composition state 'toState'
+        ArrayList<Integer> primitiveStatesList = new ArrayList<>();
+
+        if(this.isComposition()){
+            if (fromState == null){
+                // We are getting the information for the initial state (there's not transitions leading to it)
+                for (int i = 0; i < components.length; i++) {
+                    CompactState component = components[i];
+                    int componentToState = stateToComponentStates.get(toState)[i];
+                    ArrayList<Integer> primitiveStatesForComponent = component.getPrimitiveStates(null, null, componentToState);
+                    primitiveStatesList.addAll(primitiveStatesForComponent);
+                }
+            } else {
+                // fromState should always exist in stateToComponentStates since it's never the deadlock (-1) state
+                int[] componentStatesFrom = stateToComponentStates.get(fromState);
+                int[] componentStatesTo = getComponentStates(fromState, actionName, toState);
+
+                for (int i = 0; i < components.length; i++) {
+                    CompactState component = components[i];
+                    int componentFromState = componentStatesFrom[i];
+                    int componentToState = componentStatesTo[i];
+
+                    ArrayList<Integer> primitiveStatesForComponent = component.getPrimitiveStates(componentFromState, actionName, componentToState);
+                    primitiveStatesList.addAll(primitiveStatesForComponent);
+                }
+            }
+        } else {
+            primitiveStatesList.add(toState);
+        }
+
+        return primitiveStatesList;
+    }
+
+    public ArrayList<String> getComponentsRole(Integer fromState, String actionName, int toState) {
+        // Returns the roles representation for the given composition state 'toState'
+        // That is, the role for each component in the composition, or an array with the unique role if it's not a composition
+        ArrayList<String> roles = new ArrayList<>();
+
+        if(this.isComposition()){
+            if (fromState == null){
+                // We are getting the information for a "normal" state (we don't need a transition to identify it)
+                for (int i = 0; i < components.length; i++) {
+                    CompactState component = components[i];
+                    int componentToState = stateToComponentStates.get(toState)[i];
+                    String componentRole = component.getRole(null, null, componentToState);
+                    roles.add(componentRole);
+                }
+            } else {
+                // fromState should always exist in stateToComponentStates since it's never the deadlock (-1) state
+                int[] componentStatesFrom = stateToComponentStates.get(fromState);
+                int[] componentStatesTo = getComponentStates(fromState, actionName, toState);
+
+                for (int i = 0; i < components.length; i++) {
+                    CompactState component = components[i];
+                    int componentFromState = componentStatesFrom[i];
+                    int componentToState = componentStatesTo[i];
+
+                    String componentRole = component.getRole(componentFromState, actionName, componentToState);
+                    roles.add(componentRole);
+                }
+            }
+        } else{
+            roles.add(stateToRole.get(toState));
+        }
+        return roles;
+    }
+
+    public String getRole(Integer fromState, String actionName, int toState) {
+        // Returns the role for 'toState'
+        // The difference with getComponentsRole is that this method treats the CompactState as a single component
+        // it combines the roles of the components into one using the delimiter specified in MonolithicFeatureCalculator
+        String role;
+        if(this.isComposition()){
+            int[] componentStatesFrom = null;
+            int[] componentStatesTo = null;
+
+            if (fromState == null){
+                // We are getting the information for a "normal" state (we don't need a transition to identify it)
+                componentStatesTo = stateToComponentStates.get(toState);
+            } else {
+                // fromState should always exist in stateToComponentStates since it's never the deadlock (-1) state
+                componentStatesFrom = stateToComponentStates.get(fromState);
+                componentStatesTo = getComponentStates(fromState, actionName, toState);
+            }
+            role = buildRole(components, componentStatesFrom, actionName, componentStatesTo);
+        } else {
+            role = stateToRole.get(toState);
+        }
+        return role;
+    }
+
+    public static String buildRole(CompactState[] components, int[] componentStatesFrom, String action, int[] componentStatesTo){
+        StringBuilder role = new StringBuilder();
+        String delimiter = MonolithicFeatureCalculator.delimiterForComponentsRole;
+
+        for (int i = 0; i < components.length; i++) {
+            CompactState component = components[i];
+            Integer componentFromState = componentStatesFrom==null? null : componentStatesFrom[i];
+            int componentToState = componentStatesTo[i];
+
+            String componentRole = component.getRole(componentFromState, action, componentToState);
+            role.append(componentRole).append(delimiter);
+        }
+        return role.toString();
+
+    }
+
+    public int[] getComponentStates(Integer fromState, String actionName, int toState) {
+        int[] componentStates;
+
+        // if it's the deadlock state it represents multiple composition states at once
+        // we need the action to know which one to return
+        if(stateToComponentStates.containsKey(toState)){
+            componentStates = stateToComponentStates.get(toState);
+        } else {
+            SimpleEntry<Integer, String> key = new SimpleEntry<>(fromState, actionName);
+            componentStates = statePlusActionToComponentStates.get(key);
+        }
+        return componentStates;
     }
 
     public void removeAtActions(){
@@ -486,14 +656,25 @@ public class CompactState implements Automata {
     }
 
     public CompactState myclone() {
-        CompactState m = new CompactState();
-        m.name = name;
+        CompactState m = new CompactState(name);
         m.endseq = endseq;
         m.prop = prop;
         m.alphabet = new String[alphabet.length];
         System.arraycopy(alphabet, 0, m.alphabet, 0, alphabet.length);
         m.maxStates = maxStates;
         //   m.states = states.clone();
+
+        // information for ROLES feature for ML
+        if(stateToRole != null)
+            m.stateToRole = new HashMap<>(stateToRole);
+
+        // information for ROLES feature for ML, when the CompactState is a composition of components
+        if(statePlusActionToComponentStates != null && !statePlusActionToComponentStates.isEmpty()){
+            m.components = components;
+            m.statePlusActionToComponentStates = new HashMap<>(statePlusActionToComponentStates);
+            m.stateToComponentStates = new HashMap<>(stateToComponentStates);
+        }
+
 
         m.states = new EventState[maxStates];
 //        for (int i = 0; i < states.length; i++) {

@@ -55,7 +55,7 @@ public class FormulaToMarkedLTS {
 		MarkedLTSImpl<Long, String> result;
 
 		if (formula instanceof FluentPropositionalVariable) {
-			result = fluent(((FluentPropositionalVariable) formula).getFluent());
+			result = fluentToMarkedLTSImpl(((FluentPropositionalVariable) formula).getFluent());
 		} else if (formula instanceof NotFormula) {
 			result = not(((NotFormula) formula).getFormula());
 		} else if (formula instanceof AndFormula) {
@@ -79,9 +79,9 @@ public class FormulaToMarkedLTS {
 
 	
 	/** Returns the LTS representing a single fluent. */
-	private MarkedLTSImpl<Long, String> fluent(Fluent fluent) {
-		boolean initial = fluent.isInitialValue();
-		MarkedLTSImpl<Long, String> result = new MarkedLTSImpl<Long, String>(initial ? 1L : 0L);
+	private MarkedLTSImpl<Long, String> fluentToMarkedLTSImpl(Fluent fluent) {
+		boolean initial = fluent.getInitialValue();
+		MarkedLTSImpl<Long, String> result = new MarkedLTSImpl<Long, String>(initial ? 1L : 0L, fluent);
 		result.addState(0L);
 		result.addState(1L);
 		result.getMarkedStates().add(1L);

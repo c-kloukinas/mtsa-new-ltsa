@@ -4,10 +4,11 @@ import static ltsa.lts.util.MTSUtils.computeHiddenAlphabet;
 
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 
 import MTSSynthesis.controller.model.ControllerGoal;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
 public class CompositeState{
@@ -43,6 +44,7 @@ public class CompositeState{
 	public boolean makeEnactment = false;
 	public boolean makeControlStack = false;
 	public boolean isHeuristic = false;
+	public boolean isCompositional = false;
     public boolean isSymbolic = false;
 	public boolean isDCSSymbolic = false;
 	public boolean isMonolithicDirector = false;
@@ -72,7 +74,7 @@ public class CompositeState{
 	 * this alphabet is one of the component. It must be a subset of the process
 	 * alphabet.
 	 */
-	private Vector<String> componentAlphabet;
+	private Set<String> componentAlphabet;
 
 	public CompositeState(){
 		
@@ -86,11 +88,11 @@ public class CompositeState{
 		this.makeComponent = makeComponent;
 	}
 
-	public Vector<String> getComponentAlphabet() {
+	public Set<String> getComponentAlphabet() {
 		return componentAlphabet;
 	}
 
-	public void setComponentAlphabet(Vector<String> componentAlphabet) {
+	public void setComponentAlphabet(Set<String> componentAlphabet) {
 		this.componentAlphabet = componentAlphabet;
 	}
 
@@ -171,7 +173,7 @@ public class CompositeState{
 		// }
 	}
 
-	public void applyOperations(LTSOutput output, Statistics...stats) {
+	public void applyOperations(LTSOutput output, Statistics...stats) throws Exception {
 		if (this.makeComponent) {
 			applyHiding();
 			TransitionSystemDispatcher.makeComponentModel(this, output);
@@ -225,6 +227,14 @@ public class CompositeState{
         }
 		if(isDCSSymbolic) {
 			TransitionSystemDispatcher.symbolicDCSSynthesis(this, output, stats);
+		}
+		if(isCompositional){
+			try{
+				TransitionSystemDispatcher.CompositionalApproach(this, output, stats);
+				applyHiding();
+			}catch (Exception e) {
+				throw new RuntimeException(e);
+			}
 		}
 		if (isMonolithicDirector) {
 			TransitionSystemDispatcher.monolithicDirectorSynthesis(this, output, stats);
@@ -373,21 +383,23 @@ public class CompositeState{
 		}
 	}
 
-	public void checkProgress(LTSOutput output) {
+	public boolean checkProgress(LTSOutput output) {
 		ProgressCheck cc;
+		boolean progress = false;
 		if (saved != null) {
 			machines.remove(saved);
 			saved = null;
 		}
 		if (composition != null) {
 			cc = new ProgressCheck(composition, output);
-			cc.doProgressCheck();
+			progress = cc.doProgressCheck();
 		} else {
 			Automata a = new Analyser(this, output, null);
 			cc = new ProgressCheck(a, output);
-			cc.doProgressCheck();
+			progress = cc.doProgressCheck();
 		}
 		errorTrace = cc.getErrorTrace();
+		return progress;
 	}
 
 	private CompactState saved = null;
@@ -508,8 +520,7 @@ public class CompositeState{
 	 * initialise the alphaStop process
 	 */
 	protected void initAlphaStop() {
-    alphaStop = new CompactState();
-    alphaStop.name = name;
+    alphaStop = new CompactState(name);
     alphaStop.maxStates = 1;
     alphaStop.states = new EventState[alphaStop.maxStates]; // statespace for STOP process
     alphaStop.states[0] = null;

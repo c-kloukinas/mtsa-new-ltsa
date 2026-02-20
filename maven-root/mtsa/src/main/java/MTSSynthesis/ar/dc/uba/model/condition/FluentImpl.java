@@ -15,8 +15,8 @@ import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 public class FluentImpl implements Fluent {
 
 	private String name;
-	private Set<Symbol> initiatingActions;
-	private Set<Symbol> terminatingActions;
+	public Set<Symbol> initiatingActions;
+	public Set<Symbol> terminatingActions;
 	private boolean initialValue;
 
 	public FluentImpl(String name, Set<Symbol> initiatingActions,
@@ -52,7 +52,11 @@ public class FluentImpl implements Fluent {
 	}
 
 	@Override
-	public boolean isInitialValue() {
+	public void setInitiatingActions(Set<Symbol> actions) { this.initiatingActions = actions; }
+	public void setTerminatingActions(Set<Symbol> actions) { this.terminatingActions = actions; }
+
+	@Override
+	public boolean getInitialValue() {
 		return this.initialValue;
 	}
 
@@ -60,7 +64,7 @@ public class FluentImpl implements Fluent {
 		StringBuffer result = new StringBuffer();
 		result.append(this.getName()).append(" = <").
 			append(this.getInitiatingActions()).append(" , ").
-				append(this.getTerminatingActions()).append(" > initially ").append(this.isInitialValue());
+				append(this.getTerminatingActions()).append(" > initially ").append(this.getInitialValue());
 		return result.toString();
 	}
 	

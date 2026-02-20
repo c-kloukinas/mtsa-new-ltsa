@@ -270,6 +270,8 @@ public class Symbol {
 			return "foreach";
 		case HEURISTIC:
 			return "heuristic";
+		case COMPOSITIONAL:
+			return "compositional";
         case SYMBOLIC:
             return "symbolic";
 		case MARKING:
@@ -567,10 +569,13 @@ public class Symbol {
 	public static final int MONOLITHIC_DIRECTOR = 3402;
 	public static final int DISTURBANCE = 3403;
 	public static final int PARTIAL_ORDER_REDUCTION = 3404;
-    public static final int SYMBOLIC = 3405;
-	public static final int DCSSYMBOLIC = 3406;
+	public static final int COMPOSITIONAL = 3405;
 
-	
+
+    public static final int SYMBOLIC = 3406;
+	public static final int DCSSYMBOLIC = 3407;
+
+
 	// _______________________________________________________________________________________
 	// Expression symbols
 
@@ -704,6 +709,7 @@ public class Symbol {
 		blueSymbols.add(FOREACH);
         blueSymbols.add(HEURISTIC);
         blueSymbols.add(SYMBOLIC);
+		blueSymbols.add(COMPOSITIONAL);
 		blueSymbols.add(MONOLITHIC_DIRECTOR);
 		blueSymbols.add(PARTIAL_ORDER_REDUCTION);
 		blueSymbols.add(MARKING);
