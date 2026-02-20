@@ -30,7 +30,7 @@ public class TestSymbolicCompositional {
 
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
-        List<File> allFiles = new ArrayList();
+        List<File> allFiles = new ArrayList<>();
         for (String resource_folder:RESOURCE_FOLDERS) {
             allFiles.addAll(LTSTestsUtils.getFiles(resource_folder));
         }
@@ -48,12 +48,10 @@ public class TestSymbolicCompositional {
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
         TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 
-        System.currentTimeMillis();
-
         boolean isControllable = compositeStateC.composition != null;
 
         String parent = ltsFile.getParentFile().getName();
-        if (parent.equals("Realizable") || parent.equals("RealizableBig") || parent.equals("RealizableByAssumptions")) {
+        if (parent.equals("Realizable")) {
             assertTrue("The FSP is controllable", isControllable);
         } else {
             assertFalse("The FSP is not controllable", isControllable);

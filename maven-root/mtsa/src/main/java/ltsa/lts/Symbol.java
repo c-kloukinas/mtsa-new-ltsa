@@ -272,6 +272,8 @@ public class Symbol {
 			return "heuristic";
 		case COMPOSITIONAL:
 			return "compositional";
+		case SYMBOLICCOMPOSITIONAL:
+			return "symbolicCompositional";
         case SYMBOLIC:
             return "symbolic";
 		case MARKING:
@@ -574,6 +576,8 @@ public class Symbol {
 
     public static final int SYMBOLIC = 3406;
 	public static final int DCSSYMBOLIC = 3407;
+	public static final int SYMBOLICCOMPOSITIONAL = 3408;
+
 
 
 	// _______________________________________________________________________________________
@@ -710,6 +714,7 @@ public class Symbol {
         blueSymbols.add(HEURISTIC);
         blueSymbols.add(SYMBOLIC);
 		blueSymbols.add(COMPOSITIONAL);
+		blueSymbols.add(SYMBOLICCOMPOSITIONAL);
 		blueSymbols.add(MONOLITHIC_DIRECTOR);
 		blueSymbols.add(PARTIAL_ORDER_REDUCTION);
 		blueSymbols.add(MARKING);

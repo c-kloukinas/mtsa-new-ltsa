@@ -232,6 +232,9 @@ public class CompositeState{
 		if(isDCSSymbolic) {
 			TransitionSystemDispatcher.symbolicDCSSynthesis(this, output, stats);
 		}
+		if(isSymbolicCompositional){
+			TransitionSystemDispatcher.symbolicCompositionalSynthesis(this, output, stats);
+		}
 		if(isCompositional){
 			try{
 				TransitionSystemDispatcher.CompositionalApproach(this, output, stats);
@@ -618,6 +621,7 @@ public class CompositeState{
     c.isProbabilistic= isProbabilistic;
     c.isHeuristic = isHeuristic;
 	c.isSymbolic = isSymbolic;
+	c.isSymbolicCompositional = isSymbolicCompositional;
 	c.isDCSSymbolic = isDCSSymbolic;
     c.isMonolithicDirector = isMonolithicDirector;
 	c.isPartialOrderReduction = isPartialOrderReduction;

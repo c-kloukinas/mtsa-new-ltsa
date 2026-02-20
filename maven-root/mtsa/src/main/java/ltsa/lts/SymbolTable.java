@@ -110,6 +110,7 @@ public class SymbolTable {
         addSymbols("symbolic", Symbol.SYMBOLIC);
         addSymbols("dcssymbolic", Symbol.DCSSYMBOLIC);
         addSymbols("compositional", Symbol.COMPOSITIONAL);
+        addSymbols("symbolicCompositional", Symbol.SYMBOLICCOMPOSITIONAL);
 
         addSymbols("monolithicDirector", Symbol.MONOLITHIC_DIRECTOR);
         addSymbols("marking", Symbol.MARKING);

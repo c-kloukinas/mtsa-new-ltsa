@@ -517,6 +517,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.SYMBOLIC
                         || current.kind == Symbol.DCSSYMBOLIC
                         || current.kind == Symbol.COMPOSITIONAL
+                        || current.kind == Symbol.SYMBOLICCOMPOSITIONAL
                         || current.kind == Symbol.MONOLITHIC_DIRECTOR
                         || current.kind == Symbol.PARTIAL_ORDER_REDUCTION
                         ) {
@@ -545,6 +546,7 @@ public class LTSCompiler {
                     boolean makeControlledDet = false;
                     boolean isHeuristic = false;
                     boolean isSymbolic = false;
+                    boolean isSymbolicCompositional = false;
                     boolean isDCSSymbolic = false;
                     boolean isCompositional = false;
                     boolean isMonolithicDirector = false;
@@ -636,6 +638,10 @@ public class LTSCompiler {
                         isDCSSymbolic = true;
                         next_symbol();
                     }
+                    if (current.kind == Symbol.SYMBOLICCOMPOSITIONAL) {
+                        isSymbolicCompositional = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.COMPOSITIONAL) {
                         isCompositional = true;
                         next_symbol();
@@ -721,6 +727,7 @@ public class LTSCompiler {
                         c.isHeuristic = isHeuristic;
                         c.isSymbolic = isSymbolic;
                         c.isDCSSymbolic = isDCSSymbolic;
+                        c.isSymbolicCompositional = isSymbolicCompositional;
                         c.isCompositional = isCompositional;
                         c.isMonolithicDirector = isMonolithicDirector;
                         c.isPartialOrderReduction = isPartialOrderReduction;

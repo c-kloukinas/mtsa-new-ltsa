@@ -2997,7 +2997,8 @@ public class TransitionSystemDispatcher {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
 
-        SymbolicCompositional spi = new SymbolicCompositional(ltss, assumptions, guarantees);
+        SymbolicCompositional spi = new SymbolicCompositional(compositeState);
+        spi.compositionalSynthesis();
 
     }
 
