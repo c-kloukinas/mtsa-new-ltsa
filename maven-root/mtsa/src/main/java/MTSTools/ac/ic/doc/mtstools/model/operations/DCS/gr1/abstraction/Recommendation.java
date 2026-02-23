@@ -28,6 +28,11 @@ public class Recommendation<State, Action> implements Comparable<Recommendation<
         this.estimate = estimate;
     }
 
+    public Recommendation(HAction<Action> action, HEstimate estimate, Compostate<State, Action> successor) {
+        this(action, estimate);
+        this.child = successor;
+    }
+
     /**
      * Constructor for a recommendation with a numeric estimate.
      * NumericEstimates are used to wrap a single number as an HEstimate.

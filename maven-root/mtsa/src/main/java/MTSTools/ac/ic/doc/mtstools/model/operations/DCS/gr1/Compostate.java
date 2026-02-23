@@ -36,6 +36,7 @@ public class Compostate<State, Action> {
     /** A ranking of the outgoing transitions from this state. */
     public List<Recommendation<State, Action>> recommendations;
     // TODO: make the recommendations private and add the necessary methods to access them
+    private boolean evaluated = false; // this is used to check if the recommendations have been evaluated, since they are lazily initialized
 
     /** An iterator for the ranking of recommendations. */
     private Iterator<Recommendation<State, Action>> recommendit;
@@ -67,6 +68,9 @@ public class Compostate<State, Action> {
     /** Children states expanded following a recommendation of this state. */
     private final BinaryRelation<HAction<Action>, Compostate<State, Action>> exploredChildren;
 
+    /** Children states map info */
+    private final HashMap<HAction<Action>, Compostate<State, Action>> succesors;
+
     /** Children states expanded through uncontrollable transitions. */
     private final Set<Compostate<State, Action>> childrenExploredThroughUncontrollable;
 
@@ -97,6 +101,7 @@ public class Compostate<State, Action> {
         this.live = false;
         this.inExplorationList = false;
         this.exploredChildren = new BinaryRelationImpl<>();
+        this.succesors = new HashMap<>();
         this.childrenExploredThroughUncontrollable = new HashSet<>();
         this.childrenExploredThroughControllable = new HashSet<>();
         this.parents = new BinaryRelationImpl<>();
@@ -162,7 +167,7 @@ public class Compostate<State, Action> {
     /** Indicates whether this state has been evaluated, that is, if it has
      *  a valid ranking of recommendations. */
     public boolean isEvaluated() {
-        return recommendations != null;
+        return evaluated;
     }
 
     public boolean isDeadlock(){
@@ -259,6 +264,7 @@ public class Compostate<State, Action> {
 
     /** Sets up the recommendation list. */
     public void setupRecommendations() {
+        evaluated = true;
         if (recommendations == null)
             recommendations = new ArrayList<>();
     }
@@ -440,7 +446,7 @@ public class Compostate<State, Action> {
 
 
     /** Adds an expanded child to this state. */
-    public void addChild(HAction<Action> action, Compostate<State, Action> child) {
+    public void addExploredChild(HAction<Action> action, Compostate<State, Action> child) {
         if(action.isControllable()){
             childrenExploredThroughControllable.add(child);
         }else {
@@ -450,6 +456,9 @@ public class Compostate<State, Action> {
         exploredChildren.addPair(action, child);
     }
 
+    public void addSuccessor(HAction<Action> action, Compostate<State, Action> child) {
+        succesors.put(action, child);
+    }
 
     /** Returns all transition leading to exploredChildren of this state. */
     public BinaryRelation<HAction<Action>, Compostate<State, Action>> getExploredChildren() {

@@ -11,7 +11,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     Queue<Compostate<State, Action>> open;
 
     /** Abstraction used to rank the transitions from a state. */
-    OneCompostateAbstraction<State,Action> abstraction;
+    public OneCompostateAbstraction<State,Action> abstraction;
 
     DirectedControllerSynthesisGR1<State,Action> dcs;
 
@@ -78,6 +78,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     public Pair<Compostate<State,Action>, HAction<Action>> getNextStep() {
         Compostate<State,Action> state = getNextState();
         Recommendation<State, Action> recommendation = state.nextRecommendation();
+        // evaluate the child if it was not evaluated yet, this is necessary to get the correct recommendation for the next step
+        if (!recommendation.getChild().isEvaluated()) {
+            abstraction.eval(recommendation.getChild());
+        }
         return new Pair<>(state, recommendation.getAction());
     }
 
@@ -112,6 +116,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
                 for (Pair<HAction<Action>, Compostate<State, Action>> transition : state.getExploredChildren()) {
                     Compostate<State, Action> child = transition.getSecond();
+
+                    if (!child.isEvaluated())
+                        abstraction.eval(child);
+
                     if (!child.isLive() && child.isStatus(Status.NONE) && !fullyExplored(child))
                         result |= open(child);
                 }
@@ -133,8 +141,8 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void setInitialState(Compostate<State, Action> state) {
-        open(state);
         newState(state);
+        open(state);
     }
 
     public void newState(Compostate<State, Action> state) {
@@ -165,6 +173,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public boolean fullyExplored(Compostate<State, Action> state) {
-        return !state.hasValidRecommendation();
+        return state.isEvaluated() && !state.hasValidRecommendation();
     }
 }

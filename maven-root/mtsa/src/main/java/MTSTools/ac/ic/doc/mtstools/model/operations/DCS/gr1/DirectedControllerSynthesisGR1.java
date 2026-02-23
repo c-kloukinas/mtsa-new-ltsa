@@ -60,7 +60,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     public static Long seed;
 
     /** Abstraction used to rank the transitions from a state. */
-    private ExplorationHeuristic<State, Action> heuristic;
+    ExplorationHeuristic<State, Action> heuristic;
 
     /** Queue of open states, the most promising state should be expanded first. */
     public Queue<Compostate<State, Action>> open;
@@ -76,7 +76,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     //----------------***************
 
-    private Set<Compostate<State, Action>> loop;
+    Set<Compostate<State, Action>> loop;
 
     /** HashMap < guaranteeNumber, ltsIndexInLtss > */
     public HashMap<Integer, Integer> guarantees;
@@ -108,17 +108,17 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     ArrayList<String> componentNames;
 
     /** Initial state. */
-    private Compostate<State, Action> initial;
+    Compostate<State, Action> initial;
 
     /** Statistic information about the procedure. */
     private final Statistics statistics = new Statistics();
 
     /** Logger */
-    private final Logger logger = Logger.getLogger(DirectedControllerSynthesisGR1.class.getName());
+    final Logger logger = Logger.getLogger(DirectedControllerSynthesisGR1.class.getName());
     public static boolean verbose = false;
 
     public static String explorationTraceOutputFile = EnvConfiguration.getInstance().getOpenFileName().split("\\.")[0];
-    private ArrayList<String> explorationTrace;
+    ArrayList<String> explorationTrace;
 
 
     /**
@@ -369,7 +369,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
         Compostate<State, Action> child = buildCompostate(getChildStates(state, action));
 
-        state.addChild(action, child);
+        state.addExploredChild(action, child);
         child.addParent(action, state);
 
         child.setTargets(state.getTargets());
@@ -407,7 +407,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         return childStates;
     }
 
-    private static <T> Set<T> newHashSet(T element) {
+    static <T> Set<T> newHashSet(T element) {
         Set<T> set = new HashSet<>();
         set.add(element);
         return set;
@@ -420,7 +420,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
      *  (or closes a loop over non-marked states) it propagates an error.
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
-    private void explore(Compostate<State, Action> parent,
+    protected void explore(Compostate<State, Action> parent,
                          HAction<Action> action,
                          Compostate<State, Action> child) {
         assert(!isError(parent) && !isGoal(parent));  //the parent should be NONE, otherwise exploring is useless
@@ -459,7 +459,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         clearLoopDetection();
     }
 
-    private boolean canBeWinningLoop(Set<Compostate<State, Action>> c){
+    boolean canBeWinningLoop(Set<Compostate<State, Action>> c){
         Set<Integer> markedInLoop = new HashSet<>();
         for(Compostate<State, Action> comp : c){
             markedInLoop.addAll(comp.markedByGuarantee);
@@ -527,7 +527,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         return result;
     }
 
-    private Set<Compostate<State, Action>> findNewGoals() {
+    Set<Compostate<State, Action>> findNewGoals() {
         logger.finest("we are gatheringGoals with c: " + loop.toString());
         statistics.incFindNewGoalsCalls();
 
@@ -554,7 +554,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
 
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
-    private Set<Compostate<State, Action>> findNewErrors() {
+    Set<Compostate<State, Action>> findNewErrors() {
         logger.finer("we are gatheringErrors with loop: " + loop.toString());
         statistics.incFindNewErrorsCalls();
 
@@ -661,7 +661,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     }
 
 
-    private void propagateGoal(Set<Compostate<State, Action>> newGoals, Set<Compostate<State, Action>> parent) {
+    void propagateGoal(Set<Compostate<State, Action>> newGoals, Set<Compostate<State, Action>> parent) {
         logger.finest("we are propagatingGoals from: " + newGoals.toString());
         statistics.incPropagateGoalsCalls();
 
@@ -723,7 +723,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     }
 
 
-    private void propagateError(Set<Compostate<State, Action>> newErrors, Set<Compostate<State, Action>> parent) {
+    void propagateError(Set<Compostate<State, Action>> newErrors, Set<Compostate<State, Action>> parent) {
         logger.finer("we are propagatingErrors from: " + newErrors.toString());
         statistics.incPropagateErrorsCalls();
 
@@ -952,14 +952,14 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
 //-----------------------------------------------
 
-    private boolean closingALoop(Compostate<State, Action> child, Compostate<State, Action> parent) {
+    boolean closingALoop(Compostate<State, Action> child, Compostate<State, Action> parent) {
         if (child.isEvaluated()) // if the child has already been considered then we might be closing a loop
             buildAncestorsDAG(child, parent);
         return !dag.getK(child).isEmpty(); // if we closed a loop
     }
 
     /** Clears internal data used for efficient loop detection. */
-    private void clearLoopDetection() {
+    void clearLoopDetection() {
         dag.clear();
     }
 
@@ -988,7 +988,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
-    private void gatherLoopStates(Compostate<State, Action> child) {
+    void gatherLoopStates(Compostate<State, Action> child) {
         loop.clear();
         auxiliarListStates.add(child);
 
@@ -1029,7 +1029,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
 
     /** Returns whether a given state is a goal or not. */
-    private boolean isGoal(Compostate<State, Action> compostate) {
+    boolean isGoal(Compostate<State, Action> compostate) {
         return compostate.isStatus(Status.GOAL);
     }
 

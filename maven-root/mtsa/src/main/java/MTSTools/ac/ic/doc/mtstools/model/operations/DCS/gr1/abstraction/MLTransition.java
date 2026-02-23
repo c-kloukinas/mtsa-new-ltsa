@@ -9,6 +9,7 @@ import java.util.*;
 
 public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
     private HashMap<String, Integer> transitionsRanking;
+    private boolean evaluatingAState = false;
 
     public MLTransition(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         super(dcs, modelPath);
@@ -17,22 +18,25 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
 
     @Override
     public void eval(Compostate<State, Action> compostate) {
-        if (!compostate.isEvaluated()) {
+        if (!compostate.isEvaluated() && !evaluatingAState) {
+            evaluatingAState = true;
             compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
 
             // explore HAction and successors
             for(HAction<Action> action :compostate.getAvailableActions()){
                 Compostate<State, Action> successor = dcs.buildCompostate(compostate, action);
+                compostate.addSuccessor(action, successor);
 
                 Transition<State, Action> transition = new Transition<>(compostate, action, successor);
                 int predicted_rank = this.predictRanking(transition);
 
                 // esto es bastante horrible
                 HEstimate estimate = new HEstimate(1, new HDist(predicted_rank, 1));
-                compostate.addRecommendation(new Recommendation<>(action, estimate));
+                compostate.addRecommendation(new Recommendation<>(action, estimate, successor));
             }
             compostate.rankRecommendations(new DefaultRanker<>());
             compostate.initRecommendations();
+            evaluatingAState = false;
         }
     }
 
@@ -67,7 +71,7 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
         return predictedValue;
     }
 
-    private int predictRanking(Transition<State, Action> transition){
+    public int predictRanking(Transition<State, Action> transition){
         String transitionRep = transition.toString();
 
         // if ranking was already predicted, return it
