@@ -32,31 +32,6 @@ public class SymbolicCompositional {
         }
         this.controllableActions = cs.goal.getControllableActions();
         this.goal = cs.goal;
-
-        // goal (marked or blocking)
-//        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
-//
-//        Set<LTS<Long,String>> guarantees =
-//                Collections.newSetFromMap(new IdentityHashMap<>());
-//
-//        Set<LTS<Long,String>> assumptions =
-//                Collections.newSetFromMap(new IdentityHashMap<>());
-//
-//        ControllerGoal<String> goal = cs.goal;
-//        if (!goal.getGuarantees().isEmpty()) { // GR(1)
-//            for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
-//                Formula a = goal.getAssumptions().get(ai);
-//                LTS<Long,String> formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
-//                pendingLTSs.add(formulaLTS);
-//                assumptions.add(formulaLTS);
-//            }
-//            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
-//                Formula g = goal.getGuarantees().get(gi);
-//                LTS<Long,String> formulaLTS = ftm.translate(g);
-//                ltss.add(formulaLTS);
-//                guarantees.add(formulaLTS);
-//            }
-//        }
     }
 
     private MTS<Long, String> convertLTS(CompactState m) {

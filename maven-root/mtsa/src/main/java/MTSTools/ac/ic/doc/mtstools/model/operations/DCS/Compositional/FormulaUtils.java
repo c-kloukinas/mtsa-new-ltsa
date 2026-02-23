@@ -44,19 +44,19 @@ public class FormulaUtils {
         return result;
     }
 
-    private static boolean isFluentPropositionalVariable(Formula formulaToCopy) {
+    public static boolean isFluentPropositionalVariable(Formula formulaToCopy) {
         return formulaToCopy.getClass().getSimpleName().equals("FluentPropositionalVariable");
     }
 
-    private static boolean isNotFormula(Formula formulaToCopy) {
+    public static boolean isNotFormula(Formula formulaToCopy) {
         return formulaToCopy.getClass().getSimpleName().equals("NotFormula");
     }
 
-    private static boolean isOrFormula(Formula formulaToCopy) {
+    public static boolean isOrFormula(Formula formulaToCopy) {
         return formulaToCopy.getClass().getSimpleName().equals("OrFormula");
     }
 
-    private static boolean isAndFormula(Formula formulaToCopy) {
+    public static boolean isAndFormula(Formula formulaToCopy) {
         return formulaToCopy.getClass().getSimpleName().equals("AndFormula");
     }
 

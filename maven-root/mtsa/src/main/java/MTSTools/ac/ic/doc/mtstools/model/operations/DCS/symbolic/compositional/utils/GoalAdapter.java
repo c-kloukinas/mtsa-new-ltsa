@@ -3,10 +3,13 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional.
 import java.util.*;
 import java.util.stream.Collectors;
 
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.*;
 import MTSSynthesis.controller.model.ControllerGoal;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils;
 import ltsa.lts.CompactState; // Asumiendo el paquete de LTSA
-import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.FormulaUtils.*;
+
 // Importar tus clases de Goal, Formula y Fluent
 
 public class GoalAdapter {
@@ -55,9 +58,7 @@ public class GoalAdapter {
         for (Fluent fluent : adaptedFluents) {
             cleanFluentActions(fluent, combinedAlphabet);
         }
-
         resultGoal.setFluents(adaptedFluents);
-
         return resultGoal;
     }
 
@@ -80,11 +81,64 @@ public class GoalAdapter {
         fluent.getTerminatingActions().removeIf(a -> !alphabet.contains(a.toString()));
     }
 
-    // Método placeholder: deberás implementar la lógica real de cómo 
-    // una Formula se reduce dado un set de símbolos (alfabeto).
-    private static Formula projectFormulaAndFluents(Formula f, Set<String> alphabet, Set<Fluent> fluents) {
-        // Tu implementación actual de proyección va aquí.
-        // Debe filtrar los átomos de la fórmula que no están en 'alphabet'.
-        return f;
+    private static Formula projectFormulaAndFluents(Formula formula,
+                                                    Set<String> alphabet,
+                                                    Set<Fluent> adaptedFluents) {
+
+        if (isAndFormula(formula)) {
+            Formula left = projectFormulaAndFluents(((AndFormula) formula).getLeftFormula(), alphabet, adaptedFluents);
+            Formula right = projectFormulaAndFluents(((AndFormula) formula).getRightFormula(), alphabet, adaptedFluents);
+            return new AndFormula(left, right);
+
+        } else if (isOrFormula(formula)) {
+            Formula left = projectFormulaAndFluents(((OrFormula) formula).getLeftFormula(), alphabet, adaptedFluents);
+            Formula right = projectFormulaAndFluents(((OrFormula) formula).getRightFormula(), alphabet, adaptedFluents);
+            return new OrFormula(left, right);
+
+        } else if (isNotFormula(formula)) {
+            // Para el NOT, proyectamos el contenido. Si el contenido se reduce, el NOT se mantiene sobre esa reducción.
+            Formula internal = projectFormulaAndFluents(((NotFormula) formula).getFormula(), alphabet, adaptedFluents);
+            return new NotFormula(internal);
+
+        } else if (isFluentPropositionalVariable(formula)) {
+            Fluent atomicFluent = ((FluentPropositionalVariable) formula).getFluent();
+
+            // 1. Obtener acciones de inicio y fin como Strings (asumiendo que Utils.symbolToString existe)
+            Set<String> initiatingActionsStr = Utils.symbolToString(atomicFluent.getInitiatingActions());
+            Set<String> terminatingActionsStr = Utils.symbolToString(atomicFluent.getTerminatingActions());
+
+            // 2. Verificar si el fluente es relevante para el alfabeto actual
+            // Siguiendo tu referencia: si ninguna acción de inicio está en el alfabeto, devolvemos TRUE
+            boolean hasInitiatingAction = initiatingActionsStr.stream().anyMatch(alphabet::contains);
+
+            if (!hasInitiatingAction) {
+                return Formula.TRUE_FORMULA;
+            }
+
+            // 3. Filtrar las acciones de fin para que solo queden las que pertenecen a la subplanta actual
+            Set<String> filteredTerminating = terminatingActionsStr.stream()
+                    .filter(alphabet::contains)
+                    .collect(Collectors.toSet());
+
+            // 4. Crear el nuevo fluente adaptado
+            // Usamos solo las acciones de inicio que están presentes y las de fin filtradas
+            Set<String> filteredInitiating = initiatingActionsStr.stream()
+                    .filter(alphabet::contains)
+                    .collect(Collectors.toSet());
+
+            Fluent adaptedFluent = new FluentImpl(
+                    atomicFluent.getName(),
+                    Utils.stringToSymbol(filteredInitiating),
+                    Utils.stringToSymbol(filteredTerminating),
+                    atomicFluent.getInitialValue()
+            );
+
+            adaptedFluents.add(adaptedFluent);
+            return new FluentPropositionalVariable(adaptedFluent);
+
+        } else {
+            // Caso base para constantes (TRUE/FALSE) u otras fórmulas no contempladas
+            return formula;
+        }
     }
 }
