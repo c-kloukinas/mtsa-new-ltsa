@@ -1,15 +1,19 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional;
 
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
+import MTSTools.ac.ic.doc.mtstools.model.*;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityChecker;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional.utils.CompositionHeuristic;
 import MTSSynthesis.controller.model.ControllerGoal;
-import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional.utils.GoalAdapter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import ltsa.lts.CompositeState;
 import net.sf.javabdd.BDD;
+import net.sf.javabdd.BDDFactory;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -17,25 +21,48 @@ import java.util.stream.Collectors;
 public class SymbolicCompositional {
 
     private final ControllerGoal<String> goal;
+    private final CompositeState compositeState;
     private List<CompactState> pendingCompactStates = new ArrayList<>();
-    private List<MTS<Long, String>> pendingLTSs;
+    private List<LTS<Long, String>> pendingLTSs;
     private final Map<Integer, BDD> winningStatesLog = new HashMap<>();
+    private final Set<String> alphabet;
     private final Set<String> controllableActions;
     private int iterationCounter = 0;
+    private Map<CompactState, LTS<Long, String>> ltsCache = new IdentityHashMap<>();
 
     public SymbolicCompositional(CompositeState cs) {
         // Convertimos los CompactState de LTSA a nuestra interfaz LTS
-        this.pendingLTSs = new ArrayList<MTS<Long, String>>();
+        this.pendingLTSs = new ArrayList<LTS<Long, String>>();
+        compositeState = cs;
+        this.alphabet = new HashSet<>();
         for (CompactState m : cs.getMachines()) {
             pendingCompactStates.add(m);
-            pendingLTSs.add(convertLTS(m));
+            Vector<String> machineAlphabet = m.getAlphabetV();
+            for (String action : machineAlphabet) {
+                // Aplicamos el filtro:
+                // 1. Que no sea "tau"
+                // 2. Que no termine con '?'
+                if (!action.equals("tau") && !action.endsWith("?")) {
+                    this.alphabet.add(action);
+                }
+            }
+            // Convertimos UNA sola vez y guardamos la referencia
+            LTS<Long, String> adapter = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(m),
+                    MTS.TransitionType.REQUIRED);
+            adapter.removeAction("tau");
+            ltsCache.put(m, adapter);
+            pendingLTSs.add(adapter);
         }
         this.controllableActions = cs.goal.getControllableActions();
+        this.controllableActions.removeIf(a -> a.equals("tau") || a.endsWith("?"));
         this.goal = cs.goal;
+
     }
 
-    private MTS<Long, String> convertLTS(CompactState m) {
-        return AutomataToMTSConverter.getInstance().convert(m);
+    private LTS<Long, String> convertLTS(CompactState m) {
+        return new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(m), MTS.TransitionType.REQUIRED);
     }
 
     /**
@@ -43,10 +70,17 @@ public class SymbolicCompositional {
      **/
     public void compositionalSynthesis() {
 
+
         CompositionHeuristic heuristic = new CompositionHeuristic();
         int BATCH_SIZE = 2; // TODO: reemplazar por alguna heurística más adelante
 
-        while (pendingLTSs.size() > 1) {
+        SymbolicManager manager = new SymbolicManager(pendingLTSs, this.alphabet);
+        BDDFactory factory = manager.getFactory();
+        BDD winningRegion = factory.one();
+
+        SymbolicSolver solver = new SymbolicSolver(manager.getFactory());
+
+        while (pendingCompactStates.size() > 1) {
             iterationCounter++;
             System.out.println("--- Iteración " + iterationCounter + " ---");
 
@@ -86,34 +120,148 @@ public class SymbolicCompositional {
                 System.out.println("Goal adaptado para la iteración " + iterationCounter);
                 System.out.println("Acciones controlables actuales: " + adaptedGoal.getControllableActions());
 
+                // Ahora tengo que conseguir los estados ganadores para la nueva fórmula
+                // y la nueva planta
+                // C. Preparación de LTSs
+                List<LTS<Long, String>> currentLTSs = new ArrayList<>();
+                for (CompactState automata : toCompose) {
+                    currentLTSs.add(ltsCache.get(automata));
+                }
 
+                // Construimos la planta inyectando los recursos del manager
+                CustomSymbolicPlant subPlant = new CustomSymbolicPlant(
+                        manager,
+                        currentLTSs,
+                        manager.getStateVarsMap(),
+                        manager.getGlobalLabelEncoding(),
+                        manager.getLabelVars(),
+                        adaptedGoal.getAssumptions(), // Convertidos a LTS previamente
+                        adaptedGoal.getGuarantees()
+                );
+
+                subPlant.composeParallelTransitions();
+
+                // D. Resolución Simbólica
+                BDD winningStates = solver.solveSubproblem(subPlant, adaptedGoal);
+                if (!winningStates.isZero()) {
+                    System.out.println("Sub-problema controlable. Estados ganadores calculados.");
+
+                    // --- INICIO DEL FILTRADO ---
+                    // 1. Creamos un cubo con todas las variables de las fórmulas de esta subplanta
+                    BDD formulaVarsCube = subPlant.getFactory().one();
+                    for (CustomSymbolicPlant.SymbolicComponent comp : subPlant.getFormulaComponents()) {
+                        for (int v : comp.getStateVars()) {
+                            formulaVarsCube.andWith(subPlant.getFactory().ithVar(v));
+                        }
+                        // Incluimos nextStateVars por seguridad si el BDD las tuviera
+                        for (int v : comp.getNextStateVars()) {
+                            formulaVarsCube.andWith(subPlant.getFactory().ithVar(v));
+                        }
+                    }
+
+                    // 2. Proyectamos winningStates eliminando las variables de las fórmulas
+                    // Esto hace que el BDD resultante solo dependa de los LTSAdapters (Planta)
+                    BDD cleanWinningStates = winningStates.exist(formulaVarsCube);
+
+                    // 3. Liberamos el BDD original "sucio" y el cubo temporal
+                    winningStates.free();
+                    formulaVarsCube.free();
+                    // --- FIN DEL FILTRADO ---
+
+                    // Ahora guardamos solo los estados de la planta en la estructura global
+                    // Usamos .id() para asegurarnos de que winningRegion sea dueña de su copia
+                    winningRegion.andWith(cleanWinningStates);
+
+                    // Opcional: si ya no vas a usar cleanWinningStates en esta iteración, libéralo después del andWith
+                    // cleanWinningStates.free();
+                }
 
             } catch (CloneNotSupportedException e) {
                 System.err.println("Error al clonar el objetivo: " + e.getMessage());
             }
-
-            // 2. Construir la planta simbólica solo para estos dos
-//            List<LTS<Long, String>> pair = Arrays.asList(ltsA, ltsB);
-//            SymbolicPlantMonolithic stepPlant = new SymbolicPlantMonolithic(pair, new HashSet<>(), new HashSet<>());
-//
-//            // 3. Componer transiciones
-//            BDD stepTrans = stepPlant.composeParallelTransitions();
-//
-//
-//            // 4. Calcular estados ganadores para este sub-problema
-//            BDD winners = calculateWinningStates(stepPlant, stepTrans);
-//
-//            // Guardamos el resultado en nuestra estructura aparte
-//            winningStatesLog.put(iterationCounter, winners.id());
-//
-//            // 5. [OPCIONAL] Convertir el resultado de vuelta a un LTS simplificado
-//            // para la siguiente iteración (esto es lo que mantiene el proceso escalable)
-//            LTS<Long, String> simplifiedLTS = extractSimplifiedLTS(stepPlant, stepTrans, winners);
-//            pendingLTSs.add(simplifiedLTS);
-//
-//            // Limpieza de BDDs temporales
-//            stepTrans.free();
         }
+
+        // Cuando terminan las iteraciones quiero llamar al solver monolítico
+        // con el problema original pero diciéndole que solo haga cox con los
+        // estados ganadores
+
+        solveWithMonolithic(this.compositeState, winningRegion, manager.getFactory());
+
+    }
+
+    private void solveWithMonolithic(CompositeState compositeState, BDD winningRegion, BDDFactory factory) {
+        ControllerGoal<String> goal = compositeState.goal;
+        // ltss
+        List<LTS<Long, String>> ltss = new ArrayList<>();
+        Set<String> actions = new HashSet<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(automata), MTS.TransitionType.REQUIRED);
+            actions.addAll(lts.getActions());
+            ltss.add(lts);
+        }
+
+        // goal (marked or blocking)
+        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+
+        Set<LTS<Long,String>> guarantees =
+                Collections.newSetFromMap(new IdentityHashMap<>());
+
+        Set<LTS<Long,String>> assumptions =
+                Collections.newSetFromMap(new IdentityHashMap<>());
+
+        if (!goal.getGuarantees().isEmpty()) { // GR(1)
+            for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
+                Formula a = goal.getAssumptions().get(ai);
+                LTS<Long,String> formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
+                ltss.add(formulaLTS);
+                assumptions.add(formulaLTS);
+            }
+            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
+                Formula g = goal.getGuarantees().get(gi);
+                LTS<Long,String> formulaLTS = ftm.translate(g);
+                ltss.add(formulaLTS);
+                guarantees.add(formulaLTS);
+            }
+        }
+
+        // initial states
+        List<Long> initialStatesOfLTSs = new ArrayList<>();
+        for(LTS<Long, String> automata : ltss) {
+            initialStatesOfLTSs.add(automata.getInitialState());
+        }
+        SymbolicPlantMonolithic sp = new SymbolicPlantMonolithic(factory, ltss, assumptions, guarantees);
+        // Compose transitions into a global symbolic representation
+        BDD composed = sp.composeParallelTransitions();
+        Set<String> controllableActions = new HashSet<>();
+        controllableActions.addAll(goal.getControllableActions());
+        Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
+        uncontrollableActions.removeAll(controllableActions);
+        int[] nextVars = sp.getNextStateVars();
+
+        // Prepare justice sets for system and environment
+        List<BDD> Ji_sys = sp.getJi_sys();    // list of BDDs
+        List<BDD> Ji_env = sp.getJi_env();
+
+
+        RealizabilityChecker checker = new RealizabilityChecker(
+                sp.getFactory(),
+                controllableActions,
+                nextVars,
+                Ji_sys,
+                Ji_env,
+                sp,
+                winningRegion
+        );
+
+        double startTime = System.nanoTime();
+        // ... El proceso de construcción de BDDs, composición, alcanzabilidad, etc.
+        BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
+        boolean realizable = checker.checkRealizability(initialStates);
+
+        double endTime = System.nanoTime();
+        System.out.println((endTime-startTime));
+        System.currentTimeMillis();
     }
 
     private BDD calculateWinningStates(SymbolicPlant plant, BDD trans) {

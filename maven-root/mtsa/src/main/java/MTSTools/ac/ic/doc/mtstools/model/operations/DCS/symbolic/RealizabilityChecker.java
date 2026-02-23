@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
+import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import net.sf.javabdd.*;
 import java.util.*;
 
@@ -27,6 +28,7 @@ public class RealizabilityChecker {
     private final BDD uncontLabels;
     private final BDD contLabels;
     private final BDD allLabels;
+    private BDD winningRegion;
     private BDD winningStates;
 
     public RealizabilityChecker(BDDFactory factory,
@@ -62,6 +64,16 @@ public class RealizabilityChecker {
             }
         }
         allLabels = uncontLabels.or(contLabels);
+        winningRegion = factory.one();
+    }
+
+    public RealizabilityChecker(BDDFactory factory, Set<String> controllableActions, int[] nextVars, List<BDD> jiSys, List<BDD> jiEnv, SymbolicPlantMonolithic sp, BDD winningRegion) {
+        // Llamamos al constructor original que no tiene winningRegion
+        this(factory, controllableActions, nextVars, jiSys, jiEnv, sp);
+
+        // Inicializamos el nuevo parámetro
+        // Usamos .id() para tener nuestra propia referencia y no depender de cambios externos
+        this.winningRegion = winningRegion != null ? winningRegion.id() : factory.one();
     }
 
     /**
@@ -70,7 +82,7 @@ public class RealizabilityChecker {
      * according to the strict semantics: all uncontrollable transitions from s0 must go into X.
      */
     public BDD cox(BDD X) {
-        return limitedCox(X, factory.one()); // Replace with your actual default
+        return limitedCox(X, this.winningRegion); // Replace with your actual default
     }
     public BDD limitedCox(BDD X, BDD limitSources) {
         // 1. Shift X to next-state vars
@@ -112,24 +124,6 @@ public class RealizabilityChecker {
         return result;
     }
 
-    public BDD coxOptimized(BDD X) {
-        // 1. Preparamos el objetivo: X en variables 'next'
-        BDD Xnext = plant.sourceToTarget(X);
-
-        // 3. Calculamos Pre-imagen para Sistema y Entorno
-        // Pasamos Xnext ya filtrado por el tipo de etiqueta
-        BDD sysCanEnter = plant.pipelinePreImage(Xnext.and(allLabels));
-        BDD envCanEscape = plant.pipelinePreImage(Xnext.not().and(uncontLabels));
-
-        // 4. Lógica de controlabilidad: (Sist puede entrar) AND NOT (Env puede escapar)
-        BDD result = sysCanEnter.and(envCanEscape.not());
-
-        // Limpieza
-        Xnext.free();
-        sysCanEnter.free(); envCanEscape.free();
-
-        return result;
-    }
 
 
     public boolean checkRealizability(BDD initialStates) {

@@ -7,12 +7,12 @@ import java.util.*;
 
 public class SymbolicPlantMonolithic implements SymbolicPlant {
 
-    private final List<SymbolicComponent> components;
-    private final BDDFactory factory;
+    private List<SymbolicComponent> components = new ArrayList<>();
+    private BDDFactory factory;
     private List<Map<String, Integer>> labelMaps;
     private Set<String> alphabet = new HashSet<>();
-    private final BDD initial;
-    private final Map<String, Integer> labelEncoding;
+    private BDD initial = null;
+    private Map<String, Integer> labelEncoding;
     public Set<Integer> fluentVars = new HashSet<>();
     /** Single composed transition relation (state, label, next-state) */
     private BDD composedTransitions;
@@ -29,7 +29,27 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     private final Map<Integer, String> intToLabel = new HashMap<>();
 
 
+    public SymbolicPlantMonolithic(BDDFactory factory,
+                                   List<LTS<Long, String>> ltss,
+                                   Set<LTS<Long, String>> assumptions,
+                                   Set<LTS<Long, String>> guarantees) {
+        this.factory = factory;
+        initialize(ltss, assumptions, guarantees);
+    }
+
+    // Constructor para OTROS (ellos no ven la factory)
     public SymbolicPlantMonolithic(List<LTS<Long, String>> ltss,
+                                   Set<LTS<Long, String>> assumptions,
+                                   Set<LTS<Long, String>> guarantees) {
+        // Inicialización clásica de fábrica para no romper nada
+        this.factory = JFactory.init(5_000_000, 500_000);
+        this.factory.setIncreaseFactor(2);
+        this.factory.setMinFreeNodes(0.20);
+
+        initialize(ltss, assumptions, guarantees);
+    }
+
+    private void initialize(List<LTS<Long, String>> ltss,
                                    Set<LTS<Long, String>> assumptions,
                                    Set<LTS<Long, String>> guarantees) {
 
@@ -45,7 +65,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         // 2. Codificar Alfabeto Global
         int alphabetSize = alphabet.size();
         int lBits = Math.max(1, (int) Math.ceil(Math.log(alphabetSize) / Math.log(2)));
-        labelEncoding = encodeAlphabet(alphabet);
+        this.labelEncoding = encodeAlphabet(alphabet);
         labelEncoding.forEach((label, code) -> intToLabel.put(code, label));
 
         // 3. Pre-calcular bitWidths y totalVars en el orden modular
@@ -64,13 +84,14 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         totalVars += lBits;
 
         // 4. Init BDD factory
-        factory = JFactory.init(5_000_000, 500_000);
-        factory.setIncreaseFactor(2);
-        factory.setMinFreeNodes(0.20);
-        factory.setVarNum(totalVars);
-
+//        factory = JFactory.init(5_000_000, 500_000);
+//        factory.setIncreaseFactor(2);
+//        factory.setMinFreeNodes(0.20);
+        if (this.factory.varNum() < totalVars) {
+            this.factory.setVarNum(totalVars);
+        }
         // 5. Build components siguiendo el orden modular
-        components = new ArrayList<>();
+        this.components = new ArrayList<>();
         // Inicializamos un array para mantener el orden original para Ji_env/sys
         SymbolicComponent[] orderedComponents = new SymbolicComponent[ltss.size()];
 
@@ -120,6 +141,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
             lblVarsBDD.andWith(factory.ithVar(index));
         }
     }
+
 
     /**
      * Heurística de afinidad: Ordena los LTS de modo que los que comparten más etiquetas
