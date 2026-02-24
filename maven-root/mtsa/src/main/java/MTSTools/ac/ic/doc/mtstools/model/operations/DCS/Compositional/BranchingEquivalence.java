@@ -92,17 +92,28 @@ public class BranchingEquivalence {
 
     public static Pair<List<Set<Long>>, Set<Triple<Long, String, Long>>> getPartitions(MTS<Long, String> toMinimise, Set<String> tauLabels){
         // elimino componentes fuertemente conexas de ts
+        long tTotal = System.currentTimeMillis();
+
+        // --- SECCION 1: SCC ---
+        long t0 = System.currentTimeMillis();
         List<Set<Long>> toMinimiseSCC = partitionIntoSCCWithTauLabels(toMinimise, tauLabels);
+        System.out.printf("[getPartitions] (1) partitionIntoSCCWithTauLabels: %d ms | states=%d SCCs=%d%n",
+                (System.currentTimeMillis() - t0), toMinimise.getStates().size(), toMinimiseSCC.size());
+
         Map<Long, Set<Long>> stateToSCCMap = new HashMap<>();
         for (Set<Long> scc : toMinimiseSCC) {
             for (Long state : scc) {
                 stateToSCCMap.put(state, scc);
             }
         }
+
         // obtengo las particiones Bvis y Binvis
+        t0 = System.currentTimeMillis();
         Set<Long> Bvis = computeBvis(toMinimise, toMinimiseSCC, stateToSCCMap, tauLabels);
         Set<Long> Binvis = new HashSet<>(toMinimise.getStates());
         Binvis.removeAll(Bvis);
+        System.out.printf("[getPartitions] (2) computeBvis: %d ms | Bvis=%d Binvis=%d%n",
+                (System.currentTimeMillis() - t0), Bvis.size(), Binvis.size());
 
         List<Set<Long>> Pi_s = new ArrayList<>();
         if (!Bvis.isEmpty()) {
@@ -113,6 +124,7 @@ public class BranchingEquivalence {
         }
 
         // inicializo piT con todas las transiciones no-inertes
+        t0 = System.currentTimeMillis();
         Set<Triple<Long, String, Long>> initialBunch = new HashSet<>();
         for (Long s : toMinimise.getStates()) {
             for (Pair<String, Long> t : toMinimise.getTransitions(s, MTS.TransitionType.REQUIRED)) {
@@ -125,6 +137,8 @@ public class BranchingEquivalence {
                 }
             }
         }
+        System.out.printf("[getPartitions] (3) initialBunch: %d ms | size=%d%n",
+                (System.currentTimeMillis() - t0), initialBunch.size());
 
         List<Set<Triple<Long, String, Long>>> Pi_t = new ArrayList<>();
         Pi_t.add(initialBunch);
@@ -139,8 +153,14 @@ public class BranchingEquivalence {
             }
         }
 
+        // --- SECCION 4: main loop ---
+        int outerIter = 0;
+        long timeSlices = 0, timeChoose = 0, timeSplitterSetup = 0, timeInnerLoop = 0;
 
         while (!Pi_t_cola.isEmpty()) {
+            outerIter++;
+            long tIter = System.currentTimeMillis();
+
             Set<Triple<Long,String,Long>> bunch = Pi_t_cola.pop();
             Map<Pair<String, Set<Long>>, Set<Triple<Long, String, Long>>> slices = new HashMap<>();
             for (Triple<Long, String, Long> t : bunch) {
@@ -153,12 +173,14 @@ public class BranchingEquivalence {
                 Pair<String, Set<Long>> key = new Pair<>(action, targetBlock);
                 slices.computeIfAbsent(key, k -> new HashSet<>()).add(t);
             }
+            timeSlices += System.currentTimeMillis() - tIter;
 
             //si el bunch es trivial
             if (slices.size() <= 1) {
                 continue;
             }
 
+            long tChoose = System.currentTimeMillis();
             // Seleccionar una accion a y un B tq| T -a-> B| <= |T|/2
             Set<String> allLabels = bunch.stream()
                     .map(Triple::getSecond)
@@ -189,8 +211,9 @@ public class BranchingEquivalence {
                     }
                 }
             }
+            timeChoose += System.currentTimeMillis() - tChoose;
 
-
+            long tSplitterSetup = System.currentTimeMillis();
             // Sacar a T de Pi_t y agregar l
             Pi_t.remove(bunch);
             Set<Triple<Long, String, Long>> newBunch = new HashSet<>(bunch);
@@ -253,8 +276,14 @@ public class BranchingEquivalence {
                 // Guardamos estas marcas en nuestro mapa
                 markings.put(secondarySplitter, secondaryMarks);
             }
+            timeSplitterSetup += System.currentTimeMillis() - tSplitterSetup;
+
+            long tInner = System.currentTimeMillis();
+            int innerIter = 0;
+            long innerTimeSplit = 0, innerTimeFindNonInert = 0, innerTimeFindBottom = 0;
 
             while (!splitterList.isEmpty()) {
+                innerIter++;
                 Splitter currentSplitter = splitterList.removeFirst();
                 Set<Long> B = currentSplitter.sourceBlock();
 
@@ -265,7 +294,9 @@ public class BranchingEquivalence {
 
                 Set<Triple<Long, String, Long>> currentMarks = markings.get(currentSplitter);
 
+                long tSplit = System.currentTimeMillis();
                 Pair<Set<Long>, Set<Long>> splitResult = split(B, currentSplitter.transitions(), currentMarks, toMinimise, tauLabels, stateToSCCMap);
+                innerTimeSplit += System.currentTimeMillis() - tSplit;
                 Set<Long> R = splitResult.getFirst();
                 Set<Long> U = splitResult.getSecond();
 
@@ -312,7 +343,9 @@ public class BranchingEquivalence {
                 }
 
                 // Si quedaron transiciones inertes entre R y U
+                long tFindNonInert = System.currentTimeMillis();
                 Set<Triple<Long, String, Long>> newNonInert_R_to_U = findNewNonInertTransitions(R, U, toMinimise, tauLabels);
+                innerTimeFindNonInert += System.currentTimeMillis() - tFindNonInert;
 
                 if (!newNonInert_R_to_U.isEmpty()) {
                     // Línea 1.21: "Create a new bunch containing exactly R -> U..."
@@ -322,7 +355,9 @@ public class BranchingEquivalence {
                     // Línea 1.21: "...and mark all its transitions"
                     Set<Triple<Long, String, Long>> marksForR = new HashSet<>(newNonInert_R_to_U);
 
+                    tSplit = System.currentTimeMillis();
                     Pair<Set<Long>, Set<Long>> secondSplitResult = split(R, splitterForR.transitions(), marksForR, toMinimise, tauLabels, stateToSCCMap);
+                    innerTimeSplit += System.currentTimeMillis() - tSplit;
                     Set<Long> N = secondSplitResult.getFirst();
                     Set<Long> R_prime = secondSplitResult.getSecond();
 
@@ -333,8 +368,10 @@ public class BranchingEquivalence {
                         updateStateToBlockMap(stateToBlockMap, N, R_prime);
 
                         // Línea 1.25: Add N −τ→ R′ to the bunch containing R −τ→ U
+                        tFindNonInert = System.currentTimeMillis();
                         Set<Triple<Long, String, Long>> newTransitions_N_to_R_prime =
                                 findNewNonInertTransitions(N, R_prime, toMinimise, tauLabels);
+                        innerTimeFindNonInert += System.currentTimeMillis() - tFindNonInert;
 
                         // Las añadimos al mismo bunch que creamos para las transiciones R -> U.
                         // La variable 'newNonInert_R_to_U' viene del paso anterior.
@@ -342,7 +379,9 @@ public class BranchingEquivalence {
                     }
 
                     if (!N.isEmpty()) { // N contiene los estados que alcanzaron la transición R->U
+                        long tFindBottom = System.currentTimeMillis();
                         Set<Long> bottomStatesOfN = findBottomStates(N, toMinimise, tauLabels, stateToSCCMap);
+                        innerTimeFindBottom += System.currentTimeMillis() - tFindBottom;
 
                         for (Set<Triple<Long, String, Long>> b : Pi_t) {
                             Set<Triple<Long, String, Long>> sliceFromN = b.stream()
@@ -379,8 +418,22 @@ public class BranchingEquivalence {
                     }
                 }
             }
+            timeInnerLoop += System.currentTimeMillis() - tInner;
+
+            if (outerIter % 500 == 0) {
+                System.out.printf("[getPartitions] (4) outer iter=%d Pi_s=%d Pi_t=%d | acum: slices=%dms choose=%dms splitterSetup=%dms innerLoop=%dms%n",
+                        outerIter, Pi_s.size(), Pi_t.size(),
+                        timeSlices, timeChoose,
+                        timeSplitterSetup, timeInnerLoop);
+            }
         }
 
+        long totalMs = (System.currentTimeMillis() - tTotal);
+        System.out.printf("[getPartitions] TOTAL: %d ms | outerIter=%d Pi_s=%d Pi_t=%d%n",
+                totalMs, outerIter, Pi_s.size(), Pi_t.size());
+        System.out.printf("[getPartitions]   slices=%dms  choose=%dms  splitterSetup=%dms  innerLoop=%dms%n",
+                timeSlices, timeChoose,
+                timeSplitterSetup, timeInnerLoop);
 
         return new Pair(Pi_s, Pi_t);
     }

@@ -398,6 +398,8 @@ public class CompositionalApproach<State, Action> {
                     output);
             referenceStateToClass = syntEq.getReferenceStateToClass();
             end = System.currentTimeMillis();
+            MTS<Long, String> wsoeMinimizationResult
+                    = syntEq.minimiseWithPartition(partition, localControllerMTS, localAlphabet, translatedControllableLabels, translatorControllable);
             if (!justCSV)
                 System.out.print("WSOE method finishes in " + (end - started) + "ms" + "\n");
             statistics.registerWsoeTime(end-started);
@@ -410,7 +412,7 @@ public class CompositionalApproach<State, Action> {
             long blockDiff = partition.size() - branchingPartition.getFirst().size();
             if (!justCSV) {
                 System.out.print("BranchingEquivalence getPartitions method finishes in " + (branchingEnd - branchingStarted) + "ms" + "\n");
-                System.out.print("WSOE blocks: " + partition.size() + " | BranchingEquivalence blocks: " + branchingPartition.getFirst().size() + " | diff: " + blockDiff + "\n");
+                System.out.print("WSOE blocks: " + wsoeMinimizationResult.getStates().size() + " | BranchingEquivalence blocks: " + branchingPartition.getFirst().size() + " | diff: " + blockDiff + "\n");
             }
             statistics.registerBranchingTime(branchingEnd-branchingStarted);
             statistics.registerWsoeBlocks(partition.size());
