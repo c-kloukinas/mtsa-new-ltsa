@@ -93,6 +93,10 @@ public class RealizabilityChecker {
 
         // this would be the optimization because I want to limit transitions
         // just for source's states cointained in limitSources
+        BDD originalTrans = plant.getComposedTransitions().and(Xnext);
+
+// Aplicamos el filtro
+        BDD filteredTrans = originalTrans.and(limitSources);
         transToX = transToX.and(limitSources);
 
         // ---------- Uncontrollable transitions ----------

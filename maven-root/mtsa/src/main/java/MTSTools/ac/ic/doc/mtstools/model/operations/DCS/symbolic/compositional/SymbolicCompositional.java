@@ -2,6 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.*;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityChecker;
@@ -66,9 +67,11 @@ public class SymbolicCompositional {
     }
 
     /**
-     ** Metodo iterativo principal
-     **/
-    public void compositionalSynthesis() {
+     * * Metodo iterativo principal
+     *
+     * @return
+     */
+    public Pair compositionalSynthesis() {
 
 
         CompositionHeuristic heuristic = new CompositionHeuristic();
@@ -80,6 +83,7 @@ public class SymbolicCompositional {
 
         SymbolicSolver solver = new SymbolicSolver(manager.getFactory());
 
+        CustomSymbolicPlant subPlant = null;
         while (pendingCompactStates.size() > 1) {
             iterationCounter++;
             System.out.println("--- Iteración " + iterationCounter + " ---");
@@ -111,10 +115,10 @@ public class SymbolicCompositional {
 
 //              // Adaptamos el objetivo usando el alfabeto estrictamente local
                 ControllerGoal<String> adaptedGoal = GoalAdapter.adaptGoal(
-                    toCompose,
-                    this.goal,
-                    this.controllableActions,
-                    strictlyLocalAlphabet
+                        toCompose,
+                        this.goal,
+                        this.controllableActions,
+                        strictlyLocalAlphabet
                 );
 
                 System.out.println("Goal adaptado para la iteración " + iterationCounter);
@@ -129,7 +133,7 @@ public class SymbolicCompositional {
                 }
 
                 // Construimos la planta inyectando los recursos del manager
-                CustomSymbolicPlant subPlant = new CustomSymbolicPlant(
+                subPlant = new CustomSymbolicPlant(
                         manager,
                         currentLTSs,
                         manager.getStateVarsMap(),
@@ -185,11 +189,11 @@ public class SymbolicCompositional {
         // con el problema original pero diciéndole que solo haga cox con los
         // estados ganadores
 
-        solveWithMonolithic(this.compositeState, winningRegion, manager.getFactory());
+        return solveWithMonolithic(this.compositeState, winningRegion, manager.getFactory());
 
     }
 
-    private void solveWithMonolithic(CompositeState compositeState, BDD winningRegion, BDDFactory factory) {
+    private Pair solveWithMonolithic(CompositeState compositeState, BDD winningRegion, BDDFactory factory) {
         ControllerGoal<String> goal = compositeState.goal;
         // ltss
         List<LTS<Long, String>> ltss = new ArrayList<>();
@@ -262,6 +266,8 @@ public class SymbolicCompositional {
         double endTime = System.nanoTime();
         System.out.println((endTime-startTime));
         System.currentTimeMillis();
+
+        return new Pair(sp, checker);
     }
 
     private BDD calculateWinningStates(SymbolicPlant plant, BDD trans) {

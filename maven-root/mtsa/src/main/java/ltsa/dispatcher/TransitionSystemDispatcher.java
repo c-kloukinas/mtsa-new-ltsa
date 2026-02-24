@@ -2955,6 +2955,8 @@ public class TransitionSystemDispatcher {
             return;
         }
 
+
+
         // ltss
         List<LTS<Long, String>> ltss = new ArrayList<>();
         List<LTS<Long, String>> ltssAssumptions = new ArrayList<>();
@@ -2998,7 +3000,53 @@ public class TransitionSystemDispatcher {
         }
 
         SymbolicCompositional spi = new SymbolicCompositional(compositeState);
-        spi.compositionalSynthesis();
+        Pair<SymbolicPlant, RealizabilityChecker> resultPair = spi.compositionalSynthesis();
+        SymbolicPlant sp = resultPair.getFirst();
+        BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
+        RealizabilityChecker checker = resultPair.getSecond();
+        BDD initAndNotZ = initialStates.and(checker.getZ().not());
+        boolean realizable = initAndNotZ.isZero();
+        Set<String> controllableActions = new HashSet<>();
+        controllableActions.addAll(goal.getControllableActions());
+        Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
+        uncontrollableActions.removeAll(controllableActions);
+
+        output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");
+        System.out.println("======================================");
+        long startTime;
+        long endTime;
+
+        if (realizable) {
+            startTime = System.nanoTime();
+            ControllerBuilder builder = new ControllerBuilder(
+                    sp.getFactory(),
+                    controllableActions,
+                    uncontrollableActions,
+                    sp.getLblVars(),
+                    sp.getStateVars(),
+                    sp.getNextStateVars(),
+                    sp,
+                    initialStates,
+                    checker.getZ()
+            );
+            SymbolicController controller = builder.buildLegalController(checker.getMem(), checker.getZ(), sp.getJi_env(), sp.getJi_sys());
+            endTime = System.nanoTime();
+            double durationSeconds = (endTime - startTime) / 1e9;
+            // Imprimir con un prefijo claro
+            System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
+
+
+            startTime = System.nanoTime();
+            output.out("Building LTS .." + "\n");
+            MTSImpl<Long, String> ltsController = builder.getLTSController();
+
+            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
+            endTime = System.nanoTime();
+            durationSeconds = (endTime - startTime) / 1e9;
+            // Imprimir con un prefijo claro
+            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
+        }
+        sp.getFactory().done();
 
     }
 

@@ -60,7 +60,11 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         }
 
         // 1. Calcular el orden modular por afinidad (Jaccard)
-        List<Integer> modularOrder = getAffinitiveOrder(ltss);
+//        List<Integer> modularOrder = getAffinitiveOrder(ltss);
+        List<Integer> modularOrder = new ArrayList<>();
+        for (int i = 0; i < ltss.size(); i++) {
+            modularOrder.add(i);
+        }
 
         // 2. Codificar Alfabeto Global
         int alphabetSize = alphabet.size();
