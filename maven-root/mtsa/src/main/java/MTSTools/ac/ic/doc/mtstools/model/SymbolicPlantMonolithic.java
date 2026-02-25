@@ -447,18 +447,42 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     // En RealizabilityChecker estaba como existNext
     // También estaba acá más arriba como existLabelAndNext (sin usar)
     public BDD sourceStates(BDD transitions) {
-        BDD result = transitions.id();  // make a copy because we’ll mutate it
-        for (int var : components.get(0).labelVars) {  // assume this array holds the indices of “next” variables
-            BDD tmp = result.exist(factory.ithVar(var));
-            result.free();
-            result = tmp;
+        if (transitions.isZero() || transitions.isOne()) return transitions.id();
+
+        prepareCube(); // Asegura que el cubo existe
+
+        // Una sola operación 'exist' elimina TODAS las variables en un solo paso por el grafo
+        return transitions.exist(allVarsToEliminate);
+//        BDD result = transitions.id();  // make a copy because we’ll mutate it
+//        for (int var : components.get(0).labelVars) {  // assume this array holds the indices of “next” variables
+//            BDD tmp = result.exist(factory.ithVar(var));
+//            result.free();
+//            result = tmp;
+//        }
+//        for (int var : getNextStateVars()) {  // assume this array holds the indices of “next” variables
+//            BDD tmp = result.exist(factory.ithVar(var));
+//            result.free();
+//            result = tmp;
+//        }
+//        return result;
+    }
+
+    private BDD allVarsToEliminate = null;
+
+    private void prepareCube() {
+        if (allVarsToEliminate == null) {
+            allVarsToEliminate = factory.one();
+
+            // Agregamos todas las variables de etiquetas al cubo
+            for (int var : components.get(0).labelVars) {
+                allVarsToEliminate.andWith(factory.ithVar(var));
+            }
+
+            // Agregamos todas las variables de next-state al cubo
+            for (int var : getNextStateVars()) {
+                allVarsToEliminate.andWith(factory.ithVar(var));
+            }
         }
-        for (int var : getNextStateVars()) {  // assume this array holds the indices of “next” variables
-            BDD tmp = result.exist(factory.ithVar(var));
-            result.free();
-            result = tmp;
-        }
-        return result;
     }
 
     // En RealizabilityChecker era parte de encodeUncontrollableLabels

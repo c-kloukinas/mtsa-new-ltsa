@@ -81,8 +81,48 @@ public class RealizabilityChecker {
      * Returns the set of current states from which the system can force a transition into X
      * according to the strict semantics: all uncontrollable transitions from s0 must go into X.
      */
+//    public BDD cox(BDD X) {
+//        return limitedCox(X, this.winningRegion); // Replace with your actual default
+//    }
     public BDD cox(BDD X) {
-        return limitedCox(X, this.winningRegion); // Replace with your actual default
+        // --- 1. Ejecución SIN FILTRO (Llamada con factory.one()) ---
+        BDD universe = factory.one();
+        long tSinStart = System.nanoTime();
+        BDD resultSin = limitedCox(X, universe);
+        long tSinEnd = System.nanoTime();
+        universe.free();
+
+        // --- 2. Ejecución CON FILTRO (Llamada con winningRegion) ---
+        long tConStart = System.nanoTime();
+        BDD resultCon = limitedCox(X, this.winningRegion);
+        long tConEnd = System.nanoTime();
+
+        // --- 3. AUDITORÍA DE RENDIMIENTO ---
+        // Solo auditamos si el filtro realmente contiene información (no es 'one')
+        if (!this.winningRegion.isOne()) {
+            double msSin = (tSinEnd - tSinStart) / 1000000.0;
+            double msCon = (tConEnd - tConStart) / 1000000.0;
+            double ahorro = (msSin > 0) ? ((msSin - msCon) / msSin) * 100 : 0;
+
+            // Medimos la "potencia" del filtro en términos de estados eliminados
+            // Usamos support() del resultado sin filtro para que la métrica sea justa
+            BDD support = plant.getComposedTransitions().support();
+            BDD stateCube = support;
+            double statesSin = resultSin.satCount(stateCube);
+            double statesCon = resultCon.satCount(stateCube);
+            stateCube.free();
+
+            System.out.println(String.format(
+                    "[Cox Exp] Estados: %.0f -> %.0f | Tiempo: %.4f ms -> %.4f ms | Ganancia: %.1f%%",
+                    statesSin, statesCon, msSin, msCon, ahorro
+            ));
+        }
+
+        // Liberamos el resultado que no vamos a usar para la síntesis real
+        resultSin.free();
+
+        // Retornamos el resultado filtrado para que el algoritmo progrese
+        return resultCon;
     }
     public BDD limitedCox(BDD X, BDD limitSources) {
         // 1. Shift X to next-state vars
@@ -95,7 +135,7 @@ public class RealizabilityChecker {
         // just for source's states cointained in limitSources
         BDD originalTrans = plant.getComposedTransitions().and(Xnext);
 
-// Aplicamos el filtro
+    // Aplicamos el filtro
         BDD filteredTrans = originalTrans.and(limitSources);
         transToX = transToX.and(limitSources);
 
