@@ -406,28 +406,59 @@ public class CompositionalApproach<State, Action> {
             statistics.registerTimeToReduce(end-started);
 
             long branchingStarted = System.currentTimeMillis();
-            Pair<List<Set<Long>>, Set<Triple<Long, String, Long>>> branchingPartition
-                    = BranchingEquivalence.getPartitions(localControllerMTS, localUncontrollableAndFormulaLabels);
-            long branchingEnd = System.currentTimeMillis();
-            long blockDiff = partition.size() - branchingPartition.getFirst().size();
-            if (!justCSV) {
-                System.out.print("BranchingEquivalence getPartitions method finishes in " + (branchingEnd - branchingStarted) + "ms" + "\n");
-                System.out.print("WSOE blocks: " + wsoeMinimizationResult.getStates().size() + " | BranchingEquivalence blocks: " + branchingPartition.getFirst().size() + " | diff: " + blockDiff + "\n");
-            }
-            statistics.registerBranchingTime(branchingEnd-branchingStarted);
-            statistics.registerWsoeBlocks(partition.size());
-            statistics.registerBranchingBlocks(branchingPartition.getFirst().size());
-            statistics.registerBlockDifference(blockDiff);
-            statistics.registerTimeToReduce(branchingEnd-branchingStarted);
-
-            boolean branchingCoarserThanWSOE = branchingPartition.getFirst().stream().allMatch(block ->
-                    block.stream().map(referenceStateToClass::get).collect(Collectors.toSet()).size() <= 1);
-            System.out.print("Branching coarser than WSOE: " + branchingCoarserThanWSOE + "\n");
-
+             Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition
+                    = BranchingEquivalence.getPartitions(localControllerMTS, localAlphabet);
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
             MTS<Long, String> minimizationResult
-                    = BranchingEquivalence.buildMinimisedMTS(localControllerMTS, localUncontrollableAndFormulaLabels, translatorControllable);
-            // MTS<Long, String> minimizationResultWSOE = syntEq.minimiseWithPartition(partition, localControllerMTS, localAlphabet, translatedControllableLabels, translatorControllable);
+                    = BranchingEquivalence.buildMinimisedMTSFromPartition(localControllerMTS, localAlphabet, translatorControllable, branchingPartition);
+            PrintTransitions printer = new PrintTransitions(MTSToAutomataConverter.getInstance().convert(localControllerMTS, "asd"));
+            String automataAminimizar = printer.getFSP(99999);
+
+            long branchingEnd = System.currentTimeMillis();
+            long blockDiff = wsoeMinimizationResult.getStates().size() -  minimizationResult.getStates().size();
+            if (!justCSV) {
+                System.out.print("BranchingEquivalence getPartitions method finishes in " + (branchingEnd - branchingStarted) + "ms" + "\n");
+                System.out.print("WSOE blocks: " + wsoeMinimizationResult.getStates().size() + " | BranchingEquivalence blocks: " + minimizationResult.getStates().size() + " | diff: " + blockDiff + "\n");
+            }
+            statistics.registerBranchingTime(branchingEnd-branchingStarted);
+            statistics.registerWsoeBlocks(wsoeMinimizationResult.getStates().size());
+            statistics.registerBranchingBlocks(minimizationResult.getStates().size());
+            statistics.registerBlockDifference(blockDiff);
+
+            branchingPartition.getFirst().stream()
+                    .filter(block -> {
+                        // Count how many unique classes are in this block
+                        long uniqueClasses = block.stream()
+                                .map(referenceStateToClass::get)
+                                .distinct()
+                                .count();
+                        return uniqueClasses > 1; // This is a failing block
+                    })
+                    .forEach(failingBlock -> {
+                        System.out.println("--- Failure Found in Block ---");
+                        System.out.println("States in block: " + failingBlock);
+
+                        // Map states to their classes to show the conflict
+                        failingBlock.forEach(state ->
+                                System.out.println("  State: " + state + " -> WSOE Class: " + referenceStateToClass.get(state))
+                        );
+                        System.out.println("------ AUTOMATA -------");
+
+                        System.out.println(automataAminimizar);
+                        System.out.println("------ AUTOMATA -------");
+
+                        System.out.println("------ TAU LABELS -------");
+
+                        System.out.println(localAlphabet);
+                        System.out.println("------ TAU LABELS -------");
+
+                        System.out.println("------ CONTROLLABLE LABELS -------");
+                        System.out.println(translatedControllableLabels);
+                        System.out.println("------ CONTROLLABLE LABELS -------");
+
+                    });
+
+           // MTS<Long, String> minimizationResultWSOE = syntEq.minimiseWithPartition(partition, localControllerMTS, localAlphabet, translatedControllableLabels, translatorControllable);
 
 
             minimizationResult.removeUnreachableStates();
