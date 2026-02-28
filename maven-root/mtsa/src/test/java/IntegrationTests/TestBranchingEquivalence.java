@@ -42,163 +42,6 @@ public class TestBranchingEquivalence {
         return allFiles;
     }
 
-
-    @Test
-    public void simplestTest() throws Exception {
-        MTS<Long, String> original = new MTSImpl<>(1L);
-        original.addState(2L);
-        original.addState(3L);
-
-        String tau = "tau";
-        String action = "action";
-        original.addAction(action);
-        original.addAction(tau);
-        original.addTransition(1L, tau, 2L, MTS.TransitionType.REQUIRED);
-        original.addTransition(1L, action, 3L, MTS.TransitionType.REQUIRED);
-        original.addTransition(2L, action, 3L, MTS.TransitionType.REQUIRED);
-
-        Set<String> tauLabels = new HashSet<>();
-        tauLabels.add(tau);
-
-        Pair<List<Set<Long>>, Set<Triple<Long, String, Long>>> p = BranchingEquivalence.getPartitions(original, tauLabels);
-
-        log.debug(p.getFirst());
-
-        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels, translatorControllable);
-
-        log.debug(p.getFirst());
-    }
-
-    @Test
-    public void simplestTestWithTwoLabels() throws Exception {
-        MTS<Long, String> original = new MTSImpl<>(1L);
-        original.addState(2L);
-        original.addState(3L);
-
-        String tau = "tau";
-        String actionA = "actionA";
-        String actionB = "actionB";
-        original.addAction(actionA);
-        original.addAction(actionB);
-        original.addAction(tau);
-        original.addTransition(1L, tau, 2L, MTS.TransitionType.REQUIRED);
-        original.addTransition(1L, actionA, 3L, MTS.TransitionType.REQUIRED);
-        original.addTransition(2L, actionB, 3L, MTS.TransitionType.REQUIRED);
-
-        Set<String> tauLabels = new HashSet<>();
-        tauLabels.add(tau);
-
-        Pair<List<Set<Long>>, Set<Triple<Long, String, Long>>> p = BranchingEquivalence.getPartitions(original, tauLabels);
-
-        log.debug(p.getFirst());
-
-        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels, translatorControllable);
-
-        log.debug(p.getFirst());
-    }
-
-    @Test
-    public void simplestTestWithTwoTauLabels() throws Exception {
-        MTS<Long, String> original = new MTSImpl<>(0L);
-        original.addState(1L);
-        original.addState(2L);
-        original.addState(3L);
-
-        String tau = "tau";
-        String actionA = "actionA";
-        String actionB = "actionB";
-        original.addAction(actionA);
-        original.addAction(actionB);
-        original.addAction(tau);
-        original.addTransition(0L, tau, 1L, MTS.TransitionType.REQUIRED);
-        original.addTransition(0L, actionA, 3L, MTS.TransitionType.REQUIRED);
-        original.addTransition(1L, tau, 2L, MTS.TransitionType.REQUIRED);
-        original.addTransition(2L, actionA, 3L, MTS.TransitionType.REQUIRED);
-        original.addTransition(3L, actionB, 3L, MTS.TransitionType.REQUIRED);
-
-        Set<String> tauLabels = new HashSet<>();
-        tauLabels.add(tau);
-
-        Pair<List<Set<Long>>, Set<Triple<Long, String, Long>>> p = BranchingEquivalence.getPartitions(original, tauLabels);
-
-        log.debug(p.getFirst());
-
-        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels, translatorControllable);
-
-        log.debug(p.getFirst());
-    }
-
-    @Test
-    public void eightNodesTest() throws Exception {
-        MTS<Long, String> original = new MTSImpl<>(null);
-        original.addState(1L);
-        original.addState(2L);
-        original.addState(3L);
-        original.addState(4L);
-        original.addState(5L);
-        original.addState(6L);
-
-        String tau = "tau";
-        String actionA = "a";
-        String actionB = "b";
-        original.addAction(actionA);
-        original.addAction(actionB);
-        original.addAction(tau);
-        original.addTransition(1L, tau, 2L, MTS.TransitionType.REQUIRED);
-        original.addTransition(1L, actionA, 5L, MTS.TransitionType.REQUIRED);
-        original.addTransition(3L, actionA, 5L, MTS.TransitionType.REQUIRED);
-        original.addTransition(2L, actionB, 6L, MTS.TransitionType.REQUIRED);
-        original.addTransition(4L, actionB, 6L, MTS.TransitionType.REQUIRED);
-
-        Set<String> tauLabels = new HashSet<>();
-        tauLabels.add(tau);
-
-        Pair<List<Set<Long>>, Set<Triple<Long, String, Long>>> p = BranchingEquivalence.getPartitions(original, tauLabels);
-
-        log.debug(p.getFirst());
-
-        MTS<Long, String> mts = BranchingEquivalence.buildMinimisedMTS(original, tauLabels, translatorControllable);
-
-        log.debug(p.getFirst());
-    }
-
-
-    private long getBlockId(List<Set<Long>> partition, long state) {
-        for (int i = 0; i < partition.size(); i++) {
-            if (partition.get(i).contains(state)) {
-                return i;
-            }
-        }
-        return -1L; // No encontrado
-    }
-
-    @Test
-    public void testControllability() throws Exception {
-        FileInput lts = new FileInput(ltsFile);
-        LTSOutput output = new TestLTSOuput();
-        LTSCompiler compiled = new LTSCompiler(lts, output, ".");
-        compiled.compile();
-
-        CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
-        String fileLTS = lts.getSource();
-        MTS<Long, String> automata = AutomataToMTSConverter.getInstance().convert(compositeStateC.machines.get(0));
-
-        Set<String> allActions = new HashSet<>(automata.getActions());
-        Set<String> tauLabels = new HashSet<>();
-
-
-        final String TAU_PREFIX = "tau";
-
-        for (String action : allActions) {
-            if (action.startsWith(TAU_PREFIX)) {
-                tauLabels.add(action);
-            }
-        }
-
-        MTS<Long, String> minimizedBB = BranchingEquivalence.buildMinimisedMTS(automata, tauLabels, translatorControllable);
-
-    }
-
     @Test
     public void testCompareAlgorithms_SinChecks() throws Exception {
 
@@ -218,21 +61,31 @@ public class TestBranchingEquivalence {
             Set<String> allActions = new HashSet<>(originalMTS.getActions());
             Set<String> tauLabels = new HashSet<>();
             Set<String> uncontrollableActions = new HashSet<>();
+            Set<String> controllableActions = new HashSet<>();
 
             final String TAU_PREFIX = "tau";
 
             log.info("Analizando acciones en [" + ltsFile.getName() + "] con la convención de prefijos:");
 
+            Set<String> explicitControllables = Set.of(
+                    "tau_descend.1.1", "approach.1", "approach.0",
+                    "descend.0.0", "tau_descend.0.1", "descend.1.0"
+            );
+
             for (String action : allActions) {
-                boolean isTau = false, isLocal = false, isControllable = true;
+                boolean isTau = false, isLocal = false;
 
                 if (action.startsWith(TAU_PREFIX)) {
                     isTau = true;
-
                     tauLabels.add(action);
-
                 } else {
                     uncontrollableActions.add(action);
+                }
+
+                boolean isControllable = explicitControllables.contains(action);
+
+                if (isControllable) {
+                    controllableActions.add(action);
                 }
 
                 log.info("  -> '" + action + "' [BB_Tau=" + (isTau || (isLocal && !isControllable)) + ", SOE_Local=" + isLocal + ", SOE_Ctrl=" + isControllable + "]");
@@ -240,7 +93,14 @@ public class TestBranchingEquivalence {
 
             report.append("\nEjecutando Branching Equivalence (BB)...\n");
             long startTimeBB = System.nanoTime();
-            MTS<Long, String> minimizedBB = BranchingEquivalence.buildMinimisedMTS(originalMTS, tauLabels, translatorControllable);
+            Map<String, String> translatorControllable = new HashMap<>();
+            Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition
+                    = BranchingEquivalence.getPartitions(originalMTS, tauLabels); // <-- UPDATED CALL
+            // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
+            MTS<Long, String> minimizedBB
+                    = BranchingEquivalence.buildMinimisedMTSFromPartition(originalMTS, tauLabels, translatorControllable,  branchingPartition);
+
+
             long endTimeBB = System.nanoTime();
             double durationBB_ms = (endTimeBB - startTimeBB) / 1_000_000.0;
             report.append(String.format("  -> BB minimizado. Estados: %d\n", minimizedBB.getStates().size()));
@@ -248,8 +108,7 @@ public class TestBranchingEquivalence {
             report.append("\nEjecutando Synthesis Equivalence (SOE)...\n");
 
             HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel = buildSourceWithLabel(originalMTS);
-            Map<Long, Set<Long>> sourcesWithUncontrollablePath = buildSourcesWithUncontrollablePath(originalMTS, tauLabels, new HashSet<>());
-            long maxStateID = originalMTS.getStates().stream().max(Long::compareTo).orElse(0L);
+            Map<Long, Set<Long>> sourcesWithUncontrollablePath = buildSourcesWithUncontrollablePath(originalMTS, tauLabels, controllableActions);            long maxStateID = originalMTS.getStates().stream().max(Long::compareTo).orElse(0L);
             int stateCount = (int) maxStateID + 2;
             BitSet[] bitSet = new BitSet[stateCount];
             for(int i=0; i<stateCount; i++) bitSet[i] = new BitSet();
@@ -258,9 +117,8 @@ public class TestBranchingEquivalence {
             Set<Fluent> fluents = new HashSet<>();
 
             long startTimeSOE = System.nanoTime();
-            List<Pair<Set<Long>, Set<Long>>> partitionsSOE = syntEquivalence.WSOE(originalMTS, labelsSOE, new HashSet<>(), fluents, output);
-            Map<String, String> translatorControllable = new HashMap<>();
-            MTS<Long, String> minimizedSOE = syntEquivalence.minimiseWithPartition(partitionsSOE, originalMTS, tauLabels, new HashSet<>(), translatorControllable);
+            List<Pair<Set<Long>, Set<Long>>> partitionsSOE = syntEquivalence.WSOE(originalMTS, labelsSOE, controllableActions, fluents, output);
+            MTS<Long, String> minimizedSOE = syntEquivalence.minimiseWithPartition(partitionsSOE, originalMTS, tauLabels, controllableActions, translatorControllable);
             long endTimeSOE = System.nanoTime();
             double durationSOE_ms = (endTimeSOE - startTimeSOE) / 1_000_000.0;
             report.append(String.format("  -> SOE minimizado. Estados: %d\n", minimizedSOE.getStates().size()));

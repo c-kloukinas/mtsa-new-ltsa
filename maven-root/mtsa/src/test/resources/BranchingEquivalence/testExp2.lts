@@ -1,0 +1,7 @@
+MICRO = Q1,
+Q1 = (land[0] -> END
+     | tau_descend[0][1] -> Q2),
+Q2 = (land[0] -> END
+     | tau_extendFlight[1] -> Q3),
+Q3 = (land[0] -> F),
+F = (control.all -> MICRO).

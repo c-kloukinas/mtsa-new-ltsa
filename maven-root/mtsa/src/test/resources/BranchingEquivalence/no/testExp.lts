@@ -1,0 +1,22 @@
+ASD = Q0,
+	Q0	= (taumove[0] -> Q0
+		  |taumove[1] -> Q1
+		  |pick[0][0] -> Q4
+		  |pick[0][1] -> Q5),
+	Q1	= (taumove[0] -> Q0
+		  |taumove[1] -> Q1
+		  |pick[1][0] -> Q2
+		  |pick[1][1] -> Q3),
+	Q2	= (drop[1][0] -> Q1
+		  |taumove[1] -> Q2
+		  |taumove[0] -> Q4),
+	Q3	= (drop[1][1] -> Q1
+		  |taumove[1] -> Q3
+		  |taumove[0] -> Q5),
+	Q4	= (drop[0][0] -> Q0
+		  |taumove[1] -> Q2
+		  |taumove[0] -> Q4),
+	Q5	= (drop[0][1] -> Q0
+		  |taumove[1] -> Q3
+		  |taumove[0] -> Q5).
+
