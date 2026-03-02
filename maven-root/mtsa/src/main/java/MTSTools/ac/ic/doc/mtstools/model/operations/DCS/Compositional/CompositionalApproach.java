@@ -436,26 +436,6 @@ public class CompositionalApproach<State, Action> {
                     })
                     .forEach(failingBlock -> {
                         System.out.println("--- Failure Found in Block ---");
-                        System.out.println("States in block: " + failingBlock);
-
-                        // Map states to their classes to show the conflict
-                        failingBlock.forEach(state ->
-                                System.out.println("  State: " + state + " -> WSOE Class: " + referenceStateToClass.get(state))
-                        );
-                        System.out.println("------ AUTOMATA -------");
-
-                        System.out.println(automataAminimizar);
-                        System.out.println("------ AUTOMATA -------");
-
-                        System.out.println("------ TAU LABELS -------");
-
-                        System.out.println(localAlphabet);
-                        System.out.println("------ TAU LABELS -------");
-
-                        System.out.println("------ CONTROLLABLE LABELS -------");
-                        System.out.println(translatedControllableLabels);
-                        System.out.println("------ CONTROLLABLE LABELS -------");
-
                     });
 
            // MTS<Long, String> minimizationResultWSOE = syntEq.minimiseWithPartition(partition, localControllerMTS, localAlphabet, translatedControllableLabels, translatorControllable);

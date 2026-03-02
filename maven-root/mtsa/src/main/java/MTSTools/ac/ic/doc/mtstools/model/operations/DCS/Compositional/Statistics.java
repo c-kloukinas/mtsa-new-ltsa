@@ -229,7 +229,7 @@ public class Statistics {
                 "Elapsed in WSOE: " + WSOETime + " ms | blocks: " + TotalWsoeBlocks + "\n" +
                 "Elapsed in Branching: " + BranchingTime + " ms | blocks: " + TotalBranchingBlocks + "\n" +
                 "WSOE vs Branching time diff: " + (WSOETime - BranchingTime) + " ms\n" +
-                "WSOE vs Branching block diff (total): " + TotalBlockDiff + "\n" +
+                "WSOE vs Branching block diff (total): " + (TotalWsoeBlocks - TotalBranchingBlocks) + "\n" +
                 "Elapsed in Local Synt: " + SyntTime + " ms\n";
     }
 
