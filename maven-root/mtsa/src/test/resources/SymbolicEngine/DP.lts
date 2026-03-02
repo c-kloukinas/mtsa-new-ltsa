@@ -1,6 +1,6 @@
 // GR1 Dining Philosophers Problem
 
-const N = 5
+const N = 7
 const Philosophers = N
 range Phil = 0..Philosophers-1
 
@@ -64,6 +64,6 @@ controllerSpec Goal = {
 
 symbolic ||Controller = Plant~{Goal}.
 
-assert Check = ([]<>AlwaysEat1 && []<>AlwaysEat2 && []<>AlwaysEat3 && []<>AlwaysEat4 && []<>AlwaysEat5)
+assert Check = ([]<>AlwaysEat1 && []<>AlwaysEat2 && []<>AlwaysEat3 && []<>AlwaysEat4 && []<>AlwaysEat5 && []<>AlwaysEat6 && []<>AlwaysEat7 && []<>AlwaysEat8 && []<>AlwaysEat9)
 
 ||Sys = (Controller || Plant).

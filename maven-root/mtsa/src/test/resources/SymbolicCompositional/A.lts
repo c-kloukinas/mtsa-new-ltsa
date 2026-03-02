@@ -18,8 +18,8 @@ The case study can be scale in two directions:
 
 ******************************************************************************/
 
-const N = 1
-const K = 3
+const N = 6
+const K = 6
 
 const Teams  = N
 const Steps  = K
@@ -75,7 +75,7 @@ controllerSpec Goal = {
   controllable = {assign[Team], refuse, approve}
   liveness = {A}
 }
-assert Check = ([]<>A)
 
 symbolicCompositional ||Controller = Plant~{Goal}.
-
+||Sys = (Controller || Plant).
+assert Check = ([]<>A)

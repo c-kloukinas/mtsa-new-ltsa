@@ -75,7 +75,7 @@ public class SymbolicCompositional {
 
 
         CompositionHeuristic heuristic = new CompositionHeuristic();
-        int BATCH_SIZE = 2; // TODO: reemplazar por alguna heurística más adelante
+        int BATCH_SIZE = 5; // TODO: reemplazar por alguna heurística más adelante
 
         SymbolicManager manager = new SymbolicManager(pendingLTSs, this.alphabet);
         BDDFactory factory = manager.getFactory();
@@ -84,7 +84,8 @@ public class SymbolicCompositional {
         SymbolicSolver solver = new SymbolicSolver(manager.getFactory());
 
         CustomSymbolicPlant subPlant = null;
-        while (pendingCompactStates.size() > 1) {
+        while (pendingCompactStates.size() > 1 && pendingCompactStates.size()>BATCH_SIZE) {
+
             iterationCounter++;
             System.out.println("--- Iteración " + iterationCounter + " ---");
 
@@ -97,7 +98,7 @@ public class SymbolicCompositional {
                     .collect(Collectors.toSet());
             pendingCompactStates.removeAll(toCompose); // Removerlos de las listas de pendientes
 
-            // 2. Alfabeto de todo el resto de las maquinas
+            // 2. Alfabeto del resto de las maquinas
             Set<String> restAlphabet = pendingCompactStates.stream()
                     .flatMap(m -> Arrays.stream(m.getAlphabet()))
                     .collect(Collectors.toSet());
@@ -258,14 +259,17 @@ public class SymbolicCompositional {
                 winningRegion
         );
 
-        double startTime = System.nanoTime();
-        // ... El proceso de construcción de BDDs, composición, alcanzabilidad, etc.
+        long startTime = System.nanoTime();
+
         BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
         boolean realizable = checker.checkRealizability(initialStates);
 
-        double endTime = System.nanoTime();
-        System.out.println((endTime-startTime));
-        System.currentTimeMillis();
+        long endTime = System.nanoTime();
+
+        long durationNs = endTime - startTime;
+        double durationMs = durationNs / 1_000_000.0;
+
+        System.out.println("Tiempo: " + durationMs + " ms");
 
         return new Pair(sp, checker);
     }
