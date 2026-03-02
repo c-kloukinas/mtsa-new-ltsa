@@ -63,6 +63,7 @@ public class SymbolicSolver {
         // 3. Retornar el BDD de estados ganadores (Z)
         // Este BDD es compatible globalmente gracias al Manager
         return checker.getZ();
+//        return factory.one();
     }
 
     private List<Long> getInitialStatesList(List<LTS<Long, String>> ltss) {

@@ -90,46 +90,41 @@ public class RealizabilityChecker {
         return resultCon;
     }
     public BDD limitedCox(BDD X, BDD limitSources) {
-        // 1. Shift X to next-state vars
+        // 1. Desplazamos X a variables de estado siguiente
         BDD Xnext = plant.sourceToTarget(X);
 
-        // All transitions that go into X
-        BDD transToX = plant.getComposedTransitions().and(Xnext);
+        // --- PARTE 1: TRANSICIONES HACIA X (CONTROLABLES/GENERALES) ---
+        // Filtramos las transiciones de la planta inmediatamente con limitSources
+        // Esto reduce el tamaño del BDD antes de hacer la intersección con Xnext
+        BDD transToX = plant.getComposedTransitions().and(limitSources);
+        transToX.andWith(Xnext.id());
 
-        // this would be the optimization because I want to limit transitions
-        // just for source's states cointained in limitSources
-        BDD originalTrans = plant.getComposedTransitions().and(Xnext);
+        // --- PARTE 2: TRANSICIONES NO CONTROLABLES "MALAS" ---
+        // También limitamos la búsqueda de transiciones incontrolables al área de interés
+        BDD badUncont = plant.getComposedTransitions().id().and(limitSources);
+        badUncont.andWith(uncontLabels.id());
+        badUncont.andWith(Xnext.not()); // Transiciones que salen de X
 
-    // Aplicamos el filtro
-        BDD filteredTrans = originalTrans.and(limitSources);
-        transToX = transToX.and(limitSources);
-
-        // ---------- Uncontrollable transitions ----------
-        // uncontrollable transitions = T ∧ uncontrollable label
-        BDD uncontTrans = plant.getComposedTransitions().and(uncontLabels);
-
-        // uncontrollable transitions that escape X
-        BDD badUncont = uncontTrans.and(Xnext.not());
-
-        // Source states of bad uncontrollable transitions
+        // Proyectamos a estados de origen (los que tienen una salida incontrolable al abismo)
         BDD badUncontSrc = plant.sourceStates(badUncont);
-        BDD safeStates = badUncontSrc.not();
 
-        // ---------- Combine legal predecessors ----------
+        // Los estados seguros son los que están en limitSources Y NO tienen salidas malas
+        BDD safeStates = limitSources.and(badUncontSrc.not());
+
+        // --- PARTE 3: RESULTADO FINAL ---
+        // Combinamos: estados que pueden ir a X Y que son seguros
         BDD goodPre = transToX.and(safeStates);
 
-        // Existentially remove label and next-state variables
+        // Proyectamos para obtener el conjunto de currentState
         BDD result = plant.sourceStates(goodPre);
 
-        // Free
+        // --- LIMPIEZA DE MEMORIA ---
         Xnext.free();
         transToX.free();
-        uncontTrans.free();
         badUncont.free();
         badUncontSrc.free();
         safeStates.free();
         goodPre.free();
-
         return result;
     }
 
