@@ -18,7 +18,7 @@ import ltsa.lts.PrintTransitions;
 import org.javatuples.Triplet;
 import org.jgrapht.alg.util.Triple;
 
-import java.io.FileWriter;
+import java.io.*;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.logging.ConsoleHandler;
@@ -411,10 +411,26 @@ public class CompositionalApproach<State, Action> {
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
             MTS<Long, String> minimizationResult
                     = BranchingEquivalence.buildMinimisedMTSFromPartition(localControllerMTS, localAlphabet, translatorControllable, branchingPartition);
+            long branchingEnd = System.currentTimeMillis();
             PrintTransitions printer = new PrintTransitions(MTSToAutomataConverter.getInstance().convert(localControllerMTS, "asd"));
             String automataAminimizar = printer.getFSP(99999);
 
-            long branchingEnd = System.currentTimeMillis();
+
+            String fileName = "iter_" + k + "_states_" + localControllerMTS.getStates().size() + "_" + System.currentTimeMillis() + ".lts";
+            File dir = new File("casos_minimizacion");
+
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+
+            File file = new File(dir, fileName);
+
+            try (PrintWriter out = new PrintWriter(new BufferedWriter(new FileWriter(file)))) {
+                out.print(automataAminimizar);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
             long blockDiff = wsoeMinimizationResult.getStates().size() -  minimizationResult.getStates().size();
             if (!justCSV) {
                 System.out.print("BranchingEquivalence getPartitions method finishes in " + (branchingEnd - branchingStarted) + "ms" + "\n");

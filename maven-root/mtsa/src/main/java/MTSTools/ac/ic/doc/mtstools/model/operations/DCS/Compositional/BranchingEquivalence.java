@@ -98,6 +98,8 @@ public class BranchingEquivalence {
     }
 
     public static MTS<Long, String> buildMinimisedMTSFromPartition(MTS<Long, String> toMinimise, Set<String> tauLabels, Map<String, String> translatorControllable, Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> partitions) {
+        long t0 = System.nanoTime();
+
         MTS<Long, String> result = new MTSImpl<>(0L);
         result.removeUnreachableStates();
         result.addActions(toMinimise.getActions());
@@ -118,6 +120,8 @@ public class BranchingEquivalence {
                 if (oldState.equals(oldInitialState)) newInitialState = newStateId;
             }
         }
+        long t1 = System.nanoTime();
+        System.out.println("[buildMinimisedMTSFromPartition] build states: " + (t1 - t0) / 1_000_000.0 + " ms");
 
         result.setInitialState(newInitialState);
         for (Set<Long> block : pi_s) {
@@ -146,11 +150,19 @@ public class BranchingEquivalence {
                 }
             }
         }
+        long t2 = System.nanoTime();
+        System.out.println("[buildMinimisedMTSFromPartition] build transitions: " + (t2 - t1) / 1_000_000.0 + " ms");
+        System.out.println("[buildMinimisedMTSFromPartition] total: " + (t2 - t0) / 1_000_000.0 + " ms");
+
         return result;
     }
 
     public static Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> getPartitions(MTS<Long, String> toMinimise, Set<String> tauLabels){
+        long tTotal = System.nanoTime();
+
+        long t0 = System.nanoTime();
         List<Set<Long>> toMinimiseSCC = partitionIntoSCCWithTauLabels(toMinimise, tauLabels);
+        System.out.println("[getPartitions] partitionIntoSCCWithTauLabels: " + (System.nanoTime() - t0) / 1_000_000.0 + " ms");
 
         Map<Long, Set<Long>> stateToSCCMap = new HashMap<>();
         for (Set<Long> scc : toMinimiseSCC) {
@@ -159,7 +171,9 @@ public class BranchingEquivalence {
             }
         }
 
+        t0 = System.nanoTime();
         Set<Long> Bvis = computeBvis(toMinimise, toMinimiseSCC, stateToSCCMap, tauLabels);
+        System.out.println("[getPartitions] computeBvis: " + (System.nanoTime() - t0) / 1_000_000.0 + " ms");
         Set<Long> Binvis = new HashSet<>(toMinimise.getStates());
         Binvis.removeAll(Bvis);
 
@@ -182,6 +196,7 @@ public class BranchingEquivalence {
             }
         }
 
+        t0 = System.nanoTime();
         Set<Triple<Long, String, Long>> initialBunch = new HashSet<>();
 
         for (Long s : toMinimise.getStates()) {
@@ -232,10 +247,15 @@ public class BranchingEquivalence {
                 splitterList.addLast(new Splitter(block, slice, slice, true, currentGroupId++));
             }
         }
+        System.out.println("[getPartitions] initial bunch + splitter setup: " + (System.nanoTime() - t0) / 1_000_000.0 + " ms");
 
+        long tPhase1 = 0, tPhase2 = 0;
+        int iterCount = 0;
         while (!Pi_t_cola.isEmpty() || !splitterList.isEmpty()) {
+            iterCount++;
 
             // FASE 1: ESTABILIZAR ESTADOS
+            long tP1start = System.nanoTime();
             while (!splitterList.isEmpty()) {
                 Splitter currentSplitter = splitterList.removeFirst();
                 Set<Long> B = currentSplitter.block;
@@ -355,7 +375,10 @@ public class BranchingEquivalence {
                 }
             }
 
+            tPhase1 += System.nanoTime() - tP1start;
+
             // FASE 2: REFINAR BUNCHES
+            long tP2start = System.nanoTime();
             if (!Pi_t_cola.isEmpty()) {
                 Set<Triple<Long,String,Long>> bunch = Pi_t_cola.pop();
                 Map<Pair<String, Set<Long>>, Set<Triple<Long, String, Long>>> slices = new HashMap<>();
@@ -445,7 +468,13 @@ public class BranchingEquivalence {
                     }
                 }
             }
+            tPhase2 += System.nanoTime() - tP2start;
         }
+
+        System.out.println("[getPartitions] main loop iterations: " + iterCount);
+        System.out.println("[getPartitions] Phase 1 (stabilize states) total: " + tPhase1 / 1_000_000.0 + " ms");
+        System.out.println("[getPartitions] Phase 2 (refine bunches) total: " + tPhase2 / 1_000_000.0 + " ms");
+        System.out.println("[getPartitions] total: " + (System.nanoTime() - tTotal) / 1_000_000.0 + " ms");
 
         return new Pair<>(Pi_s, Pi_t);
     }
