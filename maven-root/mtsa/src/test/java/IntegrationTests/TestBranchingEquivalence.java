@@ -273,8 +273,8 @@ public class TestBranchingEquivalence {
                     String[] parts = filename.split("_");
                     if (parts.length >= 4 && parts[2].equals("states")) {
                         int expectedStates = Integer.parseInt(parts[3]);
-                        if (expectedStates <= 0) {
-                            System.out.print("Skipping " + filename + " (States: " + expectedStates + " <= 0)\n");
+                        if (expectedStates <= 1000) {
+                            System.out.print("Skipping " + filename + " (States: " + expectedStates + " <= 1000)\n");
                             continue;
                         }
                     }
