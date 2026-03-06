@@ -18,6 +18,9 @@ import ltsa.lts.PrintTransitions;
 import org.javatuples.Triplet;
 import org.jgrapht.alg.util.Triple;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
 import java.io.*;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -407,26 +410,54 @@ public class CompositionalApproach<State, Action> {
 
             long branchingStarted = System.currentTimeMillis();
              Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition
-                    = BranchingEquivalence.getPartitions(localControllerMTS, localAlphabet);
+                    = BranchingEquivalence.getPartitions(localControllerMTS, localAlphabet).getFirst();
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
             MTS<Long, String> minimizationResult
-                    = BranchingEquivalence.buildMinimisedMTSFromPartition(localControllerMTS, localAlphabet, translatorControllable, branchingPartition);
+                    = BranchingEquivalence.buildMinimisedMTSFromPartition(localControllerMTS, localAlphabet, translatorControllable, branchingPartition).getFirst();
             long branchingEnd = System.currentTimeMillis();
             PrintTransitions printer = new PrintTransitions(MTSToAutomataConverter.getInstance().convert(localControllerMTS, "asd"));
             String automataAminimizar = printer.getFSP(99999);
 
+            var currentTimestamp = System.currentTimeMillis();
+            var baseName = "iter_" + k + "_states_" + localControllerMTS.getStates().size() + "_" + currentTimestamp;
 
-            String fileName = "iter_" + k + "_states_" + localControllerMTS.getStates().size() + "_" + System.currentTimeMillis() + ".lts";
-            File dir = new File("casos_minimizacion");
-
+            var dir = new File("casos_minimizacion");
             if (!dir.exists()) {
                 dir.mkdirs();
             }
 
-            File file = new File(dir, fileName);
-
-            try (PrintWriter out = new PrintWriter(new BufferedWriter(new FileWriter(file)))) {
+            var ltsFile = new File(dir, baseName + ".lts");
+            try (var out = new PrintWriter(new BufferedWriter(new FileWriter(ltsFile)))) {
                 out.print(automataAminimizar);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            var configData = new HashMap<String, Object>();
+
+            configData.put("localAlphabet", localAlphabet);
+            configData.put("translatedControllableLabels", translatedControllableLabels);
+            configData.put("localUncontrollableAndFormulaLabels", localUncontrollableAndFormulaLabels);
+            configData.put("relevantLabelsFromFormula", relevantLabelsFromFormula);
+
+            var subsysPair = subsys.getSecond();
+            configData.put("subsysSet1", subsysPair.getFirst());
+            configData.put("subsysSet2", subsysPair.getSecond());
+
+            configData.put("goalFluents", goal.getFluents());
+
+            configData.put("translatorControllable", translatorControllable);
+            configData.put("totalTranslator", totalTranslator);
+
+            configData.put("sourceWithLabel", sourceWithLabel);
+            configData.put("existUncontrollableLocalPathMatrix", existUncontrollableLocalPathMatrix);
+            configData.put("sourcesWithUncontrollablePath", sourcesWithUncontrollablePath);
+            configData.put("existUncontrollableLocalPath", existUncontrollableLocalPath);
+
+            var jsonFile = new File(dir, "configs_" + baseName + ".json");
+            try (var writer = new FileWriter(jsonFile)) {
+                var gson = new GsonBuilder().setPrettyPrinting().create();
+                gson.toJson(configData, writer);
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -435,7 +466,40 @@ public class CompositionalApproach<State, Action> {
             if (!justCSV) {
                 System.out.print("BranchingEquivalence getPartitions method finishes in " + (branchingEnd - branchingStarted) + "ms" + "\n");
                 System.out.print("WSOE blocks: " + wsoeMinimizationResult.getStates().size() + " | BranchingEquivalence blocks: " + minimizationResult.getStates().size() + " | diff: " + blockDiff + "\n");
+                System.out.print("WSOE transitions: " + wsoeMinimizationResult.getTransitions(MTS.TransitionType.REQUIRED).size() + " | BranchingEquivalence transitions: " + minimizationResult.getTransitions(MTS.TransitionType.REQUIRED).size() + " | diff: " + blockDiff + "\n");
             }
+
+            long localAlphabetCount = 0;
+            long controllableCount = 0;
+            long uncontrollableCount = 0;
+
+            var transitionsMap = localControllerMTS.getTransitions(MTS.TransitionType.REQUIRED);
+
+            for (var outgoingTransitions : transitionsMap.values()) {
+
+                for (var transitionPair : outgoingTransitions) {
+
+                    String label = transitionPair.getFirst();
+
+                    if (localAlphabet.contains(label)) {
+                        localAlphabetCount++;
+                    }
+
+                    if (translatedControllableLabels.contains(label)) {
+                        controllableCount++;
+                    } else if (localUncontrollableAndFormulaLabels.contains(label)) {
+                        uncontrollableCount++;
+                    }
+                }
+            }
+
+            if (!justCSV) {
+                System.out.println("--- Transition Action Counts ---");
+                System.out.println("Total Local Alphabet Transitions: " + localAlphabetCount);
+                System.out.println("Controllable Transitions: " + controllableCount);
+                System.out.println("Uncontrollable Transitions: " + uncontrollableCount);
+            }
+
             statistics.registerBranchingTime(branchingEnd-branchingStarted);
             statistics.registerWsoeBlocks(wsoeMinimizationResult.getStates().size());
             statistics.registerBranchingBlocks(minimizationResult.getStates().size());

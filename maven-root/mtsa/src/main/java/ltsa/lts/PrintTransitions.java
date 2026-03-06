@@ -77,7 +77,7 @@ public class PrintTransitions {
         EventState nextList = current;
         while (current != null) {
           linecount++;
-          if (linecount > 9000) {
+          if (linecount > 100000) {
             fsp.append("EXCEEDED MAXPRINT SETTING\n");
             return fsp.toString();
           }

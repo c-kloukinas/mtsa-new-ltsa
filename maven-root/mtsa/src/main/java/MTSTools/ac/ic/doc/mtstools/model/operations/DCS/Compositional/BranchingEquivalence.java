@@ -54,8 +54,10 @@ public class BranchingEquivalence {
         Map<Long, Long> oldStateToNewStateId = new HashMap<>();
         Map<Set<Long>, Long> blockToNewStateId = new HashMap<>();
 
-        Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> partitions = getPartitions(toMinimise, tauLabels);
+        Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult = getPartitions(toMinimise, tauLabels);
+        Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> partitions = partitionResult.getFirst();
         List<Set<Long>> pi_s = partitions.getFirst();
+
         for (Set<Long> block : pi_s) {
             Long newStateId = newStateIdCounter++;
             result.addState(newStateId);
@@ -97,7 +99,7 @@ public class BranchingEquivalence {
         return result;
     }
 
-    public static MTS<Long, String> buildMinimisedMTSFromPartition(MTS<Long, String> toMinimise, Set<String> tauLabels, Map<String, String> translatorControllable, Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> partitions) {
+    public static Pair<MTS<Long, String>, Map<String, Double>> buildMinimisedMTSFromPartition(MTS<Long, String> toMinimise, Set<String> tauLabels, Map<String, String> translatorControllable, Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> partitions) {
         long t0 = System.nanoTime();
 
         MTS<Long, String> result = new MTSImpl<>(0L);
@@ -121,7 +123,6 @@ public class BranchingEquivalence {
             }
         }
         long t1 = System.nanoTime();
-        System.out.println("[buildMinimisedMTSFromPartition] build states: " + (t1 - t0) / 1_000_000.0 + " ms");
 
         result.setInitialState(newInitialState);
         for (Set<Long> block : pi_s) {
@@ -151,18 +152,22 @@ public class BranchingEquivalence {
             }
         }
         long t2 = System.nanoTime();
-        System.out.println("[buildMinimisedMTSFromPartition] build transitions: " + (t2 - t1) / 1_000_000.0 + " ms");
-        System.out.println("[buildMinimisedMTSFromPartition] total: " + (t2 - t0) / 1_000_000.0 + " ms");
 
-        return result;
+        Map<String, Double> timingMap = new LinkedHashMap<>();
+        timingMap.put("[buildMinimisedMTSFromPartition] build states", (t1 - t0) / 1_000_000.0);
+        timingMap.put("[buildMinimisedMTSFromPartition] build transitions", (t2 - t1) / 1_000_000.0);
+        timingMap.put("[buildMinimisedMTSFromPartition] total", (t2 - t0) / 1_000_000.0);
+
+        return new Pair<>(result, timingMap);
     }
 
-    public static Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> getPartitions(MTS<Long, String> toMinimise, Set<String> tauLabels){
+    public static Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> getPartitions(MTS<Long, String> toMinimise, Set<String> tauLabels){
         long tTotal = System.nanoTime();
+        Map<String, Double> timingMap = new LinkedHashMap<>();
 
         long t0 = System.nanoTime();
         List<Set<Long>> toMinimiseSCC = partitionIntoSCCWithTauLabels(toMinimise, tauLabels);
-        System.out.println("[getPartitions] partitionIntoSCCWithTauLabels: " + (System.nanoTime() - t0) / 1_000_000.0 + " ms");
+        timingMap.put("[getPartitions] partitionIntoSCCWithTauLabels", (System.nanoTime() - t0) / 1_000_000.0);
 
         Map<Long, Set<Long>> stateToSCCMap = new HashMap<>();
         for (Set<Long> scc : toMinimiseSCC) {
@@ -173,7 +178,8 @@ public class BranchingEquivalence {
 
         t0 = System.nanoTime();
         Set<Long> Bvis = computeBvis(toMinimise, toMinimiseSCC, stateToSCCMap, tauLabels);
-        System.out.println("[getPartitions] computeBvis: " + (System.nanoTime() - t0) / 1_000_000.0 + " ms");
+        timingMap.put("[getPartitions] computeBvis", (System.nanoTime() - t0) / 1_000_000.0);
+
         Set<Long> Binvis = new HashSet<>(toMinimise.getStates());
         Binvis.removeAll(Bvis);
 
@@ -247,7 +253,7 @@ public class BranchingEquivalence {
                 splitterList.addLast(new Splitter(block, slice, slice, true, currentGroupId++));
             }
         }
-        System.out.println("[getPartitions] initial bunch + splitter setup: " + (System.nanoTime() - t0) / 1_000_000.0 + " ms");
+        timingMap.put("[getPartitions] initial bunch + splitter setup", (System.nanoTime() - t0) / 1_000_000.0);
 
         long tPhase1 = 0, tPhase2 = 0;
         int iterCount = 0;
@@ -301,7 +307,6 @@ public class BranchingEquivalence {
                 refineSplitters(B, R, U, splitterList, toMinimise, tauLabels, stateToSCCMap);
                 enqueueAffectedBunches(R, targetStateToBunches, Pi_t_cola);
 
-                // Queue bi-direccional de fronteras rotas (Asegura que testHernan recupere su split de A4 y A9)
                 Queue<Pair<Set<Long>, Set<Long>>> newFrontiers = new ArrayDeque<>();
                 newFrontiers.add(new Pair<>(R, U));
                 newFrontiers.add(new Pair<>(U, R));
@@ -349,7 +354,6 @@ public class BranchingEquivalence {
                             newFrontiers.add(new Pair<>(src_prime, tgt));
                         }
 
-                        // RESTABILIZATION: Vital para evitar que bottom-states invisibles no se separen
                         if (!N.isEmpty()) {
                             Set<Long> bottoms = findBottomStates(N, toMinimise, tauLabels, stateToSCCMap);
                             for (Set<Triple<Long, String, Long>> b : Pi_t) {
@@ -471,12 +475,12 @@ public class BranchingEquivalence {
             tPhase2 += System.nanoTime() - tP2start;
         }
 
-        System.out.println("[getPartitions] main loop iterations: " + iterCount);
-        System.out.println("[getPartitions] Phase 1 (stabilize states) total: " + tPhase1 / 1_000_000.0 + " ms");
-        System.out.println("[getPartitions] Phase 2 (refine bunches) total: " + tPhase2 / 1_000_000.0 + " ms");
-        System.out.println("[getPartitions] total: " + (System.nanoTime() - tTotal) / 1_000_000.0 + " ms");
+        timingMap.put("[getPartitions] main loop iterations", (double) iterCount);
+        timingMap.put("[getPartitions] Phase 1 (stabilize states) total", tPhase1 / 1_000_000.0);
+        timingMap.put("[getPartitions] Phase 2 (refine bunches) total", tPhase2 / 1_000_000.0);
+        timingMap.put("[getPartitions] total", (System.nanoTime() - tTotal) / 1_000_000.0);
 
-        return new Pair<>(Pi_s, Pi_t);
+        return new Pair<>(new Pair<>(Pi_s, Pi_t), timingMap);
     }
 
     private static void refineSplitters(
@@ -835,5 +839,4 @@ public class BranchingEquivalence {
         }
         return reversedGraph;
     }
-
 }
