@@ -392,29 +392,6 @@ public class CompositionalApproach<State, Action> {
             statistics.endTransitiveClosure();
             statistics.registerFindPathMS(end-started);
 
-            started = System.currentTimeMillis();
-            SyntEquivalence syntEq = new SyntEquivalence(totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix, sourcesWithUncontrollablePath, existUncontrollableLocalPath, output);
-            List<Pair<Set<Long>, Set<Long>>> partition = syntEq.WSOE(localControllerMTS,
-                    subsys.getSecond(),
-                    translatedControllableLabels,
-                    goal.getFluents(),
-                    output);
-            referenceStateToClass = syntEq.getReferenceStateToClass();
-            end = System.currentTimeMillis();
-            MTS<Long, String> wsoeMinimizationResult
-                    = syntEq.minimiseWithPartition(partition, localControllerMTS, localAlphabet, translatedControllableLabels, translatorControllable);
-            if (!justCSV)
-                System.out.print("WSOE method finishes in " + (end - started) + "ms" + "\n");
-            statistics.registerWsoeTime(end-started);
-            statistics.registerTimeToReduce(end-started);
-
-            long branchingStarted = System.currentTimeMillis();
-             Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition
-                    = BranchingEquivalence.getPartitions(localControllerMTS, localAlphabet).getFirst();
-            // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
-            MTS<Long, String> minimizationResult
-                    = BranchingEquivalence.buildMinimisedMTSFromPartition(localControllerMTS, localAlphabet, translatorControllable, branchingPartition).getFirst();
-            long branchingEnd = System.currentTimeMillis();
             PrintTransitions printer = new PrintTransitions(MTSToAutomataConverter.getInstance().convert(localControllerMTS, "asd"));
             String automataAminimizar = printer.getFSP(99999);
 
@@ -462,11 +439,15 @@ public class CompositionalApproach<State, Action> {
                 e.printStackTrace();
             }
 
-            long blockDiff = wsoeMinimizationResult.getStates().size() -  minimizationResult.getStates().size();
+            long branchingStarted = System.currentTimeMillis();
+             Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition
+                    = BranchingEquivalence.getPartitions(localControllerMTS, localAlphabet).getFirst();
+            // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
+            MTS<Long, String> minimizationResult
+                    = BranchingEquivalence.buildMinimisedMTSFromPartition(localControllerMTS, localAlphabet, translatorControllable, branchingPartition).getFirst();
+            long branchingEnd = System.currentTimeMillis();
             if (!justCSV) {
                 System.out.print("BranchingEquivalence getPartitions method finishes in " + (branchingEnd - branchingStarted) + "ms" + "\n");
-                System.out.print("WSOE blocks: " + wsoeMinimizationResult.getStates().size() + " | BranchingEquivalence blocks: " + minimizationResult.getStates().size() + " | diff: " + blockDiff + "\n");
-                System.out.print("WSOE transitions: " + wsoeMinimizationResult.getTransitions(MTS.TransitionType.REQUIRED).size() + " | BranchingEquivalence transitions: " + minimizationResult.getTransitions(MTS.TransitionType.REQUIRED).size() + " | diff: " + blockDiff + "\n");
             }
 
             long localAlphabetCount = 0;
@@ -499,11 +480,6 @@ public class CompositionalApproach<State, Action> {
                 System.out.println("Controllable Transitions: " + controllableCount);
                 System.out.println("Uncontrollable Transitions: " + uncontrollableCount);
             }
-
-            statistics.registerBranchingTime(branchingEnd-branchingStarted);
-            statistics.registerWsoeBlocks(wsoeMinimizationResult.getStates().size());
-            statistics.registerBranchingBlocks(minimizationResult.getStates().size());
-            statistics.registerBlockDifference(blockDiff);
 
             branchingPartition.getFirst().stream()
                     .filter(block -> {
