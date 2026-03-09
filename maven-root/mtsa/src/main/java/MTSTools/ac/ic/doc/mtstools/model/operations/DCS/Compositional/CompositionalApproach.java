@@ -17,7 +17,10 @@ import ltsa.lts.LTSOutput;
 import ltsa.lts.PrintTransitions;
 import org.javatuples.Triplet;
 
-import java.io.FileWriter;
+import com.google.gson.GsonBuilder;
+
+import java.io.*;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
@@ -386,6 +389,54 @@ public class CompositionalApproach<State, Action> {
                 System.out.print("findPaths method finishes in " + (end - started) + "ms" + "\n");
             statistics.endTransitiveClosure();
             statistics.registerFindPathMS(end-started);
+
+            var currentTimestamp = System.currentTimeMillis();
+            var baseName =  "states_" + localControllerMTS.getStates().size() + "_iter_" + k +  "_" + currentTimestamp;
+
+            var timestampFolder = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
+            var dir = new File("casos_minimizacion/" + timestampFolder);
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+
+            PrintTransitions printer = new PrintTransitions(MTSToAutomataConverter.getInstance().convert(localControllerMTS, "DEFAULT"));
+            String automataAminimizar = printer.getFSP(99999);
+
+            var ltsFile = new File(dir, baseName + ".lts");
+            try (var out = new PrintWriter(new BufferedWriter(new FileWriter(ltsFile)))) {
+                out.print(automataAminimizar);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            var configData = new HashMap<String, Object>();
+
+            configData.put("localAlphabet", localAlphabet);
+            configData.put("translatedControllableLabels", translatedControllableLabels);
+            configData.put("localUncontrollableAndFormulaLabels", localUncontrollableAndFormulaLabels);
+            configData.put("relevantLabelsFromFormula", relevantLabelsFromFormula);
+
+            var subsysPair = subsys.getSecond();
+            configData.put("subsysSet1", subsysPair.getFirst());
+            configData.put("subsysSet2", subsysPair.getSecond());
+
+            configData.put("goalFluents", goal.getFluents());
+
+            configData.put("translatorControllable", translatorControllable);
+            configData.put("totalTranslator", totalTranslator);
+
+            configData.put("sourceWithLabel", sourceWithLabel);
+            configData.put("existUncontrollableLocalPathMatrix", existUncontrollableLocalPathMatrix);
+            configData.put("sourcesWithUncontrollablePath", sourcesWithUncontrollablePath);
+            configData.put("existUncontrollableLocalPath", existUncontrollableLocalPath);
+
+            var jsonFile = new File(dir, "configs_" + baseName + ".json");
+            try (var writer = new FileWriter(jsonFile)) {
+                var gson = new GsonBuilder().setPrettyPrinting().create();
+                gson.toJson(configData, writer);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
 
             started = System.currentTimeMillis();
             SyntEquivalence syntEq = new SyntEquivalence(totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix, sourcesWithUncontrollablePath, existUncontrollableLocalPath, output);

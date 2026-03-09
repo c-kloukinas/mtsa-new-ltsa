@@ -485,6 +485,13 @@
             <artifactId>onnxruntime</artifactId>
             <version>1.18.0</version>
         </dependency>
+
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.10.1</version>
+        </dependency>
+
     </dependencies>
 
     <reporting>
