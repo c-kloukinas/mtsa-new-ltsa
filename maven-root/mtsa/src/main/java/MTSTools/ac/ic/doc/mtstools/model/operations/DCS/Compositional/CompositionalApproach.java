@@ -432,7 +432,7 @@ public class CompositionalApproach<State, Action> {
 
             var jsonFile = new File(dir, "configs_" + baseName + ".json");
             try (var writer = new FileWriter(jsonFile)) {
-                var gson = new GsonBuilder().setPrettyPrinting().create();
+                var gson = GsonConfig.INSTANCE;
                 gson.toJson(configData, writer);
             } catch (IOException e) {
                 e.printStackTrace();
