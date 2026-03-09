@@ -79,7 +79,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         Compostate<State,Action> state = getNextState();
         Recommendation<State, Action> recommendation = state.nextRecommendation();
         // evaluate the child if it was not evaluated yet, this is necessary to get the correct recommendation for the next step
-        if (!recommendation.getChild().isEvaluated()) {
+        if (recommendation.getChild() != null && !recommendation.getChild().isEvaluated()) { // RA does not set child
             abstraction.eval(recommendation.getChild());
         }
         return new Pair<>(state, recommendation.getAction());
