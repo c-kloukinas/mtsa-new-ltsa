@@ -111,7 +111,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     Compostate<State, Action> initial;
 
     /** Statistic information about the procedure. */
-    private final Statistics statistics = new Statistics();
+    protected final Statistics statistics = new Statistics();
 
     /** Logger */
     final Logger logger = Logger.getLogger(DirectedControllerSynthesisGR1.class.getName());
@@ -141,27 +141,60 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
             HashMap<Integer, Integer> guarantees,
             HashMap<Integer, Integer> assumptions)
     {
+        setUpLogger();
+        setUpAuxiliarStructures(ltss, controllable, guarantees, assumptions);
+        setupHeuristic();
 
-        //LOGGER
-        //set logger formatter for more control over logs
-        logger.setUseParentHandlers(false);
-        ConsoleHandler handler = new ConsoleHandler();
-        LogFormatter formatter = new LogFormatter();
-        handler.setFormatter(formatter);
-        logger.addHandler(handler);
-        //Sets the minimum level required for messages to be logged
-        // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
-        // we use fine/finer/finest to log exploration info
-        if(verbose){
-            logger.setLevel(Level.FINEST);
-            handler.setLevel(Level.FINEST);
-        }else{
-            logger.setLevel(Level.WARNING);
-            handler.setLevel(Level.WARNING);
+        open = new PriorityQueue<>();
+
+        initial = buildInitialState();
+        this.heuristic.setInitialState(initial);
+
+        while(this.heuristic.somethingLeftToExplore() && initial.isStatus(Status.NONE)) {
+            Pair<Compostate<State, Action>, HAction<Action>> next = this.heuristic.getNextStep();
+
+            expand(next.getFirst(), next.getSecond());
         }
+
+        assertFalse("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.NONE));
+
+        statistics.end();
+
+        LTS<Long,Action> result;
+
+        if(isGoal(initial)){
+            result = buildController();
+        } else {
+            result = null;
+        }
+
+        saveExplorationTraceToAFile();
+
+        return result;
+    }
+
+    void saveExplorationTraceToAFile() {
+        // save the exploration trace to a file
+        // if explorationTraceOutputFile is not set, use a default name
+        String filename;
+        if(explorationTraceOutputFile == null || explorationTraceOutputFile.isEmpty() || explorationTraceOutputFile.equals("*")) {
+            filename = "exploration_trace.txt";
+        } else {
+            filename = explorationTraceOutputFile + "_exploration_trace.txt";
+        }
+        try (FileWriter writer = new FileWriter(filename)) {
+            for (String line : explorationTrace) {
+                writer.write(line);
+                writer.write("\n");
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    void setUpAuxiliarStructures(List<LTS<State, Action>> ltss, Set<Action> controllable, HashMap<Integer, Integer> guarantees, HashMap<Integer, Integer> assumptions) {
         explorationTrace = new ArrayList<>();
 
-        //
         this.ltss = ltss;
         this.ltssSize = ltss.size();
         this.controllable = controllable;
@@ -206,50 +239,26 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         loopID = 1;
         stratY = new HashMap<>();
         stratX = new HashMap<>();
+    }
 
-        setupHeuristic();
-
-        open = new PriorityQueue<>();
-
-        initial = buildInitialState();
-        this.heuristic.setInitialState(initial);
-
-        while(this.heuristic.somethingLeftToExplore() && initial.isStatus(Status.NONE)) {
-            Pair<Compostate<State, Action>, HAction<Action>> next = this.heuristic.getNextStep();
-
-            expand(next.getFirst(), next.getSecond());
+    void setUpLogger() {
+        //LOGGER
+        //set logger formatter for more control over logs
+        logger.setUseParentHandlers(false);
+        ConsoleHandler handler = new ConsoleHandler();
+        LogFormatter formatter = new LogFormatter();
+        handler.setFormatter(formatter);
+        logger.addHandler(handler);
+        //Sets the minimum level required for messages to be logged
+        // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
+        // we use fine/finer/finest to log exploration info
+        if(verbose){
+            logger.setLevel(Level.FINEST);
+            handler.setLevel(Level.FINEST);
+        }else{
+            logger.setLevel(Level.WARNING);
+            handler.setLevel(Level.WARNING);
         }
-
-        assertFalse("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.NONE));
-
-        statistics.end();
-
-        LTS<Long,Action> result;
-
-        if(isGoal(initial)){
-            result = buildController();
-        } else {
-            result = null;
-        }
-
-        // save the exploration trace to a file
-        // if explorationTraceOutputFile is not set, use a default name
-        String filename;
-        if(explorationTraceOutputFile == null || explorationTraceOutputFile.isEmpty() || explorationTraceOutputFile.equals("*")) {
-            filename = "exploration_trace.txt";
-        } else {
-            filename = explorationTraceOutputFile + "_exploration_trace.txt";
-        }
-        try (FileWriter writer = new FileWriter(filename)) {
-            for (String line : explorationTrace) {
-                writer.write(line);
-                writer.write("\n");
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        return result;
     }
 
     private void setComponentNames(List<LTS<State, Action>> ltss) {
@@ -268,7 +277,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         }
     }
 
-    private void setupHeuristic() {
+    void setupHeuristic() {
         heuristic = HeuristicConfig.getInstance().create(this);
     }
 
@@ -345,7 +354,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     }
 
     /** Creates the controller's initial state. */
-    private Compostate<State, Action> buildInitialState() {
+    Compostate<State, Action> buildInitialState() {
         List<State> states = new ArrayList<>(ltss.size());
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
@@ -364,7 +373,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
 
     /** Expands a state following a given recommendation from a parent compostate.
      *  Internally this populates the transitions and expanded lists. */
-    private void expand(Compostate<State, Action> state, HAction<Action> action) {
+    void expand(Compostate<State, Action> state, HAction<Action> action) {
         statistics.incExpandedTransitions();
 
         Compostate<State, Action> child = buildCompostate(getChildStates(state, action));
@@ -1079,7 +1088,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
      *  form of an LTS by starting in the initial state and following all the
      *  non-closed descendants. If there is no controller for the given
      *  environment this method returns null. */
-    private LTS<Long, Action> buildController() {
+    LTS<Long, Action> buildController() {
         class ContComp{
             //Controller Compostates
             Compostate<State, Action> c; //the compostate

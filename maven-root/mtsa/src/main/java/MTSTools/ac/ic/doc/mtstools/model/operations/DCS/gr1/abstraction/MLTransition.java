@@ -92,4 +92,15 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
         transitionsRanking.put(transitionRep, predictedRanking);
         return predictedRanking;
     }
+
+    public float getInControllerProbability(Transition<State, Action> transition){
+        // the transition should be in the cache, if not something went wrong
+        String transitionRep = transition.toString();
+        if(!transitionsRanking.containsKey(transitionRep)){
+            throw new IllegalStateException("Trying to get the predicted probability of a transition that was not predicted before: " + transition);
+        }
+        int predictedRanking = transitionsRanking.get(transitionRep);
+        float predictedProba = 1f - (predictedRanking / 10000f);
+        return predictedProba;
+    }
 }

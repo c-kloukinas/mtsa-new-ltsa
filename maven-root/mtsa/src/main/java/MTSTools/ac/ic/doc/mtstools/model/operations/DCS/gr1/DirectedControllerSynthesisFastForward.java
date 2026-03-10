@@ -1,18 +1,19 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1;
 
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.HAction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.MLTransition;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.Transition;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
-public class DirectedControllerSynthesisBatches<State, Action> extends DirectedControllerSynthesisGR1<State, Action>{
+import static org.junit.Assert.assertFalse;
+
+public class DirectedControllerSynthesisFastForward<State, Action> extends DirectedControllerSynthesisGR1<State, Action>{
     Set<Compostate<State, Action>> exploredStates;
     float threshold;
+    private MLTransition mlTransitionHeuristic;
 
     @Override
     public LTS<Long,Action> synthesize(
@@ -22,9 +23,43 @@ public class DirectedControllerSynthesisBatches<State, Action> extends DirectedC
             HashMap<Integer, Integer> guarantees,
             HashMap<Integer, Integer> assumptions)
     {
+        verbose = true;
+        setUpLogger();
+        setUpAuxiliarStructures(ltss, controllable, guarantees, assumptions);
+
         exploredStates = new HashSet<>();
         threshold = 0.85f;
-        return super.synthesize(ltss, controllable, reachability, guarantees, assumptions);
+
+        setupHeuristic();
+        mlTransitionHeuristic = ((MLTransition) ((OpenSetExplorationHeuristic) heuristic).abstraction);
+        // we want to predict the probability of "being part of the controller", which is class 1 in our model
+
+        open = new PriorityQueue<>();
+
+        initial = buildInitialState();
+        this.heuristic.setInitialState(initial);
+
+        while(this.heuristic.somethingLeftToExplore() && initial.isStatus(Status.NONE)) {
+            Pair<Compostate<State, Action>, HAction<Action>> next = this.heuristic.getNextStep();
+
+            expand(next.getFirst(), next.getSecond());
+        }
+
+        assertFalse("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.NONE));
+
+        statistics.end();
+
+        LTS<Long,Action> result;
+
+        if(isGoal(initial)){
+            result = buildController();
+        } else {
+            result = null;
+        }
+
+        saveExplorationTraceToAFile();
+
+        return result;
     }
 
     @Override
@@ -43,16 +78,18 @@ public class DirectedControllerSynthesisBatches<State, Action> extends DirectedC
         exploredStates.add(child);
 
         // get the probability of this transition being part of the controller from the heuristic
-        //int predictedRanking = (int) (predictedValue * 10000);
-        int predictedRanking = ((MLTransition) ((OpenSetExplorationHeuristic) heuristic).abstraction).predictRanking(t);
-        float predictedValue = predictedRanking / 10000f;
+        float predictedProba = mlTransitionHeuristic.getInControllerProbability(t);
 
-        if(threshold < predictedValue){
+        if(threshold < predictedProba){
             // explore while the probability of being part of the controller is bigger than the threshold
             heuristic.notifyExpansionDidntFindAnything(parent, action, child);
         }
         else {
             // otherwise gather all states and check for goals and errors
+            loop = exploredStates;
+            // TODO could we remove the states that are already marked as GOAL or ERROR from exploredStates?
+            // or gatherLoopStates from initial
+
             Set<Compostate<State, Action>> c = findNewGoals();
             if(c.isEmpty()){
                 c = findNewErrors();
@@ -64,6 +101,7 @@ public class DirectedControllerSynthesisBatches<State, Action> extends DirectedC
             // if we didn't reach a conclusion (initial state is still NONE), we need to move the threshold and keep exploring
             if(initial.isStatus(Status.NONE)){
                 threshold -= 0.1f;
+                heuristic.notifyExpansionDidntFindAnything(parent, action, child);
             }
         }
 
