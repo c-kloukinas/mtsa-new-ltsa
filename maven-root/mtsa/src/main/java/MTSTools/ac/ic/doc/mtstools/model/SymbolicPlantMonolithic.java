@@ -99,17 +99,44 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         // Inicializamos un array para mantener el orden original para Ji_env/sys
         SymbolicComponent[] orderedComponents = new SymbolicComponent[ltss.size()];
 
-        int currentStateOffset = 0;
+        // 1. LAS ETIQUETAS EMPIEZAN EN 0
+        labelStartOffset = 0;
+
+        // 2. LOS ESTADOS EMPIEZAN DESPUÉS DE LAS ETIQUETAS
+        int currentStateOffset = lBits;
+
+        // 3. Generamos el array de labels una sola vez (es compartido)
+        int[] lVars = new int[lBits];
+        for (int i = 0; i < lBits; i++) {
+            lVars[i] = labelStartOffset + i;
+        }
+
+        // 4. Build components
         for (int k : modularOrder) {
             LTS<Long, String> lts = ltss.get(k);
             int sBits = bitWidthsOrdered[k];
 
-            // Se pasa labelStartOffset para que las etiquetas queden al final
+            // Arrays de estado para este componente
+            int[] sVars = new int[sBits];
+            int[] nsVars = new int[sBits];
+            for (int i = 0; i < sBits; i++) {
+                sVars[i] = currentStateOffset + (2 * i);
+                nsVars[i] = currentStateOffset + (2 * i) + 1;
+            }
+
             SymbolicComponent comp = new SymbolicComponent(
-                    lts, factory, currentStateOffset, sBits, lBits, labelEncoding, alphabet, labelStartOffset);
+                    lts, factory, sVars, nsVars, lVars, labelEncoding, alphabet);
 
             orderedComponents[k] = comp;
+
+            // El offset avanza para el siguiente componente
             currentStateOffset += sBits * 2;
+        }
+
+        // El total de variables ahora es el offset final alcanzado
+        totalVars = currentStateOffset;
+        if (this.factory.varNum() < totalVars) {
+            this.factory.setVarNum(totalVars);
         }
 
         // 6. Coleccionar componentes y sets de justicia en el orden original de la lista
@@ -565,39 +592,29 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         public SymbolicComponent(
                 LTS<Long, String> lts,
                 BDDFactory factory,
-                int varOffset,
-                int stateBits,
-                int labelBits,
-                Map<String,Integer> labelToInt, Set<String> alphabet, int labelStartOffset)
+                int[] stateVars,
+                int[] nextStateVars,
+                int[] labelVars,
+                Map<String, Integer> labelToInt,
+                Set<String> alphabet)
         {
             this.lts = lts;
             this.factory = factory;
+            this.stateVars = stateVars;
+            this.nextStateVars = nextStateVars;
+            this.labelVars = labelVars;
             this.labelToInt = labelToInt;
             this.alphabet = alphabet;
-            // Allocate state + next-state bits
-            this.labelVars = new int[labelBits];
-            this.stateVars = new int[stateBits];
-            this.nextStateVars = new int[stateBits];
 
-            for (int i = 0; i < labelBits; i++) {
-                this.labelVars[i] = labelStartOffset+i;
-            }
-
-            for (int i = 0; i < stateBits; i++) {
-                // Intercalado fino: x0, x'0, x1, x'1...
-                this.stateVars[i] = varOffset + (2 * i);
-                this.nextStateVars[i] = varOffset + (2 * i) + 1;
-            }
-
-            // Dentro de tu SymbolicComponent o al inicializar
-            nextStateVarsBDD = factory.one();
+            // Cubo de variables de estado siguiente (para cuantificación)
+            this.nextStateVarsBDD = factory.one();
             for (int index : this.nextStateVars) {
-                nextStateVarsBDD.andWith(factory.ithVar(index));
+                this.nextStateVarsBDD.andWith(factory.ithVar(index));
             }
 
-            encodeStates();
+            encodeStates(); // Este método usará this.stateVars y this.nextStateVars
 
-            // Marked states
+            // Estados marcados (Justicia/Aceptación)
             if (lts instanceof MarkedLTS) {
                 BDD m = factory.zero();
                 BDD nextM = factory.zero();
@@ -608,10 +625,10 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
                 this.markedStatesBDD = m;
                 this.nextMarkedStatesBDD = nextM;
             } else {
+                // Si no es un MarkedLTS, todos los estados son "buenos" por defecto
                 this.markedStatesBDD = factory.one();
                 this.nextMarkedStatesBDD = factory.one();
             }
-
         }
 
 

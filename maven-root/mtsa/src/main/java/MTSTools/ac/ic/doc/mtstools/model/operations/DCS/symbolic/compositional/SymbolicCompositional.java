@@ -73,48 +73,73 @@ public class SymbolicCompositional {
      */
     public Pair compositionalSynthesis() {
 
+        // 1. Traducir TODAS las fórmulas a LTS antes de empezar
+        // Esto es necesario para que el Manager reserve los bits fijos de cada una
+        FormulaToMarkedLTS translator = new FormulaToMarkedLTS();
+
+        List<LTS<Long, String>> allAssumptionLTSs = new ArrayList<>();
+        for (Formula f : this.goal.getAssumptions()) {
+            allAssumptionLTSs.add(translator.translate(f));
+        }
+
+        List<LTS<Long, String>> allGuaranteeLTSs = new ArrayList<>();
+        for (Formula f : this.goal.getGuarantees()) {
+            allGuaranteeLTSs.add(translator.translate(f));
+        }
+
+        // 2. Inicializar el SymbolicManager con la Planta COMPLETA y todas las FÓRMULAS
+        // Esto reserva el espacio de bits de forma definitiva (Inmutable)
+        SymbolicManager manager = new SymbolicManager(
+                this.pendingLTSs,     // Lista de CompactState de la planta original
+                allAssumptionLTSs,
+                allGuaranteeLTSs,
+                this.alphabet
+        );
 
         CompositionHeuristic heuristic = new CompositionHeuristic();
-        int BATCH_SIZE = 5; // TODO: reemplazar por alguna heurística más adelante
+        int BATCH_SIZE =4; // TODO: reemplazar por alguna heurística más adelante
 
-        SymbolicManager manager = new SymbolicManager(pendingLTSs, this.alphabet);
+
+        List<List<CompactState>> strategy = heuristic.generateClusteringStrategy(compositeState.machines, BATCH_SIZE);
+
         BDDFactory factory = manager.getFactory();
         BDD winningRegion = factory.one();
 
         SymbolicSolver solver = new SymbolicSolver(manager.getFactory());
 
         CustomSymbolicPlant subPlant = null;
-        while (pendingCompactStates.size() > 1 && pendingCompactStates.size()>BATCH_SIZE) {
+
+        // Inicializar el Manager de Conocimiento
+        IncrementalKnowledgeBase history = new IncrementalKnowledgeBase(manager.getFactory());
+
+        long startTime = System.nanoTime();
+
+        for (List<CompactState> batch : strategy) {
+            // 0. Recuperar conocimiento previo: Poda acumulada de subgrupos ya resueltos
+            BDD accumulatedKnowledge = history.getConstraintFor(batch);
 
             iterationCounter++;
             System.out.println("--- Iteración " + iterationCounter + " ---");
+            System.out.println("Procesando Batch: " + batch.stream().map(c -> c.name).collect(Collectors.toList()));
 
-            // 1. Usar la heurística para obtener los X mejores CompactStates
-            List<CompactState> toCompose = heuristic.selectBestCandidates(pendingCompactStates, BATCH_SIZE); // TODO: reemplazar por alguna heurística más adelante
+            List<CompactState> toCompose = batch;
 
-            // 1. Alfabeto de la subplanta actual (el grupo elegido)
+            // 1. Cálculo de alfabetos para proyección de Goal
             Set<String> subplantAlphabet = toCompose.stream()
                     .flatMap(m -> Arrays.stream(m.getAlphabet()))
                     .collect(Collectors.toSet());
-            pendingCompactStates.removeAll(toCompose); // Removerlos de las listas de pendientes
 
-            // 2. Alfabeto del resto de las maquinas
-            Set<String> restAlphabet = pendingCompactStates.stream()
+            // El 'resto' son todas las máquinas menos las que estamos componiendo ahora
+            Set<String> restAlphabet = compositeState.machines.stream()
+                    .filter(m -> !toCompose.contains(m))
                     .flatMap(m -> Arrays.stream(m.getAlphabet()))
                     .collect(Collectors.toSet());
 
-            // 3. Alfabeto ESTRICTAMENTE local
-            // (Acciones que están en la subplanta y NO en el resto)
             Set<String> strictlyLocalAlphabet = new HashSet<>(subplantAlphabet);
             strictlyLocalAlphabet.removeAll(restAlphabet);
 
-            // 2. Project formula for the subplant
-            // 3. Llamada al Adaptador de Goal
             try {
-                // Esta llamada proyecta las fórmulas y ajusta las acciones controlables
-                // basándose solo en las máquinas 'pairToCompose'
-
-//              // Adaptamos el objetivo usando el alfabeto estrictamente local
+                // 2. Adaptación del Goal
                 ControllerGoal<String> adaptedGoal = GoalAdapter.adaptGoal(
                         toCompose,
                         this.goal,
@@ -122,67 +147,56 @@ public class SymbolicCompositional {
                         strictlyLocalAlphabet
                 );
 
-                System.out.println("Goal adaptado para la iteración " + iterationCounter);
-                System.out.println("Acciones controlables actuales: " + adaptedGoal.getControllableActions());
-
-                // Ahora tengo que conseguir los estados ganadores para la nueva fórmula
-                // y la nueva planta
-                // C. Preparación de LTSs
+                // 3. Preparación de LTSs y Planta Simbólica
                 List<LTS<Long, String>> currentLTSs = new ArrayList<>();
                 for (CompactState automata : toCompose) {
                     currentLTSs.add(ltsCache.get(automata));
                 }
 
-                // Construimos la planta inyectando los recursos del manager
                 subPlant = new CustomSymbolicPlant(
                         manager,
                         currentLTSs,
                         manager.getStateVarsMap(),
                         manager.getGlobalLabelEncoding(),
                         manager.getLabelVars(),
-                        adaptedGoal.getAssumptions(), // Convertidos a LTS previamente
+                        adaptedGoal.getAssumptions(),
                         adaptedGoal.getGuarantees()
                 );
 
                 subPlant.composeParallelTransitions();
 
-                // D. Resolución Simbólica
-                BDD winningStates = solver.solveSubproblem(subPlant, adaptedGoal);
-                if (!winningStates.isZero()) {
-                    System.out.println("Sub-problema controlable. Estados ganadores calculados.");
+                // 4. RESOLUCIÓN: Pasamos accumulatedKnowledge al solver
+                // El solver usará este BDD para restringir el punto fijo de GR(1)
+                BDD winningStates = solver.solveSubproblem(subPlant, adaptedGoal, accumulatedKnowledge);
 
-                    // --- INICIO DEL FILTRADO ---
-                    // 1. Creamos un cubo con todas las variables de las fórmulas de esta subplanta
+                if (!winningStates.isZero()) {
+                    System.out.println("Sub-problema controlable.");
+
+                    // 5. FILTRADO (Abstracción de variables de fórmulas)
                     BDD formulaVarsCube = subPlant.getFactory().one();
                     for (CustomSymbolicPlant.SymbolicComponent comp : subPlant.getFormulaComponents()) {
-                        for (int v : comp.getStateVars()) {
-                            formulaVarsCube.andWith(subPlant.getFactory().ithVar(v));
-                        }
-                        // Incluimos nextStateVars por seguridad si el BDD las tuviera
-                        for (int v : comp.getNextStateVars()) {
-                            formulaVarsCube.andWith(subPlant.getFactory().ithVar(v));
-                        }
+                        for (int v : comp.getStateVars()) formulaVarsCube.andWith(factory.ithVar(v));
+                        for (int v : comp.getNextStateVars()) formulaVarsCube.andWith(factory.ithVar(v));
                     }
 
-                    // 2. Proyectamos winningStates eliminando las variables de las fórmulas
-                    // Esto hace que el BDD resultante solo dependa de los LTSAdapters (Planta)
+                    // cleanWinningStates contiene solo restricciones sobre variables de la Planta
                     BDD cleanWinningStates = winningStates.exist(formulaVarsCube);
 
-                    // 3. Liberamos el BDD original "sucio" y el cubo temporal
+                    // 6. ACTUALIZAR HISTORIAL: Guardamos para futuras iteraciones que contengan este batch
+                    history.store(batch, cleanWinningStates);
+
+                    // 7. ACTUALIZAR REGIÓN GLOBAL: (Opcional, dependiendo de si solveWithMonolithic la usa)
+                    winningRegion.andWith(cleanWinningStates.id());
+
+                    // Limpieza selectiva
                     winningStates.free();
                     formulaVarsCube.free();
-                    // --- FIN DEL FILTRADO ---
-
-                    // Ahora guardamos solo los estados de la planta en la estructura global
-                    // Usamos .id() para asegurarnos de que winningRegion sea dueña de su copia
-                    winningRegion.andWith(cleanWinningStates);
-
-                    // Opcional: si ya no vas a usar cleanWinningStates en esta iteración, libéralo después del andWith
-                    // cleanWinningStates.free();
+                } else {
+                    throw new RuntimeException("Incontrolable en iteración " + iterationCounter);
                 }
 
             } catch (CloneNotSupportedException e) {
-                System.err.println("Error al clonar el objetivo: " + e.getMessage());
+                System.err.println("Error en la iteración " + iterationCounter + ": " + e.getMessage());
             }
         }
 
@@ -190,8 +204,14 @@ public class SymbolicCompositional {
         // con el problema original pero diciéndole que solo haga cox con los
         // estados ganadores
 
-        return solveWithMonolithic(this.compositeState, winningRegion, manager.getFactory());
+        Pair result = solveWithMonolithic(this.compositeState, winningRegion, manager.getFactory());
+        long endTime = System.nanoTime();
 
+        long durationNs = endTime - startTime;
+        double durationMs = durationNs / 1_000_000.0;
+
+        System.out.println("Compositional total time: " + durationMs + " ms");
+        return result;
     }
 
     private Pair solveWithMonolithic(CompositeState compositeState, BDD winningRegion, BDDFactory factory) {
@@ -269,20 +289,72 @@ public class SymbolicCompositional {
         long durationNs = endTime - startTime;
         double durationMs = durationNs / 1_000_000.0;
 
-        System.out.println("Tiempo: " + durationMs + " ms");
+        System.out.println("Last synth time: " + durationMs + " ms");
 
         return new Pair(sp, checker);
     }
 
-    private BDD calculateWinningStates(SymbolicPlant plant, BDD trans) {
-        // Aquí llamarías a tu RealizabilityChecker o algoritmo de punto fijo
-        // Por ahora, devolvemos un placeholder:
-        return plant.getFactory().one();
+}
+
+
+/**
+ * Clases helper para manejar la elección composicional
+ */
+class CompactStateGroup {
+    // Usamos los nombres o IDs para que la firma sea única e independiente del orden
+    private final Set<String> machineNames;
+
+    public CompactStateGroup(Collection<CompactState> machines) {
+        this.machineNames = machines.stream()
+                .map(cs -> cs.name) // O cs.getName()
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
-    private LTS<Long, String> extractSimplifiedLTS(SymbolicPlant plant, BDD trans, BDD winners) {
-        // Aquí usarías el método getLTSFromTransBDD que optimizamos antes,
-        // pero filtrando solo por los 'winners'
-        return null; // Placeholder
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof CompactStateGroup)) return false;
+        CompactStateGroup that = (CompactStateGroup) o;
+        return Objects.equals(machineNames, that.machineNames);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(machineNames);
+    }
+
+    public Set<String> getNames() { return machineNames; }
+}
+
+class IncrementalKnowledgeBase {
+    private final Map<CompactStateGroup, BDD> cache = new HashMap<>();
+    private final BDDFactory factory;
+
+    public IncrementalKnowledgeBase(BDDFactory factory) {
+        this.factory = factory;
+    }
+
+    /**
+     * Guarda la región ganadora de un subconjunto específico.
+     */
+    public void store(List<CompactState> batch, BDD winningRegion) {
+        cache.put(new CompactStateGroup(batch), winningRegion.id());
+    }
+
+    /**
+     * Genera una restricción compuesta por todos los sub-problemas ya
+     * resueltos que están contenidos en el batch actual.
+     */
+    public BDD getConstraintFor(List<CompactState> currentBatch) {
+        BDD combined = factory.one();
+        CompactStateGroup currentGroup = new CompactStateGroup(currentBatch);
+
+        for (Map.Entry<CompactStateGroup, BDD> entry : cache.entrySet()) {
+            // Si el grupo guardado es un subconjunto del actual, inyectamos su conocimiento
+            if (currentGroup.getNames().containsAll(entry.getKey().getNames())) {
+                combined.andWith(entry.getValue().id());
+            }
+        }
+        return combined;
     }
 }

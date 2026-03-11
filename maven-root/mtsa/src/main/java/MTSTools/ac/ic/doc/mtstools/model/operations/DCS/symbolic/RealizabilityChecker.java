@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
+import MTSTools.ac.ic.doc.mtstools.model.CustomSymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import net.sf.javabdd.*;
@@ -76,6 +77,16 @@ public class RealizabilityChecker {
         this.winningRegion = winningRegion != null ? winningRegion.id() : factory.one();
     }
 
+    public RealizabilityChecker(BDDFactory factory, Set<String> controllableActions, int[] nextStateVars, List<BDD> jiSys, List<BDD> jiEnv, CustomSymbolicPlant subPlant, BDD winningRegion) {
+        // 1. Reutilizamos el constructor principal para inicializar alfabetos y memoria
+        this(factory, controllableActions, nextStateVars, jiSys, jiEnv, subPlant);
+
+        // 2. Inicializamos el filtro de estados permitidos
+        // Si initialConstraint es null, el universo es 'factory.one()'
+        this.winningRegion = (winningRegion != null) ? winningRegion.id() : factory.one();
+    }
+
+
     /**
      * Strict controllable predecessor:
      * Returns the set of current states from which the system can force a transition into X
@@ -101,7 +112,7 @@ public class RealizabilityChecker {
 
         // --- PARTE 2: TRANSICIONES NO CONTROLABLES "MALAS" ---
         // También limitamos la búsqueda de transiciones incontrolables al área de interés
-        BDD badUncont = plant.getComposedTransitions().id().and(limitSources);
+        BDD badUncont = plant.getComposedTransitions().and(limitSources);
         badUncont.andWith(uncontLabels.id());
         badUncont.andWith(Xnext.not()); // Transiciones que salen de X
 

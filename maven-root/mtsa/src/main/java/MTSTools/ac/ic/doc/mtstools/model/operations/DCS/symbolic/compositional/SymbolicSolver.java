@@ -42,7 +42,7 @@ public class SymbolicSolver {
      * Resuelve el juego de control para una subplanta específica.
      * @return El BDD 'Z' de los estados ganadores.
      */
-    public BDD solveSubproblem(CustomSymbolicPlant subPlant, ControllerGoal<String> adaptedGoal) {
+    public BDD solveSubproblem(CustomSymbolicPlant subPlant, ControllerGoal<String> adaptedGoal, BDD winningRegion) {
 
         // 1. Configurar el RealizabilityChecker con los datos de la subPlanta
         RealizabilityChecker checker = new RealizabilityChecker(
@@ -51,7 +51,7 @@ public class SymbolicSolver {
                 subPlant.getNextStateVars(),
                 subPlant.getJi_sys(),
                 subPlant.getJi_env(),
-                subPlant
+                subPlant, winningRegion
         );
 
         // 2. Calcular estados ganadores (Punto fijo)

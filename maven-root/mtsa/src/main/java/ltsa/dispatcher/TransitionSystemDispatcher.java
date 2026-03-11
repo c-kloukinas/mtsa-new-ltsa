@@ -2922,16 +2922,16 @@ public class TransitionSystemDispatcher {
             // Imprimir con un prefijo claro
             System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
 
-
-            startTime = System.nanoTime();
-            output.out("Building LTS .." + "\n");
-            MTSImpl<Long, String> ltsController = builder.getLTSController();
-
-            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
-            endTime = System.nanoTime();
-            durationSeconds = (endTime - startTime) / 1e9;
-            // Imprimir con un prefijo claro
-            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
+            return;
+//            startTime = System.nanoTime();
+//            output.out("Building LTS .." + "\n");
+//            MTSImpl<Long, String> ltsController = builder.getLTSController();
+//
+//            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
+//            endTime = System.nanoTime();
+//            durationSeconds = (endTime - startTime) / 1e9;
+//            // Imprimir con un prefijo claro
+//            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
         }
         composed.free();
         sp.getFactory().done();
@@ -3013,6 +3013,7 @@ public class TransitionSystemDispatcher {
 
         output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");
         System.out.println("======================================");
+
         long startTime;
         long endTime;
 
@@ -3035,16 +3036,17 @@ public class TransitionSystemDispatcher {
             // Imprimir con un prefijo claro
             System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
 
+            return;
 
-            startTime = System.nanoTime();
-            output.out("Building LTS .." + "\n");
-            MTSImpl<Long, String> ltsController = builder.getLTSController();
-
-            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
-            endTime = System.nanoTime();
-            durationSeconds = (endTime - startTime) / 1e9;
-            // Imprimir con un prefijo claro
-            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
+//            startTime = System.nanoTime();
+//            output.out("Building LTS .." + "\n");
+//            MTSImpl<Long, String> ltsController = builder.getLTSController();
+//
+//            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
+//            endTime = System.nanoTime();
+//            durationSeconds = (endTime - startTime) / 1e9;
+//            // Imprimir con un prefijo claro
+//            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
         }
         sp.getFactory().done();
 

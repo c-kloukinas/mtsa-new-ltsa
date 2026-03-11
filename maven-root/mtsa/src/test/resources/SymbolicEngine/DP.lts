@@ -58,7 +58,7 @@ assert AlwaysEat16 = F_Eat15
 controllerSpec Goal = {
 	   safety = {}
        assumption = {}
-       liveness = {AlwaysEat1, AlwaysEat2, AlwaysEat3, AlwaysEat4, AlwaysEat5}
+       liveness = {AlwaysEat1, AlwaysEat2, AlwaysEat3, AlwaysEat4, AlwaysEat5, AlwaysEat6, AlwaysEat7}
        controllable = {Controllables}
 }
 

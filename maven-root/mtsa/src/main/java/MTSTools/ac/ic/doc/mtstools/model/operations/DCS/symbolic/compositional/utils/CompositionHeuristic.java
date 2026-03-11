@@ -84,5 +84,36 @@ public class CompositionHeuristic {
         return new ArrayList<>(Arrays.asList(bestA, bestB));
     }
 
+    public List<List<CompactState>> generateClusteringStrategy(List<CompactState> allMachines, int batchSize) {
+        List<List<CompactState>> strategy = new ArrayList<>();
+        List<CompactState> pending = new ArrayList<>(allMachines);
+
+        // 1. Fase de Grupos Iniciales (Hojas)
+        // Usamos tu heurística para armar grupos que tengan sentido (mucha intersección)
+        List<List<CompactState>> leafGroups = new ArrayList<>();
+        while (!pending.isEmpty()) {
+            int currentAmount = Math.min(batchSize, pending.size());
+            // Tu método actual: selecciona los 'n' mejores entre sí
+            List<CompactState> batch = selectBestCandidates(pending, currentAmount);
+
+            leafGroups.add(new ArrayList<>(batch));
+            strategy.add(new ArrayList<>(batch)); // Agregamos a la estrategia
+            pending.removeAll(batch);
+        }
+
+        // 2. Fase de Consolidación (Crecimiento Incremental)
+        // Vamos uniendo los grupos de a poco hasta tener el set total
+//        List<CompactState> totalConsolidated = new ArrayList<>();
+//        for (List<CompactState> group : leafGroups) {
+//            totalConsolidated.addAll(group);
+//            if (totalConsolidated.size() > batchSize) {
+//                // Solo agregamos pasos intermedios si el grupo creció
+//                strategy.add(new ArrayList<>(totalConsolidated));
+//            }
+//        }
+
+        return strategy;
+    }
+
 
 }
