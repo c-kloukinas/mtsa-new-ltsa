@@ -31,6 +31,14 @@ public class RealizabilityChecker {
     private final BDD allLabels;
     private BDD winningRegion;
     private BDD winningStates;
+    private int coxCallCount = 0;
+    private BDD currentOptimizedTrans;
+
+    // performance metrics
+    private long totalNodesProcessed = 0;
+    private long maxPeakNodes = 0;
+    private long totalConstrainTimeNs = 0;
+    private int totalCoxCalls = 0;
 
     public RealizabilityChecker(BDDFactory factory,
                                 Set<String> controllableActions,
@@ -100,42 +108,47 @@ public class RealizabilityChecker {
                 // Retornamos el resultado filtrado para que el algoritmo progrese
         return resultCon;
     }
+    public void printPerformanceMetrics() {
+        System.out.println("\n===== PERFORMANCE REPORT =====");
+        System.out.println("Llamadas totales a COX: " + totalCoxCalls);
+        System.out.println("Peak Nodes (Explosión máx): " + maxPeakNodes);
+        System.out.println("Nodos totales procesados: " + totalNodesProcessed);
+        System.out.println("==============================\n");
+    }
     public BDD limitedCox(BDD X, BDD limitSources) {
-        // 1. Desplazamos X a variables de estado siguiente
+
+        totalCoxCalls++;
+        // Medir el tamaño de los operandos antes de la operación crítica
+        long currentNodes = X.nodeCount() + this.currentOptimizedTrans.nodeCount();
+        if (currentNodes > maxPeakNodes) maxPeakNodes = currentNodes;
+        totalNodesProcessed += currentNodes;
+
         BDD Xnext = plant.sourceToTarget(X);
 
-        // --- PARTE 1: TRANSICIONES HACIA X (CONTROLABLES/GENERALES) ---
-        // Filtramos las transiciones de la planta inmediatamente con limitSources
-        // Esto reduce el tamaño del BDD antes de hacer la intersección con Xnext
-        BDD transToX = plant.getComposedTransitions().and(limitSources);
-        transToX.andWith(Xnext.id());
+        // 1. Usamos la planta que ya fue simplificada en checkRealizability
+        // En lugar de: plant.getComposedTransitions().constrain(limitSources)
+        BDD trans = this.currentOptimizedTrans;
 
-        // --- PARTE 2: TRANSICIONES NO CONTROLABLES "MALAS" ---
-        // También limitamos la búsqueda de transiciones incontrolables al área de interés
-        BDD badUncont = plant.getComposedTransitions().and(limitSources);
-        badUncont.andWith(uncontLabels.id());
-        badUncont.andWith(Xnext.not()); // Transiciones que salen de X
+        // 2. Pre-imagen controlable
+        BDD toX = trans.and(Xnext);
+        BDD canReachX = plant.sourceStates(toX);
 
-        // Proyectamos a estados de origen (los que tienen una salida incontrolable al abismo)
+        // 3. Pre-imagen incontrolable (Seguridad)
+        BDD badUncont = trans.and(uncontLabels);
+        badUncont.andWith(Xnext.not());
         BDD badUncontSrc = plant.sourceStates(badUncont);
 
-        // Los estados seguros son los que están en limitSources Y NO tienen salidas malas
-        BDD safeStates = limitSources.and(badUncontSrc.not());
+        // 4. Filtrar resultado final con el conocimiento previo
+        BDD result = limitSources.and(canReachX);
+        result.andWith(badUncontSrc.not());
 
-        // --- PARTE 3: RESULTADO FINAL ---
-        // Combinamos: estados que pueden ir a X Y que son seguros
-        BDD goodPre = transToX.and(safeStates);
-
-        // Proyectamos para obtener el conjunto de currentState
-        BDD result = plant.sourceStates(goodPre);
-
-        // --- LIMPIEZA DE MEMORIA ---
+        // Limpieza de temporales
         Xnext.free();
-        transToX.free();
+        toX.free();
+        canReachX.free();
         badUncont.free();
         badUncontSrc.free();
-        safeStates.free();
-        goodPre.free();
+
         return result;
     }
 
@@ -150,6 +163,12 @@ public class RealizabilityChecker {
         mem.y_mem = new BDD[n][50];
         mem.z_mem = new BDD[n];
         mem.z_fixpoints = new ArrayList<>();
+
+        // Hacemos el constrain una sola vez. Esto reduce los nodos de la planta
+        // para todas las llamadas subsiguientes a limitedCox.
+        BDD originalTrans = plant.getComposedTransitions();
+        BDD simplifiedTrans = originalTrans.constrain(this.winningRegion);
+        this.currentOptimizedTrans = simplifiedTrans;
 
         // Precomputar ¬Ji_env
         List<BDD> notJiEnv = new ArrayList<>(m);

@@ -82,6 +82,7 @@ public class CustomSymbolicPlant implements SymbolicPlant {
         allFormulas.addAll(guaranteeLTSs);
 
         for (LTS<Long, String> fLts : allFormulas) {
+            if(fLts.getStates().size()==1) continue;
             // Calcular cuántos bits necesita esta fórmula específica
             int nStates = fLts.getStates().size();
             int sBits = Math.max(1, (int) Math.ceil(Math.log(nStates) / Math.log(2)));
@@ -130,6 +131,8 @@ public class CustomSymbolicPlant implements SymbolicPlant {
         for (int v : labelVars) {
             lblVarsBDD.andWith(factory.ithVar(v));
         }
+
+
     }
 
     public List<SymbolicComponent> getFormulaComponents() {

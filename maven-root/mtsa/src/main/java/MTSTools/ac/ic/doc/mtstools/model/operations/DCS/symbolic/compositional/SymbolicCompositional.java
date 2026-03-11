@@ -97,7 +97,7 @@ public class SymbolicCompositional {
         );
 
         CompositionHeuristic heuristic = new CompositionHeuristic();
-        int BATCH_SIZE =4; // TODO: reemplazar por alguna heurística más adelante
+        int BATCH_SIZE = 2; // TODO: reemplazar por alguna heurística más adelante
 
 
         List<List<CompactState>> strategy = heuristic.generateClusteringStrategy(compositeState.machines, BATCH_SIZE);
@@ -163,7 +163,11 @@ public class SymbolicCompositional {
                         adaptedGoal.getGuarantees()
                 );
 
+
                 subPlant.composeParallelTransitions();
+
+                BDD support = subPlant.getComposedTransitions().support();
+                System.out.println("[DEBUG] Cantidad de variables activas en la planta: " + support);
 
                 // 4. RESOLUCIÓN: Pasamos accumulatedKnowledge al solver
                 // El solver usará este BDD para restringir el punto fijo de GR(1)
@@ -203,6 +207,23 @@ public class SymbolicCompositional {
         // Cuando terminan las iteraciones quiero llamar al solver monolítico
         // con el problema original pero diciéndole que solo haga cox con los
         // estados ganadores
+
+        // --- FINAL STEP: PLANTA DE CIERRE ---
+
+        if (winningRegion != null) {
+            // Construimos el cubo de variables activas para que satCount funcione
+            BDD support = winningRegion.support();
+            double states = winningRegion.satCount(support);
+            int nVars = support.nodeCount() - 1; // Aproximación de cuántas variables hay en el soporte
+
+            System.out.println("\n===== PRE-SOLVE ANALYSIS =====");
+            System.out.println("Nodos (Complejidad): " + winningRegion.nodeCount());
+            System.out.println("Variables involucradas: " + nVars);
+            System.out.printf("Estados en este subespacio: 2^%.2f\n", (Math.log(states) / Math.log(2)));
+            System.out.println("==============================\n");
+
+            support.free();
+        }
 
         Pair result = solveWithMonolithic(this.compositeState, winningRegion, manager.getFactory());
         long endTime = System.nanoTime();
@@ -256,6 +277,7 @@ public class SymbolicCompositional {
             initialStatesOfLTSs.add(automata.getInitialState());
         }
         SymbolicPlantMonolithic sp = new SymbolicPlantMonolithic(factory, ltss, assumptions, guarantees);
+
         // Compose transitions into a global symbolic representation
         BDD composed = sp.composeParallelTransitions();
         Set<String> controllableActions = new HashSet<>();
@@ -268,7 +290,9 @@ public class SymbolicCompositional {
         List<BDD> Ji_sys = sp.getJi_sys();    // list of BDDs
         List<BDD> Ji_env = sp.getJi_env();
 
-
+        BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
+        sp.computeReachableStates(initialStates);
+        winningRegion = winningRegion.andWith(sp.getReachableStates());
         RealizabilityChecker checker = new RealizabilityChecker(
                 sp.getFactory(),
                 controllableActions,
@@ -281,8 +305,9 @@ public class SymbolicCompositional {
 
         long startTime = System.nanoTime();
 
-        BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
+
         boolean realizable = checker.checkRealizability(initialStates);
+        checker.printPerformanceMetrics();
 
         long endTime = System.nanoTime();
 

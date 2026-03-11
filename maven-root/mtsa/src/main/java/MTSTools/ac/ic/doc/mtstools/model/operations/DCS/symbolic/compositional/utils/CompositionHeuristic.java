@@ -111,7 +111,6 @@ public class CompositionHeuristic {
 //                strategy.add(new ArrayList<>(totalConsolidated));
 //            }
 //        }
-
         return strategy;
     }
 

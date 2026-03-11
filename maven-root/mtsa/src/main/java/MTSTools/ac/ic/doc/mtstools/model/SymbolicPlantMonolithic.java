@@ -27,6 +27,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     private int[] labelVars;
     private BDD lblVarsBDD;
     private final Map<Integer, String> intToLabel = new HashMap<>();
+    private BDD reachableStates;
 
 
     public SymbolicPlantMonolithic(BDDFactory factory,
@@ -171,7 +172,9 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         for (int index : this.getLblVars()) {
             lblVarsBDD.andWith(factory.ithVar(index));
         }
+
     }
+
 
 
     /**
@@ -364,7 +367,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         oldReachable.free();
         varsToEliminate.free();
         // No olvides liberar el pairing si tu versión de JavaBDD lo requiere
-
+        this.reachableStates = reachable;
         return reachable;
     }
 
@@ -512,6 +515,43 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         }
     }
 
+    private BDD nextAndLabelCube = null;
+
+    private void prepareNextCube() {
+        if (nextAndLabelCube == null) {
+            nextAndLabelCube = factory.one();
+
+            // 1. Eliminar etiquetas (no nos importa qué acción disparó la transición)
+            for (int var : components.get(0).labelVars) {
+                nextAndLabelCube.andWith(factory.ithVar(var));
+            }
+
+            // 2. Eliminar variables NEXT (porque queremos el resultado en variables CURR)
+            for (int var : getNextStateVars()) {
+                nextAndLabelCube.andWith(factory.ithVar(var));
+            }
+        }
+    }
+    /**
+     * Calcula la Pre-imagen: { s | existe s', label : (s, label, s') \in Trans AND s' \in targetStates }
+     */
+    public BDD nextToSource(BDD transitions, BDD targetStatesInNext) {
+        if (transitions.isZero() || targetStatesInNext.isZero()) return factory.zero();
+
+        prepareNextCube();
+
+        // 1. Intersección: Buscamos las transiciones que terminan en targetStates
+        BDD combined = transitions.and(targetStatesInNext);
+
+        // 2. Proyección: Eliminamos variables Next y Labels para quedarnos con el Source (Current)
+        BDD result = combined.exist(nextAndLabelCube);
+
+        // Limpieza de memoria intermedia
+        combined.free();
+
+        return result;
+    }
+
     // En RealizabilityChecker era parte de encodeUncontrollableLabels
     public BDD getLabelEncoding(String label) {
         return components.get(0).encodeLabelAsBDD(label);
@@ -567,6 +607,10 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     }
 
     private BDD getLblVarsBDD() { return lblVarsBDD; }
+
+    public BDD getReachableStates() {
+        return reachableStates;
+    }
 
     // =======================
     // Inner class: SymbolicComponent
