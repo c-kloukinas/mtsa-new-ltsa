@@ -7,6 +7,7 @@ import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.BranchingEquivalence;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.GsonConfig;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.SyntEquivalence;
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
@@ -46,69 +47,8 @@ public class TestBranchingEquivalence {
         return allFiles;
     }
 
-    // -------------------------------------------------------------------------
-    // Gson instance shared across both tests, with all custom type adapters
-    // including the BitSet fix.
-    // -------------------------------------------------------------------------
-    private static final Gson GSON = new GsonBuilder()
-            // --- FIX: BitSet serialized as long[] so Gson can round-trip it ---
-            .registerTypeHierarchyAdapter(BitSet.class, new JsonSerializer<BitSet>() {
-                @Override
-                public JsonElement serialize(BitSet src, Type typeOfSrc, JsonSerializationContext context) {
-                    return context.serialize(src.toLongArray());
-                }
-            })
-            .registerTypeHierarchyAdapter(BitSet.class, new JsonDeserializer<BitSet>() {
-                @Override
-                public BitSet deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
-                        throws JsonParseException {
-                    long[] words = context.deserialize(json, long[].class);
-                    return BitSet.valueOf(words);
-                }
-            })
-            // --- Fluent interface → concrete impl ---
-            .registerTypeAdapter(MTSSynthesis.ar.dc.uba.model.condition.Fluent.class,
-                    (JsonDeserializer<MTSSynthesis.ar.dc.uba.model.condition.Fluent>) (json, typeOfT, context) ->
-                            context.deserialize(json, FluentImpl.class))
-            // --- Symbol interface → concrete impl ---
-            .registerTypeAdapter(MTSSynthesis.ar.dc.uba.model.language.Symbol.class,
-                    (JsonDeserializer<MTSSynthesis.ar.dc.uba.model.language.Symbol>) (json, typeOfT, context) -> {
-                        if (json.isJsonObject()) {
-                            JsonObject obj = json.getAsJsonObject();
-                            int kind = obj.has("kind") ? obj.get("kind").getAsInt() : ltsa.lts.Symbol.UNKNOWN_TYPE;
-                            String string = obj.has("string") ? obj.get("string").getAsString() : null;
-                            return new SymbolAdapter(kind, string);
-                        }
-                        // Fallback: treat a plain string as an IDENTIFIER symbol
-                        return new SymbolAdapter(ltsa.lts.Symbol.IDENTIFIER, json.getAsString());
-                    })
-            // --- Color ---
-            .registerTypeAdapter(Color.class, (JsonDeserializer<Color>) (json, typeOfT, context) -> {
-                try {
-                    if (json.isJsonObject()) {
-                        JsonObject obj = json.getAsJsonObject();
-                        if (obj.has("value")) {
-                            return new Color(obj.get("value").getAsInt(), true);
-                        } else if (obj.has("r") && obj.has("g") && obj.has("b")) {
-                            int r = obj.get("r").getAsInt();
-                            int g = obj.get("g").getAsInt();
-                            int b = obj.get("b").getAsInt();
-                            int a = obj.has("a") ? obj.get("a").getAsInt() : 255;
-                            return new Color(r, g, b, a);
-                        }
-                    } else if (json.isJsonPrimitive()) {
-                        return new Color(json.getAsInt(), true);
-                    }
-                } catch (Exception e) {
-                    System.err.println("Warning: Could not parse Color, defaulting to BLACK. JSON: " + json);
-                }
-                return Color.BLACK;
-            })
-            .create();
+    private static final Gson GSON = GsonConfig.INSTANCE;
 
-    // -------------------------------------------------------------------------
-    // Type tokens declared once and reused
-    // -------------------------------------------------------------------------
     private static final Type SET_STRING_TYPE =
             new TypeToken<Set<String>>() {}.getType();
     private static final Type MAP_STRING_STRING_TYPE =
@@ -117,7 +57,6 @@ public class TestBranchingEquivalence {
             new TypeToken<HashMap<Long, HashMap<String, Set<Long>>>>() {}.getType();
     private static final Type SOURCES_WITH_UNCONTROLLABLE_PATH_TYPE =
             new TypeToken<Map<Long, Set<Long>>>() {}.getType();
-    // FIX: BitSet[] round-trips through the custom adapter registered above
     private static final Type BITSET_ARRAY_TYPE =
             new TypeToken<BitSet[]>() {}.getType();
     private static final Type FLUENT_SET_TYPE =
@@ -271,8 +210,8 @@ public class TestBranchingEquivalence {
                 // Filter by state count encoded in filename (iter_K_states_N_timestamp.lts)
                 try {
                     String[] parts = filename.split("_");
-                    if (parts.length >= 4 && parts[2].equals("states")) {
-                        int expectedStates = Integer.parseInt(parts[3]);
+                    if (parts.length >= 2 && parts[0].equals("states")) {
+                        int expectedStates = Integer.parseInt(parts[1]);
                         if (expectedStates <= 1000) {
                             System.out.print("Skipping " + filename + " (States: " + expectedStates + " <= 1000)\n");
                             continue;
