@@ -232,9 +232,6 @@ public class CompositeState{
 		if(isDCSSymbolic) {
 			TransitionSystemDispatcher.symbolicDCSSynthesis(this, output, stats);
 		}
-		if(isSymbolicCompositional){
-			TransitionSystemDispatcher.symbolicCompositionalSynthesis(this, output, stats);
-		}
 		if(isCompositional){
 			try{
 				TransitionSystemDispatcher.CompositionalApproach(this, output, stats);

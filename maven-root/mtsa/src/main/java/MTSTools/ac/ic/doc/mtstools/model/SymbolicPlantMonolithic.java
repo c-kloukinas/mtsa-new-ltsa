@@ -27,6 +27,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     private int[] labelVars;
     private BDD lblVarsBDD;
     private final Map<Integer, String> intToLabel = new HashMap<>();
+    private BDD reachableStates;
 
 
     public SymbolicPlantMonolithic(BDDFactory factory,
@@ -60,7 +61,11 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         }
 
         // 1. Calcular el orden modular por afinidad (Jaccard)
-        List<Integer> modularOrder = getAffinitiveOrder(ltss);
+//        List<Integer> modularOrder = getAffinitiveOrder(ltss);
+        List<Integer> modularOrder = new ArrayList<>();
+        for (int i = 0; i < ltss.size(); i++) {
+            modularOrder.add(i);
+        }
 
         // 2. Codificar Alfabeto Global
         int alphabetSize = alphabet.size();
@@ -95,17 +100,44 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         // Inicializamos un array para mantener el orden original para Ji_env/sys
         SymbolicComponent[] orderedComponents = new SymbolicComponent[ltss.size()];
 
-        int currentStateOffset = 0;
+        // 1. LAS ETIQUETAS EMPIEZAN EN 0
+        labelStartOffset = 0;
+
+        // 2. LOS ESTADOS EMPIEZAN DESPUÉS DE LAS ETIQUETAS
+        int currentStateOffset = lBits;
+
+        // 3. Generamos el array de labels una sola vez (es compartido)
+        int[] lVars = new int[lBits];
+        for (int i = 0; i < lBits; i++) {
+            lVars[i] = labelStartOffset + i;
+        }
+
+        // 4. Build components
         for (int k : modularOrder) {
             LTS<Long, String> lts = ltss.get(k);
             int sBits = bitWidthsOrdered[k];
 
-            // Se pasa labelStartOffset para que las etiquetas queden al final
+            // Arrays de estado para este componente
+            int[] sVars = new int[sBits];
+            int[] nsVars = new int[sBits];
+            for (int i = 0; i < sBits; i++) {
+                sVars[i] = currentStateOffset + (2 * i);
+                nsVars[i] = currentStateOffset + (2 * i) + 1;
+            }
+
             SymbolicComponent comp = new SymbolicComponent(
-                    lts, factory, currentStateOffset, sBits, lBits, labelEncoding, alphabet, labelStartOffset);
+                    lts, factory, sVars, nsVars, lVars, labelEncoding, alphabet);
 
             orderedComponents[k] = comp;
+
+            // El offset avanza para el siguiente componente
             currentStateOffset += sBits * 2;
+        }
+
+        // El total de variables ahora es el offset final alcanzado
+        totalVars = currentStateOffset;
+        if (this.factory.varNum() < totalVars) {
+            this.factory.setVarNum(totalVars);
         }
 
         // 6. Coleccionar componentes y sets de justicia en el orden original de la lista
@@ -140,7 +172,9 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         for (int index : this.getLblVars()) {
             lblVarsBDD.andWith(factory.ithVar(index));
         }
+
     }
+
 
 
     /**
@@ -333,7 +367,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         oldReachable.free();
         varsToEliminate.free();
         // No olvides liberar el pairing si tu versión de JavaBDD lo requiere
-
+        this.reachableStates = reachable;
         return reachable;
     }
 
@@ -443,17 +477,78 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     // En RealizabilityChecker estaba como existNext
     // También estaba acá más arriba como existLabelAndNext (sin usar)
     public BDD sourceStates(BDD transitions) {
-        BDD result = transitions.id();  // make a copy because we’ll mutate it
-        for (int var : components.get(0).labelVars) {  // assume this array holds the indices of “next” variables
-            BDD tmp = result.exist(factory.ithVar(var));
-            result.free();
-            result = tmp;
+        if (transitions.isZero() || transitions.isOne()) return transitions.id();
+
+        prepareCube(); // Asegura que el cubo existe
+
+        // Una sola operación 'exist' elimina TODAS las variables en un solo paso por el grafo
+        return transitions.exist(allVarsToEliminate);
+//        BDD result = transitions.id();  // make a copy because we’ll mutate it
+//        for (int var : components.get(0).labelVars) {  // assume this array holds the indices of “next” variables
+//            BDD tmp = result.exist(factory.ithVar(var));
+//            result.free();
+//            result = tmp;
+//        }
+//        for (int var : getNextStateVars()) {  // assume this array holds the indices of “next” variables
+//            BDD tmp = result.exist(factory.ithVar(var));
+//            result.free();
+//            result = tmp;
+//        }
+//        return result;
+    }
+
+    private BDD allVarsToEliminate = null;
+
+    private void prepareCube() {
+        if (allVarsToEliminate == null) {
+            allVarsToEliminate = factory.one();
+
+            // Agregamos todas las variables de etiquetas al cubo
+            for (int var : components.get(0).labelVars) {
+                allVarsToEliminate.andWith(factory.ithVar(var));
+            }
+
+            // Agregamos todas las variables de next-state al cubo
+            for (int var : getNextStateVars()) {
+                allVarsToEliminate.andWith(factory.ithVar(var));
+            }
         }
-        for (int var : getNextStateVars()) {  // assume this array holds the indices of “next” variables
-            BDD tmp = result.exist(factory.ithVar(var));
-            result.free();
-            result = tmp;
+    }
+
+    private BDD nextAndLabelCube = null;
+
+    private void prepareNextCube() {
+        if (nextAndLabelCube == null) {
+            nextAndLabelCube = factory.one();
+
+            // 1. Eliminar etiquetas (no nos importa qué acción disparó la transición)
+            for (int var : components.get(0).labelVars) {
+                nextAndLabelCube.andWith(factory.ithVar(var));
+            }
+
+            // 2. Eliminar variables NEXT (porque queremos el resultado en variables CURR)
+            for (int var : getNextStateVars()) {
+                nextAndLabelCube.andWith(factory.ithVar(var));
+            }
         }
+    }
+    /**
+     * Calcula la Pre-imagen: { s | existe s', label : (s, label, s') \in Trans AND s' \in targetStates }
+     */
+    public BDD nextToSource(BDD transitions, BDD targetStatesInNext) {
+        if (transitions.isZero() || targetStatesInNext.isZero()) return factory.zero();
+
+        prepareNextCube();
+
+        // 1. Intersección: Buscamos las transiciones que terminan en targetStates
+        BDD combined = transitions.and(targetStatesInNext);
+
+        // 2. Proyección: Eliminamos variables Next y Labels para quedarnos con el Source (Current)
+        BDD result = combined.exist(nextAndLabelCube);
+
+        // Limpieza de memoria intermedia
+        combined.free();
+
         return result;
     }
 
@@ -513,6 +608,10 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
 
     private BDD getLblVarsBDD() { return lblVarsBDD; }
 
+    public BDD getReachableStates() {
+        return reachableStates;
+    }
+
     // =======================
     // Inner class: SymbolicComponent
     // =======================
@@ -537,39 +636,29 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
         public SymbolicComponent(
                 LTS<Long, String> lts,
                 BDDFactory factory,
-                int varOffset,
-                int stateBits,
-                int labelBits,
-                Map<String,Integer> labelToInt, Set<String> alphabet, int labelStartOffset)
+                int[] stateVars,
+                int[] nextStateVars,
+                int[] labelVars,
+                Map<String, Integer> labelToInt,
+                Set<String> alphabet)
         {
             this.lts = lts;
             this.factory = factory;
+            this.stateVars = stateVars;
+            this.nextStateVars = nextStateVars;
+            this.labelVars = labelVars;
             this.labelToInt = labelToInt;
             this.alphabet = alphabet;
-            // Allocate state + next-state bits
-            this.labelVars = new int[labelBits];
-            this.stateVars = new int[stateBits];
-            this.nextStateVars = new int[stateBits];
 
-            for (int i = 0; i < labelBits; i++) {
-                this.labelVars[i] = labelStartOffset+i;
-            }
-
-            for (int i = 0; i < stateBits; i++) {
-                // Intercalado fino: x0, x'0, x1, x'1...
-                this.stateVars[i] = varOffset + (2 * i);
-                this.nextStateVars[i] = varOffset + (2 * i) + 1;
-            }
-
-            // Dentro de tu SymbolicComponent o al inicializar
-            nextStateVarsBDD = factory.one();
+            // Cubo de variables de estado siguiente (para cuantificación)
+            this.nextStateVarsBDD = factory.one();
             for (int index : this.nextStateVars) {
-                nextStateVarsBDD.andWith(factory.ithVar(index));
+                this.nextStateVarsBDD.andWith(factory.ithVar(index));
             }
 
-            encodeStates();
+            encodeStates(); // Este método usará this.stateVars y this.nextStateVars
 
-            // Marked states
+            // Estados marcados (Justicia/Aceptación)
             if (lts instanceof MarkedLTS) {
                 BDD m = factory.zero();
                 BDD nextM = factory.zero();
@@ -580,10 +669,10 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
                 this.markedStatesBDD = m;
                 this.nextMarkedStatesBDD = nextM;
             } else {
+                // Si no es un MarkedLTS, todos los estados son "buenos" por defecto
                 this.markedStatesBDD = factory.one();
                 this.nextMarkedStatesBDD = factory.one();
             }
-
         }
 
 

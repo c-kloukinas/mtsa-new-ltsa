@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 
+import MTSTools.ac.ic.doc.mtstools.model.CustomSymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import net.sf.javabdd.*;
@@ -30,6 +31,14 @@ public class RealizabilityChecker {
     private final BDD allLabels;
     private BDD winningRegion;
     private BDD winningStates;
+    private int coxCallCount = 0;
+    private BDD currentOptimizedTrans;
+
+    // performance metrics
+    private long totalNodesProcessed = 0;
+    private long maxPeakNodes = 0;
+    private long totalConstrainTimeNs = 0;
+    private int totalCoxCalls = 0;
 
     public RealizabilityChecker(BDDFactory factory,
                                 Set<String> controllableActions,
@@ -76,50 +85,69 @@ public class RealizabilityChecker {
         this.winningRegion = winningRegion != null ? winningRegion.id() : factory.one();
     }
 
+    public RealizabilityChecker(BDDFactory factory, Set<String> controllableActions, int[] nextStateVars, List<BDD> jiSys, List<BDD> jiEnv, CustomSymbolicPlant subPlant, BDD winningRegion) {
+        // 1. Reutilizamos el constructor principal para inicializar alfabetos y memoria
+        this(factory, controllableActions, nextStateVars, jiSys, jiEnv, subPlant);
+
+        // 2. Inicializamos el filtro de estados permitidos
+        // Si initialConstraint es null, el universo es 'factory.one()'
+        this.winningRegion = (winningRegion != null) ? winningRegion.id() : factory.one();
+    }
+
+
     /**
      * Strict controllable predecessor:
      * Returns the set of current states from which the system can force a transition into X
      * according to the strict semantics: all uncontrollable transitions from s0 must go into X.
      */
+//    public BDD cox(BDD X) {
+//        return limitedCox(X, this.winningRegion); // Replace with your actual default
+//    }
     public BDD cox(BDD X) {
-        return limitedCox(X, this.winningRegion); // Replace with your actual default
+        BDD resultCon = limitedCox(X, this.winningRegion);
+                // Retornamos el resultado filtrado para que el algoritmo progrese
+        return resultCon;
+    }
+    public void printPerformanceMetrics() {
+        System.out.println("\n===== PERFORMANCE REPORT =====");
+        System.out.println("Llamadas totales a COX: " + totalCoxCalls);
+        System.out.println("Peak Nodes (Explosión máx): " + maxPeakNodes);
+        System.out.println("Nodos totales procesados: " + totalNodesProcessed);
+        System.out.println("==============================\n");
     }
     public BDD limitedCox(BDD X, BDD limitSources) {
-        // 1. Shift X to next-state vars
+
+        totalCoxCalls++;
+        // Medir el tamaño de los operandos antes de la operación crítica
+        long currentNodes = X.nodeCount() + this.currentOptimizedTrans.nodeCount();
+        if (currentNodes > maxPeakNodes) maxPeakNodes = currentNodes;
+        totalNodesProcessed += currentNodes;
+
         BDD Xnext = plant.sourceToTarget(X);
 
-        // All transitions that go into X
-        BDD transToX = plant.getComposedTransitions().and(Xnext);
+        // 1. Usamos la planta que ya fue simplificada en checkRealizability
+        // En lugar de: plant.getComposedTransitions().constrain(limitSources)
+        BDD trans = this.currentOptimizedTrans;
 
-        // this would be the optimization because I want to limit transitions
-        // just for source's states cointained in limitSources
-        transToX = transToX.and(limitSources);
+        // 2. Pre-imagen controlable
+        BDD toX = trans.and(Xnext);
+        BDD canReachX = plant.sourceStates(toX);
 
-        // ---------- Uncontrollable transitions ----------
-        // uncontrollable transitions = T ∧ uncontrollable label
-        BDD uncontTrans = plant.getComposedTransitions().and(uncontLabels);
-
-        // uncontrollable transitions that escape X
-        BDD badUncont = uncontTrans.and(Xnext.not());
-
-        // Source states of bad uncontrollable transitions
+        // 3. Pre-imagen incontrolable (Seguridad)
+        BDD badUncont = trans.and(uncontLabels);
+        badUncont.andWith(Xnext.not());
         BDD badUncontSrc = plant.sourceStates(badUncont);
-        BDD safeStates = badUncontSrc.not();
 
-        // ---------- Combine legal predecessors ----------
-        BDD goodPre = transToX.and(safeStates);
+        // 4. Filtrar resultado final con el conocimiento previo
+        BDD result = limitSources.and(canReachX);
+        result.andWith(badUncontSrc.not());
 
-        // Existentially remove label and next-state variables
-        BDD result = plant.sourceStates(goodPre);
-
-        // Free
+        // Limpieza de temporales
         Xnext.free();
-        transToX.free();
-        uncontTrans.free();
+        toX.free();
+        canReachX.free();
         badUncont.free();
         badUncontSrc.free();
-        safeStates.free();
-        goodPre.free();
 
         return result;
     }
@@ -135,6 +163,12 @@ public class RealizabilityChecker {
         mem.y_mem = new BDD[n][50];
         mem.z_mem = new BDD[n];
         mem.z_fixpoints = new ArrayList<>();
+
+        // Hacemos el constrain una sola vez. Esto reduce los nodos de la planta
+        // para todas las llamadas subsiguientes a limitedCox.
+        BDD originalTrans = plant.getComposedTransitions();
+        BDD simplifiedTrans = originalTrans.constrain(this.winningRegion);
+        this.currentOptimizedTrans = simplifiedTrans;
 
         // Precomputar ¬Ji_env
         List<BDD> notJiEnv = new ArrayList<>(m);

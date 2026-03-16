@@ -143,7 +143,17 @@ public class ControllerBuilder {
         if (n == 1) numJxBits = 1;
 
         int jxStartIndex = numberOfVariables;
-        factory.setVarNum((numJxBits * 2) + numberOfVariables);
+
+        int requiredVars = (numJxBits * 2) + numberOfVariables;
+
+        // Solo actualizamos si el requerimiento actual supera lo que la factory ya tiene
+        if (requiredVars > factory.varNum()) {
+            factory.setVarNum(requiredVars);
+        } else {
+            // Opcional: Log para debug
+            // System.out.println("Factory ya tiene " + factory.varNum() + " variables, no se reduce a " + requiredVars);
+        }
+//        factory.setVarNum((numJxBits * 2) + numberOfVariables);
 
         jxNextToCurr = factory.makePair();
         jxCurrToNext = factory.makePair();

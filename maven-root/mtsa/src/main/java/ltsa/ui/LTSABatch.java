@@ -368,7 +368,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		CompositionalApproach.justExperimentation = justExperimentationValue;
 		CompositionalApproach.spectraEngine = spectraEngineValue;
 		CompositionalApproach.strixEngine = strixEngineValue;
-        CompositionalApproach.monolithicTranslationToRS = monolithicTranslationToRSValue;
+//        CompositionalApproach.monolithicTranslationToRS = monolithicTranslationToRSValue;
 
 		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.graphFile = fileGraphValue;
 		MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Statistics.controllerFile = controllerFSPValue;
