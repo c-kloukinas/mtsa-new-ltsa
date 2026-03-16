@@ -95,8 +95,8 @@ public class TestSymbolicEngine {
                 ControllerGoalDefinition goalDefinition = ControllerGoalDefinition
                         .getDefinition(controllerSymbol);
 
-                LegalityAnalyser a = new LegalityAnalyser(sys, output, "Controller", "Plant", goalDefinition.getControllableActionSet());
-                a.composeNoHide();
+                LegalityAnalyser a = new LegalityAnalyser(sys, output, "DirectedController", "Plant", goalDefinition.getControllableActionSet());
+                a.compose();
                 assertTrue(a.isLegal());
 
             } else {
