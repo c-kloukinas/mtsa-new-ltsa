@@ -1,0 +1,215 @@
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.generalization;
+
+import MTSTools.ac.ic.doc.mtstools.model.MarkedWithIllegalLTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
+import org.junit.Test;
+
+import java.util.HashSet;
+import java.util.List;
+
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.IsomorphismCalculator.areIsomorphicWithoutContext;
+import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+
+public class PartialOrderReductionGeneralizationTests {
+
+
+    /// Strings del caso de los aviones
+
+    private String approach(int i){
+        return parametrizedString("approach",i);
+    }
+
+    private String land(int i){
+        return parametrizedString("land",i);
+    }
+
+    private String landAll(){
+        return "land.all";
+    }
+
+    final String crash() { return "crash"; };
+
+    private String landCrash() { return "land.crash"; }
+
+    private String airCrash(int height){ return parametrizedString("air.crash", height); }
+
+    private String requestLand(int plane){
+        return parametrizedString("requestLand", plane);
+    }
+
+    private String descend(int plane, int height){
+        if(height == -1)
+            return approach(plane);
+        return doubleParametrizedString("descend", plane, height);
+    }
+
+    private String parametrizedString(String s, int i){
+        return s + "."+i;
+    }
+
+    private String doubleParametrizedString(String s, int i, int j) { return parametrizedString(parametrizedString(s, i), j); }
+
+    /// LTSS DEL CASO DE LOS AVIONES
+
+    private MarkedWithIllegalLTS<Integer, String> plane(Integer planeId, Integer amountOfHeights){
+        var plane = new MarkedWithIllegalLTSImpl<Integer,String>(0);
+        plane.mark(0);
+        for (int i = 0; i < amountOfHeights + 3; i++){
+            plane.addState(i+1);
+            plane.mark(i+1);
+        }
+        plane.addAction(requestLand(planeId));
+        plane.addTransition(0, requestLand(planeId), 1);
+
+        for (int i = 0; i < amountOfHeights + 1; i++){
+            plane.addAction(descend(planeId, amountOfHeights - 1 - i));
+            plane.addTransition(1,descend(planeId, amountOfHeights - 1 - i), i+2);
+            plane.addTransition(i+1, descend(planeId, amountOfHeights - 1 - i), i + 2);
+        }
+
+        plane.addAction(land(planeId));
+        plane.addTransition(amountOfHeights + 2, land(planeId), amountOfHeights + 3);
+
+        plane.addAction(landAll());
+        plane.addTransition(amountOfHeights + 3, landAll(), 0);
+
+        return plane;
+    }
+
+    private MarkedWithIllegalLTSImpl<Integer,String> parametrizedVShapedLTS(int parameter){
+
+        var vShapedLTS = new MarkedWithIllegalLTSImpl<Integer,String>(0);
+        vShapedLTS.addState(1);
+        vShapedLTS.addState(2);
+
+        vShapedLTS.addAction("0to1.[" + parameter + "]");
+        vShapedLTS.addAction("1to0.[" + parameter + "]");
+        vShapedLTS.addAction("0to2.[" + parameter + "]");
+        vShapedLTS.addAction("2to0.[" + parameter + "]");
+
+        return vShapedLTS;
+    }
+
+    //Creo 2 ltss, uno con forma de V y otro con forma de ciclo y veo que no son isomorfos de manera clásica
+    @Test
+    public void sameLTSSAreIsomorphic(){
+
+        var aLTS =  parametrizedVShapedLTS(0);
+        var anEqualLTS = parametrizedVShapedLTS(0);
+
+        assertTrue(areIsomorphicWithoutContext(anEqualLTS,aLTS,new HashSet<>()).isPresent());
+    }
+
+    @Test
+    public void sameShapeButDifferentNameOfActionsLTSAreIsomorphic(){
+
+        var aLTS =  parametrizedVShapedLTS(0);
+        var anEqualLTS = parametrizedVShapedLTS(1);
+
+        assertTrue(areIsomorphicWithoutContext(anEqualLTS,aLTS,new HashSet<>()).isPresent());
+    }
+
+    @Test
+    public void sameShapeButDifferentInitialStates(){
+
+        var anLTS =  parametrizedVShapedLTS(0);
+        var otherLTSWithDifferentInitialState = parametrizedVShapedLTS(1);
+
+        otherLTSWithDifferentInitialState.setInitialState(1);
+
+        assertFalse(areIsomorphicWithoutContext(anLTS,otherLTSWithDifferentInitialState,new HashSet<>()).isPresent());
+    }
+
+    @Test
+    public void sameShapeButDifferentMarkedStates(){
+
+        var anLTS =  parametrizedVShapedLTS(0);
+        var otherLTSWithMarkedState = parametrizedVShapedLTS(1);
+
+        otherLTSWithMarkedState.mark(1);
+
+        assertFalse(areIsomorphicWithoutContext(anLTS,otherLTSWithMarkedState,new HashSet<>()).isPresent());
+    }
+
+    @Test
+    public void sameShapeButDifferentIllegalStates(){
+
+        var anLTS =  parametrizedVShapedLTS(0);
+        var otherLTSWithIllegalState = parametrizedVShapedLTS(1);
+
+        otherLTSWithIllegalState.makeIllegal(1);
+
+        assertFalse(areIsomorphicWithoutContext(anLTS,otherLTSWithIllegalState,new HashSet<>()).isPresent());
+    }
+
+    @Test
+    public void differentShapedLTSAreNotIsomorphic(){
+
+        var anLTS = parametrizedVShapedLTS(0);
+        var otherLTS = parametrizedVShapedLTS(1);
+
+        //A ambos le agrego una acción más que les cambia la forma
+        anLTS.addAction("0to0");
+        otherLTS.addAction("1to2");
+
+        anLTS.addTransition(0,"0to0",0);
+        otherLTS.addTransition(1,"1to2",2);
+
+        //Pruebo de las dos maneras para asegurarme que el orden de los factores no altere al producto
+        assertFalse(areIsomorphicWithoutContext(anLTS,otherLTS,new HashSet<>()).isPresent());
+        assertFalse(areIsomorphicWithoutContext(otherLTS,anLTS,new HashSet<>()).isPresent());
+    }
+
+    @Test
+    public void sameShapedLTSSharingActionInSamePlaceAreIsomorphic(){
+        var plane0 = plane(0, 1);
+        var plane1 = plane(1, 1);
+
+        var f_a = areIsomorphicWithoutContext(plane0,plane1,new HashSet<>());
+
+        assertTrue(f_a.isPresent());
+
+        f_a.ifPresent(f_a_p->{
+
+            assertEquals(land(1),f_a_p.apply(land(0)));
+            assertEquals(land(0),f_a_p.apply(land(1)));
+
+            assertEquals(landAll(),f_a_p.apply(landAll()));
+
+            assertEquals(approach(1),f_a_p.apply(approach(0)));
+            assertEquals(approach(0),f_a_p.apply(approach(1)));
+
+            assertEquals(requestLand(1), f_a_p.apply(requestLand(0)));
+            assertEquals(requestLand(0), f_a_p.apply(requestLand(1)));
+
+            assertEquals(descend(1, 0), f_a_p.apply(descend(0,0)));
+            assertEquals(descend(0, 0), f_a_p.apply(descend(1,0)));
+        });
+    }
+
+    @Test
+    public void sameShapedLTSSharingActionInDifferentPlaceAreNotIsomorphic(){
+        var plane0 = new MarkedWithIllegalLTSImpl<Integer,String>(0);
+        plane0.addState(1);
+        plane0.addState(2);
+
+        var plane1 = new MarkedWithIllegalLTSImpl<Integer,String>(0);
+        plane1.addState(1);
+        plane1.addState(2);
+
+        plane0.addActions(List.of("approach.0","land.0","land.all"));
+        plane1.addActions(List.of("approach.1","land.1","land.all"));
+
+        plane0.addTransition(0,"approach.0",1);
+        plane0.addTransition(1,"land.0",2);
+        plane0.addTransition(2,"land.all",0);
+
+        plane1.addTransition(0,"approach.1",1);
+        plane1.addTransition(1,"land.all",2);
+        plane1.addTransition(2,"land.1",0);
+
+        assertFalse(areIsomorphicWithoutContext(plane0,plane1,new HashSet<>()).isPresent());
+    }
+}
