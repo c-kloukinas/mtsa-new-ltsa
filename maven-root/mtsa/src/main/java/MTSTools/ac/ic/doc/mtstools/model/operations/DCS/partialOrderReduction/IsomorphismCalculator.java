@@ -3,8 +3,10 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MarkedWithIllegalLTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public class IsomorphismCalculator {
@@ -257,5 +259,63 @@ public class IsomorphismCalculator {
         }
 
         return Optional.of(f_s_k::get);
+    }
+
+    //Esto me devuelve la función que me dice que estado de k corresponde si swapeo i por j de alguna manera f_s_k_(i -> j)
+    public static <State, Action> Optional<IsomorphicFunctions<State, Action>> areIsomorphic(ArrayList<MarkedWithIllegalLTS<State, Action>> ltss, int i, int  j, Set<Action> controllableActions) {
+
+        MarkedWithIllegalLTS<State, Action> E_i = ltss.get(i);
+        MarkedWithIllegalLTS<State, Action> E_j = ltss.get(j);
+
+        Optional<Function<Action, Action>> possible_f_a = areIsomorphicWithoutContext(E_i, E_j, controllableActions);
+        if(!possible_f_a.isPresent())
+            return Optional.empty();
+
+        Function<Action, Action> f_a = possible_f_a.get();
+
+        //Renombro E_j para que coincida con E_i
+        State initial = E_i.getInitialState();
+        MarkedWithIllegalLTS<State, Action> Ep = new MarkedWithIllegalLTSImpl<>(initial);
+        Ep.addStates(E_i.getStates());
+        for(State s : E_i.getMarkedStates()) Ep.mark(s);
+        for(State s : E_i.getIllegalStates()) Ep.makeIllegal(s);
+        Ep.addActions(E_j.getActions());
+        for(State s1 : E_i.getStates()){
+            for(Pair<Action,State> trans : E_i.getTransitions(s1)){
+                Action l = trans.getFirst();
+                State s2 = trans.getSecond();
+                Ep.addTransition(s1,f_a.apply(l),s2);
+            }
+        }
+
+        ltss.set(j, Ep);
+        E_j = Ep;
+
+
+        List<Function<State, State>> listOfFunctions = new ArrayList<>();
+
+        for(int k = 0; k < ltss.size(); k++){
+            //Agrego esto solo para poder acceder al elemento k sin hacer nada raro
+            if(k == i || k == j)
+                listOfFunctions.add(null);
+
+            else {
+                var possible_f_s_k = cantDifferBetween(ltss.get(k),  E_i, E_j, f_a);
+                if(!possible_f_s_k.isPresent())
+                    return Optional.empty();
+                listOfFunctions.add(possible_f_s_k.get());
+            }
+        }
+
+        BiFunction<Integer, State, State> fsk_i_j = (k, e) -> {
+            var f = listOfFunctions.get(k);
+            //Si f es null quiere decir que k = i o a j
+            if (f == null)
+                return e;
+
+            return f.apply(e);
+        };
+
+        return Optional.of(new IsomorphicFunctions<>(fsk_i_j, f_a));
     }
 }

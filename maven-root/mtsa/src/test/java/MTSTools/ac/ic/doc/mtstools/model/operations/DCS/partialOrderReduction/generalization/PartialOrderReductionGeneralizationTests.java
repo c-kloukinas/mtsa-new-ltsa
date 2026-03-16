@@ -31,7 +31,7 @@ public class PartialOrderReductionGeneralizationTests {
         return "land.all";
     }
 
-    final String crash() { return "crash"; };
+    final String crash() { return "crash"; }
 
     private String landCrash() { return "land.crash"; }
 
