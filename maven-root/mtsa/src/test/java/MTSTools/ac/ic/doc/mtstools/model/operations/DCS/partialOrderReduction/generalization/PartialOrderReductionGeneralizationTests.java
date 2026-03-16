@@ -6,8 +6,10 @@ import org.junit.Test;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 
-import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.IsomorphismCalculator.areIsomorphicWithoutContext;
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.IsomorphismCalculator.*;
 import static org.junit.Assert.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -74,6 +76,23 @@ public class PartialOrderReductionGeneralizationTests {
 
         plane.addAction(landAll());
         plane.addTransition(amountOfHeights + 3, landAll(), 0);
+
+        return plane;
+    }
+
+    /// LTSS PARA EJEMPLOS MÁS SIMPLES
+    private MarkedWithIllegalLTSImpl<Integer, String> simplePlane(int i){
+        var plane = new MarkedWithIllegalLTSImpl<Integer,String>(0);
+        plane.addState(1);
+        plane.addState(2);
+
+        plane.addActions(List.of(approach(i),land(i),landAll()));
+
+        plane.addTransition(0,approach(i),1);
+        plane.addTransition(1,land(i),2);
+        plane.addTransition(2,landAll(),0);
+
+        plane.mark(0);
 
         return plane;
     }
@@ -211,5 +230,92 @@ public class PartialOrderReductionGeneralizationTests {
         plane1.addTransition(2,"land.1",0);
 
         assertFalse(areIsomorphicWithoutContext(plane0,plane1,new HashSet<>()).isPresent());
+    }
+
+    @Test
+    public void airPortCantDifferBetweenPlanesWithSameBehavior(){
+        var plane0 = simplePlane(0);
+        var plane1 = simplePlane(1);
+
+        var f_a =  areIsomorphicWithoutContext(plane0,plane1,new HashSet<>()).get();
+
+        var airPort = new MarkedWithIllegalLTSImpl<Integer, String>(0);
+        airPort.addStates(List.of(1,2,3,4,5,6));
+        airPort.addActions(List.of(approach(0),approach(1),land(0),land(1),crash()));
+
+        airPort.addTransition(0,approach(0),1);
+        airPort.addTransition(1,land(0),0);
+        airPort.addTransition(1,approach(1),2);
+        airPort.addTransition(2,crash(),3);
+
+        airPort.addTransition(0,approach(1),4);
+        airPort.addTransition(4,land(1),0);
+        airPort.addTransition(4,approach(0),5);
+        airPort.addTransition(5,crash(),6);
+
+        Optional<Function<Integer, Integer>> f_s = cantDifferBetween(airPort,plane0,plane1,f_a);
+
+        assertTrue(f_s.isPresent());
+        f_s.ifPresent(f_s_value -> {
+            assertEquals((Integer) 0,f_s_value.apply(0));
+            assertEquals((Integer) 1,f_s_value.apply(4));
+            assertEquals((Integer) 2,f_s_value.apply(5));
+            assertEquals((Integer) 3,f_s_value.apply(6));
+            assertEquals((Integer) 4,f_s_value.apply(1));
+            assertEquals((Integer) 5,f_s_value.apply(2));
+            assertEquals((Integer) 6,f_s_value.apply(3));
+        });
+    }
+
+    @Test
+    public void airPortCanDifferBetweenPlanesWithSameBehaviourButDifferentOutcomes() {
+        var plane0 = simplePlane(0);
+        var plane1 = simplePlane(1);
+
+        var f_a =  areIsomorphicWithoutContext(plane0,plane1,new HashSet<>()).get();
+
+        var airPort = new MarkedWithIllegalLTSImpl<Integer, String>(0);
+        airPort.addStates(List.of(1,2,3,4,5,6));
+        airPort.addActions(List.of(approach(0),approach(1),land(0),land(1),"Muerte","Viven todos"));
+
+        airPort.addTransition(0,approach(0),1);
+        airPort.addTransition(1,land(0),0);
+        airPort.addTransition(1,approach(1),2);
+        airPort.addTransition(2,"Muerte",3);
+
+        airPort.addTransition(0,approach(1),4);
+        airPort.addTransition(4,land(1),0);
+        airPort.addTransition(4,approach(0),5);
+        airPort.addTransition(5,"Viven todos",6);
+
+        Optional<Function<Integer, Integer>> f_s = cantDifferBetween(airPort,plane0,plane1,f_a);
+
+        assertFalse(f_s.isPresent());
+    }
+
+    @Test
+    public void airPortCanDifferBetweenPlanesWithDifferentBehaviour() {
+        var plane0 = simplePlane(0);
+        var plane1 = simplePlane(1);
+
+        var f_a =  areIsomorphicWithoutContext(plane0,plane1,new HashSet<>()).get();
+
+        var airPort = new MarkedWithIllegalLTSImpl<Integer, String>(0);
+        airPort.addStates(List.of(1,2,4,5,6));
+        airPort.addActions(List.of(approach(0),approach(1),land(0),land(1),crash()));
+
+        airPort.addTransition(0,approach(0),1);
+        airPort.addTransition(1,land(0),0);
+        airPort.addTransition(1,approach(1),2);
+        airPort.addTransition(2,approach(1),2);
+
+        airPort.addTransition(0,approach(1),4);
+        airPort.addTransition(4,land(1),0);
+        airPort.addTransition(4,approach(0),5);
+        airPort.addTransition(5,crash(),6);
+
+        Optional<Function<Integer, Integer>> f_s = cantDifferBetween(airPort,plane0,plane1,f_a);
+
+        assertFalse(f_s.isPresent());
     }
 }

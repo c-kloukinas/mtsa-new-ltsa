@@ -197,4 +197,65 @@ public class IsomorphismCalculator {
 
         return true;
     }
+
+    public static <State, Action> Optional<Function<State, State>> cantDifferBetween(MarkedWithIllegalLTS<State, Action> E_k, MarkedWithIllegalLTS<State, Action> E_i, MarkedWithIllegalLTS<State, Action>  E_j, Function<Action, Action> f_a) {
+
+        Map<Action, Action> f_a_k = new HashMap<>();
+
+        boolean sharesActionsWithIOrJ = false;
+        for(Action l :   E_k.getActions()){
+            if(E_i.getActions().contains(l) ||  E_j.getActions().contains(l)){
+                f_a_k.put(l, f_a.apply(l));
+                sharesActionsWithIOrJ = true;
+            }
+            else
+                f_a_k.put(l,l);
+        }
+
+        //Si pasa esto entonces E_k "no conoce" ni a E_i ni a E_j, por ende la función f_s_k(i->j) es la identidad
+        if (!sharesActionsWithIOrJ)
+            return Optional.of(state -> state);
+
+        Map<State, State> f_s_k = new HashMap<>();
+
+        Set<State> visited = new HashSet<>();
+        Deque<State> toVisit = new ArrayDeque<>();
+        toVisit.push(E_k.getInitialState());
+        f_s_k.put(E_k.getInitialState(), E_k.getInitialState());
+
+        while(!toVisit.isEmpty()){
+            State current =  toVisit.pop();
+
+            BinaryRelation<Action, State> currentTransitions = E_k.getTransitions(current);
+            BinaryRelation<Action, State> f_s_currentTransitions = E_k.getTransitions(f_s_k.get(current));
+
+            for (var trans : currentTransitions) {
+
+                Action action = trans.getFirst();
+                State nextState = trans.getSecond();
+
+                var possible = f_s_currentTransitions.stream()
+                        .filter(pair -> f_a_k.get(action).equals(pair.getFirst()) && E_k.isMarked(pair.getSecond()) == E_k.isMarked(nextState) && E_k.isIllegal(nextState) == E_k.isIllegal(pair.getSecond()))
+                        .map(Pair::getSecond)
+                        .findAny();
+
+                if(!possible.isPresent())
+                    return Optional.empty();
+
+                State possibleValue = possible.get();
+
+                if(f_s_k.containsKey(nextState) && f_s_k.get(nextState) != possibleValue)
+                    return Optional.empty();
+
+                f_s_k.put(nextState, possibleValue);
+
+                if (!visited.contains(trans.getSecond())) {
+                    visited.add(trans.getSecond());
+                    toVisit.push(trans.getSecond());
+                }
+            }
+        }
+
+        return Optional.of(f_s_k::get);
+    }
 }
