@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.generalization;
 
 import java.util.*;
 

@@ -2,14 +2,13 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.g
 
 import MTSTools.ac.ic.doc.mtstools.model.MarkedWithIllegalLTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.IsomorphicGroup;
 import org.junit.Test;
 
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.IsomorphismCalculator.*;
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.generalization.IsomorphismCalculator.*;
 import static org.junit.Assert.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
