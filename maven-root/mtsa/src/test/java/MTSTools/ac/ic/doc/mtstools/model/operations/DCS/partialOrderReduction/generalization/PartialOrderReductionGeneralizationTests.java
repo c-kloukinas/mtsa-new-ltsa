@@ -2,11 +2,11 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.g
 
 import MTSTools.ac.ic.doc.mtstools.model.MarkedWithIllegalLTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.IsomorphicGroup;
 import org.junit.Test;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.IsomorphismCalculator.*;
@@ -80,6 +80,119 @@ public class PartialOrderReductionGeneralizationTests {
         return plane;
     }
 
+    private MarkedWithIllegalLTS<Integer, String> rampMonitor(Integer amountOfPlanes){
+        var rampMonitor = new MarkedWithIllegalLTSImpl<Integer,String>(0);
+        rampMonitor.mark(0);
+        rampMonitor.addState(-1);
+        rampMonitor.makeIllegal(-1);
+
+        for(int i = 1; i <= amountOfPlanes + 1; i ++){
+            rampMonitor.addState(i);
+            rampMonitor.mark(i);
+        }
+
+        rampMonitor.addAction(landCrash());
+        for(int i = 0; i < amountOfPlanes; i++){
+            rampMonitor.addAction(approach(i));
+            rampMonitor.addTransition(0, approach(i), 1);
+            rampMonitor.addAction(land(i));
+            rampMonitor.addTransition(1, land(i), 0);
+            rampMonitor.addTransition(1, approach(i), i + 2);
+            rampMonitor.addTransition(i+2, landCrash(), -1);
+        }
+
+        return rampMonitor;
+    }
+
+    private MarkedWithIllegalLTS<Integer, String> heightMonitor(Integer heightMonitorId, Integer amountOfPlanes){
+        var heightMonitor = new MarkedWithIllegalLTSImpl<Integer,String>(0);
+        heightMonitor.mark(0);
+
+        heightMonitor.addState(-1);
+        heightMonitor.makeIllegal(-1);
+
+        for (int i = 0; i < amountOfPlanes*amountOfPlanes; i++){
+            heightMonitor.addState(i+1);
+            heightMonitor.mark(i+1);
+        }
+
+        heightMonitor.addAction(airCrash(heightMonitorId));
+
+        for(int i = 0; i < amountOfPlanes; i++){
+            heightMonitor.addAction(descend(i, heightMonitorId));
+            heightMonitor.addAction(descend(i, heightMonitorId - 1));
+            heightMonitor.addTransition(0, descend(i, heightMonitorId - 1), 0);
+        }
+
+        for (int i = 0; i < amountOfPlanes; i++){
+            int base = amountOfPlanes*i + 1;
+            heightMonitor.addTransition(0, descend(i, heightMonitorId), base);
+            heightMonitor.addTransition(base, descend(i, heightMonitorId-1), 0);
+            for(int j = 0; j < amountOfPlanes; j++){
+                if(j < i){
+                    heightMonitor.addTransition(base, descend(j, heightMonitorId), base + j + 1);
+                    heightMonitor.addTransition(base + j + 1, airCrash(heightMonitorId), -1);
+                }
+                if(j > i){
+                    heightMonitor.addTransition(base, descend(j, heightMonitorId), base + j);
+                    heightMonitor.addTransition(base + j, airCrash(heightMonitorId), -1);
+                }
+            }
+        }
+
+        return heightMonitor;
+    }
+
+    private MarkedWithIllegalLTS<Integer, String> ATGoal(int planes, int heights){
+        var goal = new MarkedWithIllegalLTSImpl<Integer,String>(0);
+        goal.addState(1);
+        goal.mark(1);
+
+        goal.addAction(landAll());
+        goal.addTransition(0, landAll(), 1);
+
+        for(int p = 0; p < planes; p++){
+            goal.addAction(land(p));
+            goal.addTransition(0, land(p), 0);
+            goal.addTransition(1, land(p), 0);
+
+            for(int h = 0; h < heights + 1; h++){
+                goal.addAction(descend(p, h-1));
+                goal.addTransition(0, descend(p, h-1), 0);
+                goal.addTransition(1, descend(p, h-1), 0);
+            }
+
+        }
+        return goal;
+    }
+
+    private ArrayList<MarkedWithIllegalLTS<Integer, String>> ATComponents(int planes, int heights){
+
+        var components = new ArrayList<MarkedWithIllegalLTS<Integer, String>>(List.of());
+
+        for(int i = 0; i < planes; i++)
+            components.add(plane(i, heights));
+        for(int i = 0; i < heights; i++)
+            components.add(heightMonitor(i, planes));
+
+        components.add(ATGoal(planes, heights));
+        components.add(rampMonitor(planes));
+
+        return components;
+    }
+
+    private Set<String> ATControllables(int planes, int heights){
+        HashSet<String> controllables = new HashSet<>();
+        for(int i = 0; i < planes; i++){
+            controllables.add(land(i));
+            controllables.add(approach(i));
+            for(int j = 0; j < heights; j++){
+                controllables.add(descend(i, j));
+            }
+        }
+        return controllables;
+    }
+
     /// LTSS PARA EJEMPLOS MÁS SIMPLES
     private MarkedWithIllegalLTSImpl<Integer, String> simplePlane(int i){
         var plane = new MarkedWithIllegalLTSImpl<Integer,String>(0);
@@ -95,6 +208,27 @@ public class PartialOrderReductionGeneralizationTests {
         plane.mark(0);
 
         return plane;
+    }
+
+    private MarkedWithIllegalLTSImpl<Integer, String> simpleAirPort(){
+        var airPort = new MarkedWithIllegalLTSImpl<Integer, String>(0);
+        airPort.addStates(List.of(1,2,3,4,5,6));
+        airPort.addActions(List.of(approach(0),approach(1),land(0),land(1),crash()));
+
+        airPort.addTransition(0,approach(0),1);
+        airPort.addTransition(1,land(0),0);
+        airPort.addTransition(1,approach(1),2);
+        airPort.addTransition(2,crash(),3);
+
+        airPort.addTransition(0,approach(1),4);
+        airPort.addTransition(4,land(1),0);
+        airPort.addTransition(4,approach(0),5);
+        airPort.addTransition(5,crash(),6);
+
+        airPort.makeIllegal(3);
+        airPort.makeIllegal(6);
+
+        return airPort;
     }
 
     private MarkedWithIllegalLTSImpl<Integer,String> parametrizedVShapedLTS(int parameter){
@@ -317,5 +451,50 @@ public class PartialOrderReductionGeneralizationTests {
         Optional<Function<Integer, Integer>> f_s = cantDifferBetween(airPort,plane0,plane1,f_a);
 
         assertFalse(f_s.isPresent());
+    }
+
+    @Test
+    public void computeIsomorphismsIsEmptyWhenThereAroNoIsomorphs() {
+
+        var plane0 = simplePlane(0);
+        var plane1 = simplePlane(1);
+        var airPort = simpleAirPort();
+
+        ArrayList<MarkedWithIllegalLTS<Integer, String>> ltss = new ArrayList<>(List.of(plane0,plane1,airPort));
+
+        List<IsomorphicGroup<Integer, String>> isomorphismGroups = computeIsomorphisms(ltss, Set.of(approach(0)));
+
+        assertEquals(0, isomorphismGroups.size());
+    }
+
+    @Test
+    public void computeIsomorphismsHasIsomorphismGroups() {
+
+        var ltss = ATComponents(3, 3);
+
+        var isomorphicGroups = computeIsomorphisms(ltss, ATControllables(3, 3));
+
+        assertEquals(1, isomorphicGroups.size());
+        var group = isomorphicGroups.get(0);
+
+        assertTrue(group.getMembers().containsAll(Set.of(0,1,2)));
+
+        //No voy a probar todo porque puedo estar una vida, chequeo solo para el rampMonitor que es el más "difícil" y uno de los aviones distinto a los otro sdos
+        BiFunction<Integer, Integer, Integer> fs1_2 = (k, e) -> group.getEquivalentState(1,2,k,e);
+
+        var plane0 = plane(0,0);
+
+        for(Integer e : plane0.getStates()){
+            assertEquals(e, fs1_2.apply(0, e));
+        }
+
+        Function<Integer, Integer> fs_rampMonitor = (e) -> fs1_2.apply(7, e);
+
+        assertEquals((Integer) 0, fs_rampMonitor.apply(0));
+        assertEquals((Integer) 1, fs_rampMonitor.apply(1));
+        assertEquals((Integer) (-1), fs_rampMonitor.apply(-1));
+
+        assertEquals((Integer) 3, fs_rampMonitor.apply(4));
+        assertEquals((Integer) 4, fs_rampMonitor.apply(3));
     }
 }

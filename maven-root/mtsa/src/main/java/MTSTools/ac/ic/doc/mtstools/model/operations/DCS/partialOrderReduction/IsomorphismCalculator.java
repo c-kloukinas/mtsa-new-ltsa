@@ -8,6 +8,8 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class IsomorphismCalculator {
 
@@ -317,5 +319,43 @@ public class IsomorphismCalculator {
         };
 
         return Optional.of(new IsomorphicFunctions<>(fsk_i_j, f_a));
+    }
+
+    public static <State, Action> List<IsomorphicGroup<State, Action>> computeIsomorphisms(ArrayList<MarkedWithIllegalLTS<State, Action>> ltss, Set<Action> controllableActions){
+
+        List<IsomorphicGroup<State, Action>> isomorphismGroups = new ArrayList<>();
+
+        LinkedList<Integer> toProcess = IntStream.rangeClosed(0, ltss.size()-1)
+                .boxed()
+                .collect(Collectors.toCollection(LinkedList::new));
+
+        while(!toProcess.isEmpty()){
+            var current = toProcess.poll();
+
+            //En este Map voy a guardar todas las funciones f_s_k_(current -> j)
+            HashMap<Integer, IsomorphicFunctions<State, Action>> functions = new HashMap<>();
+            ArrayList<Integer> members = new ArrayList<>(List.of(current));
+
+            //Agrego la función de current a current
+            functions.put(current, new IsomorphicFunctions<>(((E_k, s) -> s), (l -> l)));
+
+            Iterator<Integer> it =  toProcess.iterator();
+            while(it.hasNext()){
+                var j = it.next();
+                var optionalFunction = areIsomorphic(ltss,current,j,controllableActions);
+                if (optionalFunction.isPresent()) {
+                    functions.put(j, optionalFunction.get());
+                    members.add(j);
+                    it.remove();
+                }
+            }
+
+            //Creo el grupo de isomorfismo si tiene más de un miembro, sino no tiene sentido
+            if(members.size() > 1){
+                var group = new IsomorphicGroup<>(functions, members, current);
+                isomorphismGroups.add(group);
+            }
+        }
+        return isomorphismGroups;
     }
 }
