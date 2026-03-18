@@ -32,6 +32,10 @@ public class PORControllerSynthesizer<State extends Comparable<State>, Action> {
         toProcess.add(initialState);
 
         MarkedWithIllegalLTSImpl<Long, Action> compactPlant = new  MarkedWithIllegalLTSImpl<>(0L);
+        if (stateCache.isIllegal(initialState))
+            compactPlant.makeIllegal(0L);
+        if (stateCache.isMarked(initialState))
+            compactPlant.mark(0L);
 
         compactPlant.addActions(ltss.stream().flatMap(lts -> lts.getActions().stream()).collect(Collectors.toSet()));
 

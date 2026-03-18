@@ -209,6 +209,8 @@ public class PartialOrderReductionGeneralizationTests {
         plane.addTransition(2,landAll(),0);
 
         plane.mark(0);
+        plane.mark(1);
+        plane.mark(2);
 
         return plane;
     }
@@ -227,6 +229,12 @@ public class PartialOrderReductionGeneralizationTests {
         airPort.addTransition(4,land(1),0);
         airPort.addTransition(4,approach(0),5);
         airPort.addTransition(5,crash(),6);
+
+        airPort.mark(0);
+        airPort.mark(1);
+        airPort.mark(2);
+        airPort.mark(4);
+        airPort.mark(5);
 
         airPort.makeIllegal(3);
         airPort.makeIllegal(6);
@@ -630,6 +638,9 @@ public class PartialOrderReductionGeneralizationTests {
                 Long dExpected = destinationsExpected.iterator().next();
                 Long dActual = destinationsActual.iterator().next();
 
+                assertEquals(expected.isMarked(dExpected), actual.isMarked(dActual));
+                assertEquals(expected.isIllegal(dExpected), actual.isIllegal(dActual));
+
                 //Si ya lo vimos no lo agrego a la cola
                 if (expectedToActual.containsKey(dExpected)) {
                     assertEquals(expectedToActual.get(dExpected), dActual);
@@ -662,6 +673,15 @@ public class PartialOrderReductionGeneralizationTests {
         expectedCompactPlant.addTransition(4L, approach(0), 5L);
         expectedCompactPlant.addTransition(5L, land(0), 6L);
         expectedCompactPlant.addTransition(6L, landAll(), 0L);
+
+        expectedCompactPlant.mark(0L);
+        expectedCompactPlant.mark(1L);
+        expectedCompactPlant.mark(2L);
+        expectedCompactPlant.mark(4L);
+        expectedCompactPlant.mark(5L);
+        expectedCompactPlant.mark(6L);
+
+        expectedCompactPlant.makeIllegal(3L);
 
         assertHaveTheSameTransitions(expectedCompactPlant, compactPlant);
     }
