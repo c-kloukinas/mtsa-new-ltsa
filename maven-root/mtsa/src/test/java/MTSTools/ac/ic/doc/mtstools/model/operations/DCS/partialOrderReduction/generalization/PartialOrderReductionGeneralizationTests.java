@@ -1,13 +1,16 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.generalization;
 
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MarkedWithIllegalLTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import org.junit.Test;
 
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.generalization.IsomorphismCalculator.*;
 import static org.junit.Assert.*;
@@ -584,4 +587,84 @@ public class PartialOrderReductionGeneralizationTests {
         assertEquals(List.of(2,2,0), stateCache.getRepresentative((new ArrayList<>(List.of(2,2,0)))));
 
     }
+
+    public void assertHaveTheSameTransitions(MarkedWithIllegalLTS<Long, String> expected, MarkedWithIllegalLTS<Long, String> actual) {
+
+        Map<Long, Long> expectedToActual = new HashMap<>();
+        ArrayDeque<Pair<Long, Long>> queue = new ArrayDeque<>();
+
+        Long initExpected = expected.getInitialState();
+        Long initActual = actual.getInitialState();
+        expectedToActual.put(initExpected, initActual);
+        queue.add(new Pair<>(initExpected, initActual));
+
+        while (!queue.isEmpty()) {
+            var pair = queue.poll();
+            var eExpected = pair.getFirst();
+            var eActual = pair.getSecond();
+
+            BinaryRelation<String, Long> transExpected = expected.getTransitions(eExpected);
+            Set<String> labelsExpected = transExpected.stream()
+                    .map(Pair::getFirst)
+                    .collect(Collectors.toSet());
+            BinaryRelation<String, Long> transActual = actual.getTransitions(eActual);
+            Set<String> labelsActual = transActual.stream()
+                    .map(Pair::getFirst)
+                    .collect(Collectors.toSet());
+
+            assertEquals(labelsExpected, labelsActual);
+
+            for (var transition : transExpected) {
+
+                var l = transition.getFirst();
+
+                Set<Long> destinationsExpected = transExpected.getImage(l);
+                Set<Long> destinationsActual = transActual.getImage(l);
+
+                assertEquals(destinationsExpected.size(), destinationsActual.size());
+
+                //Asumo que solo tiene un destino o ninguno
+                if(destinationsExpected.isEmpty())
+                    continue;
+
+                Long dExpected = destinationsExpected.iterator().next();
+                Long dActual = destinationsActual.iterator().next();
+
+                //Si ya lo vimos no lo agrego a la cola
+                if (expectedToActual.containsKey(dExpected)) {
+                    assertEquals(expectedToActual.get(dExpected), dActual);
+                } else {
+                    expectedToActual.put(dExpected, dActual);
+                    queue.add(new Pair<>(dExpected, dActual));
+                }
+            }
+        }
+    }
+
+
+    @Test
+    public void createCompactPlantWorksCorrectly(){
+        var dcs = new PORControllerSynthesizer<>(twoPlanesAndAirPort(), Set.of(), new Statistics());
+
+        var compactPlant = dcs.createCompactPlant();
+
+        var expectedCompactPlant = new MarkedWithIllegalLTSImpl<Long, String>(0L);
+        expectedCompactPlant.addStates(Set.of(1L, 2L, 3L, 4L, 5L, 6L));
+        expectedCompactPlant.addActions(Set.of(approach(0), approach(1), land(0), land(1), landAll(), crash()));
+
+        expectedCompactPlant.addTransition(0L, approach(0), 1L);
+        expectedCompactPlant.addTransition(0L, approach(1), 1L);
+
+        expectedCompactPlant.addTransition(1L, approach(0), 2L);
+        expectedCompactPlant.addTransition(2L, crash(), 3L);
+
+        expectedCompactPlant.addTransition(1L, land(1), 4L);
+        expectedCompactPlant.addTransition(4L, approach(0), 5L);
+        expectedCompactPlant.addTransition(5L, land(0), 6L);
+        expectedCompactPlant.addTransition(6L, landAll(), 0L);
+
+        assertHaveTheSameTransitions(expectedCompactPlant, compactPlant);
+    }
+
+
 }
