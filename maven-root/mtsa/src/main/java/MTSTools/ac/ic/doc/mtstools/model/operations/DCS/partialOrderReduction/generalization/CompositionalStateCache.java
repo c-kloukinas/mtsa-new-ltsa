@@ -204,6 +204,10 @@ public class CompositionalStateCache<State extends Comparable<State>, Action> {
         return Optional.of(image.iterator().next());
     }
 
+    public Set<Action> getAlphabet(){
+        return alphabet;
+    }
+
     private static class CompositionalStateInfo<State, Action>{
 
         private final HashMap<Action, Action> equivalentActionsInRepresentative = new HashMap<>();
