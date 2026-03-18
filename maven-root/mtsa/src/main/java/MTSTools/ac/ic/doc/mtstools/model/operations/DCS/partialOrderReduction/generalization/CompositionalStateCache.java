@@ -16,8 +16,8 @@ public class CompositionalStateCache<State extends Comparable<State>, Action> {
     private final HashSet<Action> alphabet = new HashSet<>();
 
 
-    public CompositionalStateCache(List<MarkedWithIllegalLTS<State, Action>> ltss, List<IsomorphicGroup<State, Action>> isomorphismGroups){
-        this.isomorphismGroups = isomorphismGroups;
+    public CompositionalStateCache(ArrayList<MarkedWithIllegalLTS<State, Action>> ltss, Set<Action> controllableActions){
+        this.isomorphismGroups = IsomorphismCalculator.computeIsomorphisms(ltss, controllableActions);
         this.ltss = ltss;
         for(var lts : ltss){
             alphabet.addAll(lts.getActions());

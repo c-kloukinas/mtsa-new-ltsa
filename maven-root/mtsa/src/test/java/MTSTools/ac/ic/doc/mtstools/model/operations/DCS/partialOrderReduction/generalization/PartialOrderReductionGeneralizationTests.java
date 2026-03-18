@@ -507,7 +507,7 @@ public class PartialOrderReductionGeneralizationTests {
 
         var ltss = twoPlanesAndAirPort();
 
-        var stateCache = new CompositionalStateCache<>(ltss,List.of());
+        var stateCache = new CompositionalStateCache<>(ltss,Set.of());
 
         var transitions = stateCache.getTransitions(new ArrayList<>(List.of(0,0,0)));
 
@@ -562,9 +562,7 @@ public class PartialOrderReductionGeneralizationTests {
     public void compositionalStateCacheComputesRepresentative(){
         var ltss = new ArrayList<>(twoPlanesAndAirPort());
 
-        var isomorphismGroups = computeIsomorphisms(ltss, Set.of());
-
-        var stateCache = new CompositionalStateCache<>(ltss, isomorphismGroups);
+        var stateCache = new CompositionalStateCache<>(ltss, Set.of());
 
         assertEquals(List.of(0,0,0), stateCache.getRepresentative(new ArrayList<>(List.of(0,0,0))));
 
