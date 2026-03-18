@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.generalization;
 
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MarkedWithIllegalLTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import org.junit.Test;
@@ -228,6 +229,10 @@ public class PartialOrderReductionGeneralizationTests {
         airPort.makeIllegal(6);
 
         return airPort;
+    }
+
+    private ArrayList<MarkedWithIllegalLTS<Integer, String>> twoPlanesAndAirPort(){
+        return new ArrayList<>(List.of(simplePlane(0), simplePlane(1), simpleAirPort()));
     }
 
     private MarkedWithIllegalLTSImpl<Integer,String> parametrizedVShapedLTS(int parameter){
@@ -495,5 +500,90 @@ public class PartialOrderReductionGeneralizationTests {
 
         assertEquals((Integer) 3, fs_rampMonitor.apply(4));
         assertEquals((Integer) 4, fs_rampMonitor.apply(3));
+    }
+
+    @Test
+    public void compositionalStateCacheComputesTransitionsCorrectly(){
+
+        var ltss = twoPlanesAndAirPort();
+
+        var stateCache = new CompositionalStateCache<>(ltss,List.of());
+
+        var transitions = stateCache.getTransitions(new ArrayList<>(List.of(0,0,0)));
+
+        assertEquals(2, transitions.size());
+        assertHasTransition(transitions, approach(0), List.of(1,0,1));
+        assertHasTransition(transitions, approach(1), List.of(0,1,4));
+
+        transitions = stateCache.getTransitions(new ArrayList<>(List.of(1,0,1)));
+        assertEquals(2, transitions.size());
+        assertHasTransition(transitions, approach(1), List.of(1,1,2));
+        assertHasTransition(transitions, land(0), List.of(2,0,0));
+
+        transitions = stateCache.getTransitions(new ArrayList<>(List.of(1,1,2)));
+        assertEquals(1, transitions.size());
+        assertHasTransition(transitions, crash(), List.of(1,1,3));
+
+        transitions = stateCache.getTransitions( new ArrayList<>(List.of(2,0,0)));
+        assertEquals(1, transitions.size());
+        assertHasTransition(transitions, approach(1), List.of(2,1,4));
+
+        transitions = stateCache.getTransitions(new ArrayList<>(List.of(2,1,4)));
+        assertEquals(1, transitions.size());
+        assertHasTransition(transitions, land(1), List.of(2,2,0));
+
+        transitions = stateCache.getTransitions(new ArrayList<>(List.of(2,2,0)));
+        assertEquals(1, transitions.size());
+        assertHasTransition(transitions, landAll(), List.of(0,0,0));
+
+        transitions = stateCache.getTransitions(new ArrayList<>(List.of(0,1,4)));
+        assertEquals(2, transitions.size());
+        assertHasTransition(transitions, approach(0), List.of(1,1,5));
+        assertHasTransition(transitions, land(1), List.of(0,2,0));
+
+        transitions = stateCache.getTransitions(new ArrayList<>(List.of(1,1,5)));
+        assertEquals(1, transitions.size());
+        assertHasTransition(transitions, crash(), List.of(1,1,6));
+
+        transitions = stateCache.getTransitions(new ArrayList<>(List.of(0,2,0)));
+        assertEquals(1, transitions.size());
+        assertHasTransition(transitions, approach(0), List.of(1,2,1));
+
+        transitions = stateCache.getTransitions(new ArrayList<>(List.of(1,2,1)));
+        assertEquals(1, transitions.size());
+        assertHasTransition(transitions, land(0), List.of(2,2,0));
+    }
+
+    public <State, Action> void assertHasTransition(ArrayList<Pair<Action, ArrayList<State>>> transitions, Action l, List<State> destination){
+        assertTrue(transitions.stream().anyMatch(pair -> pair.getFirst().equals(l) && pair.getSecond().equals(destination)));
+    }
+
+    @Test
+    public void compositionalStateCacheComputesRepresentative(){
+        var ltss = new ArrayList<>(twoPlanesAndAirPort());
+
+        var isomorphismGroups = computeIsomorphisms(ltss, Set.of());
+
+        var stateCache = new CompositionalStateCache<>(ltss, isomorphismGroups);
+
+        assertEquals(List.of(0,0,0), stateCache.getRepresentative(new ArrayList<>(List.of(0,0,0))));
+
+        assertEquals(List.of(0,1,4), stateCache.getRepresentative(new ArrayList<>(List.of(1,0,1))));
+        assertEquals(List.of(0,1,4), stateCache.getRepresentative(new ArrayList<>(List.of(0,1,4))));
+
+        assertEquals(List.of(1,1,2), stateCache.getRepresentative((new ArrayList<>(List.of(1,1,2)))));
+        assertEquals(List.of(1,1,2), stateCache.getRepresentative((new ArrayList<>(List.of(1,1,5)))));
+
+        assertEquals(List.of(1,1,3), stateCache.getRepresentative((new ArrayList<>(List.of(1,1,3)))));
+        assertEquals(List.of(1,1,3), stateCache.getRepresentative((new ArrayList<>(List.of(1,1,6)))));
+
+        assertEquals(List.of(0,2,0), stateCache.getRepresentative((new ArrayList<>(List.of(2,0,0)))));
+        assertEquals(List.of(0,2,0), stateCache.getRepresentative((new ArrayList<>(List.of(0,2,0)))));
+
+        assertEquals(List.of(1,2,1), stateCache.getRepresentative((new ArrayList<>(List.of(2,1,4)))));
+        assertEquals(List.of(1,2,1), stateCache.getRepresentative((new ArrayList<>(List.of(1,2,1)))));
+
+        assertEquals(List.of(2,2,0), stateCache.getRepresentative((new ArrayList<>(List.of(2,2,0)))));
+
     }
 }
