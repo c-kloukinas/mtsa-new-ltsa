@@ -97,7 +97,9 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
         // the transition should be in the cache, if not something went wrong
         String transitionRep = transition.toString();
         if(!transitionsRanking.containsKey(transitionRep)){
-            throw new IllegalStateException("Trying to get the predicted probability of a transition that was not predicted before: " + transition);
+            System.err.println("Warning: Trying to get the predicted probability of a transition that was not predicted before: " + transition);
+//            throw new IllegalStateException("Trying to get the predicted probability of a transition that was not predicted before: " + transition);
+            predictRanking(transition);
         }
         int predictedRanking = transitionsRanking.get(transitionRep);
         float predictedProba = 1f - (predictedRanking / 10000f);
