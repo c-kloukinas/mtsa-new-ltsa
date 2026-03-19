@@ -186,6 +186,7 @@ public class CompositionExpression {
     public boolean isCompositional;
     boolean isMonolithicDirector = false;
     boolean isPartialOrderReduction = false;
+    boolean isPartialOrderReductionGeneralized = false;
     public Symbol goal;
     public Vector<Symbol> controlStackEnvironments;
     public Symbol enactmentControlled;
@@ -243,7 +244,7 @@ public class CompositionExpression {
                 flatmachines.addElement((CompactState) o);
             else {
                 CompositeState cs = (CompositeState) o;
-                if (isHeuristic || isCompositional || isPartialOrderReduction) { // avoid computing the parallel composition in heuristic analysis
+                if (isHeuristic || isCompositional || isPartialOrderReduction || isPartialOrderReductionGeneralized) { // avoid computing the parallel composition in heuristic analysis
 					flatmachines.addAll(cs.getMachines());
 				} else {
 	                // if (MTSUtils.isMTSRepresentation(cs)) {
@@ -337,6 +338,7 @@ public class CompositionExpression {
         c.isCompositional = isCompositional;
         c.isMonolithicDirector = isMonolithicDirector;
         c.isPartialOrderReduction = isPartialOrderReduction;
+        c.isPartialOrderReductionGeneralized = isPartialOrderReductionGeneralized;
         c.setCompositionType(compositionType);
         c.setMakeComponent(makeComponent);
         if (makeProperty) {
@@ -346,7 +348,7 @@ public class CompositionExpression {
         }
         if (c.makeController || c.checkCompatible || c.isPlant
                 || c.isControlledDet || c.makeRTCController || c.makeRTCAnalysisController
-                || c.isHeuristic || c.isMonolithicDirector || c.isCompositional || c.isPartialOrderReduction) {
+                || c.isHeuristic || c.isMonolithicDirector || c.isCompositional || c.isPartialOrderReduction || c.isPartialOrderReductionGeneralized) {
             this.buildAndSetGoal(c);
         }
         c.setComponentAlphabet((Set<String>) computeAlphabet(this.getComponentAlphabet()));

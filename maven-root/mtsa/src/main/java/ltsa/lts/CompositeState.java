@@ -47,6 +47,7 @@ public class CompositeState{
 	public boolean isCompositional = false;
 	public boolean isMonolithicDirector = false;
 	public boolean isPartialOrderReduction = false;
+	public boolean isPartialOrderReductionGeneralized = false;
 	public Vector<String> actionsToErrorSet;
 	
 	public Hashtable<String,Object> controlStackEnvironments;
@@ -230,7 +231,11 @@ public class CompositeState{
 		}
 		if (isPartialOrderReduction) {
 			TransitionSystemDispatcher.partialOrderReductionSynthesis(this, output, stats);
-			//invocar a mi funcion de sintesis que usa POR
+            //invocar a mi funcion de sintesis que usa POR
+			applyHiding();
+		}
+		if (isPartialOrderReductionGeneralized) {
+			TransitionSystemDispatcher.partialOrderReductionGeneralizedSynthesis(this, output, stats);
 			applyHiding();
 		}
         /*if (isProperty) //removed in merge ***
@@ -603,6 +608,7 @@ public class CompositeState{
     c.isHeuristic = isHeuristic;
     c.isMonolithicDirector = isMonolithicDirector;
 	c.isPartialOrderReduction = isPartialOrderReduction;
+	c.isPartialOrderReductionGeneralized = isPartialOrderReductionGeneralized;
 	  return c;
 	}
 	

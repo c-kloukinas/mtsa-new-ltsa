@@ -568,6 +568,7 @@ public class Symbol {
 	public static final int DISTURBANCE = 3403;
 	public static final int PARTIAL_ORDER_REDUCTION = 3404;
 	public static final int COMPOSITIONAL = 3405;
+	public static final int PARTIAL_ORDER_REDUCTION_GENERALIZED = 3406;
 
 
 	// _______________________________________________________________________________________
@@ -705,6 +706,7 @@ public class Symbol {
 		blueSymbols.add(COMPOSITIONAL);
 		blueSymbols.add(MONOLITHIC_DIRECTOR);
 		blueSymbols.add(PARTIAL_ORDER_REDUCTION);
+		blueSymbols.add(PARTIAL_ORDER_REDUCTION_GENERALIZED);
 		blueSymbols.add(MARKING);
 		blueSymbols.add(DISTURBANCE);
 		blueSymbols.add(ENACTMENT);

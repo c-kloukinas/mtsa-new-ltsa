@@ -113,6 +113,7 @@ public class SymbolTable {
         addSymbols("marking", Symbol.MARKING);
         addSymbols("disturbances", Symbol.DISTURBANCE);
         addSymbols("partialOrderReduction", Symbol.PARTIAL_ORDER_REDUCTION);
+        addSymbols("partialOrderReductionGeneralized", Symbol.PARTIAL_ORDER_REDUCTION_GENERALIZED);
     }
 
     private static void addSymbols(String key, Integer elem) {

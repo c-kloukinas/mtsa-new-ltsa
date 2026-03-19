@@ -517,6 +517,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.COMPOSITIONAL
                         || current.kind == Symbol.MONOLITHIC_DIRECTOR
                         || current.kind == Symbol.PARTIAL_ORDER_REDUCTION
+                        || current.kind == Symbol.PARTIAL_ORDER_REDUCTION_GENERALIZED
                         ) {
                     // TODO: refactor needed. Some of the operations can be combined, however
                     // the parser does not allow some valid combinations. Also the order of the operations
@@ -545,6 +546,7 @@ public class LTSCompiler {
                     boolean isCompositional = false;
                     boolean isMonolithicDirector = false;
                     boolean isPartialOrderReduction = false;
+                    boolean isPartialOrderReductionGeneralized = false;
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
 
@@ -636,6 +638,10 @@ public class LTSCompiler {
                         isPartialOrderReduction = true;
                         next_symbol();
                     }
+                    if (current.kind == Symbol.PARTIAL_ORDER_REDUCTION_GENERALIZED) {
+                        isPartialOrderReductionGeneralized = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.ENACTMENT) {
                         isEnactment = true;
                         next_symbol();
@@ -710,6 +716,7 @@ public class LTSCompiler {
                         c.isCompositional = isCompositional;
                         c.isMonolithicDirector = isMonolithicDirector;
                         c.isPartialOrderReduction = isPartialOrderReduction;
+                        c.isPartialOrderReductionGeneralized = isPartialOrderReductionGeneralized;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
 

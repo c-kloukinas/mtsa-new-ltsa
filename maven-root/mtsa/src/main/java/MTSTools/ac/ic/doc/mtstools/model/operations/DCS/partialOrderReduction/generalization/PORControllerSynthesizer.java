@@ -80,7 +80,7 @@ public class PORControllerSynthesizer<State extends Comparable<State>, Action> {
         return compactPlant;
     }
 
-    public LTS<Long, Action> synthesizeDirector(){
+    public LTS<Long, Action> synthesizeDirectorNonBlocking(){
 
         statistics.clear();
         statistics.start();
