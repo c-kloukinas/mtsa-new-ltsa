@@ -57,7 +57,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     public List<State> facilitators;
 
     /** Seed used to generate the random numbers (if applicable). */
-    public static Long seed;
+    public static Long seed = 42L;
 
     /** Abstraction used to rank the transitions from a state. */
     ExplorationHeuristic<State, Action> heuristic;
@@ -117,7 +117,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     final Logger logger = Logger.getLogger(DirectedControllerSynthesisGR1.class.getName());
     public static boolean verbose = false;
 
-    public static String explorationTraceOutputFile = EnvConfiguration.getInstance().getOpenFileName().split("\\.")[0];
+    public static String explorationTraceOutputFile;
     ArrayList<String> explorationTrace;
 
 
@@ -178,7 +178,11 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         // if explorationTraceOutputFile is not set, use a default name
         String filename;
         if(explorationTraceOutputFile == null || explorationTraceOutputFile.isEmpty() || explorationTraceOutputFile.equals("*")) {
-            filename = "exploration_trace.txt";
+            if(EnvConfiguration.getInstance().getOpenFileName() != null){
+                filename = EnvConfiguration.getInstance().getOpenFileName().split("\\.")[0];
+            } else {
+                filename = "exploration_trace.txt";
+            }
         } else {
             filename = explorationTraceOutputFile + "_exploration_trace.txt";
         }

@@ -12,6 +12,7 @@ import static org.junit.Assert.assertFalse;
 
 public class DirectedControllerSynthesisFastForward<State, Action> extends DirectedControllerSynthesisGR1<State, Action>{
     Set<Compostate<State, Action>> exploredStates;
+    Set<Transition<State, Action>> exploredTransitions;
     float threshold;
     private MLTransition mlTransitionHeuristic;
 
@@ -28,10 +29,11 @@ public class DirectedControllerSynthesisFastForward<State, Action> extends Direc
         setUpAuxiliarStructures(ltss, controllable, guarantees, assumptions);
 
         exploredStates = new HashSet<>();
+        exploredTransitions = new HashSet<>();
         threshold = 0.85f;
 
         setupHeuristic();
-        mlTransitionHeuristic = ((MLTransition) ((OpenSetExplorationHeuristic) heuristic).abstraction);
+//        mlTransitionHeuristic = ((MLTransition) ((TransitionsExplorationHeuristic) heuristic).abstraction);
         // we want to predict the probability of "being part of the controller", which is class 1 in our model
 
         open = new PriorityQueue<>();
@@ -73,12 +75,32 @@ public class DirectedControllerSynthesisFastForward<State, Action> extends Direc
         Transition<State, Action> t = new Transition<>(parent, action, child);
         explorationTrace.add(t.toString());
 
+        if(exploredTransitions.contains(t)){
+            logger.warning("Already explored transition!! " + t.toString());
+        }
+        exploredTransitions.add(t);
+
         // add the states to the explored states
         exploredStates.add(parent);
         exploredStates.add(child);
 
         // get the probability of this transition being part of the controller from the heuristic
-        float predictedProba = mlTransitionHeuristic.getInControllerProbability(t);
+//        float predictedProba = mlTransitionHeuristic.getInControllerProbability(t);
+        float predictedProba;
+        // parent has any child that is expandable, or not evaluated
+        boolean successorsNotFullyExplored = false;
+        for(Pair<HAction<Action>, Compostate<State, Action>> transition : parent.getExploredChildren()){
+            Compostate<State, Action> successor = transition.getSecond();
+            if(successor.hasValidRecommendation() || !successor.isEvaluated()){
+                successorsNotFullyExplored = true;
+                break;
+            }
+        }
+        if(heuristic.somethingLeftToExplore() || parent.isExpandable() || successorsNotFullyExplored){
+            predictedProba = 1f;
+        } else {
+            predictedProba = 0f;
+        }
 
         if(threshold < predictedProba){
             // explore while the probability of being part of the controller is bigger than the threshold
@@ -86,17 +108,22 @@ public class DirectedControllerSynthesisFastForward<State, Action> extends Direc
         }
         else {
             // otherwise gather all states and check for goals and errors
-            loop = exploredStates;
             // TODO could we remove the states that are already marked as GOAL or ERROR from exploredStates?
-            // or gatherLoopStates from initial
+            //  or gatherLoopStates from initial
 
+            // check for GOALS
+            loop = new HashSet<>(exploredStates);
             Set<Compostate<State, Action>> c = findNewGoals();
-            if(c.isEmpty()){
-                c = findNewErrors();
-                if(!c.isEmpty() && !isError(initial)) propagateError(c, null);
-            }else{
+            if(!c.isEmpty())
                 propagateGoal(c, null);
-            }
+            clearLoopDetection();
+
+            // check for ERRORS
+            loop = new HashSet<>(exploredStates);
+            c = findNewErrors();
+            if(!c.isEmpty() && !isError(initial))
+                propagateError(c, null);
+            clearLoopDetection();
 
             // if we didn't reach a conclusion (initial state is still NONE), we need to move the threshold and keep exploring
             if(initial.isStatus(Status.NONE)){
@@ -105,6 +132,5 @@ public class DirectedControllerSynthesisFastForward<State, Action> extends Direc
             }
         }
 
-        clearLoopDetection();
     }
 }
