@@ -26,25 +26,26 @@ public class HeuristicConfig {
 
     public <State, Action> ExplorationHeuristic<State, Action> create(DirectedControllerSynthesisGR1<State, Action> dcs) {
         ExplorationHeuristic<State, Action> heuristic;
-//        switch (mode) {
-//            case ML_compostateConcrete:
-//            case ML_compostateFeatures:
-//            case ML_transition:
-//                heuristic = new TransitionsExplorationHeuristic<>(dcs, ml_modelPath, mode);
-//                break;
-//            case ML_transitionsComparison:
-//                heuristic = new TransitionComparisonHeuristic<>(dcs, ml_modelPath, threshold);
-//                break;
-//            case Two_ML_models:
-//                heuristic = new TransitionComparisonMultipleModelsHeuristic<>(dcs, ml_sameOrigin_modelPath,
-//                        ml_differentOrigin_modelPath, threshold);
-//                break;
-//            default:
-//                heuristic = new OpenSetExplorationHeuristic<>(dcs, mode);
-//                break;
-//        }
-        mode = AbstractionMode.Random;
-        heuristic = new TransitionsExplorationHeuristic(dcs, mode);
+        switch (mode) {
+            case ML_compostateConcrete:
+            case ML_compostateFeatures:
+            case ML_transition:
+                heuristic = new TransitionsExplorationHeuristic<>(dcs, ml_modelPath, mode);
+                break;
+            case ML_transitionsComparison:
+                heuristic = new TransitionComparisonHeuristic<>(dcs, ml_modelPath, threshold);
+                break;
+            case Two_ML_models:
+                heuristic = new TransitionComparisonMultipleModelsHeuristic<>(dcs, ml_sameOrigin_modelPath,
+                        ml_differentOrigin_modelPath, threshold);
+                break;
+            default:
+                heuristic = new OpenSetExplorationHeuristic<>(dcs, mode);
+                break;
+        }
+        // for debugging
+//        mode = AbstractionMode.Random;
+//        heuristic = new TransitionsExplorationHeuristic(dcs, mode);
         return heuristic;
     }
 
