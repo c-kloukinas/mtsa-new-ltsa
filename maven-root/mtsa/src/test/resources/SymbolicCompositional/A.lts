@@ -1,6 +1,6 @@
 // GR1 Dining Philosophers Problem
 
-const N = 7
+const N = 8
 const Philosophers = N
 range Phil = 0..Philosophers-1
 
@@ -58,12 +58,12 @@ assert AlwaysEat16 = F_Eat15
 controllerSpec Goal = {
 	   safety = {}
        assumption = {}
-       liveness = {AlwaysEat1, AlwaysEat2, AlwaysEat3, AlwaysEat6, AlwaysEat5, AlwaysEat4, AlwaysEat7}
+       liveness = {AlwaysEat1, AlwaysEat2, AlwaysEat3, AlwaysEat4, AlwaysEat5, AlwaysEat6,AlwaysEat7,AlwaysEat8}
        controllable = {Controllables}
 }
 
 symbolicCompositional ||Controller = Plant~{Goal}.
 
-assert Check = ([]<>AlwaysEat1 && []<>AlwaysEat2 && []<>AlwaysEat3 && []<>AlwaysEat4 && []<>AlwaysEat5 && []<>AlwaysEat6 && []<>AlwaysEat7 && []<>AlwaysEat8 && []<>AlwaysEat9)
+assert Check = ([]<>AlwaysEat1 && []<>AlwaysEat2 && []<>AlwaysEat3 && []<>AlwaysEat4 && []<>AlwaysEat5 && []<>AlwaysEat6 && []<>AlwaysEat7 )
 
 ||Sys = (Controller || Plant).

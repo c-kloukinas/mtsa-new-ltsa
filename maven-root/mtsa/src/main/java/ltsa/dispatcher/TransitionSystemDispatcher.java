@@ -2878,12 +2878,12 @@ public class TransitionSystemDispatcher {
         List<BDD> Ji_sys = sp.getJi_sys();    // list of BDDs
         List<BDD> Ji_env = sp.getJi_env();
 
-
-
         double startTime = System.nanoTime();
         // ... El proceso de construcción de BDDs, composición, alcanzabilidad, etc.
         BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
-        sp.computeReachableStates(initialStates);
+
+        // sp.computeReachableStates(initialStates);
+
         RealizabilityChecker checker = new RealizabilityChecker(
                 sp.getFactory(),
                 controllableActions,
@@ -2901,8 +2901,6 @@ public class TransitionSystemDispatcher {
         double durationSeconds = (endTime - startTime) / 1e9;
         // Imprimir con un prefijo claro
         System.out.println("METRIC_REALIZABILITY_CHECK_TIME: " + durationSeconds);
-
-
 //        // Method to set BDD initial states.
 
         output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");

@@ -135,7 +135,7 @@ public class ControllerBuilder {
         environmentAssumptionsNumber = m;
 
         // Transiciones separadas
-        BDD allTrans = plant.getComposedTransitions();
+        BDD allTrans = plant.getComposedTransitions().and(winningStates);
 
         // Configurar jx variables (igual que antes)
         int numberOfVariables = currVars.length + nextVars.length + lblVars.length;
@@ -186,6 +186,8 @@ public class ControllerBuilder {
 
         // ========== rho1 ==========
         BDD nextWin = plant.sourceToTarget(winningStates);
+        BDD restrictedTrans = plant.getComposedTransitions().and(winningStates).and(nextWin);
+        nextWin.free();
         BDD ctrlTrans = allTrans.id(); // si ya es solo controlable
         for (int j = 0; j < n; j++) {
             int jp1 = (j + 1) % n;
@@ -194,17 +196,22 @@ public class ControllerBuilder {
             BDD nextJxEq = encNextJ[jp1];
             BDD Ji2bdd = plant.getJi_sys().get(j);
             BDD term = currentJx
+                    .and(restrictedTrans)
                     .and(nextJxEq)
                     .and(Ji2bdd)
-                    .and(winningStates)
-                    .and(ctrlTrans)
-                    .and(nextWin);
+                    .and(ctrlTrans);
+
+//            BDD term = currentJx
+//                    .and(nextJxEq)
+//                    .and(Ji2bdd)
+//                    .and(winningStates)
+//                    .and(ctrlTrans)
+//                    .and(nextWin);
 
             controllerSym.disjunctTrans(term);
             Ji2bdd.free();
             term.free();
         }
-        nextWin.free();
         ctrlTrans.free();
 
         // ========== rho2 ==========

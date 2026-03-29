@@ -218,6 +218,10 @@ public class CustomSymbolicPlant implements SymbolicPlant {
         return res;
     }
 
+    public List<SymbolicComponent> getPlantComponents() {
+        return plantComponents;
+    }
+
     @Override
     public BDD sourceStates(BDD transitions) {
         BDD result = transitions.id();  // make a copy because we’ll mutate it

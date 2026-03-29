@@ -42,6 +42,7 @@ public class TestSymbolicEngine {
 
     @Test
     public void testControllability() throws Exception {
+        System.out.println("SOLVING PROBLEM: " + ltsFile.getName());
         FileInput lts = new FileInput(ltsFile);
         LTSOutput output = new TestLTSOuput();
         LTSCompiler compiled = new LTSCompiler(lts, output, ".");

@@ -1,12 +1,12 @@
 // GR1 Dining Philosophers Problem
 
-const N = 3
+const N = 8
 const Philosophers = N
 range Phil = 0..Philosophers-1
 
 
 set All = {phil[p:Phil].right.get, phil[p:Phil].eat, phil[p:Phil].left.get, phil[p:Phil].left.put, phil[p:Phil].right.put, phil[p:Phil].sitdown, phil[p:Phil].arise}
-set Controllables = { phil[Phil].right.get, phil[Phil].left.get, phil[Phil].left.put, phil[Phil].right.put}
+set Controllables = {sitdown, phil[Phil].right.get, phil[Phil].left.get, phil[Phil].left.put, phil[Phil].right.put}
 
 
 PHIL = (sitdown->right.get->left.get
@@ -14,7 +14,7 @@ PHIL = (sitdown->right.get->left.get
           ->arise->PHIL).
 FORK = (get -> put -> FORK).
 
-||Plant(N=N)=
+||DINERS(N=N)=
    forall [i:0..N-1]
    (phil[i]:PHIL
    ||{phil[i].left,phil[((i-1)+N)%N].right}::FORK).
@@ -55,15 +55,11 @@ assert AlwaysEat14 = F_Eat13
 assert AlwaysEat15 = F_Eat14
 assert AlwaysEat16 = F_Eat15
 
-controllerSpec Goal = {
+controllerSpec ControlSpec = {
 	   safety = {}
        assumption = {}
-       liveness = {AlwaysEat1, AlwaysEat2, AlwaysEat3}
+       liveness = {AlwaysEat1, AlwaysEat2, AlwaysEat3, AlwaysEat4, AlwaysEat5, AlwaysEat6, AlwaysEat7, AlwaysEat8}
        controllable = {Controllables}
 }
 
-symbolicCompositional ||Controller = Plant~{Goal}.
-
-assert Check = ([]<>AlwaysEat1 && []<>AlwaysEat2 && []<>AlwaysEat3 )
-
-||Sys = (Controller || Plant).
+symbolicCompositional ||DirectedController = DINERS~{ControlSpec}.

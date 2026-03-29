@@ -96,6 +96,9 @@ public class SymbolicManager {
     public int getPlantVarsLimit() {
         return plantAndLabelVars;
     }
+    public int getNextFreeVar() {
+        return totalVars;
+    }
     // Getters para el Solver y la Planta
     public BDDFactory getFactory() { return factory; }
     public Map<LTS<Long, String>, int[]> getStateVarsMap() { return stateVarsMap; }

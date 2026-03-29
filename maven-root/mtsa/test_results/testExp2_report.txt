@@ -1,0 +1,10 @@
+************************************************************
+INICIANDO TEST: testExp2.lts
+************************************************************
+
+
+Ejecutando Branching Equivalence (BB)...
+  -> BB minimizado. Estados: 4
+
+Ejecutando Synthesis Equivalence (SOE)...
+  -> SOE minimizado. Estados: 5
