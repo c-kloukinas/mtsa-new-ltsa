@@ -223,7 +223,6 @@ public class SymbolicCompositional {
 
         // Liberar ClassMapInfos
         classMaps.forEach(WeakBisimulationCalculator.ClassMapInfo::free);
-
         return result;
     }
 

@@ -10,14 +10,13 @@ import java.util.*;
 /**
  * GR(1) realizability checker based on Piterman's winm nested fixpoint.
  *
- * Extensión con classMap (sin mirrorVars ni replace):
- *   Cada subplanta i tiene un classMap_i(s_i, classBits_i).
- *   La expansión de X en cox() usa dos relprod por subplanta:
+ * Extensión con classMap:
+ *   En cada iteración de μY, después de calcular el nuevo Y, se expande
+ *   con todos los estados s' tales que ∀i. s_i ~Υᵢ s'_i para algún s ∈ Y.
  *
- *     clasesEnX_i  = classMap_i.relprod(X_expanded, currentVarsCube_i)
- *     X_expanded  |= classMap_i.relprod(clasesEnX_i, classBitsCube_i)
- *
- *   No requiere replace() — relprod sobre classBits pequeños y contiguos.
+ *   Implementación: AND acumulativo sobre todos los classMaps.
+ *   equivAll arranca en Y y en cada subplanta se reemplaza s_i por cualquier
+ *   s'_i de la misma clase, manteniendo el contexto de las otras subplantas.
  *
  * Flag de experimento:
  *   USE_BISIM = true  → expansión activa
@@ -45,10 +44,7 @@ public class RealizabilityChecker {
     private BDD winningStates;
     private BDD currentOptimizedTrans;
 
-    // ClassMaps de las subplantas — vacío si no hay bisim
     private final List<WeakBisimulationCalculator.ClassMapInfo> classMaps;
-
-    // Campo mutable para cuando se pasan por constructor con bisim
     private List<WeakBisimulationCalculator.ClassMapInfo> classMapsMutable = null;
 
     // =========================================================
@@ -57,8 +53,10 @@ public class RealizabilityChecker {
     private long totalNodesProcessed = 0;
     private long maxPeakNodes        = 0;
     private int  totalCoxCalls       = 0;
-    private int  bisimCoxCalls       = 0;
     private int  zIterations         = 0;
+    // Iteraciones de cada punto fijo (acumuladas sobre todas las llamadas)
+    private int  totalYIterations    = 0;
+    private int  totalXIterations    = 0;
 
     // =========================================================
     //  CONSTRUCTORES
@@ -71,13 +69,13 @@ public class RealizabilityChecker {
                                 List<BDD> Ji_sys,
                                 List<BDD> Ji_env,
                                 SymbolicPlant plant) {
-        this.factory              = factory;
-        this.controllableActions  = new HashSet<>(controllableActions);
-        this.nextVarSet           = nextVarSet;
-        this.Ji_sys               = Ji_sys;
-        this.Ji_env               = Ji_env;
-        this.plant                = plant;
-        this.classMaps            = Collections.emptyList();
+        this.factory             = factory;
+        this.controllableActions = new HashSet<>(controllableActions);
+        this.nextVarSet          = nextVarSet;
+        this.Ji_sys              = Ji_sys;
+        this.Ji_env              = Ji_env;
+        this.plant               = plant;
+        this.classMaps           = Collections.emptyList();
 
         Set<String> all = plant.getAllActions();
         uncontrollableActions = new HashSet<>();
@@ -100,7 +98,7 @@ public class RealizabilityChecker {
         winningRegion = factory.one();
     }
 
-    /** Constructor con winningRegion — sin bisimulación (SymbolicPlantMonolithic). */
+    /** Constructor con winningRegion (SymbolicPlantMonolithic). */
     public RealizabilityChecker(BDDFactory factory,
                                 Set<String> controllableActions,
                                 int[] nextVars,
@@ -112,7 +110,7 @@ public class RealizabilityChecker {
         this.winningRegion = winningRegion != null ? winningRegion.id() : factory.one();
     }
 
-    /** Constructor con winningRegion — sin bisimulación (CustomSymbolicPlant). */
+    /** Constructor con winningRegion (CustomSymbolicPlant). */
     public RealizabilityChecker(BDDFactory factory,
                                 Set<String> controllableActions,
                                 int[] nextStateVars,
@@ -124,11 +122,7 @@ public class RealizabilityChecker {
         this.winningRegion = winningRegion != null ? winningRegion.id() : factory.one();
     }
 
-    /**
-     * Constructor principal — con lista de ClassMapInfo.
-     *
-     * @param classMaps una ClassMapInfo por subplanta procesada compositionally.
-     */
+    /** Constructor principal — con lista de ClassMapInfo. */
     public RealizabilityChecker(BDDFactory factory,
                                 Set<String> controllableActions,
                                 int[] nextVars,
@@ -138,7 +132,7 @@ public class RealizabilityChecker {
                                 BDD winningRegion,
                                 List<WeakBisimulationCalculator.ClassMapInfo> classMaps) {
         this(factory, controllableActions, nextVars, jiSys, jiEnv, sp, winningRegion);
-        this.classMapsMutable = classMaps;
+        this.classMapsMutable = classMaps != null ? new ArrayList<>(classMaps) : null;
     }
 
     private List<WeakBisimulationCalculator.ClassMapInfo> getEffectiveClassMaps() {
@@ -146,53 +140,56 @@ public class RealizabilityChecker {
     }
 
     private boolean hasBisim() {
-        return !getEffectiveClassMaps().isEmpty();
+        return USE_BISIM && !getEffectiveClassMaps().isEmpty();
+    }
+
+    // =========================================================
+    //  EXPANSIÓN DE Y
+    // =========================================================
+
+    /**
+     * Expande Y con todos los estados s' tales que ∀i. s_i ~Υᵢ s'_i
+     * para algún s ∈ Y.
+     *
+     * equivAll arranca en Y y en cada subplanta reemplaza s_i por
+     * cualquier s'_i de la misma clase, manteniendo el contexto de
+     * las otras subplantas fijo via el AND acumulativo.
+     */
+    private BDD expandY(BDD Y) {
+        BDD equivAll = Y.id();
+
+        for (WeakBisimulationCalculator.ClassMapInfo cm : getEffectiveClassMaps()) {
+            BDD withClass = equivAll.and(cm.classMap);
+            BDD projected = withClass.exist(cm.currentVarsCube);
+            withClass.free();
+
+            BDD equivI = projected.relprod(cm.classMap, cm.classBitsCube);
+            projected.free();
+
+            BDD newEquivAll = equivAll.and(equivI);
+            equivAll.free();
+            equivI.free();
+            equivAll = newEquivAll;
+        }
+
+        BDD Y_expanded = Y.or(equivAll);
+        equivAll.free();
+        return Y_expanded;
     }
 
     // =========================================================
     //  COX
     // =========================================================
 
-    /**
-     * Controllable predecessor con expansión por classMap.
-     *
-     * Para cada subplanta i:
-     *   1. clasesEnX_i = classMap_i.relprod(X_expanded, currentVarsCube_i)
-     *      — qué clases de i están representadas en X_expanded
-     *   2. X_expanded |= classMap_i.relprod(clasesEnX_i, classBitsCube_i)
-     *      — agregar todos los estados cuya clase_i está en clasesEnX_i
-     *
-     * Dos relprod por subplanta, sin replace(). Las classBits son pocas
-     * (ceil(log2(numEstados))) y contiguas — operaciones baratas.
-     */
     public BDD cox(BDD X) {
         totalCoxCalls++;
-
-        if (!USE_BISIM || !hasBisim()) {
-            return limitedCox(X, this.winningRegion);
-        }
-
-        bisimCoxCalls++;
-
-        BDD X_expanded = X.id();
-        for (WeakBisimulationCalculator.ClassMapInfo cm : getEffectiveClassMaps()) {
-            // Paso 1: qué clases de esta subplanta están en X_expanded
-            BDD clasesEnX = cm.classMap.relprod(X_expanded, cm.currentVarsCube);
-            // Paso 2: todos los estados de esas clases
-            BDD equivalentes = cm.classMap.relprod(clasesEnX, cm.classBitsCube);
-            clasesEnX.free();
-            X_expanded = X_expanded.orWith(equivalentes);
-        }
-
-        BDD result = limitedCox(X_expanded, this.winningRegion);
-        X_expanded.free();
-        return result;
+        return limitedCox(X, this.winningRegion);
     }
 
     public BDD limitedCox(BDD X, BDD limitSources) {
         BDD Xnext = plant.sourceToTarget(X);
 
-        BDD constrainedTrans  = plant.getComposedTransitions().id();
+        BDD constrainedTrans  = this.currentOptimizedTrans.constrain(limitSources);
 
         BDD toX               = constrainedTrans.and(Xnext);
         BDD canReachX         = plant.sourceStates(toX);
@@ -201,8 +198,9 @@ public class RealizabilityChecker {
         BDD badUncont         = constrainedTrans.and(uncontLabels);
         badUncont.andWith(Xnext.not());
         BDD badUncontSrc      = plant.sourceStates(badUncont);
+        BDD badUncontInLimit  = badUncontSrc.and(limitSources);
 
-        BDD result = controlCandidates.and(badUncontSrc.not());
+        BDD result = controlCandidates.and(badUncontInLimit.not());
 
         long currentNodes = X.nodeCount() + constrainedTrans.nodeCount();
         if (currentNodes > maxPeakNodes) maxPeakNodes = currentNodes;
@@ -215,6 +213,7 @@ public class RealizabilityChecker {
         controlCandidates.free();
         badUncont.free();
         badUncontSrc.free();
+        badUncontInLimit.free();
 
         return result;
     }
@@ -233,7 +232,7 @@ public class RealizabilityChecker {
         mem.z_fixpoints = new ArrayList<>();
 
         BDD originalTrans   = plant.getComposedTransitions();
-        BDD simplifiedTrans = originalTrans.id();
+        BDD simplifiedTrans = originalTrans.constrain(this.winningRegion);
         this.currentOptimizedTrans = simplifiedTrans;
 
         List<BDD> notJiEnv = new ArrayList<>(m);
@@ -249,12 +248,12 @@ public class RealizabilityChecker {
             BDD coxZ  = cox(z);
 
             for (int j = 0; j < n; j++) {
-                int cy = 0;
-                BDD y  = factory.zero();
+                int cy    = 0;
+                BDD y     = factory.zero();
+                BDD y_old = factory.zero();
 
                 while (true) {
-                    BDD y_old = y;
-
+                    // cox opera sobre Y (posiblemente expandido del paso anterior)
                     BDD part1 = Ji_sys.get(j).and(coxZ);
                     BDD coxY  = cox(y);
                     BDD start = part1.or(coxY);
@@ -281,7 +280,11 @@ public class RealizabilityChecker {
                                 rhs.free();
                                 x = x_new;
 
-                                if (x.equals(x_old)) { x_old.free(); break; }
+                                if (x.equals(x_old)) {
+                                    totalXIterations += xIteration;
+                                    x_old.free();
+                                    break;
+                                }
                                 if (xIteration > 1000) {
                                     System.err.println("WARNING: νX no converge j="
                                             + j + " i=" + i);
@@ -314,13 +317,30 @@ public class RealizabilityChecker {
                     start.free();
                     cy++;
 
-                    if (y.equals(y_old)) { y_old.free(); break; }
+                    // Convergencia sobre Y sin expandir — criterio correcto
+                    // del punto fijo μY. La expansión no cambia el resultado
+                    // final, solo pasa más estados a cox en la próxima iter.
+                    if (y.equals(y_old)) {
+                        totalYIterations += cy;
+                        y_old.free();
+                        break;
+                    }
                     if (cy > 1000) {
                         System.err.println("WARNING: μY no converge j=" + j);
                         y_old.free();
                         break;
                     }
                     y_old.free();
+                    y_old = y.id();
+
+                    // Expandir Y para la próxima llamada a cox —
+                    // los estados equivalentes entran en la siguiente iteración
+                    // sin necesitar un paso extra de cox cada uno.
+                    if (hasBisim()) {
+                        BDD y_expanded = expandY(y);
+                        y.free();
+                        y = y_expanded;
+                    }
                 }
 
                 BDD newZ_tmp = newZ.and(y);
@@ -364,19 +384,14 @@ public class RealizabilityChecker {
     // =========================================================
 
     public void printPerformanceMetrics() {
-        boolean bisimActive = USE_BISIM && hasBisim();
+        boolean bisimActive = hasBisim();
         System.out.println("\n===== PERFORMANCE REPORT =====");
         System.out.printf( "Modo bisim:             %s%n",
                 bisimActive ? "ACTIVA (classMap)" : "DESACTIVADA");
         System.out.println("Iteraciones νZ:         " + zIterations);
+        System.out.println("Iteraciones μY (total): " + totalYIterations);
+        System.out.println("Iteraciones νX (total): " + totalXIterations);
         System.out.println("Llamadas totales a COX: " + totalCoxCalls);
-        if (bisimActive) {
-            System.out.println("  → con expansión bisim:" + bisimCoxCalls);
-            System.out.println("  → sin expansión:      "
-                    + (totalCoxCalls - bisimCoxCalls));
-            System.out.println("  → subplantas activas: "
-                    + getEffectiveClassMaps().size());
-        }
         System.out.println("Peak Nodes:             " + maxPeakNodes);
         System.out.println("Nodos procesados:       " + totalNodesProcessed);
         System.out.println("==============================\n");

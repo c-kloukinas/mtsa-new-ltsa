@@ -129,185 +129,194 @@ public class ControllerBuilder {
     public SymbolicController buildLegalController(GR1Memory mem, BDD winningStates, List<BDD> jiEnv, List<BDD> jiSys) {
         SymbolicController controllerSym = new SymbolicController(factory, plant);
 
-        int n = jiSys.size();
-        justiceGoalsNumber = n;
-        int m = jiEnv.size();
-        environmentAssumptionsNumber = m;
+        try {
+            int n = jiSys.size();
+            justiceGoalsNumber = n;
+            int m = jiEnv.size();
+            environmentAssumptionsNumber = m;
 
-        // Transiciones separadas
-        BDD allTrans = plant.getComposedTransitions().and(winningStates);
+            // Transiciones separadas
+            BDD allTrans = plant.getComposedTransitions().and(winningStates);
 
-        // Configurar jx variables (igual que antes)
-        int numberOfVariables = currVars.length + nextVars.length + lblVars.length;
-        numJxBits = (int) Math.ceil(Math.log(n) / Math.log(2));
-        if (n == 1) numJxBits = 1;
+            // Configurar jx variables (igual que antes)
+            int numberOfVariables = currVars.length + nextVars.length + lblVars.length;
+            numJxBits = (int) Math.ceil(Math.log(n) / Math.log(2));
+            if (n == 1) numJxBits = 1;
 
-        int jxStartIndex = numberOfVariables;
+            int jxStartIndex = numberOfVariables;
 
-        int requiredVars = (numJxBits * 2) + numberOfVariables;
+            int requiredVars = (numJxBits * 2) + numberOfVariables;
 
-        // Solo actualizamos si el requerimiento actual supera lo que la factory ya tiene
-        if (requiredVars > factory.varNum()) {
-            factory.setVarNum(requiredVars);
-        } else {
-            // Opcional: Log para debug
-            // System.out.println("Factory ya tiene " + factory.varNum() + " variables, no se reduce a " + requiredVars);
-        }
-//        factory.setVarNum((numJxBits * 2) + numberOfVariables);
-
-        jxNextToCurr = factory.makePair();
-        jxCurrToNext = factory.makePair();
-
-        for (int b = 0; b < numJxBits; b++) {
-            int currIdx = jxStartIndex + b;
-            int nextIdx = jxStartIndex + b + numJxBits;
-
-            jxVarsIndex.add(jxStartIndex + b);
-            jxNextVarsIndex.add(jxStartIndex + b + numJxBits);
-
-            jxVars.put(b, factory.ithVar(jxStartIndex + b));
-            nextJxVars.put(b, factory.ithVar(jxStartIndex + b + numJxBits));
-
-            jxNextToCurr.set(nextIdx, currIdx);
-            jxCurrToNext.set(currIdx, nextIdx);
-        }
-
-        BDD[] encJ = new BDD[n];
-        BDD[] encNextJ = new BDD[n];
-
-        for (int j = 0; j < n; j++) {
-            encJ[j] = encodeJx(j);
-            encNextJ[j] = encodeNextJx(j);
-        }
-        BDD[] notJiEnv = new BDD[m];
-        for (int i = 0; i < m; i++) {
-            notJiEnv[i] = plant.getJi_env().get(i).not();
-        }
-
-        // ========== rho1 ==========
-        BDD nextWin = plant.sourceToTarget(winningStates);
-        BDD restrictedTrans = plant.getComposedTransitions().and(winningStates).and(nextWin);
-        nextWin.free();
-        BDD ctrlTrans = allTrans.id(); // si ya es solo controlable
-        for (int j = 0; j < n; j++) {
-            int jp1 = (j + 1) % n;
-
-            BDD currentJx = encJ[j];
-            BDD nextJxEq = encNextJ[jp1];
-            BDD Ji2bdd = plant.getJi_sys().get(j);
-            BDD term = currentJx
-                    .and(restrictedTrans)
-                    .and(nextJxEq)
-                    .and(Ji2bdd)
-                    .and(ctrlTrans);
-
-//            BDD term = currentJx
-//                    .and(nextJxEq)
-//                    .and(Ji2bdd)
-//                    .and(winningStates)
-//                    .and(ctrlTrans)
-//                    .and(nextWin);
-
-            controllerSym.disjunctTrans(term);
-            Ji2bdd.free();
-            term.free();
-        }
-        ctrlTrans.free();
-
-        // ========== rho2 ==========
-        for (int j = 0; j < n; j++) {
-            BDD[] yj = mem.y_mem[j];
-            if (yj == null || yj.length == 0 || yj[1] == null) continue;
-
-            BDD low = yj[0].id(); // y[j][1]
-            BDD nextLow = plant.sourceToTarget(low); // inicial
-            BDD currentJx = encJ[j];
-            BDD nextJxEq = encNextJ[j];
-            for (int r = 1; r < mem.r_max[j]; r++) {
-                if (yj[r] == null) break;
-
-                // from := y[j][r] & !low (manteniendo !low)
-                BDD from = yj[r].id();
-                from.andWith(low.not());
-
-                if (from.isZero()) {
-                    low.orWith(yj[r].id());
-                    continue;
-                }
-
-                BDD candidate = from
-                        .and(currentJx)
-                        .and(nextJxEq)
-                        .and(nextLow)
-                        .and(allTrans);
-
-                if (!candidate.isZero()) {
-                    controllerSym.disjunctTrans(candidate);
-                }
-
-                low.orWith(yj[r].id());
-                nextLow.free();
-                nextLow = plant.sourceToTarget(low);
-
-                from.free();
-                candidate.free();
+            // Solo actualizamos si el requerimiento actual supera lo que la factory ya tiene
+            if (requiredVars > factory.varNum()) {
+                factory.setVarNum(requiredVars);
+            } else {
+                // Opcional: Log para debug
+                // System.out.println("Factory ya tiene " + factory.varNum() + " variables, no se reduce a " + requiredVars);
             }
-            low.free();
-        }
+            //        factory.setVarNum((numJxBits * 2) + numberOfVariables);
 
-        // ========== rho3 ==========
-        for (int j = 0; j < n; j++) {
-            if (m > 0 && mem.x_mem[j] != null) {
+            jxNextToCurr = factory.makePair();
+            jxCurrToNext = factory.makePair();
+
+            for (int b = 0; b < numJxBits; b++) {
+                int currIdx = jxStartIndex + b;
+                int nextIdx = jxStartIndex + b + numJxBits;
+
+                jxVarsIndex.add(jxStartIndex + b);
+                jxNextVarsIndex.add(jxStartIndex + b + numJxBits);
+
+                jxVars.put(b, factory.ithVar(jxStartIndex + b));
+                nextJxVars.put(b, factory.ithVar(jxStartIndex + b + numJxBits));
+
+                jxNextToCurr.set(nextIdx, currIdx);
+                jxCurrToNext.set(currIdx, nextIdx);
+            }
+
+            BDD[] encJ = new BDD[n];
+            BDD[] encNextJ = new BDD[n];
+
+            for (int j = 0; j < n; j++) {
+                encJ[j] = encodeJx(j);
+                encNextJ[j] = encodeNextJx(j);
+            }
+            BDD[] notJiEnv = new BDD[m];
+            for (int i = 0; i < m; i++) {
+                notJiEnv[i] = plant.getJi_env().get(i).not();
+            }
+
+            // ========== rho1 ==========
+            BDD nextWin = plant.sourceToTarget(winningStates);
+            BDD restrictedTrans = plant.getComposedTransitions().and(winningStates).and(nextWin);
+            nextWin.free();
+            BDD ctrlTrans = allTrans.id(); // si ya es solo controlable
+            for (int j = 0; j < n; j++) {
+                int jp1 = (j + 1) % n;
+
+                BDD currentJx = encJ[j];
+                BDD nextJxEq = encNextJ[jp1];
+                BDD Ji2bdd = plant.getJi_sys().get(j);
+                BDD term = currentJx
+                        .and(restrictedTrans)
+                        .and(nextJxEq)
+                        .and(Ji2bdd)
+                        .and(ctrlTrans);
+
+                //            BDD term = currentJx
+                //                    .and(nextJxEq)
+                //                    .and(Ji2bdd)
+                //                    .and(winningStates)
+                //                    .and(ctrlTrans)
+                //                    .and(nextWin);
+
+                controllerSym.disjunctTrans(term);
+                Ji2bdd.free();
+                term.free();
+            }
+            ctrlTrans.free();
+
+            // ========== rho2 ==========
+            for (int j = 0; j < n; j++) {
+                BDD[] yj = mem.y_mem[j];
+                if (yj == null || yj.length == 0 || yj[1] == null) continue;
+
+                BDD low = yj[0].id(); // y[j][1]
+                BDD nextLow = plant.sourceToTarget(low); // inicial
                 BDD currentJx = encJ[j];
                 BDD nextJxEq = encNextJ[j];
+                for (int r = 1; r < mem.r_max[j]; r++) {
+                    if (yj[r] == null) break;
 
-                BDD lowX = factory.zero();
+                    // from := y[j][r] & !low (manteniendo !low)
+                    BDD from = yj[r].id();
+                    from.andWith(low.not());
 
-                for (int r = 0; r < mem.r_max[j]; r++) {
-                    for (int i = 0; i < m; i++) {
-                        if (mem.x_mem[j][r] == null) continue;
-                        BDD xjri = mem.x_mem[j][r][i];
-                        if (xjri == null) continue;
-
-                        // from = xjri \ lowX
-                        BDD from = xjri.id();
-                        from.andWith(lowX.not());
-
-                        if (from.isZero()) {
-                            lowX.orWith(xjri.id());
-                            from.free();
-                            continue;
-                        }
-
-                        BDD nextX = plant.sourceToTarget(xjri);
-                        if (!nextX.isZero()) {
-                            BDD candidate = from
-                                    .and(currentJx)
-                                    .and(nextJxEq)
-                                    .and(notJiEnv[i]) // ¬J_i^e en CURRENT vars
-                                    .and(nextX)
-                                    .and(allTrans);
-
-                            if (!candidate.isZero()) {
-                                controllerSym.disjunctTrans(candidate);
-                            }
-                            candidate.free();
-                        }
-
-                        lowX = lowX.or(xjri);
-
-                        from.free();
+                    if (from.isZero()) {
+                        low.orWith(yj[r].id());
+                        continue;
                     }
+
+                    BDD candidate = from
+                            .and(currentJx)
+                            .and(nextJxEq)
+                            .and(nextLow)
+                            .and(allTrans);
+
+                    if (!candidate.isZero()) {
+                        controllerSym.disjunctTrans(candidate);
+                    }
+
+                    low.orWith(yj[r].id());
+                    nextLow.free();
+                    nextLow = plant.sourceToTarget(low);
+
+                    from.free();
+                    candidate.free();
                 }
-                lowX.free();
+                low.free();
             }
-        }
 
-        for (int j = 0; j < n; j++) {
-            encJ[j].free();
-            encNextJ[j].free();
-        }
+            // ========== rho3 ==========
+            for (int j = 0; j < n; j++) {
+                if (m > 0 && mem.x_mem[j] != null) {
+                    BDD currentJx = encJ[j];
+                    BDD nextJxEq = encNextJ[j];
 
+                    BDD lowX = factory.zero();
+
+                    for (int r = 0; r < mem.r_max[j]; r++) {
+                        for (int i = 0; i < m; i++) {
+                            if (mem.x_mem[j][r] == null) continue;
+                            BDD xjri = mem.x_mem[j][r][i];
+                            if (xjri == null) continue;
+
+                            // from = xjri \ lowX
+                            BDD from = xjri.id();
+                            from.andWith(lowX.not());
+
+                            if (from.isZero()) {
+                                lowX.orWith(xjri.id());
+                                from.free();
+                                continue;
+                            }
+
+                            BDD nextX = plant.sourceToTarget(xjri);
+                            if (!nextX.isZero()) {
+                                BDD candidate = from
+                                        .and(currentJx)
+                                        .and(nextJxEq)
+                                        .and(notJiEnv[i]) // ¬J_i^e en CURRENT vars
+                                        .and(nextX)
+                                        .and(allTrans);
+
+                                if (!candidate.isZero()) {
+                                    controllerSym.disjunctTrans(candidate);
+                                }
+                                candidate.free();
+                            }
+
+                            lowX = lowX.or(xjri);
+
+                            from.free();
+                        }
+                    }
+                    lowX.free();
+                }
+            }
+
+            for (int j = 0; j < n; j++) {
+                encJ[j].free();
+                encNextJ[j].free();
+            }
+
+        } catch (OutOfMemoryError e) {
+            System.err.println("OutOfMemoryError durante buildLegalController");
+            System.err.println("Controlador parcialmente construido: " + controllerSym);
+
+            // Liberar recursos BDD pendientes
+            e.printStackTrace();
+            throw e; // Relanzar para que el llamador también lo vea
+        }
         symController = controllerSym;
         return controllerSym;
     }

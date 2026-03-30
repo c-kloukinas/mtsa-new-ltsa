@@ -91,7 +91,7 @@ public class TestSymbolicCompositional {
                 ControllerGoalDefinition goalDefinition = ControllerGoalDefinition
                         .getDefinition(controllerSymbol);
 
-                LegalityAnalyser a = new LegalityAnalyser(sys, output, "Controller", "Plant", goalDefinition.getControllableActionSet());
+                LegalityAnalyser a = new LegalityAnalyser(sys, output, "Controller", "DINERS", goalDefinition.getControllableActionSet());
                 a.composeNoHide();
                 assertTrue(a.isLegal());
 
