@@ -33,7 +33,7 @@ package-job:
   stage: build
   script:
     - cd maven-root/mtsa
-    - mvn package -DskipTests
+    - mvn -X package -DskipTests
 
 test-job1:
   stage: test
@@ -49,7 +49,7 @@ copy-artifact:
   script:
     - cd maven-root/mtsa
     - echo "Packaging with tests skipped"
-    - mvn package -DskipTests
+    - mvn -X package -DskipTests
     - echo "Copying JAR file to /var/www/mtsa/download"
     - TIMESTAMP=$(date +%Y%m%d%H%M%S)
     - mkdir -p /var/www/mtsa/download/builds
@@ -64,7 +64,7 @@ deploy_tag:
   stage: deploy
   script:
     - echo "Deploying tag ${CI_COMMIT_TAG}"
-    - cd maven-root/mtsa
+    - cd -X maven-root/mtsa
     - echo "Packaging with tests skipped"
     - mvn package -DskipTests
     - echo "Copying JAR file to /var/www/mtsa/download"
