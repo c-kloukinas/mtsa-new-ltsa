@@ -40,7 +40,7 @@ test-job1:
   script:
     - echo "This job tests something"
     - cd maven-root/mtsa
-    - mvn -B -s settings.xml test
+    - mvn -X -B -s settings.xml test
 
 
 copy-artifact:
