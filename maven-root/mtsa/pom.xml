@@ -48,11 +48,11 @@
 
         <plugins>
 
-            <!-- Maven Compiler Plugin - Updated and cleaned -->
+            <!-- Maven Compiler Plugin -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.12.1</version>   <!-- Stable and compatible -->
+                <version>3.12.1</version>
                 <configuration>
                     <release>11</release>
                     <fork>true</fork>
@@ -60,10 +60,10 @@
                 </configuration>
             </plugin>
 
-            <!-- Surefire (tests) - Updated -->
+            <!-- Maven Surefire Plugin (for tests) -->
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>   <!-- Highest stable version compatible with Maven 3.6.0 -->
+                <version>3.2.5</version>
                 <configuration>
                     <argLine>-Dlog4j.configuration=${noLogging} @{argLine}</argLine>
                     <properties>
@@ -87,11 +87,11 @@
                 </dependencies>
             </plugin>
 
-            <!-- Shade Plugin (for fat JAR) -->
+            <!-- Maven Shade Plugin (creates the fat JAR) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.6.0</version>
+                <version>3.4.1</version>   <!-- Compatible with Maven 3.6.0 -->
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -115,7 +115,7 @@
                 </executions>
             </plugin>
 
-            <!-- JaCoCo -->
+            <!-- JaCoCo (code coverage) -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
