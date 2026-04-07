@@ -3,13 +3,6 @@
 # The configuration includes jobs for compiling, packaging, testing, and deploying the application.
 # The deployment jobs handle both regular builds and tagged releases.
 
-workflow:
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
-      when: always
-    - if: $CI_COMMIT_BRANCH =~ /^feature\/.*/
-      when: always
-    - when: never # Bloquea cualquier otra rama (ej. dev, fix, etc.)
     
 stages:
   - build
