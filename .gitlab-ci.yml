@@ -14,7 +14,7 @@ workflow:
     - when: never # Bloquea cualquier otra rama (ej. dev, fix, etc.)
     
 default:
-  image: maven:3.9-eclipse-temurin-11
+  image: maven:3.6.3-jdk-11
 
 stages:
   - build
