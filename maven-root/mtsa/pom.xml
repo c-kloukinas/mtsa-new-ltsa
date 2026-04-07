@@ -7,10 +7,8 @@
     <artifactId>mtsa</artifactId>
     <version>1.0-SNAPSHOT</version>
     <properties>
-        <java.version>1.8</java.version>
+        <java.version>11</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
     </properties>
 
 
@@ -47,40 +45,27 @@
 
     <build>
         <testSourceDirectory>src/test/java/</testSourceDirectory>
+
         <plugins>
 
-
+            <!-- Maven Compiler Plugin - Updated and cleaned -->
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.9.14</version>
+                <version>3.14.0</version>   <!-- Stable and compatible -->
                 <configuration>
+                    <release>11</release>
                     <fork>true</fork>
-                    <!--<meminitial>1024m</meminitial>-->
                     <maxmem>${env.maxmem}</maxmem>
-                    <source>1.8</source>
-                    <target>1.8</target>
                 </configuration>
             </plugin>
 
-            <!--<plugin>-->
-                <!--<groupId>org.apache.maven.plugins</groupId>-->
-                <!--<artifactId>maven-jar-plugin</artifactId>-->
-                <!--<version>2.5</version>-->
-                <!--<configuration>-->
-                    <!--<archive>-->
-                        <!--<manifest>-->
-                            <!--<addClasspath>true</addClasspath>-->
-                            <!--<mainClass>HPWindow</mainClass>-->
-                        <!--</manifest>-->
-                    <!--</archive>-->
-                <!--</configuration>-->
-            <!--</plugin>-->
-
+            <!-- Surefire (tests) - Updated -->
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>2.21.0</version>
+                <version>3.5.2</version>
                 <configuration>
-                    <argLine>-Dlog4j.configuration=${noLogging} @{argLine} </argLine>
+                    <argLine>-Dlog4j.configuration=${noLogging} @{argLine}</argLine>
                     <properties>
                         <property>
                             <name>junit</name>
@@ -92,44 +77,21 @@
                     <forkedProcessExitTimeoutInSeconds>30</forkedProcessExitTimeoutInSeconds>
                     <parallel>methods</parallel>
                     <threadCount>${thread.count}</threadCount>
-
-                    <!-- <argLine>-Xmx1024m -XX:MaxPermSize=256m</argLine>-->
-
-                    <!--<excludedGroups>MTSA.SlowTests</excludedGroups>-->
-
                 </configuration>
                 <dependencies>
                     <dependency>
                         <groupId>org.apache.maven.surefire</groupId>
                         <artifactId>surefire-junit4</artifactId>
-                        <version>2.20.1</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>org.apache.maven.surefire</groupId>
-                        <artifactId>surefire-testng</artifactId>
-                        <version>2.20.1</version>
+                        <version>3.5.2</version>
                     </dependency>
                 </dependencies>
             </plugin>
-            <!--<plugin>-->
-                <!--<groupId>org.codehaus.mojo</groupId>-->
-                <!--<artifactId>exec-maven-plugin</artifactId>-->
-                <!--<version>1.6.0</version>-->
-                <!--<executions>-->
-                    <!--<execution>-->
-                        <!--<goals>-->
-                            <!--<goal>java</goal>-->
-                        <!--</goals>-->
-                    <!--</execution>-->
-                <!--</executions>-->
-                <!--<configuration>-->
-                    <!--<mainClass>ltsa.ui.HPWindow</mainClass>-->
-                <!--</configuration>-->
-            <!--</plugin>-->
+
+            <!-- Shade Plugin (for fat JAR) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.1.0</version>
+                <version>3.6.0</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -138,42 +100,26 @@
                         </goals>
                         <configuration>
                             <transformers>
-
-
-                                <transformer
-                                        implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>ltsa.ui.HPWindow</mainClass>
-                                    <!--<class-path>lib/**</class-path>-->
                                 </transformer>
-                                <transformer
-                                        implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
                                     <resource>META-INF/spring.handlers</resource>
                                 </transformer>
-                                <transformer
-                                        implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
                                     <resource>META-INF/spring.schemas</resource>
                                 </transformer>
-
                             </transformers>
-                            <!--<filters>-->
-                            <!--<filter>-->
-                            <!--<artifact>*:*</artifact>-->
-                            <!--<excludes>-->
-                            <!--<exclude>META-INF/*.SF</exclude>-->
-                            <!--<exclude>META-INF/*.DSA</exclude>-->
-                            <!--<exclude>META-INF/*.RSA</exclude>-->
-                            <!--</excludes>-->
-                            <!--</filter>-->
-                            <!--</filters>-->
                         </configuration>
                     </execution>
                 </executions>
             </plugin>
 
+            <!-- JaCoCo -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.7</version>
+                <version>0.8.12</version>
                 <executions>
                     <execution>
                         <id>default-prepare-agent</id>
@@ -181,7 +127,6 @@
                             <goal>prepare-agent</goal>
                         </goals>
                     </execution>
-                    <!-- attached to Maven test phase -->
                     <execution>
                         <id>report</id>
                         <phase>test</phase>
@@ -192,17 +137,6 @@
                 </executions>
                 <configuration>
                     <skipTests>true</skipTests>
-                    <systemPropertyVariables>
-                        <jacoco-agent.destfile>target/jacoco.exec</jacoco-agent.destfile>
-                    </systemPropertyVariables>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <configuration>
-                    <source>10</source>
-                    <target>10</target>
                 </configuration>
             </plugin>
 
