@@ -26,7 +26,8 @@ build-job:
   script:
     - echo "Hello, $GITLAB_USER_LOGIN!"
     - cd maven-root/mtsa
-    - mvn -X clean compile
+    - mvn --version
+    - mvn clean compile
 
 package-job:
   stage: build
