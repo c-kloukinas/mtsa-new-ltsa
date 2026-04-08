@@ -357,6 +357,7 @@ public class CompactState implements Automata {
                 stateToRole.put(newi, oldStateToRole.get(oldi));
             }
         }
+        stateToRole.put(-1, oldStateToRole.get(-1));
         if (endseq > 0) endseq = otn.get(endseq);
     }
 
