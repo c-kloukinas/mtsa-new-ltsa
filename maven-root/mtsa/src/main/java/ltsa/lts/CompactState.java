@@ -339,17 +339,22 @@ public class CompactState implements Automata {
     }
 
     public void reachable() {
+        // This function might change the states numbers!!
         MyIntHash otn = EventStateUtils.reachable(states);
 //        //System.out.println("reachable states "+otn.size()+" total states "+maxStates);
         // always do reachable for better layout!!
         //if (otn.size() == maxStates) return;
         EventState[] oldStates = states;
+        HashMap<Integer, String> oldStateToRole = new HashMap<>(stateToRole);
+        stateToRole.clear();
+
         maxStates = otn.size();
         states = new EventState[maxStates];
         for (int oldi = 0; oldi < oldStates.length; ++oldi) {
             int newi = otn.get(oldi);
             if (newi > -2) {
                 states[newi] = EventStateUtils.renumberStates(oldStates[oldi], otn);
+                stateToRole.put(newi, oldStateToRole.get(oldi));
             }
         }
         if (endseq > 0) endseq = otn.get(endseq);

@@ -101,7 +101,7 @@ public class MonolithicFeatureCalculator<S, A> {
         Integer successorInt = castStateToInt(successor);
 
         if(stateInt == null || successorInt == null || plantStateToComponentStates == null){
-            // TODO check WHEN this happens and fix
+            // TODO check WHEN does this happen and fix
             return new ArrayList<>();
         }
 

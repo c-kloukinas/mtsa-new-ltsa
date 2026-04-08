@@ -891,8 +891,8 @@ public class TransitionSystemDispatcher {
         if(goal.isNonBlocking()){
             dcs = new DirectedControllerSynthesisNonBlocking<>();
         }else{
-//            dcs = new DirectedControllerSynthesisGR1<>(); // TODO add keyword to parser
-            dcs = new DirectedControllerSynthesisFastForward<>();
+            dcs = new DirectedControllerSynthesisGR1<>(); // TODO add keyword to parser
+//            dcs = new DirectedControllerSynthesisFastForward<>();
         }
 
 		output.outln("***********************************************************************************");
