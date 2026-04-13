@@ -514,6 +514,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.RTC_CONTROLLER
                         || current.kind == Symbol.RTC_ANALYSIS_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
+                        || current.kind == Symbol.LTLSYNTHESIS
                         || current.kind == Symbol.LTLPROPERTY
                         || current.kind == Symbol.SYMBOLIC
                         || current.kind == Symbol.DCSSYMBOLIC
