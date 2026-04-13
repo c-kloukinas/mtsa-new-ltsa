@@ -514,6 +514,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.RTC_CONTROLLER
                         || current.kind == Symbol.RTC_ANALYSIS_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
+                        || current.kind == Symbol.LTLPROPERTY
                         || current.kind == Symbol.SYMBOLIC
                         || current.kind == Symbol.DCSSYMBOLIC
                         || current.kind == Symbol.COMPOSITIONAL
@@ -545,6 +546,7 @@ public class LTSCompiler {
                     boolean makePlant = false;
                     boolean makeControlledDet = false;
                     boolean isHeuristic = false;
+                    boolean isLTL = false;
                     boolean isSymbolic = false;
                     boolean isSymbolicCompositional = false;
                     boolean isDCSSymbolic = false;
@@ -630,6 +632,10 @@ public class LTSCompiler {
     					isHeuristic = true;
     					next_symbol();
     				}
+                    if (current.kind == Symbol.LTLSYNTHESIS) {
+                        isLTL = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.SYMBOLIC) {
                         isSymbolic = true;
                         next_symbol();
@@ -724,6 +730,7 @@ public class LTSCompiler {
                         c.isStarEnv = makeStarEnv;
                         c.isPlant = makePlant;
                         c.isControlledDet = makeControlledDet;
+                        c.isLTL = isLTL;
                         c.isHeuristic = isHeuristic;
                         c.isSymbolic = isSymbolic;
                         c.isDCSSymbolic = isDCSSymbolic;

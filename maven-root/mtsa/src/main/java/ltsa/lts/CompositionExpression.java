@@ -183,6 +183,7 @@ public class CompositionExpression {
     boolean isControlledDet = false;
     boolean makeControlStack = false;
     boolean isHeuristic = false;
+    boolean isLTL = false;
     boolean isSymbolic = false;
     boolean isSymbolicCompositional;
     boolean isDCSSymbolic = false;
@@ -246,7 +247,7 @@ public class CompositionExpression {
                 flatmachines.addElement((CompactState) o);
             else {
                 CompositeState cs = (CompositeState) o;
-                if (isSymbolic || isSymbolicCompositional ||
+                if (isSymbolic || isSymbolicCompositional || isLTL ||
                         isDCSSymbolic || isHeuristic || isCompositional) { // avoid computing the parallel composition in heuristic analysis
 					flatmachines.addAll(cs.getMachines());
 				} else {
@@ -338,6 +339,7 @@ public class CompositionExpression {
         c.isControlledDet = isControlledDet;
         c.makeControlStack = makeControlStack;
         c.isHeuristic = isHeuristic;
+        c.isLTL = isLTL;
         c.isSymbolic = isSymbolic;
         c.isSymbolicCompositional = isSymbolicCompositional;
         c.isDCSSymbolic = isDCSSymbolic;
@@ -351,7 +353,7 @@ public class CompositionExpression {
             c.isProperty = true;
             c.actionsToErrorSet = this.computeAlphabet(actionsToErrorSet);
         }
-        if (c.makeController || c.checkCompatible || c.isPlant
+        if (c.makeController || c.checkCompatible || c.isPlant || c.isLTL
                 || c.isControlledDet || c.makeRTCController || c.makeRTCAnalysisController || c.isSymbolicCompositional
                 || c.isSymbolic || c.isDCSSymbolic || c.isHeuristic || c.isMonolithicDirector || c.isCompositional || c.isPartialOrderReduction) {
             this.buildAndSetGoal(c);

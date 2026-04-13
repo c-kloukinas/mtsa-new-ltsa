@@ -272,6 +272,8 @@ public class Symbol {
 			return "heuristic";
 		case COMPOSITIONAL:
 			return "compositional";
+		case LTLSYNTHESIS:
+			return "ltlSynthesis";
 		case SYMBOLICCOMPOSITIONAL:
 			return "symbolicCompositional";
         case SYMBOLIC:
@@ -577,6 +579,7 @@ public class Symbol {
     public static final int SYMBOLIC = 3406;
 	public static final int DCSSYMBOLIC = 3407;
 	public static final int SYMBOLICCOMPOSITIONAL = 3408;
+	public static final int LTLSYNTHESIS = 3409;
 
 
 
@@ -712,7 +715,8 @@ public class Symbol {
 		blueSymbols.add(GRAPH_TRANSITIONS);
 		blueSymbols.add(FOREACH);
         blueSymbols.add(HEURISTIC);
-        blueSymbols.add(SYMBOLIC);
+		blueSymbols.add(LTLSYNTHESIS);
+		blueSymbols.add(SYMBOLIC);
 		blueSymbols.add(COMPOSITIONAL);
 		blueSymbols.add(SYMBOLICCOMPOSITIONAL);
 		blueSymbols.add(MONOLITHIC_DIRECTOR);

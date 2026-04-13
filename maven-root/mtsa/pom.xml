@@ -226,7 +226,11 @@
             <!--<artifactId>maven-archiver</artifactId>-->
             <!--<version>3.2.0</version>-->
         <!--</dependency>-->
-
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20250107</version>
+        </dependency>
         <dependency>
             <groupId>org.gnu</groupId>
             <artifactId>jel</artifactId>
@@ -489,6 +493,11 @@
             <groupId>net.sf.javabdd</groupId>
             <artifactId>javabdd</artifactId>
             <version>1.0b2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20231013</version>
         </dependency>
     </dependencies>
 

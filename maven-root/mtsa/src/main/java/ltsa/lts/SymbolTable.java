@@ -107,6 +107,7 @@ public class SymbolTable {
         addSymbols("transitions", Symbol.GRAPH_TRANSITIONS);
         
         addSymbols("heuristic", Symbol.HEURISTIC);
+        addSymbols("ltlSynthesis", Symbol.LTLSYNTHESIS);
         addSymbols("symbolic", Symbol.SYMBOLIC);
         addSymbols("dcssymbolic", Symbol.DCSSYMBOLIC);
         addSymbols("compositional", Symbol.COMPOSITIONAL);

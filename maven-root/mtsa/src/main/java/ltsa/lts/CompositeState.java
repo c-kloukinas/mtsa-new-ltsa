@@ -43,6 +43,7 @@ public class CompositeState{
 	public boolean makeMDP = false;
 	public boolean makeEnactment = false;
 	public boolean makeControlStack = false;
+	public boolean isLTL = false;
 	public boolean isHeuristic = false;
 	public boolean isCompositional = false;
     public boolean isSymbolic = false;
@@ -223,6 +224,9 @@ public class CompositeState{
         	TransitionSystemDispatcher.hcs(this, output, stats);
         	applyHiding();
         }
+		if(isLTL) {
+			TransitionSystemDispatcher.ltlSynthesis(this, output, stats);
+		}
         if(isSymbolic) {
             TransitionSystemDispatcher.symbolicSynthesis(this, output, stats);
         }
@@ -617,6 +621,7 @@ public class CompositeState{
     c.controlStackSpecificTier = controlStackSpecificTier;
     c.isProbabilistic= isProbabilistic;
     c.isHeuristic = isHeuristic;
+	c.isLTL = isLTL;
 	c.isSymbolic = isSymbolic;
 	c.isSymbolicCompositional = isSymbolicCompositional;
 	c.isDCSSymbolic = isDCSSymbolic;
