@@ -8,6 +8,8 @@ import net.sf.javabdd.BDDFactory;
 import java.util.HashMap;
 import java.util.Map;
 
+import static MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.Kind.TRUE;
+
 public class SymbolicPlantDPAProduct {
 
     private final BDDFactory factory;
@@ -100,33 +102,7 @@ public class SymbolicPlantDPAProduct {
         return res;
     }
 
-    /**
-     * Traduce recursivamente una condición booleana del DPA (árbol AND/OR/NOT/AP)
-     * a una BDD sobre las next-state vars del plant, sustituyendo cada AP
-     * por su marking-BDD en next-state.
-     */
-    private BDD translateCond(BoolExpr cond, Map<String, BDD> apToNextBDD) {
 
-        switch (cond.kind()) {
-            case TRUE:  return factory.one();
-            case FALSE: return factory.zero();
-            case AP:    return apToNextBDD.get(cond.apIndex).id();
-            case NOT:   return translateCond(cond.child(), apToNextBDD).not();
-            case AND: {
-                BDD r = factory.one();
-                for (BoolExpr c : cond.children())
-                    r = r.and(translateCond(c, apToNextBDD));
-                return r;
-            }
-            case OR: {
-                BDD r = factory.zero();
-                for (BoolExpr c : cond.children())
-                    r = r.or(translateCond(c, apToNextBDD));
-                return r;
-            }
-            default: throw new IllegalStateException("Nodo desconocido: " + cond.kind());
-        }
-    }
 
     // ---- getters ----
     public BDD getProductInitial()       { return productInitial; }

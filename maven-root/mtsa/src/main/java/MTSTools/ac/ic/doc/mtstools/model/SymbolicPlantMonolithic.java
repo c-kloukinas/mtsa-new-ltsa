@@ -29,6 +29,11 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
     private final Map<Integer, String> intToLabel = new HashMap<>();
     private BDD reachableStates;
 
+    /** Fluent name → BDD sobre stateVars del componente (estados donde el fluent vale). */
+    private final Map<String, BDD> fluentToMarkingBDD = new LinkedHashMap<>();
+    /** Fluent name → BDD sobre nextStateVars del componente (idem, en post-estado). */
+    private final Map<String, BDD> fluentToNextMarkingBDD = new LinkedHashMap<>();
+
 
     public SymbolicPlantMonolithic(BDDFactory factory,
                                    List<LTS<Long, String>> ltss,
@@ -147,6 +152,17 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
             LTS<Long, String> lts = ltss.get(i);
 
             if (lts instanceof MarkedLTS) {
+                // --- Registro del fluent (independiente de assumption/guarantee) ---
+//                String fluentName = lts.get;
+                // ^ si tu MarkedLTS usa otro getter, ajustá esta línea
+//                if (fluentToMarkingBDD.containsKey(fluentName)) {
+//                    throw new IllegalStateException(
+//                            "Fluent duplicado en la planta: '" + fluentName + "'");
+//                }
+//                fluentToMarkingBDD.put(fluentName,     comp.getMarkedStatesBDD());
+//                fluentToNextMarkingBDD.put(fluentName, comp.getNextMarkedStatesBDD());
+
+                // --- Justicia (como ya lo tenías) ---
                 if (assumptions.contains(lts)) {
                     Ji_env.add(comp.getMarkedStatesBDD());
                     nextJi_env.add(comp.getNextMarkedStatesBDD());
@@ -155,7 +171,7 @@ public class SymbolicPlantMonolithic implements SymbolicPlant {
                     Ji_sys.add(comp.getMarkedStatesBDD());
                     nextJi_sys.add(comp.getNextMarkedStatesBDD());
                 }
-                for (int v : comp.getStateVars()) { fluentVars.add(v); }
+                for (int v : comp.getStateVars())     { fluentVars.add(v); }
                 for (int v : comp.getNextStateVars()) { fluentVars.add(v); }
             }
         }

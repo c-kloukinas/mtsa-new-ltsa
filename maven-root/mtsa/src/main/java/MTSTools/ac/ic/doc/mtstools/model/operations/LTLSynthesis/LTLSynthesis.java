@@ -6,19 +6,19 @@ import java.util.*;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
+import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.MarkedLTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
-import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.BoolExpr;
-import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.DPA;
-import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.DPAState;
-import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.DPATransition;
-import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.FluentLTLParser;
+import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.utils.LTLSpecificationBuilder;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
@@ -41,10 +41,9 @@ public class LTLSynthesis {
     private CompositeState compositeState;
     private Map<String, Fluent> fluentDefinitions;
 
-    public LTLSynthesis(CompositeState compositeState,
-                        Map<String, Fluent> fluentDefinitions) {
+    public LTLSynthesis(CompositeState compositeState) {
         this.compositeState = compositeState;
-        this.fluentDefinitions = fluentDefinitions;
+        this.fluentDefinitions = new LinkedHashMap<>();
     }
 
     /**
@@ -71,24 +70,36 @@ public class LTLSynthesis {
             return;
         }
 
-        // Extraer la fórmula LTL (primer guarantee)
-        Formula ltlFormula = goal.getGuarantees().get(0);
-//        String ltlString = ltlFormula.toString();
-        // DEBUG
-        String ltlString = "G(F1 -> F F2)";
-        fluentDefinitions = new HashMap<>();
-        Set<Symbol> initiating = new HashSet<>();
-        Set<Symbol> finishing = new HashSet<>();
-        initiating.add(new SingleSymbol("a"));
-        finishing.add(new SingleSymbol("a"));
-        Fluent fluentF1 = new FluentImpl("F1", initiating, finishing, false);
-        Fluent fluentF2 = new FluentImpl("F2", initiating, finishing, false);
-        fluentDefinitions.put("F1", fluentF1);
-        fluentDefinitions.put("F2", fluentF2);
-        output.outln("========================================");
-        output.outln("LTL Synthesis with Fluents starts");
-        output.outln("========================================");
-        output.outln("Original formula: " + ltlString);
+        // ---------- Fórmula LTL + fluent definitions ----------
+        // TODO: reemplazar por extracción real desde compositeState/goal cuando esté listo.
+        LTLSpecification spec = buildDebugSpec(compositeState.goal);   // DEBUG
+
+        String ltlString = spec.getFormula();
+        this.fluentDefinitions = spec.getFluentDefinitions();
+
+        output.outln("Formula: " + ltlString);
+        output.outln("Used fluents:  " + spec.getUsedFluents());
+        output.outln("Unused fluents: " + spec.getUnusedFluents());
+
+        // Solo traducí a MarkedLTS los fluents EFECTIVAMENTE USADOS — los no usados
+        // son ruido en el plant.
+        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+        List<LTS<Long, String>> ltss = new ArrayList<>();
+        Map<MarkedLTS<Long, String>, String> fluentNames = new IdentityHashMap<>();
+
+        for (String name : spec.getUsedFluents()) {
+            Fluent fluent = spec.getFluentDefinitions().get(name);
+            LTS<Long, String> fluentLts = ftm.translate(encodeFluentAsFormula(fluent));
+            ltss.add(fluentLts);
+            fluentNames.put((MarkedLTS<Long, String>) fluentLts, name);
+        }
+
+        // ---------- 2) Agregar componentes de la planta ----------
+        // Reemplazá por tu fuente real (compositeState.machines, etc.)
+        for (LTS<Long, String> plantComp : extractPlantComponents(compositeState)) {
+            ltss.add(plantComp);
+        }
+
 
         double startTime = System.nanoTime();
         try {
@@ -151,7 +162,7 @@ public class LTLSynthesis {
             // PASO 4: Componer con máquinas del sistema
             // ================================================================
             output.out("\n[PASO 4] Composing with system machines...\n");
-            List<LTS<Long, String>> ltss = new ArrayList<>();
+            ltss = new ArrayList<>();
             Set<String> actions = new HashSet<>();
 
             // Agregar máquinas del sistema
@@ -276,6 +287,64 @@ public class LTLSynthesis {
         }
     }
 
+    private Formula encodeFluentAsFormula(Fluent fluent) {
+        return new FluentPropositionalVariable(fluent);
+    }
+
+    // ======================================================================
+    //   Helpers privados
+    // ======================================================================
+
+    private LTLSpecification buildDebugSpec(ControllerGoal<String> goal) {
+
+        LTLSpecificationBuilder specBuilder = new LTLSpecificationBuilder();
+        for(Fluent fluent : goal.getFluents()) {
+            specBuilder.fluent(fluent);
+        }
+        return specBuilder.formula("G(F1 -> F F2)").build();
+    }
+
+    /**
+     * Envuelve un Fluent como Formula "el fluent vale ahora".
+     * Dependiente de tu API — probablemente exista un FluentFormula o
+     * PredicateFormula. Ajustar cuando confirmes la clase.
+     */
+    private Formula fluentAsFormula(Fluent fluent) {
+        // return new FluentFormula(fluent);   // <-- forma típica
+        throw new UnsupportedOperationException(
+                "Completar: envolver Fluent en la Formula que entienda FormulaToMarkedLTS");
+    }
+
+    /** Stub — reemplazar por el extractor real de componentes de planta. */
+    private List<LTS<Long, String>> extractPlantComponents(CompositeState cs) {
+        // En el flujo GR(1) tenés algo similar — seguí ese patrón.
+        return new ArrayList<>();
+    }
+
+    /** Corre el script Python y parsea el JSON a DPA. */
+    private DPA runSpotAndParse(String ltlString, LTSOutput output) {
+        // Invocás tu wrapper Python existente y el parser JSON→DPA ya adaptado
+        // (el que construye BoolExpr estructurado en lugar de string).
+        // Ejemplo:
+        //   String json = SpotBridge.translate(ltlString);
+        //   return DPAJsonParser.parse(json);
+        throw new UnsupportedOperationException("Conectar con el wrapper SPOT + parser JSON");
+    }
+
+    /** Verifica que cada AP del DPA tenga un fluent correspondiente. */
+    private void checkApFluentCoverage(DPA dpa, Set<String> fluentNames, LTSOutput output) {
+        for (String ap : dpa.aps) {
+            if (!fluentNames.contains(ap)) {
+                output.outln("WARNING: AP '" + ap + "' del DPA no tiene fluent definido.");
+            }
+        }
+        for (String fn : fluentNames) {
+            if (!dpa.aps.contains(fn)) {
+                output.outln("INFO: fluent '" + fn + "' definido pero no usado en la fórmula.");
+            }
+        }
+    }
+
     /**
      * Enriquece el LTS con información de fluents
      * Mapea los APs del DPA a los fluents originales
@@ -335,7 +404,7 @@ public class LTLSynthesis {
                 return null;
             }
 
-            // Construir DPAInfo
+            // Construir DPA
             DPA dpaInfo = new DPA();
             dpaInfo.formula = (String) json.get("formula");
             dpaInfo.numStates = ((Long) json.get("numStates")).intValue();

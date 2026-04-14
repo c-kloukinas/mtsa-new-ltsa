@@ -2810,11 +2810,7 @@ public class TransitionSystemDispatcher {
     public static void ltlSynthesis(CompositeState compositeState,
                                     LTSOutput output,
                                     Statistics[] statistics){
-        Map<String, Fluent> fluentDefinitions = new HashMap<>();
-        LTLSynthesis synthesizer = new LTLSynthesis(
-                compositeState,
-                fluentDefinitions
-        );
+        LTLSynthesis synthesizer = new LTLSynthesis(compositeState);
         synthesizer.ltlSynthesis(output, statistics);
 
     }
