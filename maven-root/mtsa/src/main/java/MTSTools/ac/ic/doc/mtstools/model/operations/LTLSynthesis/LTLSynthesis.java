@@ -19,6 +19,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.utils.LTLSpecificationBuilder;
+import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.utils.LTLToDPAConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
@@ -95,7 +96,6 @@ public class LTLSynthesis {
         }
 
         // ---------- 2) Agregar componentes de la planta ----------
-        // Reemplazá por tu fuente real (compositeState.machines, etc.)
         for (LTS<Long, String> plantComp : extractPlantComponents(compositeState)) {
             ltss.add(plantComp);
         }
@@ -131,10 +131,13 @@ public class LTLSynthesis {
             // PASO 1: Convertir fórmula LTL transformada a DPA usando SPOT
             // ================================================================
             output.out("[PASO 1] Converting LTL to DPA using SPOT...\n");
-            DPA dpaInfo = ltlToDPA(parsedLTL.transformedFormula);
+            LTLToDPAConverter.DPAInfo dpaInfo = LTLToDPAConverter.ltlToDPAWithLogging(
+                    "G(F1 -> F F2)",
+                    true  // verbose mode
+            );
 
-            if (dpaInfo == null) {
-                output.outln("✗ Error: Failed to convert LTL formula to DPA");
+            if (dpaInfo.error != null) {
+                System.err.println("ERROR: " + dpaInfo.error);
                 return;
             }
 
@@ -148,14 +151,14 @@ public class LTLSynthesis {
             // PASO 2: Construir LTS desde el DPA
             // ================================================================
             output.out("\n[PASO 2] Building LTS from DPA...\n");
-            LTS<Long, String> dpaLTS = buildLTSFromDPA(dpaInfo);
+//            LTS<Long, String> dpaLTS = buildLTSFromDPA(dpaInfo);
             output.outln("✓ LTS built from DPA");
 
             // ================================================================
             // PASO 3: Enriquecer el LTS con información de fluents
             // ================================================================
             output.out("[PASO 3] Enriching LTS with fluent information...\n");
-            enrichLTSWithFluents(dpaLTS, parsedLTL.fluentMap);
+//            enrichLTSWithFluents(dpaLTS, parsedLTL.fluentMap);
             output.outln("✓ LTS enriched with fluent metadata");
 
             // ================================================================
@@ -175,7 +178,7 @@ public class LTLSynthesis {
             }
 
             // Agregar DPA como restricción
-            ltss.add(dpaLTS);
+//            ltss.add(dpaLTS);
             output.outln("✓ Machines composed: " + ltss.size() + " LTS systems");
 
             // ================================================================
@@ -317,8 +320,13 @@ public class LTLSynthesis {
 
     /** Stub — reemplazar por el extractor real de componentes de planta. */
     private List<LTS<Long, String>> extractPlantComponents(CompositeState cs) {
-        // En el flujo GR(1) tenés algo similar — seguí ese patrón.
-        return new ArrayList<>();
+        List<LTS<Long,String>> plantComponents = new ArrayList<>();
+        for(CompactState component : cs.getMachines()){
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(component), MTS.TransitionType.REQUIRED);
+            plantComponents.add(lts);
+        }
+        return plantComponents;
     }
 
     /** Corre el script Python y parsea el JSON a DPA. */

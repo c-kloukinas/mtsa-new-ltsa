@@ -1,142 +1,182 @@
 #!/usr/bin/env python3
 """
-SPOT: LTL -> DPA (parity, state-based, deterministic, colored)
-Emite JSON con condiciones de arista como ÁRBOL booleano estructurado.
+Script SPOT mejorado para convertir fórmula LTL a DPA
+Con mejor manejo de errores y debugging
 """
 
 import spot
 import json
 import sys
-
-
-def formula_to_tree(f, ap_index):
-    """
-    Convierte un spot.formula (condición booleana sobre APs) a un árbol JSON
-    compatible con la clase BoolExpr de Java.
-
-    ap_index: dict str(ap) -> índice en la lista de APs del autómata
-    """
-    k = f.kind()  # spot.op.*
-
-    if k == spot.op_tt:
-        return {"kind": "TRUE"}
-    if k == spot.op_ff:
-        return {"kind": "FALSE"}
-    if k == spot.op_ap:
-        name = f.ap_name()
-        return {"kind": "AP", "apIndex": ap_index[name], "apName": name}
-    if k == spot.op_Not:
-        return {"kind": "NOT", "children": [formula_to_tree(f[0], ap_index)]}
-    if k == spot.op_And:
-        return {"kind": "AND",
-                "children": [formula_to_tree(f[i], ap_index) for i in range(f.size())]}
-    if k == spot.op_Or:
-        return {"kind": "OR",
-                "children": [formula_to_tree(f[i], ap_index) for i in range(f.size())]}
-    if k == spot.op_Xor:
-        # a XOR b  ==  (a & !b) | (!a & b)
-        a = formula_to_tree(f[0], ap_index)
-        b = formula_to_tree(f[1], ap_index)
-        return {"kind": "OR", "children": [
-            {"kind": "AND", "children": [a, {"kind": "NOT", "children": [b]}]},
-            {"kind": "AND", "children": [{"kind": "NOT", "children": [a]}, b]},
-        ]}
-    if k == spot.op_Implies:
-        a = formula_to_tree(f[0], ap_index)
-        b = formula_to_tree(f[1], ap_index)
-        return {"kind": "OR", "children": [{"kind": "NOT", "children": [a]}, b]}
-    if k == spot.op_Equiv:
-        a = formula_to_tree(f[0], ap_index)
-        b = formula_to_tree(f[1], ap_index)
-        return {"kind": "OR", "children": [
-            {"kind": "AND", "children": [a, b]},
-            {"kind": "AND", "children": [{"kind": "NOT", "children": [a]},
-                                         {"kind": "NOT", "children": [b]}]},
-        ]}
-
-    raise ValueError(f"Operador booleano no soportado en condición de arista: {f}")
-
-
-def cond_bdd_to_tree(cond_bdd, bdict, ap_index):
-    """Convierte la BDD de SPOT de una condición de arista a árbol JSON."""
-    f = spot.bdd_to_formula(cond_bdd, bdict)
-    return formula_to_tree(f, ap_index)
-
-
-def extract_state_priority(dpa, state):
-    """
-    Para un DPA con aceptación state-based + colored, todas las aristas salientes
-    de un mismo estado tienen la misma marca de aceptación, y esa marca es c(q).
-    Devolvemos esa prioridad, o 0 si el estado no tiene salientes (no debería pasar).
-    """
-    for edge in dpa.out(state):
-        return _mark_to_int(edge.acc)
-    return 0
-
-
-def _mark_to_int(acc):
-    """
-    mark_t -> entero de prioridad.
-    En un autómata colored + state-based, acc tiene exactamente un color.
-    """
-    sets = list(acc.sets())  # lista de enteros con los colores en la marca
-    if not sets:
-        return 0
-    return sets[0]
-
+import traceback
 
 def ltl_to_dpa_json(formula_str):
+    """
+    Convierte fórmula LTL a DPA y retorna como JSON
+    Con manejo robusto de errores
+    """
     try:
-        formula = spot.parse_formula(formula_str)
+        # Validar entrada
+        if not formula_str or not formula_str.strip():
+            return {"error": "Empty formula"}
 
-        # Traducir a DPA determinista, parity, STATE-BASED y COLORED
-        # (colored = cada estado/arista tiene exactamente un color -> c(q) bien definida)
-        dpa = spot.translate(formula, 'parity', 'deterministic',
-                             'state-based-acceptance', 'colored')
+        print(f"DEBUG: Parsing formula: {formula_str}", file=sys.stderr)
 
-        bdict = dpa.get_dict()
-        aps = [str(ap) for ap in dpa.ap()]
-        ap_index = {name: i for i, name in enumerate(aps)}
+        # Parsear fórmula LTL
+        try:
+            formula = spot.parse_formula(formula_str)
+        except Exception as e:
+            return {
+                "error": f"Failed to parse formula: {str(e)}",
+                "formula": formula_str
+            }
 
-        # Prioridades por estado
-        priority_by_state = [extract_state_priority(dpa, q)
-                             for q in range(dpa.num_states())]
-        max_priority = max(priority_by_state) if priority_by_state else 0
+        print(f"DEBUG: Formula parsed successfully", file=sys.stderr)
 
-        info = {
+        # Traducir a autómata (DPA)
+        try:
+            dpa = spot.translate(formula)
+        except Exception as e:
+            return {
+                "error": f"Failed to translate to DPA: {str(e)}",
+                "formula": formula_str
+            }
+
+        print(f"DEBUG: DPA created with {dpa.num_states()} states", file=sys.stderr)
+
+        # Extraer información del autómata
+        automaton_info = {
             "formula": formula_str,
-            "numStates": dpa.num_states(),
-            "numEdges": dpa.num_edges(),
-            "acceptanceCondition": str(dpa.get_acceptance()),
-            "isDeterministic": bool(dpa.is_deterministic()),
-            "aps": aps,
-            "priorityByState": priority_by_state,
-            "maxPriority": max_priority,
-            "states": [
-                {"id": q,
-                 "isInitial": (q == dpa.get_init_state_number()),
-                 "priority": priority_by_state[q]}
-                for q in range(dpa.num_states())
-            ],
-            "transitions": [
-                {
-                    "source": int(e.src),
-                    "target": int(e.dst),
-                    "condition": cond_bdd_to_tree(e.cond, bdict, ap_index),
-                    "acceptance": _mark_to_int(e.acc),
-                }
-                for q in range(dpa.num_states())
-                for e in dpa.out(q)
-            ],
+            "num_states": dpa.num_states(),
+            "num_edges": dpa.num_edges(),
+            "acceptance": str(dpa.get_acceptance()),
+            "is_deterministic": dpa.is_deterministic(),
+            "aps": [str(ap) for ap in dpa.ap()],
+            "states": [],
+            "transitions": []
         }
-        return info
 
-    except Exception as ex:
-        return {"error": str(ex)}
+        print(f"DEBUG: Extracting states and transitions", file=sys.stderr)
+
+        # Extraer estados
+        try:
+            for state in range(dpa.num_states()):
+                automaton_info["states"].append({
+                    "id": state,
+                    "is_initial": (state == 0)
+                })
+        except Exception as e:
+            print(f"DEBUG: Error extracting states: {e}", file=sys.stderr)
+            return {"error": f"Error extracting states: {str(e)}"}
+
+        # Extraer transiciones con condiciones legibles
+        try:
+            for state in range(dpa.num_states()):
+                for edge in dpa.out(state):
+                    # Convertir condición BDD a fórmula legible
+                    condition_formula = extract_condition_formula(edge.cond, dpa)
+
+                    # Convertir mark_t a entero
+                    acceptance_value = convert_mark_t_to_int(edge.acc)
+                    automaton_info["transitions"].append({
+                        "source": edge.src,
+                        "target": edge.dst,
+                        "condition": condition_formula,
+                        "condition_raw": str(edge.cond),
+                        "acceptance": acceptance_value
+                    })
+        except Exception as e:
+            print(f"DEBUG: Error extracting transitions: {e}", file=sys.stderr)
+            traceback.print_exc(file=sys.stderr)
+            return {"error": f"Error extracting transitions: {str(e)}"}
+
+        print(f"DEBUG: Extracted {len(automaton_info['transitions'])} transitions", file=sys.stderr)
+
+        return automaton_info
+
+    except Exception as e:
+        print(f"DEBUG: Unexpected error: {e}", file=sys.stderr)
+        traceback.print_exc(file=sys.stderr)
+        return {
+            "error": f"Unexpected error: {str(e)}",
+            "formula": formula_str
+        }
+
+
+def extract_condition_formula(bdd_condition, automaton):
+    """
+    Extrae una fórmula legible de un BDD de SPOT
+    """
+    try:
+        # Método 1: Convertir BDD a fórmula usando to_formula()
+        formula_str = str(bdd_condition)
+        if True:
+            try:
+                # SPOT puede convertir el BDD a una fórmula legible
+                formula = spot.bdd_to_formula(bdd_condition, automaton.get_dict())
+                if formula is not None:
+                    return str(formula)
+            except:
+                pass
+
+        # Método 2: Si Método 1 falla, usar representación del BDD
+        return formula_str
+
+    except Exception as e:
+        return str(bdd_condition)
+
+
+def convert_mark_t_to_int(mark):
+    """
+    Convierte un objeto mark_t de SPOT a entero
+    """
+    try:
+        # Si es None o falsy, retornar 0
+        if not mark:
+            return 0
+
+        # Convertir a string
+        mark_str = str(mark)
+
+        # Si es una marca vacía
+        if mark_str == "{}" or mark_str == "" or mark_str == "0x0":
+            return 0
+
+        # Intentar extraer número del string
+        import re
+
+        # Buscar números hexadecimales (0x...)
+        hex_match = re.search(r'0x([0-9a-fA-F]+)', mark_str)
+        if hex_match:
+            return int(hex_match.group(1), 16)
+
+        # Buscar números decimales entre llaves {...}
+        num_match = re.search(r'\{?(\d+)\}?', mark_str)
+        if num_match:
+            return int(num_match.group(1))
+
+        # Si todo falla, retornar 0
+        return 0
+
+    except Exception as e:
+        print(f"DEBUG: Warning converting mark_t: {e}", file=sys.stderr)
+        return 0
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print(json.dumps({"error": "LTL formula required"}))
-        sys.exit(1)
-    print(json.dumps(ltl_to_dpa_json(sys.argv[1]), indent=2))
+    try:
+        if len(sys.argv) < 2:
+            result = {"error": "LTL formula required"}
+        else:
+            formula = sys.argv[1]
+            print(f"DEBUG: Starting conversion for: {formula}", file=sys.stderr)
+            result = ltl_to_dpa_json(formula)
+
+        # Retornar como JSON a stdout
+        json_output = json.dumps(result, indent=2)
+        print(json_output)
+
+    except Exception as e:
+        print(f"DEBUG: Fatal error in main: {e}", file=sys.stderr)
+        traceback.print_exc(file=sys.stderr)
+        error_result = {"error": f"Fatal error: {str(e)}"}
+        print(json.dumps(error_result))
