@@ -156,24 +156,49 @@ public class RealizabilityChecker {
      * las otras subplantas fijo via el AND acumulativo.
      */
     private BDD expandY(BDD Y) {
-        BDD equivAll = Y.id();
+        BDD Y_expanded = Y.id();
 
         for (WeakBisimulationCalculator.ClassMapInfo cm : getEffectiveClassMaps()) {
-            BDD withClass = equivAll.and(cm.classMap);
-            BDD projected = withClass.exist(cm.currentVarsCube);
-            withClass.free();
+            BDD newStates;
 
-            BDD equivI = projected.relprod(cm.classMap, cm.classBitsCube);
-            projected.free();
+            int[] cmProfile = cm.classMap.varProfile();
+            boolean hasStateVars = false;
+            for (int v : cm.currentVars) {
+                if (v < cmProfile.length && cmProfile[v] > 0) {
+                    hasStateVars = true;
+                    break;
+                }
+            }
 
-            BDD newEquivAll = equivAll.and(equivI);
-            equivAll.free();
-            equivI.free();
-            equivAll = newEquivAll;
+            if (!hasStateVars) {
+                // Una sola clase: todos los estados de esta subplanta son equivalentes.
+                // Existencializar las vars de esta subplanta de Y, manteniendo
+                // el contexto (otras subplantas + vars de fórmula) fijo.
+                // effectiveStates tiene soporte solo sobre currentVars,
+                // así el AND preserva los valores de goal y otras subplantas.
+                BDD rest = Y.exist(cm.currentVarsCube);
+                newStates = rest.and(cm.effectiveStates);
+                rest.free();
+            } else {
+                // Caso general: expansión por classMap.
+                // 1. Qué clases aparecen en Y para esta subplanta
+                BDD classesInY = Y.relprod(cm.classMap, cm.currentVarsCube);
+                // 2. Todos los estados de esas clases
+                BDD expanded = classesInY.relprod(cm.classMap, cm.classBitsCube);
+                classesInY.free();
+                // 3. Combinar con el contexto (otras subplantas + goal) de Y
+                BDD rest = Y.exist(cm.currentVarsCube);
+                newStates = rest.and(expanded);
+                rest.free();
+                expanded.free();
+            }
+
+            BDD newY = Y_expanded.or(newStates);
+            newStates.free();
+            Y_expanded.free();
+            Y_expanded = newY;
         }
 
-        BDD Y_expanded = Y.or(equivAll);
-        equivAll.free();
         return Y_expanded;
     }
 

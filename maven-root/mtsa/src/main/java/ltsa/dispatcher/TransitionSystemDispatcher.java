@@ -2939,146 +2939,7 @@ public class TransitionSystemDispatcher {
             System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
             System.out.println("METRIC_SYMB_CONTROLLER_MEMORY_MB: " + memUsed);
 
-            //            startTime = System.nanoTime();
-//            output.out("Building LTS .." + "\n");
-//            MTSImpl<Long, String> ltsController = builder.getLTSController();
-//
-//            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
-//            endTime = System.nanoTime();
-//            durationSeconds = (endTime - startTime) / 1e9;
-//            // Imprimir con un prefijo claro
-//            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
-
-        } catch (OutOfMemoryError e) {
-            endTime = System.nanoTime();
-            durationSeconds = (endTime - startTime) / 1e9;
-
-            long memAfter = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-            long memUsed = (memAfter - memBefore) / (1024 * 1024);
-
-            System.out.println("METRIC_SYMB_CONTROLLER_OOM_TIME: " + durationSeconds);
-            System.out.println("METRIC_SYMB_CONTROLLER_OOM_MEMORY_MB: " + memUsed);
-            System.err.println("OutOfMemoryError: " + e.getMessage());
-
-            throw e;
-        }
-        composed.free();
-        sp.getFactory().done();
-    }
-
-
-    public static void symbolicCompositionalSynthesis(CompositeState compositeState, LTSOutput output, Statistics[] stats) {
-        ControllerGoal<String> goal = compositeState.goal;
-
-        if(!goal.getFaults().isEmpty()){
-            output.outln("Failure tag is not supported for symbolic synthesis analysis.");
-            return;
-        }
-
-        if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
-            output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
-            return;
-        }
-        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
-            output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
-            return;
-        }
-
-
-
-        // ltss
-        List<LTS<Long, String>> ltss = new ArrayList<>();
-        List<LTS<Long, String>> ltssAssumptions = new ArrayList<>();
-        List<LTS<Long, String>> ltssGuarantees = new ArrayList<>();
-        Set<String> actions = new HashSet<>();
-        for (CompactState automata : compositeState.getMachines()) {
-            LTS<Long, String> lts = new LTSAdapter<>(
-                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
-            actions.addAll(lts.getActions());
-            ltss.add(lts);
-        }
-
-        // goal (marked or blocking)
-        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
-
-        Set<LTS<Long,String>> guarantees =
-                Collections.newSetFromMap(new IdentityHashMap<>());
-
-        Set<LTS<Long,String>> assumptions =
-                Collections.newSetFromMap(new IdentityHashMap<>());
-
-        if (!goal.getGuarantees().isEmpty()) { // GR(1)
-            for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
-                Formula a = goal.getAssumptions().get(ai);
-                LTS<Long,String> formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
-                ltss.add(formulaLTS);
-                assumptions.add(formulaLTS);
-            }
-            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
-                Formula g = goal.getGuarantees().get(gi);
-                LTS<Long,String> formulaLTS = ftm.translate(g);
-                ltss.add(formulaLTS);
-                guarantees.add(formulaLTS);
-            }
-        }
-
-        // initial states
-        List<Long> initialStatesOfLTSs = new ArrayList<>();
-        for(LTS<Long, String> automata : ltss) {
-            initialStatesOfLTSs.add(automata.getInitialState());
-        }
-
-        SymbolicCompositional spi = new SymbolicCompositional(compositeState);
-        Pair<SymbolicPlant, RealizabilityChecker> resultPair = spi.compositionalSynthesis();
-        SymbolicPlant sp = resultPair.getFirst();
-        BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
-        RealizabilityChecker checker = resultPair.getSecond();
-        BDD initAndNotZ = initialStates.and(checker.getZ().not());
-        boolean realizable = initAndNotZ.isZero();
-        Set<String> controllableActions = new HashSet<>();
-        controllableActions.addAll(goal.getControllableActions());
-        Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
-        uncontrollableActions.removeAll(controllableActions);
-
-        output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");
-        System.out.println("======================================");
-
-        long startTime = 0;
-        long endTime = 0;
-
-        if(!realizable)
-            return;
-
-        double durationSeconds = 0;
-        long memBefore = 0;
-        try {
-            ControllerBuilder builder = new ControllerBuilder(
-                    sp.getFactory(),
-                    controllableActions,
-                    uncontrollableActions,
-                    sp.getLblVars(),
-                    sp.getStateVars(),
-                    sp.getNextStateVars(),
-                    sp,
-                    initialStates,
-                    checker.getZ()
-            );
-            SymbolicController controller = builder.buildLegalController(
-                    checker.getMem(),
-                    checker.getZ(),
-                    sp.getJi_env(),
-                    sp.getJi_sys()
-            );
-            endTime = System.nanoTime();
-            durationSeconds = (endTime - startTime) / 1e9;
-
-            long memAfter = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-            long memUsed = (memAfter - memBefore) / (1024 * 1024); // MB
-
-            System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
-            System.out.println("METRIC_SYMB_CONTROLLER_MEMORY_MB: " + memUsed);
-
-            startTime = System.nanoTime();
+                        startTime = System.nanoTime();
             output.out("Building LTS .." + "\n");
             MTSImpl<Long, String> ltsController = builder.getLTSController();
 
@@ -3101,8 +2962,148 @@ public class TransitionSystemDispatcher {
 
             throw e;
         }
+        composed.free();
         sp.getFactory().done();
+    }
 
+
+    // Configuration flags
+    private static final boolean BUILD_CONTROLLER = false;
+    private static final boolean EXTRACT_LTS_CONTROLLER = false;
+
+    public static void symbolicCompositionalSynthesis(CompositeState compositeState, LTSOutput output, Statistics[] stats) {
+        ControllerGoal<String> goal = compositeState.goal;
+
+        if (!goal.getFaults().isEmpty()) {
+            output.outln("Failure tag is not supported for symbolic synthesis analysis.");
+            return;
+        }
+
+        if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
+            output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
+            return;
+        }
+
+        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+            output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
+            return;
+        }
+
+        // Build LTS models
+        List<LTS<Long, String>> ltss = new ArrayList<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+            ltss.add(lts);
+        }
+
+        // Add goal formulas (GR(1))
+        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+        if (!goal.getGuarantees().isEmpty()) {
+            for (Formula a : goal.getAssumptions()) {
+                LTS<Long, String> formulaLTS = ftm.translate(a);
+                ltss.add(formulaLTS);
+            }
+            for (Formula g : goal.getGuarantees()) {
+                LTS<Long, String> formulaLTS = ftm.translate(g);
+                ltss.add(formulaLTS);
+            }
+        }
+
+        // Extract initial states
+        List<Long> initialStatesOfLTSs = new ArrayList<>();
+        for (LTS<Long, String> automata : ltss) {
+            initialStatesOfLTSs.add(automata.getInitialState());
+        }
+
+        // Perform compositional synthesis
+        SymbolicCompositional spi = new SymbolicCompositional(compositeState);
+        Pair<SymbolicPlant, RealizabilityChecker> resultPair = spi.compositionalSynthesis();
+        SymbolicPlant sp = resultPair.getFirst();
+        RealizabilityChecker checker = resultPair.getSecond();
+
+        // Check realizability
+        BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
+        BDD initAndNotZ = initialStates.and(checker.getZ().not());
+        boolean realizable = initAndNotZ.isZero();
+
+        Set<String> controllableActions = new HashSet<>(goal.getControllableActions());
+        Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
+        uncontrollableActions.removeAll(controllableActions);
+
+        output.out("GR(1) Realizability check result: " + (realizable ? "REALIZABLE" : "UNREALIZABLE") + "\n");
+        System.out.println("======================================");
+
+        if (!realizable) {
+            sp.getFactory().done();
+            return;
+        }
+
+        long startTime = 0;
+        long endTime = 0;
+        long memBefore = 0;
+
+        try {
+            // Build controller if enabled
+            if (BUILD_CONTROLLER) {
+                memBefore = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+                startTime = System.nanoTime();
+
+                ControllerBuilder builder = new ControllerBuilder(
+                        sp.getFactory(),
+                        controllableActions,
+                        uncontrollableActions,
+                        sp.getLblVars(),
+                        sp.getStateVars(),
+                        sp.getNextStateVars(),
+                        sp,
+                        initialStates,
+                        checker.getZ()
+                );
+
+                SymbolicController controller = builder.buildLegalController(
+                        checker.getMem(),
+                        checker.getZ(),
+                        sp.getJi_env(),
+                        sp.getJi_sys()
+                );
+
+                endTime = System.nanoTime();
+                double durationSeconds = (endTime - startTime) / 1e9;
+                long memAfter = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+                long memUsed = (memAfter - memBefore) / (1024 * 1024);
+
+                System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
+                System.out.println("METRIC_SYMB_CONTROLLER_MEMORY_MB: " + memUsed);
+
+                // Extract LTS controller if enabled
+                if (EXTRACT_LTS_CONTROLLER) {
+                    startTime = System.nanoTime();
+                    output.out("Building LTS ..\n");
+
+                    MTSImpl<Long, String> ltsController = builder.getLTSController();
+                    compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
+
+                    endTime = System.nanoTime();
+                    durationSeconds = (endTime - startTime) / 1e9;
+                    System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
+                }
+            }
+
+        } catch (OutOfMemoryError e) {
+            endTime = System.nanoTime();
+            double durationSeconds = (endTime - startTime) / 1e9;
+            long memAfter = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+            long memUsed = (memAfter - memBefore) / (1024 * 1024);
+
+            System.out.println("METRIC_SYMB_CONTROLLER_OOM_TIME: " + durationSeconds);
+            System.out.println("METRIC_SYMB_CONTROLLER_OOM_MEMORY_MB: " + memUsed);
+            System.err.println("OutOfMemoryError: " + e.getMessage());
+
+            throw e;
+        } finally {
+            sp.getFactory().done();
+        }
     }
 
     public static void symbolicDCSSynthesis(CompositeState compositeState, LTSOutput output, Statistics[] stats) {

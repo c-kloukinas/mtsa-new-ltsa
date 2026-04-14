@@ -210,14 +210,52 @@ public class WeakBisimulationCalculator {
      */
     public ClassMapInfo compute(BDD winningStates) {
 
-        // Paso 1: transiciones restringidas
+        // Paso 0: restringir winningStates a solo currentVars de esta subplanta.
+        // winningStates puede contener vars de otras subplantas ya procesadas
+        // (batches anteriores) que contaminarían effectiveStates y la bisim.
+        Set<Integer> currentVarSet = new HashSet<>();
+        for (int cv : currentVars) currentVarSet.add(cv);
+
+        BDD cleanWinning = winningStates.id();
+        int[] wsProfile = winningStates.varProfile();
+        for (int v = 0; v < wsProfile.length; v++) {
+            if (wsProfile[v] > 0 && !currentVarSet.contains(v)) {
+                BDD cube = factory.ithVar(v);
+                BDD tmp  = cleanWinning.exist(cube);
+                cleanWinning.free();
+                cube.free();
+                cleanWinning = tmp;
+            }
+        }
+
+        // Paso 1: transiciones restringidas a estados válidos de la subplanta
+        BDD winNext = cleanWinning.replace(buildCurrentToNextPairing());
         BDD T_win   = plant.getComposedTransitions()
+                .and(cleanWinning)
+                .andWith(winNext)
                 .exist(formulaVarsCube);
 
+        // Limpiar vars extra de T_win — vars de otras subplantas que no son
+        // currentVars ni nextVars de esta subplanta (ej: vars de batches anteriores)
+        Set<Integer> allowedVars = new HashSet<>();
+        for (int v : currentVars) allowedVars.add(v);
+        for (int v : nextVars)    allowedVars.add(v);
+        int[] tProfile = T_win.varProfile();
+        for (int v = 0; v < tProfile.length; v++) {
+            if (tProfile[v] > 0 && !allowedVars.contains(v)) {
+                BDD cube = factory.ithVar(v);
+                BDD tmp  = T_win.exist(cube);
+                T_win.free();
+                cube.free();
+                T_win = tmp;
+            }
+        }
+
         // Paso 1b: estados efectivos
-        BDD effectiveStates = winningStates.isOne()
+        BDD effectiveStates = cleanWinning.isOne()
                 ? computeReachableStates(T_win)
-                : winningStates.id();
+                : cleanWinning.id();
+        cleanWinning.free();
 
         int numStates = (int) effectiveStates.satCount(buildCube(currentVars));
         System.out.println("[BISIM] effectiveStates satCount=" + numStates);
@@ -266,6 +304,18 @@ public class WeakBisimulationCalculator {
         T_controllableVisible.values().forEach(BDD::free);
         T_Yu.free();
         T_Yc.free();
+
+        // Guardar estados fuente de T_win proyectados sobre solo currentVars.
+        // exist(nextVars) elimina las vars "next", luego buildCubeExcluding
+        // elimina cualquier var extra (goal, otras subplantas) dejando
+        // solo currentVars=[2,4] en el soporte. Esto es necesario para que
+        // expandY pueda hacer AND con el contexto completo (goal incluido)
+        // sin conflictos de valor.
+        BDD rawForExpand = T_win.exist(buildCube(nextVars));
+        BDD extraCube    = buildCubeExcluding(currentVars, rawForExpand);
+        BDD effectiveStatesForExpand = rawForExpand.exist(extraCube);
+        rawForExpand.free();
+        extraCube.free();
         T_win.free();
 
         BDD cleanBisim = bisimInternal.exist(middleVarsCube).exist(witnessVarsCube);
@@ -282,7 +332,7 @@ public class WeakBisimulationCalculator {
         System.out.println("[BISIM] classMap nodes=" + classMap.nodeCount());
 
         return new ClassMapInfo(classMap, currentVars.clone(), classBits.clone(),
-                currentVarsCube.id(), classBitsCube.id());
+                currentVarsCube.id(), classBitsCube.id(), effectiveStatesForExpand);
     }
 
     // =========================================================
@@ -576,6 +626,23 @@ public class WeakBisimulationCalculator {
         return identity;
     }
 
+    public int[] getCurrentVars() {
+        return currentVars.clone();
+    }
+
+    private BDD buildCubeExcluding(int[] keepVars, BDD bdd) {
+        Set<Integer> keep = new HashSet<>();
+        for (int v : keepVars) keep.add(v);
+        BDD cube = factory.one();
+        int[] profile = bdd.varProfile();
+        for (int v = 0; v < profile.length; v++) {
+            if (profile[v] > 0 && !keep.contains(v)) {
+                cube.andWith(factory.ithVar(v));
+            }
+        }
+        return cube;
+    }
+
     private BDDPairing buildCurrentToNextPairing() {
         BDDPairing p = factory.makePair();
         for (int i = 0; i < currentVars.length; i++) {
@@ -669,23 +736,32 @@ public class WeakBisimulationCalculator {
         public final BDD   currentVarsCube;
         /** Cubo de classBits para relprod */
         public final BDD   classBitsCube;
+        /**
+         * Estados efectivos de la subplanta sobre currentVars.
+         * Puede ser one() si todos los estados son alcanzables.
+         * Usado en expandY cuando classMap no tiene vars de estado en su soporte.
+         */
+        public final BDD   effectiveStates;
 
         public ClassMapInfo(BDD classMap,
                             int[] currentVars,
                             int[] classBits,
                             BDD currentVarsCube,
-                            BDD classBitsCube) {
+                            BDD classBitsCube,
+                            BDD effectiveStates) {
             this.classMap        = classMap;
             this.currentVars     = currentVars;
             this.classBits       = classBits;
             this.currentVarsCube = currentVarsCube;
             this.classBitsCube   = classBitsCube;
+            this.effectiveStates = effectiveStates;
         }
 
         public void free() {
             classMap.free();
             currentVarsCube.free();
             classBitsCube.free();
+            effectiveStates.free();
         }
     }
 }

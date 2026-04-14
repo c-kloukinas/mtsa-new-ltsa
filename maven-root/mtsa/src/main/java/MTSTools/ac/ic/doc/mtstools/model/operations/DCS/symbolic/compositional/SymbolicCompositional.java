@@ -144,8 +144,6 @@ public class SymbolicCompositional {
                 subPlant.composeParallelTransitions();
 
                 BDD support = subPlant.getComposedTransitions().support();
-                System.out.println("[DEBUG] Variables activas en la planta: " + support);
-
                 BDD winningStates = solver.solveSubproblem(
                         subPlant, adaptedGoal, accumulatedKnowledge);
 
