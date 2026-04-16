@@ -20,6 +20,8 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Alphabet;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.ReadyAbstraction;
+
+import javax.annotation.Nonnull;
 import java.util.List;
 
 import java.io.FileWriter;
@@ -35,11 +37,12 @@ public class MonolithicFeatureCalculator<S, A> {
     private GRGameSolver<S> grSolver;
 
     private CompactState[] plantComponents;
-    private List<Map<Long, Integer>> markedDistances;
     private HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> plantStatePlusActionToComponentStates;
     public HashMap<Integer, int[]> plantStateToComponentStates;
     private List<List<String>> outputInfo;
     private String[] header;
+
+    ReadyAbstraction<S, A> ra;
 
     private HashMap<Integer, String> stateToRoles;
     private List<String> features = new ArrayList<>();
@@ -58,7 +61,6 @@ public class MonolithicFeatureCalculator<S, A> {
 
         // set up RA
         setUpRA();
-
 
         // queremos armar una tabla
         // | state | action | successor | rank | abstract_state (roles) | abstract_action (no index) | abstract_successor (roles) | feature1 | feature2 | ... | featureN |
@@ -110,11 +112,13 @@ public class MonolithicFeatureCalculator<S, A> {
             }
         }
 
-        // build default targets as in DCSGR1
+        // build default targets and alphabet as in DCSGR1
         List<Set<S>> defaultTargets = DirectedControllerSynthesisGR1.buildDefaultTargets(ltss);
+        //TODO which are our default targets? what should we set as such? should we use the liveness formula or what?
+        Alphabet<A> alphabet = new Alphabet<>(ltss, goal.getControllableActions());
 
-        ReadyAbstraction<S, A> ra = new ReadyAbstraction<>(ltss, defaultTargets, dcs.alphabet);
-
+        // create RA instance
+        ra = new ReadyAbstraction<>(ltss, defaultTargets, alphabet);
     }
 
     public MTSImpl<S, A> getPlant() {
@@ -176,26 +180,27 @@ public class MonolithicFeatureCalculator<S, A> {
         row.add("\""+Arrays.toString(primitiveStatesTo)+"\""); // successor_comp_states
 
         // Per-component distances to marked states for the source and successor
-        ArrayList<Integer> stateDistances = new ArrayList<>();
-        ArrayList<Integer> successorDistances = new ArrayList<>();
-        if (markedDistances != null) {
-            for (int i = 0; i < componentStatesFrom.length; i++) {
-                long fromKey = componentStatesFrom[i];
-                long toKey = componentStatesTo[i];
-                Integer dFrom = DirectedControllerSynthesisGR1.INF;
-                Integer dTo = DirectedControllerSynthesisGR1.INF;
-                if (i < markedDistances.size() && markedDistances.get(i) != null) {
-                    Map<Long, Integer> map = markedDistances.get(i);
-                    dFrom = map.getOrDefault(fromKey, DirectedControllerSynthesisGR1.INF);
-                    dTo = map.getOrDefault(toKey, DirectedControllerSynthesisGR1.INF);
-                }
-                stateDistances.add(dFrom);
-                successorDistances.add(dTo);
-            }
-        }
+        ArrayList<Integer> stateDistances = ra.getMarkedDistances(primitiveStatesFrom);
+        ArrayList<Integer> successorDistances = ra.getMarkedDistances(primitiveStatesTo);
         row.add("\"" + stateDistances.toString() + "\"");
         row.add("\"" + successorDistances.toString() + "\"");
 
+        ArrayList<String> componentNames = getComponentNames();
+        row.add("\""+String.join(",", componentNames)+"\""); // component names
+
+        row.add(goal.getControllableActions().contains(actionName) ? "true" : "false"); // is controllable action
+        row.add(actionName.toString().matches(".*\\d.*") ? "true" : "false"); // action has index
+
+        row.add(isDeadlock(successor) ? "true" : "false"); // successor is deadlock
+        row.add(successor.toString().contains("-1") ? "true" : "false"); // successor is error state
+        row.add(grSolver.getGame().isUncontrollable(state) ? "true" : "false"); // is uncontrollable state
+        row.add(grSolver.getGame().isUncontrollable(successor) ? "true" : "false"); // is uncontrollable successor
+
+        return row;
+    }
+
+    @Nonnull
+    private ArrayList<String> getComponentNames() {
         ArrayList<String> componentNames = new ArrayList<>();
         // add the components of the composition first
         CompactState plantFSP = this.getPlantCompactState();
@@ -214,17 +219,7 @@ public class MonolithicFeatureCalculator<S, A> {
             CompactState component = plantComponents[i];
             componentNames.add(component.getName());
         }
-        row.add("\""+String.join(",", componentNames)+"\""); // component names
-
-        row.add(goal.getControllableActions().contains(actionName) ? "true" : "false"); // is controllable action
-        row.add(actionName.toString().matches(".*\\d.*") ? "true" : "false"); // action has index
-
-        row.add(isDeadlock(successor) ? "true" : "false"); // successor is deadlock
-        row.add(successor.toString().contains("-1") ? "true" : "false"); // successor is error state
-        row.add(grSolver.getGame().isUncontrollable(state) ? "true" : "false"); // is uncontrollable state
-        row.add(grSolver.getGame().isUncontrollable(successor) ? "true" : "false"); // is uncontrollable successor
-
-        return row;
+        return componentNames;
     }
 
     private ArrayList<String> getRolesFor(int[] componentStatesFrom, String actionName, int[] componentStatesTo) {
@@ -296,6 +291,8 @@ public class MonolithicFeatureCalculator<S, A> {
         }
         return componentStates;
     }
+
+
 
     private String getRanksInfo(S state) {
         ArrayList<Rank> ranks = (grSolver == null) ? null : grSolver.getAllRanks(state);

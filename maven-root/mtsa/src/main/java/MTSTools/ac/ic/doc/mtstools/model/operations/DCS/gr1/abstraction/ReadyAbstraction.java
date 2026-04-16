@@ -266,6 +266,44 @@ public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction
         return result;
     }
 
+    /**
+     * Public helper: returns the minimum distance (in local steps) from the given
+     * state in the given LTS to any marked state, according to the precomputed
+     * markedReachableStates cache. If no marked state is reachable, returns
+     * DirectedControllerSynthesisGR1.INF.
+     */
+    public Integer getMarkedDistance(int lts, State state) {
+        HState<State, Action> src = buildHState(lts, state);
+        Map<HState<State, Action>, Map<HAction<Action>, Integer>> markedFromSrc = markedReachableStates.get(src);
+        if (markedFromSrc == null || markedFromSrc.isEmpty())
+            return DirectedControllerSynthesisGR1.INF;
+
+        Integer min = DirectedControllerSynthesisGR1.INF;
+        for (Map<HAction<Action>, Integer> map : markedFromSrc.values()) {
+            for (Integer d : map.values()) {
+                if (d != null && d < min) min = d;
+            }
+        }
+        return min;
+    }
+
+    /**
+     * Convenience helper: Given an array of local component states (ordered as
+     * the RA's LTS list), returns an int[] with the distance from each local
+     * state to the nearest marked state. Uses DirectedControllerSynthesisGR1.INF
+     * when no marked state is reachable.
+     */
+    @SuppressWarnings("unchecked")
+    public ArrayList<Integer> getMarkedDistances(int[] componentStates) {
+        ArrayList<Integer> distances = new ArrayList<>(componentStates.length);
+        for (int i = 0; i < componentStates.length; i++) {
+            State st = (State) (Object) Long.valueOf(componentStates[i]);
+            Integer d = getMarkedDistance(i, st);
+            distances.add((d == null) ? DirectedControllerSynthesisGR1.INF : d);
+        }
+        return distances;
+    }
+
 
     /** Returns the maximum distance between two actions from the current state of every LTS. */
     private Integer gap(Compostate<State, Action> compostate, HAction<Action> l, HAction<Action> t) {
