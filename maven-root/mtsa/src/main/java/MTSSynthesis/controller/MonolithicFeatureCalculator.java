@@ -44,6 +44,10 @@ public class MonolithicFeatureCalculator<S, A> {
         this.plantStatePlusActionToComponentStates = plant.getStatePlusActionToComponentStates();
         this.plantStateToComponentStates = plant.getStateToComponentStates();
 
+        // set up RA
+        // create the ltss arraylist by converting the plant components
+
+
         // queremos armar una tabla
         // | state | action | successor | rank | abstract_state (roles) | abstract_action (no index) | abstract_successor (roles) | feature1 | feature2 | ... | featureN |
         List<List<String>> rows = new ArrayList<>();

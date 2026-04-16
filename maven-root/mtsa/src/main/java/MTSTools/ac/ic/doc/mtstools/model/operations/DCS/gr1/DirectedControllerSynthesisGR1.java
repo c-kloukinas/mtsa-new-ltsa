@@ -231,7 +231,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         this.assumptions = assumptions;
         checkGuarantees();
         allowed = base.clone();
-        defaultTargets = buildDefaultTargets();
+        defaultTargets = buildDefaultTargets(ltss);
         composByGuarantee = new ArrayList<>();
         for (int i = 0; i < guarantees.size(); i++) {
             composByGuarantee.add(new HashSet<>());
@@ -306,16 +306,22 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
     }
 
     /** Returns a list of marked states per LTS. */
-    private List<Set<State>> buildDefaultTargets() {
-        List<Set<State>> result = new ArrayList<>();
-        for (int i = 0; i < ltssSize; ++i) {
-            LTS<State,Action> lts = ltss.get(i);
-            Set<State> markedStates = new HashSet<>();
+    public static <S,A> List<Set<S>> buildDefaultTargets(List<LTS<S,A>> ltss) {
+        List<Set<S>> result = new ArrayList<>();
+        for (int i = 0; i < ltss.size(); ++i) {
+            LTS<S,A> lts = ltss.get(i);
+            Set<S> markedStates = new HashSet<>();
             if (lts instanceof MarkedLTSImpl) {
-                markedStates.addAll(((MarkedLTSImpl<State,Action>)lts).getMarkedStates());
+                markedStates.addAll(((MarkedLTSImpl<S,A>)lts).getMarkedStates());
             } else {
                 markedStates.addAll(lts.getStates());
-                markedStates.remove(-1L); // -1 is never marked since it is used to represent errors
+                // -1 is never marked since it is used to represent errors; remove if present and if type is Long
+                try {
+                    //noinspection SuspiciousMethodCalls
+                    markedStates.remove((S) Long.valueOf(-1L));
+                } catch (Exception e) {
+                    // ignore: cannot remove -1 for non-Long state types
+                }
             }
             result.add(markedStates);
         }
