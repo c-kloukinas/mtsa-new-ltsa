@@ -33,11 +33,10 @@ public class Alphabet<Action> implements Iterable<HAction<Action>> {
      */
     public BitSet controlbits;
 
-
     /**
      * Constructor for the Alphabet.
      */
-    public <State> Alphabet(DirectedControllerSynthesisGR1<State, Action> directedControllerSynthesisGR1, List<LTS<State, Action>> ltss) {
+    public <State> Alphabet(List<LTS<State, Action>> ltss, Set<Action> controllable) {
         actions = new ArrayList<>();
         hactions = new ArrayList<>();
         codes = new HashMap<>();
@@ -52,8 +51,12 @@ public class Alphabet<Action> implements Iterable<HAction<Action>> {
         for (Action label : labels) {
             HAction<Action> code = codes.get(label);
             if (code == null) {
-                HAction<Action> value = new HAction<>(directedControllerSynthesisGR1, this, label);
+                HAction<Action> value = new HAction<>(this, label);
                 codes.put(label, value);
+                // set control bit according to provided controllable set
+                if (controllable == null || controllable.isEmpty() || controllable.contains(label)) {
+                    controlbits.set(value.hash);
+                }
             }
         }
     }

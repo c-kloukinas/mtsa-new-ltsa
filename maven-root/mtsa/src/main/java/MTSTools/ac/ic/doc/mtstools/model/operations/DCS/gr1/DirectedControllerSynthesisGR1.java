@@ -219,7 +219,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         /** List of descendants of an state (used to close unnecessary descendants). */
         Deque<Compostate<State, Action>> descendants = new ArrayDeque<>();
 
-        alphabet = new Alphabet<>(this, ltss);
+        alphabet = new Alphabet<>(ltss, this.controllable);
         this.uncontrollable = new HashSet<>();
         for (Action action : alphabet.getActions()){
             if (!controllable.contains(action)) {

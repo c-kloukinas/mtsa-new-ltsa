@@ -1,7 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Alphabet;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 
 /**
  * This class serves as a proxy for the Action type argument.
@@ -11,7 +10,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSy
  */
 public class HAction<Action> implements Comparable<HAction<Action>> {
 
-    private final DirectedControllerSynthesisGR1<?, Action> directedControllerSynthesisGR1;
+    private final Alphabet<Action> alphabet;
     /**
      * Hash value for this action.
      */
@@ -21,13 +20,12 @@ public class HAction<Action> implements Comparable<HAction<Action>> {
     /**
      * Constructor for an HAction given a common Action.
      */
-    public HAction(DirectedControllerSynthesisGR1<?, Action> directedControllerSynthesisGR1, Alphabet<Action> alphabet, Action action) {
-        this.directedControllerSynthesisGR1 = directedControllerSynthesisGR1;
-        hash = alphabet.actions.size();
-        alphabet.actions.add(action);
-        alphabet.hactions.add(this);
-        if (directedControllerSynthesisGR1.controllable.isEmpty() || directedControllerSynthesisGR1.controllable.contains(action))
-            alphabet.controlbits.set(hash);
+    public HAction(Alphabet<Action> alphabet, Action action) {
+        this.alphabet = alphabet;
+        hash = this.alphabet.actions.size();
+        this.alphabet.actions.add(action);
+        this.alphabet.hactions.add(this);
+        // Alphabet initialization is responsible for setting controlbits according to the controllable set.
     }
 
 
@@ -59,7 +57,7 @@ public class HAction<Action> implements Comparable<HAction<Action>> {
      * Indicates whether this action is controllable.
      */
     public boolean isControllable() {
-        return directedControllerSynthesisGR1.alphabet.controlbits.get(hash);
+        return alphabet.controlbits.get(hash);
     }
 
 
@@ -67,7 +65,7 @@ public class HAction<Action> implements Comparable<HAction<Action>> {
      * Returns the Action this HAction proxies.
      */
     public Action getAction() {
-        return directedControllerSynthesisGR1.alphabet.actions.get(hash);
+        return alphabet.actions.get(hash);
     }
 
     /**
