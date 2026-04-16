@@ -26,7 +26,7 @@ public class DirectedControllerSynthesisFastForward<State, Action> extends Direc
     {
         verbose = true;
         setUpLogger();
-        setUpAuxiliarStructures(ltss, controllable, guarantees, assumptions);
+        setUpAuxiliaryStructures(ltss, controllable, guarantees, assumptions);
 
         exploredStates = new HashSet<>();
         exploredTransitions = new HashSet<>();

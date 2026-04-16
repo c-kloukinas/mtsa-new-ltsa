@@ -814,7 +814,7 @@ public class TransitionSystemDispatcher {
         HashMap<Integer, Integer> guarantees = new HashMap<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
         HashMap<Integer, Integer> assumptions = new HashMap<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
 
-		if (!goal.getGuarantees().isEmpty()) { // blocking
+		if (!goal.getGuarantees().isEmpty()) { // GR(1)
             for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
                 Formula a = goal.getAssumptions().get(ai);
                 NotFormula notA = new NotFormula(a);

@@ -142,7 +142,7 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
             HashMap<Integer, Integer> assumptions)
     {
         setUpLogger();
-        setUpAuxiliarStructures(ltss, controllable, guarantees, assumptions);
+        setUpAuxiliaryStructures(ltss, controllable, guarantees, assumptions);
         setupHeuristic();
 
         open = new PriorityQueue<>();
@@ -196,7 +196,8 @@ public class DirectedControllerSynthesisGR1<State, Action> extends DirectedContr
         }
     }
 
-    void setUpAuxiliarStructures(List<LTS<State, Action>> ltss, Set<Action> controllable, HashMap<Integer, Integer> guarantees, HashMap<Integer, Integer> assumptions) {
+    public void setUpAuxiliaryStructures(List<LTS<State, Action>> ltss, Set<Action> controllable,
+                                         HashMap<Integer, Integer> guarantees, HashMap<Integer, Integer> assumptions) {
         explorationTrace = new ArrayList<>();
 
         this.ltss = ltss;

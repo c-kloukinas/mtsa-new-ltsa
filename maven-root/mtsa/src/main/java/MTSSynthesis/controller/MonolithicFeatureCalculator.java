@@ -1,5 +1,8 @@
 package MTSSynthesis.controller;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSSynthesis.ar.dc.uba.model.condition.NotFormula;
+import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
 import MTSSynthesis.controller.gr.GRGameSolver;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.Rank;
@@ -8,8 +11,16 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.TraceInclusionClosure;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import ltsa.lts.CompactState;
 import ltsa.ui.EnvConfiguration;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Alphabet;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.abstraction.ReadyAbstraction;
+import java.util.List;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -24,6 +35,7 @@ public class MonolithicFeatureCalculator<S, A> {
     private GRGameSolver<S> grSolver;
 
     private CompactState[] plantComponents;
+    private List<Map<Long, Integer>> markedDistances;
     private HashMap<AbstractMap.SimpleEntry<Integer, String>, int[]> plantStatePlusActionToComponentStates;
     public HashMap<Integer, int[]> plantStateToComponentStates;
     private List<List<String>> outputInfo;
@@ -45,7 +57,7 @@ public class MonolithicFeatureCalculator<S, A> {
         this.plantStateToComponentStates = plant.getStateToComponentStates();
 
         // set up RA
-        // create the ltss arraylist by converting the plant components
+        setUpRA();
 
 
         // queremos armar una tabla
@@ -55,7 +67,9 @@ public class MonolithicFeatureCalculator<S, A> {
         header = new String[]{"state", "action", "successor",
                 "state_rank", "successor_rank",
                 "abstract_state", "abstract_successor",
-                "state_comp_states", "successor_comp_states", "component_names",
+                "state_comp_states", "successor_comp_states",
+                "state_comp_marked_distances", "successor_comp_marked_distances",
+                "component_names",
                 "is_controllable_action", "action_has_index",
                 "successor_is_deadlock", "successor_is_error", "is_uncontrollable_state", "is_uncontrollable_successor"
         };
@@ -73,6 +87,34 @@ public class MonolithicFeatureCalculator<S, A> {
         }
 
         this.outputInfo = rows;
+    }
+
+    private void setUpRA(){
+        // create the ltss arraylist by converting the plant components
+        ArrayList<LTS<S, A>> ltss = new ArrayList<>();
+        Set<A> actions = new HashSet<>();
+        for (CompactState automata : plantComponents) {
+            if (automata.isComposition()){
+                ArrayList<CompactState> compStates = automata.getPrimitiveComponents();
+                for (CompactState compState : compStates){
+                    MTS<S, A> mts = (MTS<S, A>) AutomataToMTSConverter.getInstance().convert(compState);
+                    LTS<S, A> lts = new LTSAdapter<>(mts, MTS.TransitionType.REQUIRED);
+                    actions.addAll(lts.getActions());
+                    ltss.add(lts);
+                }
+            } else {
+                MTS<S, A> mts = (MTS<S, A>) AutomataToMTSConverter.getInstance().convert(automata);
+                LTS<S, A> lts = new LTSAdapter<>(mts, MTS.TransitionType.REQUIRED);
+                actions.addAll(lts.getActions());
+                ltss.add(lts);
+            }
+        }
+
+        // build default targets as in DCSGR1
+        List<Set<S>> defaultTargets = DirectedControllerSynthesisGR1.buildDefaultTargets(ltss);
+
+        ReadyAbstraction<S, A> ra = new ReadyAbstraction<>(ltss, defaultTargets, dcs.alphabet);
+
     }
 
     public MTSImpl<S, A> getPlant() {
@@ -132,6 +174,27 @@ public class MonolithicFeatureCalculator<S, A> {
         int[] primitiveStatesTo = getPrimitiveStates(componentStatesFrom, actionName, componentStatesTo);
         row.add("\""+Arrays.toString(primitiveStatesFrom)+"\""); // state_comp_states
         row.add("\""+Arrays.toString(primitiveStatesTo)+"\""); // successor_comp_states
+
+        // Per-component distances to marked states for the source and successor
+        ArrayList<Integer> stateDistances = new ArrayList<>();
+        ArrayList<Integer> successorDistances = new ArrayList<>();
+        if (markedDistances != null) {
+            for (int i = 0; i < componentStatesFrom.length; i++) {
+                long fromKey = componentStatesFrom[i];
+                long toKey = componentStatesTo[i];
+                Integer dFrom = DirectedControllerSynthesisGR1.INF;
+                Integer dTo = DirectedControllerSynthesisGR1.INF;
+                if (i < markedDistances.size() && markedDistances.get(i) != null) {
+                    Map<Long, Integer> map = markedDistances.get(i);
+                    dFrom = map.getOrDefault(fromKey, DirectedControllerSynthesisGR1.INF);
+                    dTo = map.getOrDefault(toKey, DirectedControllerSynthesisGR1.INF);
+                }
+                stateDistances.add(dFrom);
+                successorDistances.add(dTo);
+            }
+        }
+        row.add("\"" + stateDistances.toString() + "\"");
+        row.add("\"" + successorDistances.toString() + "\"");
 
         ArrayList<String> componentNames = new ArrayList<>();
         // add the components of the composition first
