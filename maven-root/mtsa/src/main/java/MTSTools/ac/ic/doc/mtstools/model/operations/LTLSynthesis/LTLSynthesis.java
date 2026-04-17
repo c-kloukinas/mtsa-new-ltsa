@@ -3,6 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis;
 import java.io.*;
 import java.net.URL;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
@@ -14,9 +15,11 @@ import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MarkedLTS;
+import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.algorithms.SymbolicZielonka;
 import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.utils.LTLSpecificationBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.operations.LTLSynthesis.parser.utils.LTLToDPAConverter;
@@ -25,6 +28,8 @@ import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import net.sf.javabdd.BDD;
+import net.sf.javabdd.JFactory;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 
@@ -63,11 +68,6 @@ public class LTLSynthesis {
         // Validaciones
         if (!goal.getFaults().isEmpty()) {
             output.outln("Failure tag is not supported for LTL synthesis analysis.");
-            return;
-        }
-
-        if (goal.getGuarantees().isEmpty()) {
-            output.outln("LTL formula (guarantees) are required for LTL synthesis.");
             return;
         }
 
@@ -130,7 +130,7 @@ public class LTLSynthesis {
             // ================================================================
             // PASO 1: Convertir fórmula LTL transformada a DPA usando SPOT
             // ================================================================
-            output.out("[PASO 1] Converting LTL to DPA using SPOT...\n");
+            output.out("[STEP 1] Converting LTL to DPA using SPOT...\n");
             LTLToDPAConverter.DPAInfo dpaInfo = LTLToDPAConverter.ltlToDPAWithLogging(
                     "G(F1 -> F F2)",
                     true  // verbose mode
@@ -148,142 +148,42 @@ public class LTLSynthesis {
             output.outln("  Deterministic: " + dpaInfo.isDeterministic);
 
             // ================================================================
-            // PASO 2: Construir LTS desde el DPA
+            // PASO 2: Construir LTS con fluents
             // ================================================================
-            output.out("\n[PASO 2] Building LTS from DPA...\n");
-//            LTS<Long, String> dpaLTS = buildLTSFromDPA(dpaInfo);
-            output.outln("✓ LTS built from DPA");
+            output.out("\n[STEP 2] Building symbolic plant w/Fluents...\n");
+            SymbolicPlantMonolithic plant = new SymbolicPlantMonolithic(
+                    ltss, new HashSet<>(), new HashSet<>(), fluentNames);
+            plant.composeParallelTransitions();
+            output.outln("✓ LTS with Fluents built Plant specification");
 
             // ================================================================
-            // PASO 3: Enriquecer el LTS con información de fluents
+            // PASO 3: Construir Composición paralela especial entre DPA y LTS con Fluent
             // ================================================================
-            output.out("[PASO 3] Enriching LTS with fluent information...\n");
-//            enrichLTSWithFluents(dpaLTS, parsedLTL.fluentMap);
-            output.outln("✓ LTS enriched with fluent metadata");
+            output.out("\n[STEP 3] Building paralell composition between DPA and LTS w/Fluents...\n");
+            SymbolicPlantDPAProduct product = new SymbolicPlantDPAProduct(plant, dpaInfo);
+            output.outln("✓ LTS with priorities built");
 
             // ================================================================
-            // PASO 4: Componer con máquinas del sistema
+            // PASO 4: Llamar al solver de Parity Game
             // ================================================================
-            output.out("\n[PASO 4] Composing with system machines...\n");
-            ltss = new ArrayList<>();
-            Set<String> actions = new HashSet<>();
+            output.out("[STEP 4] Solving Parity Game ...\n");
+            Set<String> controllable = goal.getControllableActions();   // del goal
+            Set<String> uncontrollable = plant.getAllActions().stream()
+                    .filter(a -> !controllable.contains(a))
+                    .collect(Collectors.toSet()); // allActions \ controllable
+            SymbolicZielonka solver = new SymbolicZielonka(
+                    plant, product, controllable, uncontrollable);
 
-            // Agregar máquinas del sistema
-            for (CompactState automata : compositeState.getMachines()) {
-                LTS<Long, String> lts = new LTSAdapter<>(
-                        AutomataToMTSConverter.getInstance().convert(automata),
-                        MTS.TransitionType.REQUIRED);
-                actions.addAll(lts.getActions());
-                ltss.add(lts);
+            // Resolver sobre los estados alcanzables (o factory.one() para todos)
+            BDD reachable = product.getFactory().one(); // o factory.one()
+            solver.solve(reachable);
+            boolean realizable = solver.isWinning();
+            BDD sysWins = solver.getWinningSys();
+            if(realizable){
+                output.outln("✓ The problem is realizable");
+            }else{
+                output.outln("x The problem is unrealizable");
             }
-
-            // Agregar DPA como restricción
-//            ltss.add(dpaLTS);
-            output.outln("✓ Machines composed: " + ltss.size() + " LTS systems");
-
-            // ================================================================
-            // PASO 5: Síntesis monolítica simbólica
-            // ================================================================
-            output.out("\n[PASO 5] Performing monolithic symbolic synthesis...\n");
-
-            List<Long> initialStatesOfLTSs = new ArrayList<>();
-            for (LTS<Long, String> automata : ltss) {
-                initialStatesOfLTSs.add(automata.getInitialState());
-            }
-
-//            SymbolicPlantMonolithic sp = new SymbolicPlantMonolithic(ltss,
-//                    new HashSet<>(),
-//                    new HashSet<>());
-//
-//            BDD composed = sp.composeParallelTransitions();
-//
-//            Set<String> controllableActions = new HashSet<>();
-//            controllableActions.addAll(goal.getControllableActions());
-//
-//            Set<String> uncontrollableActions = new HashSet<>(sp.getAllActions());
-//            uncontrollableActions.removeAll(controllableActions);
-//
-//            int[] nextVars = sp.getNextStateVars();
-//            output.outln("✓ Symbolic plant constructed");
-//
-//            // ================================================================
-//            // PASO 6: Verificar realizabilidad
-//            // ================================================================
-//            output.out("\n[PASO 6] Checking realizability...\n");
-//            BDD initialStates = sp.encodeInitialState(initialStatesOfLTSs);
-//
-//            RealizabilityChecker checker = new RealizabilityChecker(
-//                    sp.getFactory(),
-//                    controllableActions,
-//                    nextVars,
-//                    sp.getJi_sys(),
-//                    sp.getJi_env(),
-//                    sp
-//            );
-//
-//            boolean realizable = checker.checkRealizability(initialStates);
-//
-//            double endTime = System.nanoTime();
-//            double durationSeconds = (endTime - startTime) / 1e9;
-//
-//            output.outln("\n========================================");
-//            output.outln("LTL Realizability Result: " + (realizable ? "✓ REALIZABLE" : "✗ UNREALIZABLE"));
-//            output.outln("========================================");
-//            System.out.println("METRIC_LTL_REALIZABILITY_CHECK_TIME: " + durationSeconds);
-//
-//            // ================================================================
-//            // PASO 7: Si es realizable, construir controlador
-//            // ================================================================
-//            if (realizable) {
-//                output.out("\n[PASO 7] Building LTS controller...\n");
-//                startTime = System.nanoTime();
-//
-//                ControllerBuilder builder = new ControllerBuilder(
-//                        sp.getFactory(),
-//                        controllableActions,
-//                        uncontrollableActions,
-//                        sp.getLblVars(),
-//                        sp.getStateVars(),
-//                        sp.getNextStateVars(),
-//                        sp,
-//                        initialStates,
-//                        checker.getZ()
-//                );
-//
-//                SymbolicController controller = builder.buildLegalController(
-//                        checker.getMem(),
-//                        checker.getZ(),
-//                        sp.getJi_env(),
-//                        sp.getJi_sys()
-//                );
-//
-//                endTime = System.nanoTime();
-//                durationSeconds = (endTime - startTime) / 1e9;
-//                System.out.println("METRIC_LTL_SYMB_CONTROLLER_TIME: " + durationSeconds);
-//
-//                // Construir LTS del controlador
-//                startTime = System.nanoTime();
-//                output.out("Building final LTS controller...\n");
-//                MTSImpl<Long, String> ltsController = builder.getLTSController();
-//
-//                compositeState.setComposition(
-//                        MTSToAutomataConverter.getInstance().convert(ltsController, "LTL_Controller")
-//                );
-//
-//                endTime = System.nanoTime();
-//                durationSeconds = (endTime - startTime) / 1e9;
-//                System.out.println("METRIC_LTL_CONTROLLER_TIME: " + durationSeconds);
-//
-//                output.outln("✓ LTL Synthesis completed successfully");
-//                output.outln("========================================");
-//            } else {
-//                output.outln("✗ LTL synthesis failed: specification is unrealizable");
-//                output.outln("========================================");
-//            }
-
-//            composed.free();
-//            sp.getFactory().done();
-
         } catch (Exception e) {
             output.outln("✗ Error during LTL synthesis: " + e.getMessage());
             e.printStackTrace();

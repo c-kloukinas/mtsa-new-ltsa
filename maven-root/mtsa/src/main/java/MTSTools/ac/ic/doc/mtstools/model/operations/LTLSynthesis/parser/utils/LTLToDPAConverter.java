@@ -50,10 +50,12 @@ public class LTLToDPAConverter {
     public static class DPAState {
         public int id;
         public boolean isInitial;
+        public int acceptance;  //color/prioridad del estado
 
-        public DPAState(int id, boolean isInitial) {
+        public DPAState(int id, boolean isInitial, int acceptance) {
             this.id = id;
             this.isInitial = isInitial;
+            this.acceptance = acceptance;
         }
     }
 
@@ -201,7 +203,10 @@ public class LTLToDPAConverter {
                 JSONObject state = (JSONObject) stateObj;
                 int id = ((Long) state.get("id")).intValue();
                 boolean isInitial = (Boolean) state.get("is_initial");
-                dpaInfo.states.put(id, new DPAState(id, isInitial));
+                int acceptance = state.get("acceptance") != null
+                        ? ((Long) state.get("acceptance")).intValue()
+                        : -1;
+                dpaInfo.states.put(id, new DPAState(id, isInitial, acceptance));
             }
 
             // Parsear Transiciones
