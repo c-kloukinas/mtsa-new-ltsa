@@ -75,6 +75,7 @@ public class SymbolTable {
         addSymbols("buchi", Symbol.BUCHI);
         addSymbols("assumption", Symbol.ASSUME);
         addSymbols("failure", Symbol.FAULT);
+        addSymbols("ltlFormula", Symbol.LTLFORMULA);
         addSymbols("liveness", Symbol.GUARANTEE);
         addSymbols("controllable", Symbol.CONTROLLABLE);
         addSymbols("checkCompatibility", Symbol.CHECK_COMPATIBILITY);

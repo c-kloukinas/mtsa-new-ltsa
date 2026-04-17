@@ -2287,7 +2287,9 @@ public class LTSCompiler {
                 goal.setControllableActionSet(this.parseActionSet());
                 //this.parseControllableActionSet(goal);
             } else if (current.kind == Symbol.BUCHI) {
-        	    goal.setBuchiDefinitions(this.controllerSubGoal());
+                goal.setBuchiDefinitions(this.controllerSubGoal());
+            } else if (current.kind == Symbol.LTLFORMULA){
+                goal.setLTLFormula(this.controllerSubGoal());
             } else
                 error("Controller symbol expected");
 

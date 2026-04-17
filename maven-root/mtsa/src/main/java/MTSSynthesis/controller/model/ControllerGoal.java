@@ -19,6 +19,8 @@ public class ControllerGoal<Action> implements Cloneable {
 	private List<Formula> assumptions;
 	private List<Formula> guarantees;
 	private List<Formula> buchi;
+	private Formula ltlFormula;
+
 
 	private Set<Fluent> fluents;
 	private Set<Action> controllableActions;
@@ -38,13 +40,15 @@ public class ControllerGoal<Action> implements Cloneable {
 	private Set<Action> disturbances;
 
 	private Set<String> selfLoopsUncontrollable = new HashSet<>();
-	
-	
+
+
 	public ControllerGoal() {
 		this.faults = new ArrayList<>();
 		this.assumptions = new ArrayList<>();
 		this.guarantees = new ArrayList<>();
 		this.buchi = new ArrayList<>();
+		this.ltlFormula = Formula.TRUE_FORMULA; // default value
+
 
 		this.fluents = new HashSet<>();
 		this.controllableActions = new HashSet<>();
@@ -79,6 +83,8 @@ public class ControllerGoal<Action> implements Cloneable {
 			Formula newFormula = FormulaUtils.copyFormula(guarantee, fluentsCopy);
 			guaranteesCopy.add(newFormula);
 		}
+
+		clone.ltlFormula = this.ltlFormula;
 		clone.assumptions = assumptionsCopy;
 		clone.guarantees = guaranteesCopy;
 		clone.fluents = fluentsCopy;
@@ -166,6 +172,13 @@ public class ControllerGoal<Action> implements Cloneable {
 
 	public boolean addGuarantee(Formula guarantee) {
 		return this.guarantees.add(guarantee);
+	}
+
+	public void addLTLFormula(Formula formula) {
+		this.ltlFormula = formula;
+	}
+	public Formula getLtlFormula() {
+		return ltlFormula;
 	}
 
 	public boolean addBuchi(Formula buchi) {
@@ -330,4 +343,5 @@ public class ControllerGoal<Action> implements Cloneable {
 
 		return new HashSet<>(set);
 	}
+
 }

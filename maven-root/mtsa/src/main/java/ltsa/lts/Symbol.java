@@ -224,6 +224,8 @@ public class Symbol {
 			return "assumption";
 		case FAULT:
 			return "failure";
+		case LTLFORMULA:
+			return "ltlFormula";
 		case GUARANTEE:
 			return "liveness";
 		case SAFETY:
@@ -540,6 +542,8 @@ public class Symbol {
 	public static final int ACTIVITY_FLUENTS = 3020;
 	public static final int BUCHI = 3021;
 	public static final int RTC_ANALYSIS_CONTROLLER = 3022;
+	public static final int LTLFORMULA = 3023;
+
 
 	public static final int CONTROL_STACK = 3101;
 	public static final int CONTROL_TIER = 3102;
@@ -666,6 +670,7 @@ public class Symbol {
 		blueSymbols.add(GOAL);
 		blueSymbols.add(ASSUME);
 		blueSymbols.add(BUCHI);
+		blueSymbols.add(LTLFORMULA);
 		blueSymbols.add(GUARANTEE);
 		blueSymbols.add(SAFETY);
 		blueSymbols.add(CONTROLLER);

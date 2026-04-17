@@ -16,6 +16,7 @@ public class ControllerGoalDefinition {
 	private List<Symbol> safetyDefinitions;
 	private List<Symbol> assumeDefinitions;
 	private List<Symbol> guaranteeDefinitions;
+	private List<Symbol> LTLFormulaDefinitions;
 	private List<Symbol> faultsDefinitions;
 	private List<Symbol> buchiDefinitions;
 	private boolean exceptionHandling;
@@ -227,6 +228,11 @@ public class ControllerGoalDefinition {
 	public void setGuaranteeDefinitions(List<Symbol> guaranteeDefinitions) {
 		this.guaranteeDefinitions = guaranteeDefinitions;
 	}
+
+	public void setLTLFormula(List<Symbol> ltlFormulaDefinitions) {
+		assert ltlFormulaDefinitions.size() == 1;
+		this.LTLFormulaDefinitions = ltlFormulaDefinitions;
+	}
 	
 	public void setConcurrencyDefinitions(List<Symbol> concurrencyDefinitions) {
 		this.concurrencyDefinitions = concurrencyDefinitions;
@@ -352,5 +358,10 @@ public class ControllerGoalDefinition {
 	//TODO should remove test_PARALLEL from here. Already in MTSA
 	public int parallelRankingThreads() {
 		return parallel;
+	}
+
+
+	public List<Symbol> getLTLDefinitions() {
+		return LTLFormulaDefinitions;
 	}
 }

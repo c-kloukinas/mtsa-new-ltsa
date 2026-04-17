@@ -3,7 +3,9 @@ package ltsa.control.util;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.control.ControllerGoalDefinition;
+import ltsa.lts.CompositeState;
 import ltsa.lts.Diagnostics;
+import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.Symbol;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
@@ -140,7 +142,19 @@ public class GoalDefToControllerGoal {
 		}
 		result.addAllActivityFluents(activityFluents);
 		involvedFluents.addAll(activityFluents);
-		
+
+		Set<Fluent> ltlFluents = new HashSet<Fluent>();
+		for (ltsa.lts.Symbol activityDefinition : goalDef.getLTLDefinitions()) {
+			CompositeState ltlProperty = AssertDefinition.compile(new EmptyLTSOuput(), "LTL1");
+
+			AssertDefinition def = AssertDefinition.getDefinition(activityDefinition.getName());
+			if (def!=null){
+				result.addLTLFormula(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(true), ltlFluents));
+			} else {
+				Diagnostics.fatal("Assertion not defined [" + activityDefinition.getName() + "].");
+			}
+		}
+		involvedFluents.addAll(ltlFluents);
 		
 		
 		result.addAllFluents(involvedFluents);
