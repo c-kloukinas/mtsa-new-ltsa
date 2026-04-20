@@ -30,7 +30,7 @@ import java.util.List;
 public class TestBranchingEquivalence {
 
     private static final String[] RESOURCE_FOLDERS = {"BranchingEquivalence"};
-    private static final String FSP_NAME = "ToMinimise";
+    private static final String FSP_NAME = "DEFAULT";
     private static final Log log = LogFactory.getLog(TestBranchingEquivalence.class);
     private File ltsFile;
 
@@ -69,7 +69,7 @@ public class TestBranchingEquivalence {
             new TypeToken<Map<String, Object>>() {}.getType();
 
     // =========================================================================
-    // TEST 1 – single-file parametrised test (unchanged logic, just cleaned up)
+    // TEST 1
     // =========================================================================
     @Test
     public void testCompareAlgorithms_SinChecks() throws Exception {
@@ -80,6 +80,53 @@ public class TestBranchingEquivalence {
         report.append("************************************************************\n\n");
 
         try {
+            // -----------------------------------------------------------------
+            // 1. Leer JSON de configuración
+            // -----------------------------------------------------------------
+            String baseName = ltsFile.getName().replace(".lts", "");
+            File jsonFile = new File(ltsFile.getParentFile(), "configs_" + baseName + ".json");
+
+            if (!jsonFile.exists()) {
+                report.append("VEREDICTO: ERROR (No se encontró el JSON de configuración: " + jsonFile.getName() + ")\n");
+                return;
+            }
+
+            Map<String, Object> configDataRaw;
+            try (FileReader reader = new FileReader(jsonFile)) {
+                configDataRaw = GSON.fromJson(reader, MAP_TYPE);
+            }
+
+            Set<String> tauLabels = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("localAlphabet")), SET_STRING_TYPE);
+            Set<String> controllableActions = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("translatedControllableLabels")), SET_STRING_TYPE);
+            Set<String> subsysSet1 = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("subsysSet1")), SET_STRING_TYPE);
+            Set<String> subsysSet2 = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("subsysSet2")), SET_STRING_TYPE);
+            Pair<Set<String>, Set<String>> subsysSecond = Pair.create(subsysSet1, subsysSet2);
+            Set<Fluent> goalFluents = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("goalFluents")), FLUENT_SET_TYPE);
+            Map<String, String> translatorControllable = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("translatorControllable")), MAP_STRING_STRING_TYPE);
+            HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("sourceWithLabel")), SOURCE_WITH_LABEL_TYPE);
+            BitSet[] existUncontrollableLocalPathMatrix = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("existUncontrollableLocalPathMatrix")), BITSET_ARRAY_TYPE);
+            Map<Long, Set<Long>> sourcesWithUncontrollablePath = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("sourcesWithUncontrollablePath")), SOURCES_WITH_UNCONTROLLABLE_PATH_TYPE);
+            Vector<HashMap<String, String>> totalTranslator = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("totalTranslator")), TOTAL_TRANSLATOR_TYPE);
+            Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath = null;
+            if (configDataRaw.get("existUncontrollableLocalPath") != null) {
+                existUncontrollableLocalPath = GSON.fromJson(
+                        GSON.toJson(configDataRaw.get("existUncontrollableLocalPath")),
+                        EXIST_UNCONTROLLABLE_LOCAL_PATH_TYPE);
+            }
+
+            // -----------------------------------------------------------------
+            // 2. Cargar modelo LTS
+            // -----------------------------------------------------------------
             FileInput lts = new FileInput(ltsFile);
             LTSOutput output = new TestLTSOuput();
             LTSCompiler compiled = new LTSCompiler(lts, output, ".");
@@ -88,36 +135,17 @@ public class TestBranchingEquivalence {
             MTS<Long, String> originalMTS = AutomataToMTSConverter.getInstance().convert(compositeState.machines.get(0));
 
             Set<String> allActions = new HashSet<>(originalMTS.getActions());
-            Set<String> tauLabels = new HashSet<>();
-            Set<String> uncontrollableActions = new HashSet<>();
-            Set<String> controllableActions = new HashSet<>();
-
-            final String TAU_PREFIX = "tau";
-
-            Set<String> explicitControllables = Set.of(
-                    "tau_descend.1.1", "approach.1", "approach.0",
-                    "descend.0.0", "tau_descend.0.1", "descend.1.0"
-            );
 
             for (String action : allActions) {
-                boolean isTau = false;
-
-                if (action.startsWith(TAU_PREFIX)) {
-                    isTau = true;
-                    tauLabels.add(action);
-                } else {
-                    uncontrollableActions.add(action);
-                }
-
-                boolean isControllable = explicitControllables.contains(action);
-                if (isControllable) controllableActions.add(action);
-
-                log.info("  -> '" + action + "' [BB_Tau=" + isTau + ", SOE_Ctrl=" + isControllable + "]");
+                log.info("  -> '" + action + "' [BB_Tau=" + tauLabels.contains(action) + ", SOE_Ctrl=" + controllableActions.contains(action) + "]");
             }
 
+            // -----------------------------------------------------------------
+            // 3. Branching Bisimulation (BB)
+            // -----------------------------------------------------------------
             report.append("\nEjecutando Branching Equivalence (BB)...\n");
             long startTimeBB = System.nanoTime();
-            Map<String, String> translatorControllable = new HashMap<>();
+
             Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult
                     = BranchingEquivalence.getPartitions(originalMTS, tauLabels);
             Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition = partitionResult.getFirst();
@@ -130,25 +158,22 @@ public class TestBranchingEquivalence {
             double durationBB_ms = (endTimeBB - startTimeBB) / 1_000_000.0;
             report.append(String.format("  -> BB minimizado. Estados: %d (%.4f ms)\n", minimizedBB.getStates().size(), durationBB_ms));
 
+            // -----------------------------------------------------------------
+            // 4. Synthesis Equivalence (SOE)
+            // -----------------------------------------------------------------
             report.append("\nEjecutando Synthesis Equivalence (SOE)...\n");
 
-            HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel = buildSourceWithLabel(originalMTS);
-            Map<Long, Set<Long>> sourcesWithUncontrollablePath = buildSourcesWithUncontrollablePath(originalMTS, tauLabels, controllableActions);
-            long maxStateID = originalMTS.getStates().stream().max(Long::compareTo).orElse(0L);
-            int stateCount = (int) maxStateID + 2;
-            BitSet[] bitSet = new BitSet[stateCount];
-            for (int i = 0; i < stateCount; i++) bitSet[i] = new BitSet();
+            long startTimeSOE = System.nanoTime();
 
             SyntEquivalence syntEquivalence = new SyntEquivalence(
-                    new Vector<>(), sourceWithLabel, bitSet, sourcesWithUncontrollablePath, null, null);
-            Pair<Set<String>, Set<String>> labelsSOE = Pair.create(allActions, tauLabels);
-            Set<Fluent> fluents = new HashSet<>();
+                    totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix,
+                    sourcesWithUncontrollablePath, existUncontrollableLocalPath, output);
 
-            long startTimeSOE = System.nanoTime();
             List<Pair<Set<Long>, Set<Long>>> partitionsSOE = syntEquivalence.WSOE(
-                    originalMTS, labelsSOE, controllableActions, fluents, output);
+                    originalMTS, subsysSecond, controllableActions, goalFluents, output);
             MTS<Long, String> minimizedSOE = syntEquivalence.minimiseWithPartition(
                     partitionsSOE, originalMTS, tauLabels, controllableActions, translatorControllable);
+
             long endTimeSOE = System.nanoTime();
             double durationSOE_ms = (endTimeSOE - startTimeSOE) / 1_000_000.0;
             report.append(String.format("  -> SOE minimizado. Estados: %d (%.4f ms)\n", minimizedSOE.getStates().size(), durationSOE_ms));
@@ -174,7 +199,7 @@ public class TestBranchingEquivalence {
     }
 
     // =========================================================================
-    // TEST 2 – batch CSV comparison (BitSet fix applied here)
+    // TEST 2 – batch CSV comparison
     // =========================================================================
     private static final String LTS_FOLDER_PATH = "src/test/java/IntegrationTests/lts_models";
     private static final String CSV_OUTPUT_PATH  = "minimization_results.csv";
@@ -207,7 +232,6 @@ public class TestBranchingEquivalence {
                     continue;
                 }
 
-                // Filter by state count encoded in filename (iter_K_states_N_timestamp.lts)
                 try {
                     String[] parts = filename.split("_");
                     if (parts.length >= 2 && parts[0].equals("states")) {
@@ -226,9 +250,6 @@ public class TestBranchingEquivalence {
                 System.out.print("PROCESSING MODEL: " + filename + "\n");
 
                 try {
-                    // ---------------------------------------------------------
-                    // 1. Load Configurations from JSON
-                    // ---------------------------------------------------------
                     Map<String, Object> configDataRaw;
                     try (FileReader reader = new FileReader(jsonFile)) {
                         configDataRaw = GSON.fromJson(reader, MAP_TYPE);
@@ -243,25 +264,18 @@ public class TestBranchingEquivalence {
                     Set<String> subsysSet2 = GSON.fromJson(
                             GSON.toJson(configDataRaw.get("subsysSet2")), SET_STRING_TYPE);
                     Pair<Set<String>, Set<String>> subsysSecond = Pair.create(subsysSet1, subsysSet2);
-
                     Set<Fluent> goalFluents = GSON.fromJson(
                             GSON.toJson(configDataRaw.get("goalFluents")), FLUENT_SET_TYPE);
                     Map<String, String> translatorControllable = GSON.fromJson(
                             GSON.toJson(configDataRaw.get("translatorControllable")), MAP_STRING_STRING_TYPE);
-
                     HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel = GSON.fromJson(
                             GSON.toJson(configDataRaw.get("sourceWithLabel")), SOURCE_WITH_LABEL_TYPE);
-
-                    // FIX: BitSet[] is now correctly deserialized via the custom adapter
                     BitSet[] existUncontrollableLocalPathMatrix = GSON.fromJson(
                             GSON.toJson(configDataRaw.get("existUncontrollableLocalPathMatrix")), BITSET_ARRAY_TYPE);
-
                     Map<Long, Set<Long>> sourcesWithUncontrollablePath = GSON.fromJson(
                             GSON.toJson(configDataRaw.get("sourcesWithUncontrollablePath")), SOURCES_WITH_UNCONTROLLABLE_PATH_TYPE);
                     Vector<HashMap<String, String>> totalTranslator = GSON.fromJson(
                             GSON.toJson(configDataRaw.get("totalTranslator")), TOTAL_TRANSLATOR_TYPE);
-
-                    // FIX: null-safe – this field may be absent in older saved configs
                     Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath = null;
                     if (configDataRaw.get("existUncontrollableLocalPath") != null) {
                         existUncontrollableLocalPath = GSON.fromJson(
@@ -269,9 +283,6 @@ public class TestBranchingEquivalence {
                                 EXIST_UNCONTROLLABLE_LOCAL_PATH_TYPE);
                     }
 
-                    // ---------------------------------------------------------
-                    // 2. Load LTS Model
-                    // ---------------------------------------------------------
                     FileInput lts = new FileInput(ltsFile);
                     LTSOutput output = new TestLTSOuput();
                     LTSCompiler compiled = new LTSCompiler(lts, output, ".");
@@ -286,23 +297,16 @@ public class TestBranchingEquivalence {
                     System.out.printf("  -> Initial States: %d | Transitions: %d | Local Alphabet: %d | Local Transitions: %d%n",
                             initialStates, transitionsSize.getFirst(), localAlphabetSize, transitionsSize.getSecond());
 
-                    // ---------------------------------------------------------
-                    // 3. Branching Bisimulation (BB)
-                    // ---------------------------------------------------------
                     long startTimeBB = System.nanoTime();
-
                     Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult =
                             BranchingEquivalence.getPartitions(originalMTS, localAlphabet);
-                    Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition =
-                            partitionResult.getFirst();
+                    Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition = partitionResult.getFirst();
                     Map<String, Double> partTimes = partitionResult.getSecond();
-
                     Pair<MTS<Long, String>, Map<String, Double>> buildResult =
                             BranchingEquivalence.buildMinimisedMTSFromPartition(
                                     originalMTS, localAlphabet, translatorControllable, branchingPartition);
                     MTS<Long, String> minimizedBB = buildResult.getFirst();
                     Map<String, Double> buildTimes = buildResult.getSecond();
-
                     long endTimeBB = System.nanoTime();
                     double durationBB_ms = (endTimeBB - startTimeBB) / 1_000_000.0;
                     int finalStatesBB = minimizedBB.getStates().size();
@@ -322,26 +326,14 @@ public class TestBranchingEquivalence {
                     System.out.printf("  -> BB minimized: %d states, %d local transitions in %.4f ms%n",
                             finalStatesBB, finalTransitionsBB.getSecond(), durationBB_ms);
 
-                    // ---------------------------------------------------------
-                    // 4. WSOE
-                    // ---------------------------------------------------------
                     long startTimeSOE = System.nanoTime();
-
                     SyntEquivalence syntEquivalence = new SyntEquivalence(
-                            totalTranslator,
-                            sourceWithLabel,
-                            existUncontrollableLocalPathMatrix,
-                            sourcesWithUncontrollablePath,
-                            existUncontrollableLocalPath,
-                            output
-                    );
-
+                            totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix,
+                            sourcesWithUncontrollablePath, existUncontrollableLocalPath, output);
                     List<Pair<Set<Long>, Set<Long>>> partitionsSOE = syntEquivalence.WSOE(
                             originalMTS, subsysSecond, translatedControllableLabels, goalFluents, output);
-
                     MTS<Long, String> minimizedSOE = syntEquivalence.minimiseWithPartition(
                             partitionsSOE, originalMTS, localAlphabet, translatedControllableLabels, translatorControllable);
-
                     long endTimeSOE = System.nanoTime();
                     double durationSOE_ms = (endTimeSOE - startTimeSOE) / 1_000_000.0;
                     int finalStatesSOE = minimizedSOE.getStates().size();
@@ -349,9 +341,6 @@ public class TestBranchingEquivalence {
                     System.out.printf("  -> WSOE minimized: %d states, %d local transitions in %.4f ms%n",
                             finalStatesSOE, finalTransitionsSOE.getSecond(), durationSOE_ms);
 
-                    // ---------------------------------------------------------
-                    // 5. Write CSV row
-                    // ---------------------------------------------------------
                     csvWriter.printf("%s,%d,%d,%d,%d,%d,%d,%d,%.4f,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.0f,%.4f,%.4f,%.4f%n",
                             ltsFile.getName(),
                             initialStates, transitionsSize.getFirst(), transitionsSize.getSecond(), localAlphabetSize,
@@ -374,13 +363,12 @@ public class TestBranchingEquivalence {
     }
 
     // =========================================================================
-    // Helpers (unchanged)
+    // Helpers
     // =========================================================================
 
     private HashMap<Long, HashMap<String, Set<Long>>> buildSourceWithLabel(MTS<Long, String> mts) {
         HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel = new HashMap<>();
         for (Long state : mts.getStates()) sourceWithLabel.put(state, new HashMap<>());
-
         for (Long sourceState : mts.getStates()) {
             for (Pair<String, Long> transition : mts.getTransitions(sourceState, MTS.TransitionType.REQUIRED)) {
                 sourceWithLabel.get(transition.getSecond())
@@ -393,10 +381,8 @@ public class TestBranchingEquivalence {
 
     private Map<Long, Set<Long>> buildSourcesWithUncontrollablePath(
             MTS<Long, String> mts, Set<String> localLabels, Set<String> controllableActions) {
-
         Set<String> uncontrollableLocal = new HashSet<>(localLabels);
         uncontrollableLocal.removeAll(controllableActions);
-
         Map<Long, Set<Long>> predecessors = new HashMap<>();
         for (Long sourceState : mts.getStates()) {
             for (Pair<String, Long> t : mts.getTransitions(sourceState, MTS.TransitionType.REQUIRED)) {
@@ -405,7 +391,6 @@ public class TestBranchingEquivalence {
                 }
             }
         }
-
         Map<Long, Set<Long>> sourcesMap = new HashMap<>();
         for (Long state : mts.getStates()) {
             Set<Long> reachable = new HashSet<>();
@@ -431,34 +416,5 @@ public class TestBranchingEquivalence {
             }
         }
         return new Pair<>(total, localCount);
-    }
-
-    // Add this inner class anywhere in TestBranchingEquivalence
-    private static class SymbolAdapter implements MTSSynthesis.ar.dc.uba.model.language.Symbol {
-        private final int kind;
-        private final String string;
-
-        public SymbolAdapter(int kind, String string) {
-            this.kind = kind;
-            this.string = string;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof SymbolAdapter)) return false;
-            SymbolAdapter that = (SymbolAdapter) o;
-            return kind == that.kind && Objects.equals(string, that.string);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(kind, string);
-        }
-
-        @Override
-        public String toString() {
-            return string != null ? string : String.valueOf(kind);
-        }
     }
 }

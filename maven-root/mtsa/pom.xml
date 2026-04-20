@@ -84,7 +84,7 @@
                     <properties>
                         <property>
                             <name>junit</name>
-                            <value>false</value>
+                            <value>true</value>
                         </property>
                     </properties>
                     <forkCount>${fork.number}</forkCount>
