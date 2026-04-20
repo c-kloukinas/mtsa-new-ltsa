@@ -189,6 +189,9 @@ public class TestBranchingEquivalence {
             Map<String, Object> configDataRaw;
             try (FileReader reader = new FileReader(jsonFile)) {
                 configDataRaw = GSON.fromJson(reader, MAP_TYPE);
+            } catch (com.google.gson.JsonSyntaxException e) {
+                report.append("VEREDICTO: ERROR (JSON Corrupto o mal formado)\n");
+                return;
             }
 
             Set<String> localAlphabet = GSON.fromJson(
@@ -214,24 +217,27 @@ public class TestBranchingEquivalence {
                     GSON.toJson(configDataRaw.get("relevantLabelsFromFormula")), SET_STRING_TYPE);
 
             // -----------------------------------------------------------------
-            // 2. Cargar dos instancias separadas del MTS
-            //    BB puede mutar el MTS; WSOE necesita uno limpio
+            // 2. Cargar una instancia del MTS solo para obtener metadata inicial
+            //    (initialStates, tauLabels). Cada run carga su propia instancia.
             // -----------------------------------------------------------------
-            LTSOutput output = new TestLTSOuput();
-            MTS<Long, String> mtsForBB   = loadMTS(output);
-            MTS<Long, String> mtsForWSOE = loadMTS(output);
+            LTSOutput output;
+            MTS<Long, String> mtsProbe;
 
-            int initialStates = mtsForBB.getStates().size();
+            try {
+                output = new TestLTSOuput();
+                mtsProbe = loadMTS(output);
+            } catch (ltsa.lts.LTSException e) {
+                report.append("VEREDICTO: ERROR (Sintaxis LTS inválida: ").append(e.getMessage()).append(")\n");
+                return;
+            }
+
+            int initialStates = mtsProbe.getStates().size();
             System.out.printf("  -> Initial States: %d%n", initialStates);
 
-            // Estructuras auxiliares computadas sobre el MTS de WSOE
-            HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel =
-                    TransitiveClosureUtils.getPredecessors(mtsForWSOE);
-            BitSet[] existUncontrollableLocalPathMatrix =
-                    TransitiveClosureUtils.searchPathsWithMatrix(mtsForWSOE, localUncontrollableAndFormulaLabels, output);
-            Map<Long, Set<Long>> sourcesWithUncontrollablePath =
-                    buildSourcesWithUncontrollablePath(existUncontrollableLocalPathMatrix);
-            Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath = null;
+            if (initialStates < 100 ) {
+                report.append("VEREDICTO: NO SE CORRIO (Cant de estados insuficiente: ").append(initialStates).append(")\n");
+                return;
+            }
 
             // =================================================================
             // INICIO DEL BUCLE DE BENCHMARKING AÑADIDO
@@ -242,9 +248,16 @@ public class TestBranchingEquivalence {
             if (translatedControllableLabels != null) tauLabelsForBB.removeAll(translatedControllableLabels);
             if (relevantLabelsFromFormula != null) tauLabelsForBB.removeAll(relevantLabelsFromFormula);
 
+            // initCounts se mide sobre la instancia probe (no mutada)
+            Pair<Integer, Integer> initCounts = countTotalAndTauTransitions(mtsProbe, tauLabelsForBB);
+
             // Acumuladores de tiempo y memoria
             double totalTimeBB = 0, totalMemBB = 0;
             double totalTimeWSOE = 0, totalMemWSOE = 0;
+
+            // Acumuladores de timing detallado de BB (partition + build)
+            Map<String, Double> totalBBPartTimes = new HashMap<>();
+            Map<String, Double> totalBBBuildTimes = new HashMap<>();
 
 // Estructuras resultantes (inicializadas en -1 para detectar fallos)
             int bbStates = -1, bbTotalTrans = -1, bbTauTrans = -1;
@@ -263,6 +276,7 @@ public class TestBranchingEquivalence {
                         long startMemBB = getUsedHeapBytes();
                         long startTimeBB = System.nanoTime();
 
+                        MTS<Long, String> mtsForBB = loadMTS(output);
                         Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult =
                                 BranchingEquivalence.getPartitions(mtsForBB, tauLabelsForBB);
                         Pair<MTS<Long, String>, Map<String, Double>> minimizedBB =
@@ -274,6 +288,20 @@ public class TestBranchingEquivalence {
 
                         totalTimeBB += (endTimeBB - startTimeBB) / 1_000_000.0;
                         totalMemBB += Math.max(0, (endMemBB - startMemBB) / (1024.0 * 1024.0));
+
+                        // Acumular timing detallado de partición y construcción
+                        Map<String, Double> partTimes = partitionResult.getSecond();
+                        Map<String, Double> buildTimes = minimizedBB.getSecond();
+                        if (partTimes != null) {
+                            for (Map.Entry<String, Double> e : partTimes.entrySet()) {
+                                totalBBPartTimes.merge(e.getKey(), e.getValue(), Double::sum);
+                            }
+                        }
+                        if (buildTimes != null) {
+                            for (Map.Entry<String, Double> e : buildTimes.entrySet()) {
+                                totalBBBuildTimes.merge(e.getKey(), e.getValue(), Double::sum);
+                            }
+                        }
 
                         if (i == 0) {
                             bbStates = minimizedBB.getFirst().getStates().size();
@@ -295,6 +323,16 @@ public class TestBranchingEquivalence {
                         forceGC();
                         long startMemSOE = getUsedHeapBytes();
                         long startTimeSOE = System.nanoTime();
+
+                        // Pre-computaciones de WSOE incluidas en el timer (son parte del algoritmo)
+                        MTS<Long, String> mtsForWSOE = loadMTS(output);
+                        HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel =
+                                TransitiveClosureUtils.getPredecessors(mtsForWSOE);
+                        BitSet[] existUncontrollableLocalPathMatrix =
+                                TransitiveClosureUtils.searchPathsWithMatrix(mtsForWSOE, localUncontrollableAndFormulaLabels, output);
+                        Map<Long, Set<Long>> sourcesWithUncontrollablePath =
+                                buildSourcesWithUncontrollablePath(existUncontrollableLocalPathMatrix);
+                        Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath = null;
 
                         SyntEquivalence syntEquivalence = new SyntEquivalence(
                                 totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix,
@@ -334,6 +372,18 @@ public class TestBranchingEquivalence {
             double avgTimeWSOE = wsoeSuccess ? totalTimeWSOE / N_RUNS : -1.0;
             double avgMemWSOE = wsoeSuccess ? totalMemWSOE / N_RUNS : -1.0;
 
+            // Promedios de timing detallado de BB
+            Map<String, Double> avgBBPartTimes = new HashMap<>();
+            Map<String, Double> avgBBBuildTimes = new HashMap<>();
+            if (bbSuccess) {
+                for (Map.Entry<String, Double> e : totalBBPartTimes.entrySet()) {
+                    avgBBPartTimes.put(e.getKey(), e.getValue() / N_RUNS);
+                }
+                for (Map.Entry<String, Double> e : totalBBBuildTimes.entrySet()) {
+                    avgBBBuildTimes.put(e.getKey(), e.getValue() / N_RUNS);
+                }
+            }
+
             if (bbSuccess) {
                 report.append(String.format("\n  -> BB minimizado. Estados: %d (%.4f ms, %.4f MB)", bbStates, avgTimeBB, avgMemBB));
             }
@@ -347,14 +397,37 @@ public class TestBranchingEquivalence {
             boolean writeHeader = !csvFile.exists();
             try (PrintWriter pw = new PrintWriter(new FileWriter(csvFile, true))) {
                 if (writeHeader) {
-                    pw.println("File,Init_States,Init_TotalTrans,Init_TauTrans,BB_States,BB_TotalTrans,BB_TauTrans,Avg_BB_Time_ms,Avg_BB_Mem_MB,WSOE_States,WSOE_TotalTrans,WSOE_TauTrans,Avg_WSOE_Time_ms,Avg_WSOE_Mem_MB");
+                    pw.println("Model,InitialStates,InitialTransitions,InitialLocalTransitions,LocalAlphabetSize," +
+                            "FinalStatesBB,FinalTransitionsBB,FinalLocalTransitionsBB,TimeBB_ms,MemBB_MB," +
+                            "FinalStatesWSOE,FinalTransitionsWSOE,FinalLocalTransitionsWSOE,TimeWSOE_ms,MemWSOE_MB," +
+                            "BB_SCC_ms,BB_Bvis_ms,BB_InitSplit_ms,BB_Phase1_ms,BB_Phase2_ms," +
+                            "BB_PartTotal_ms,BB_MainLoopIters,BB_BuildStates_ms,BB_BuildTrans_ms,BB_BuildTotal_ms");
                 }
-                Pair<Integer, Integer> initCounts = countTotalAndTauTransitions(mtsForBB, tauLabelsForBB);
-                pw.printf(Locale.US, "%s,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%.4f,%.4f%n",
+                pw.printf(Locale.US,
+                        "%s,%d,%d,%d,%d," +
+                                "%d,%d,%d,%.4f,%.4f," +
+                                "%d,%d,%d,%.4f,%.4f," +
+                                "%.4f,%.4f,%.4f,%.4f,%.4f," +
+                                "%.4f,%d,%.4f,%.4f,%.4f%n",
                         ltsFile.getName(),
-                        initialStates, initCounts.getFirst(), initCounts.getSecond(),
-                        bbStates, bbTotalTrans, bbTauTrans, avgTimeBB, avgMemBB,
-                        wsoeStates, wsoeTotalTrans, wsoeTauTrans, avgTimeWSOE, avgMemWSOE
+                        initialStates,
+                        initCounts.getFirst(),
+                        initCounts.getSecond(),
+                        localAlphabet.size(),
+                        bbStates, bbTotalTrans, bbTauTrans,
+                        avgTimeBB, avgMemBB,
+                        wsoeStates, wsoeTotalTrans, wsoeTauTrans,
+                        avgTimeWSOE, avgMemWSOE,
+                        avgBBPartTimes.getOrDefault("[getPartitions] partitionIntoSCCWithTauLabels",      -1.0),
+                        avgBBPartTimes.getOrDefault("[getPartitions] computeBvis",                        -1.0),
+                        avgBBPartTimes.getOrDefault("[getPartitions] initial bunch + splitter setup",     -1.0),
+                        avgBBPartTimes.getOrDefault("[getPartitions] Phase 1 (stabilize states) total",  -1.0),
+                        avgBBPartTimes.getOrDefault("[getPartitions] Phase 2 (refine bunches) total",    -1.0),
+                        avgBBPartTimes.getOrDefault("[getPartitions] total",                             -1.0),
+                        (long) avgBBPartTimes.getOrDefault("[getPartitions] main loop iterations",       -1.0).doubleValue(),
+                        avgBBBuildTimes.getOrDefault("[buildMinimisedMTSFromPartition] build states",      -1.0),
+                        avgBBBuildTimes.getOrDefault("[buildMinimisedMTSFromPartition] build transitions", -1.0),
+                        avgBBBuildTimes.getOrDefault("[buildMinimisedMTSFromPartition] total",             -1.0)
                 );
             } catch (IOException e) {
                 report.append("\nError escribiendo en CSV: ").append(e.getMessage());
@@ -412,7 +485,8 @@ public class TestBranchingEquivalence {
     // =========================================================================
     // TEST – batch CSV comparison con medición de tiempo y memoria
     // =========================================================================
-    private static final String CSV_OUTPUT_PATH = "minimization_results.csv";
+    private static final String CSV_OUTPUT_PATH = "minimization_results_" +
+            new java.text.SimpleDateFormat("yyyyMMdd_HHmmss").format(new java.util.Date()) + ".csv";
 
     // =========================================================================
     // Helpers
