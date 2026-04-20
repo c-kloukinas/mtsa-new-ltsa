@@ -3,12 +3,24 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import com.google.gson.*;
+import com.google.gson.reflect.TypeToken;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
 
 import java.lang.reflect.Type;
 import java.util.BitSet;
 import java.util.Objects;
 
 public class GsonConfig {
+
+    private static class FluentAdapterFactory implements TypeAdapterFactory {
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> typeToken) {
+            if (!Fluent.class.isAssignableFrom(typeToken.getRawType())) return null;
+            return (TypeAdapter<T>) gson.getDelegateAdapter(this, TypeToken.get(FluentImpl.class));
+        }
+    }
 
     public static class SymbolAdapter implements MTSSynthesis.ar.dc.uba.model.language.Symbol {
         private final int kind;
@@ -50,19 +62,18 @@ public class GsonConfig {
                 @Override
                 public BitSet deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx)
                         throws JsonParseException {
-                    long[] words = ctx.deserialize(json, long[].class);
-                    return BitSet.valueOf(words);
+                    return BitSet.valueOf(ctx.<long[]>deserialize(json, long[].class));
                 }
             })
-            .registerTypeAdapter(Fluent.class,
-                    (JsonDeserializer<Fluent>) (json, typeOfT, ctx) ->
-                            ctx.deserialize(json, FluentImpl.class))
+            .registerTypeAdapterFactory(new FluentAdapterFactory())
             .registerTypeAdapter(MTSSynthesis.ar.dc.uba.model.language.Symbol.class,
                     (JsonDeserializer<MTSSynthesis.ar.dc.uba.model.language.Symbol>) (json, typeOfT, ctx) -> {
                         if (json.isJsonObject()) {
                             JsonObject obj = json.getAsJsonObject();
                             int kind = obj.has("kind") ? obj.get("kind").getAsInt() : ltsa.lts.Symbol.UNKNOWN_TYPE;
-                            String string = obj.has("string") ? obj.get("string").getAsString() : null;
+                            String string = obj.has("strSymbol") ? obj.get("strSymbol").getAsString()
+                                    : obj.has("string")    ? obj.get("string").getAsString()
+                                    : null;
                             return new SymbolAdapter(kind, string);
                         }
                         return new SymbolAdapter(ltsa.lts.Symbol.IDENTIFIER, json.getAsString());
