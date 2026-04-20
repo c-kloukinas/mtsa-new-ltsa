@@ -209,6 +209,10 @@ public class TestBranchingEquivalence {
             Set<String> localUncontrollableAndFormulaLabels = GSON.fromJson(
                     GSON.toJson(configDataRaw.get("localUncontrollableAndFormulaLabels")), SET_STRING_TYPE);
 
+            // Parsear las etiquetas relevantes de la fórmula necesarias para calcular tau
+            Set<String> relevantLabelsFromFormula = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("relevantLabelsFromFormula")), SET_STRING_TYPE);
+
             // -----------------------------------------------------------------
             // 2. Cargar dos instancias separadas del MTS
             //    BB puede mutar el MTS; WSOE necesita uno limpio
@@ -229,6 +233,109 @@ public class TestBranchingEquivalence {
                     buildSourcesWithUncontrollablePath(existUncontrollableLocalPathMatrix);
             Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath = null;
 
+            // =================================================================
+            // INICIO DEL BUCLE DE BENCHMARKING AÑADIDO
+            // =================================================================
+
+            // 3. Calcular tauLabelsForBB (Locales - Controlables - Fórmula)
+            Set<String> tauLabelsForBB = new HashSet<>(localAlphabet);
+            if (translatedControllableLabels != null) tauLabelsForBB.removeAll(translatedControllableLabels);
+            if (relevantLabelsFromFormula != null) tauLabelsForBB.removeAll(relevantLabelsFromFormula);
+
+            // Acumuladores de tiempo y memoria
+            double totalTimeBB = 0, totalMemBB = 0;
+            double totalTimeWSOE = 0, totalMemWSOE = 0;
+
+            // Estructuras resultantes
+            int bbStates = 0, bbTotalTrans = 0, bbTauTrans = 0;
+            int wsoeStates = 0, wsoeTotalTrans = 0, wsoeTauTrans = 0;
+
+            for (int i = 0; i < N_RUNS; i++) {
+
+                // --- EJECUCIÓN BB ---
+                forceGC();
+                long startMemBB = getUsedHeapBytes();
+                long startTimeBB = System.nanoTime();
+
+                Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult =
+                        BranchingEquivalence.getPartitions(mtsForBB, tauLabelsForBB);
+
+                Pair<MTS<Long, String>, Map<String, Double>> minimizedBB =
+                        BranchingEquivalence.buildMinimisedMTSFromPartition(
+                                mtsForBB, tauLabelsForBB, translatorControllable != null ? new HashMap<>(translatorControllable) : null, partitionResult.getFirst());
+
+                long endTimeBB = System.nanoTime();
+                long endMemBB = getUsedHeapBytes();
+
+                totalTimeBB += (endTimeBB - startTimeBB) / 1_000_000.0;
+                totalMemBB += Math.max(0, (endMemBB - startMemBB) / (1024.0 * 1024.0));
+
+                if (i == 0) {
+                    bbStates = minimizedBB.getFirst().getStates().size();
+                    Pair<Integer, Integer> bbCounts = countTotalAndTauTransitions(minimizedBB.getFirst(), tauLabelsForBB);
+                    bbTotalTrans = bbCounts.getFirst();
+                    bbTauTrans = bbCounts.getSecond();
+                }
+
+                // --- EJECUCIÓN WSOE ---
+                forceGC();
+                long startMemSOE = getUsedHeapBytes();
+                long startTimeSOE = System.nanoTime();
+
+                SyntEquivalence syntEquivalence = new SyntEquivalence(
+                        totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix,
+                        sourcesWithUncontrollablePath, existUncontrollableLocalPath, output);
+
+                List<Pair<Set<Long>, Set<Long>>> partitionsSOE = syntEquivalence.WSOE(
+                        mtsForWSOE, subsysSecond, translatedControllableLabels, goalFluents, output);
+
+                MTS<Long, String> minimizedSOE = syntEquivalence.minimiseWithPartition(
+                        partitionsSOE, mtsForWSOE, localAlphabet, translatedControllableLabels, translatorControllable != null ? new HashMap<>(translatorControllable) : null);
+
+                long endTimeSOE = System.nanoTime();
+                long endMemSOE = getUsedHeapBytes();
+
+                totalTimeWSOE += (endTimeSOE - startTimeSOE) / 1_000_000.0;
+                totalMemWSOE += Math.max(0, (endMemSOE - startMemSOE) / (1024.0 * 1024.0));
+
+                if (i == 0) {
+                    wsoeStates = minimizedSOE.getStates().size();
+                    Pair<Integer, Integer> wsoeCounts = countTotalAndTauTransitions(minimizedSOE, tauLabelsForBB);
+                    wsoeTotalTrans = wsoeCounts.getFirst();
+                    wsoeTauTrans = wsoeCounts.getSecond();
+                }
+            }
+
+            // 4. Calcular promedios
+            double avgTimeBB = totalTimeBB / N_RUNS;
+            double avgMemBB = totalMemBB / N_RUNS;
+            double avgTimeWSOE = totalTimeWSOE / N_RUNS;
+            double avgMemWSOE = totalMemWSOE / N_RUNS;
+
+            report.append(String.format("  -> BB minimizado. Estados: %d (%.4f ms, %.4f MB)\n", bbStates, avgTimeBB, avgMemBB));
+            report.append(String.format("  -> WSOE minimizado. Estados: %d (%.4f ms, %.4f MB)\n", wsoeStates, avgTimeWSOE, avgMemWSOE));
+
+            // 5. Escribir resultados inmediatamente en el CSV
+            File csvFile = new File(CSV_OUTPUT_PATH);
+            boolean writeHeader = !csvFile.exists();
+            try (PrintWriter pw = new PrintWriter(new FileWriter(csvFile, true))) {
+                if (writeHeader) {
+                    pw.println("File,Init_States,Init_TotalTrans,Init_TauTrans,BB_States,BB_TotalTrans,BB_TauTrans,Avg_BB_Time_ms,Avg_BB_Mem_MB,WSOE_States,WSOE_TotalTrans,WSOE_TauTrans,Avg_WSOE_Time_ms,Avg_WSOE_Mem_MB");
+                }
+                Pair<Integer, Integer> initCounts = countTotalAndTauTransitions(mtsForBB, tauLabelsForBB);
+                pw.printf(Locale.US, "%s,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%.4f,%.4f%n",
+                        ltsFile.getName(),
+                        initialStates, initCounts.getFirst(), initCounts.getSecond(),
+                        bbStates, bbTotalTrans, bbTauTrans, avgTimeBB, avgMemBB,
+                        wsoeStates, wsoeTotalTrans, wsoeTauTrans, avgTimeWSOE, avgMemWSOE
+                );
+            } catch (IOException e) {
+                report.append("\nError escribiendo en CSV: ").append(e.getMessage());
+            }
+
+            // =================================================================
+            // FIN DEL BUCLE DE BENCHMARKING
+            // =================================================================
 
         } catch (AssertionError e) {
             report.append("\nVEREDICTO: FALLÓ (").append(e.getMessage()).append(")\n");
@@ -334,4 +441,3 @@ public class TestBranchingEquivalence {
         }
     }
 }
-
