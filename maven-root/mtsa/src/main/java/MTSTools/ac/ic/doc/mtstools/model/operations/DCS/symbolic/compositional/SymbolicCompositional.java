@@ -278,8 +278,8 @@ public class SymbolicCompositional {
         List<BDD>   Ji_env              = sp.getJi_env();
 
         BDD initBDD = sp.encodeInitialState(initialStates);
-        sp.computeReachableStates(initBDD);
-        winningRegion = winningRegion.andWith(sp.getReachableStates());
+//        sp.computeReachableStates(initBDD);
+//        winningRegion = winningRegion.andWith(sp.getReachableStates());
 
         RealizabilityChecker checker = new RealizabilityChecker(
                 sp.getFactory(),
