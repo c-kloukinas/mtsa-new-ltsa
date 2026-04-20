@@ -246,76 +246,103 @@ public class TestBranchingEquivalence {
             double totalTimeBB = 0, totalMemBB = 0;
             double totalTimeWSOE = 0, totalMemWSOE = 0;
 
-            // Estructuras resultantes
-            int bbStates = 0, bbTotalTrans = 0, bbTauTrans = 0;
-            int wsoeStates = 0, wsoeTotalTrans = 0, wsoeTauTrans = 0;
+// Estructuras resultantes (inicializadas en -1 para detectar fallos)
+            int bbStates = -1, bbTotalTrans = -1, bbTauTrans = -1;
+            int wsoeStates = -1, wsoeTotalTrans = -1, wsoeTauTrans = -1;
+
+// Flags de éxito
+            boolean bbSuccess = true;
+            boolean wsoeSuccess = true;
 
             for (int i = 0; i < N_RUNS; i++) {
 
                 // --- EJECUCIÓN BB ---
-                forceGC();
-                long startMemBB = getUsedHeapBytes();
-                long startTimeBB = System.nanoTime();
+                if (bbSuccess) {
+                    try {
+                        forceGC();
+                        long startMemBB = getUsedHeapBytes();
+                        long startTimeBB = System.nanoTime();
 
-                Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult =
-                        BranchingEquivalence.getPartitions(mtsForBB, tauLabelsForBB);
+                        Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult =
+                                BranchingEquivalence.getPartitions(mtsForBB, tauLabelsForBB);
+                        Pair<MTS<Long, String>, Map<String, Double>> minimizedBB =
+                                BranchingEquivalence.buildMinimisedMTSFromPartition(
+                                        mtsForBB, tauLabelsForBB, translatorControllable != null ? new HashMap<>(translatorControllable) : null, partitionResult.getFirst());
 
-                Pair<MTS<Long, String>, Map<String, Double>> minimizedBB =
-                        BranchingEquivalence.buildMinimisedMTSFromPartition(
-                                mtsForBB, tauLabelsForBB, translatorControllable != null ? new HashMap<>(translatorControllable) : null, partitionResult.getFirst());
+                        long endTimeBB = System.nanoTime();
+                        long endMemBB = getUsedHeapBytes();
 
-                long endTimeBB = System.nanoTime();
-                long endMemBB = getUsedHeapBytes();
+                        totalTimeBB += (endTimeBB - startTimeBB) / 1_000_000.0;
+                        totalMemBB += Math.max(0, (endMemBB - startMemBB) / (1024.0 * 1024.0));
 
-                totalTimeBB += (endTimeBB - startTimeBB) / 1_000_000.0;
-                totalMemBB += Math.max(0, (endMemBB - startMemBB) / (1024.0 * 1024.0));
-
-                if (i == 0) {
-                    bbStates = minimizedBB.getFirst().getStates().size();
-                    Pair<Integer, Integer> bbCounts = countTotalAndTauTransitions(minimizedBB.getFirst(), tauLabelsForBB);
-                    bbTotalTrans = bbCounts.getFirst();
-                    bbTauTrans = bbCounts.getSecond();
+                        if (i == 0) {
+                            bbStates = minimizedBB.getFirst().getStates().size();
+                            Pair<Integer, Integer> bbCounts = countTotalAndTauTransitions(minimizedBB.getFirst(), tauLabelsForBB);
+                            bbTotalTrans = bbCounts.getFirst();
+                            bbTauTrans = bbCounts.getSecond();
+                        }
+                    } catch (Exception | OutOfMemoryError e) {
+                        report.append("\n  -> BB FALLÓ: ").append(e.toString());
+                        bbSuccess = false; // Si falla una vez, no lo intentamos en las siguientes iteraciones
+                        bbStates = -1; bbTotalTrans = -1; bbTauTrans = -1;
+                        totalTimeBB = 0; totalMemBB = 0;
+                    }
                 }
 
                 // --- EJECUCIÓN WSOE ---
-                forceGC();
-                long startMemSOE = getUsedHeapBytes();
-                long startTimeSOE = System.nanoTime();
+                if (wsoeSuccess) {
+                    try {
+                        forceGC();
+                        long startMemSOE = getUsedHeapBytes();
+                        long startTimeSOE = System.nanoTime();
 
-                SyntEquivalence syntEquivalence = new SyntEquivalence(
-                        totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix,
-                        sourcesWithUncontrollablePath, existUncontrollableLocalPath, output);
+                        SyntEquivalence syntEquivalence = new SyntEquivalence(
+                                totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix,
+                                sourcesWithUncontrollablePath, existUncontrollableLocalPath, output);
 
-                List<Pair<Set<Long>, Set<Long>>> partitionsSOE = syntEquivalence.WSOE(
-                        mtsForWSOE, subsysSecond, translatedControllableLabels, goalFluents, output);
+                        // CORREGIDO: goalFluents directo, sin new ArrayList<>()
+                        List<Pair<Set<Long>, Set<Long>>> partitionsSOE = syntEquivalence.WSOE(
+                                mtsForWSOE, subsysSecond, translatedControllableLabels, goalFluents, output);
 
-                MTS<Long, String> minimizedSOE = syntEquivalence.minimiseWithPartition(
-                        partitionsSOE, mtsForWSOE, localAlphabet, translatedControllableLabels, translatorControllable != null ? new HashMap<>(translatorControllable) : null);
+                        MTS<Long, String> minimizedSOE = syntEquivalence.minimiseWithPartition(
+                                partitionsSOE, mtsForWSOE, localAlphabet, translatedControllableLabels, translatorControllable != null ? new HashMap<>(translatorControllable) : null);
 
-                long endTimeSOE = System.nanoTime();
-                long endMemSOE = getUsedHeapBytes();
+                        long endTimeSOE = System.nanoTime();
+                        long endMemSOE = getUsedHeapBytes();
 
-                totalTimeWSOE += (endTimeSOE - startTimeSOE) / 1_000_000.0;
-                totalMemWSOE += Math.max(0, (endMemSOE - startMemSOE) / (1024.0 * 1024.0));
+                        totalTimeWSOE += (endTimeSOE - startTimeSOE) / 1_000_000.0;
+                        totalMemWSOE += Math.max(0, (endMemSOE - startMemSOE) / (1024.0 * 1024.0));
 
-                if (i == 0) {
-                    wsoeStates = minimizedSOE.getStates().size();
-                    Pair<Integer, Integer> wsoeCounts = countTotalAndTauTransitions(minimizedSOE, tauLabelsForBB);
-                    wsoeTotalTrans = wsoeCounts.getFirst();
-                    wsoeTauTrans = wsoeCounts.getSecond();
+                        if (i == 0) {
+                            wsoeStates = minimizedSOE.getStates().size();
+                            Pair<Integer, Integer> wsoeCounts = countTotalAndTauTransitions(minimizedSOE, tauLabelsForBB);
+                            wsoeTotalTrans = wsoeCounts.getFirst();
+                            wsoeTauTrans = wsoeCounts.getSecond();
+                        }
+                    } catch (Exception | OutOfMemoryError e) {
+                        report.append("\n  -> WSOE FALLÓ: ").append(e.toString());
+                        wsoeSuccess = false;
+                        wsoeStates = -1; wsoeTotalTrans = -1; wsoeTauTrans = -1;
+                        totalTimeWSOE = 0; totalMemWSOE = 0;
+                    }
                 }
             }
 
-            // 4. Calcular promedios
-            double avgTimeBB = totalTimeBB / N_RUNS;
-            double avgMemBB = totalMemBB / N_RUNS;
-            double avgTimeWSOE = totalTimeWSOE / N_RUNS;
-            double avgMemWSOE = totalMemWSOE / N_RUNS;
+// 4. Calcular promedios (manejando fallos)
+            double avgTimeBB = bbSuccess ? totalTimeBB / N_RUNS : -1.0;
+            double avgMemBB = bbSuccess ? totalMemBB / N_RUNS : -1.0;
+            double avgTimeWSOE = wsoeSuccess ? totalTimeWSOE / N_RUNS : -1.0;
+            double avgMemWSOE = wsoeSuccess ? totalMemWSOE / N_RUNS : -1.0;
 
-            report.append(String.format("  -> BB minimizado. Estados: %d (%.4f ms, %.4f MB)\n", bbStates, avgTimeBB, avgMemBB));
-            report.append(String.format("  -> WSOE minimizado. Estados: %d (%.4f ms, %.4f MB)\n", wsoeStates, avgTimeWSOE, avgMemWSOE));
+            if (bbSuccess) {
+                report.append(String.format("\n  -> BB minimizado. Estados: %d (%.4f ms, %.4f MB)", bbStates, avgTimeBB, avgMemBB));
+            }
+            if (wsoeSuccess) {
+                report.append(String.format("\n  -> WSOE minimizado. Estados: %d (%.4f ms, %.4f MB)", wsoeStates, avgTimeWSOE, avgMemWSOE));
+            }
+            report.append("\n");
 
-            // 5. Escribir resultados inmediatamente en el CSV
+// 5. Escribir resultados inmediatamente en el CSV
             File csvFile = new File(CSV_OUTPUT_PATH);
             boolean writeHeader = !csvFile.exists();
             try (PrintWriter pw = new PrintWriter(new FileWriter(csvFile, true))) {
@@ -332,6 +359,7 @@ public class TestBranchingEquivalence {
             } catch (IOException e) {
                 report.append("\nError escribiendo en CSV: ").append(e.getMessage());
             }
+
 
             // =================================================================
             // FIN DEL BUCLE DE BENCHMARKING
