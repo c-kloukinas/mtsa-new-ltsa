@@ -9,6 +9,7 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.BranchingEquivalence;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.GsonConfig;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.SyntEquivalence;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils;
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
@@ -42,10 +43,18 @@ public class TestBranchingEquivalence {
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = new ArrayList<>();
         for (String resource_folder : RESOURCE_FOLDERS) {
-            allFiles.addAll(LTSTestsUtils.getFiles(resource_folder));
+            List<File> found = LTSTestsUtils.getFiles(resource_folder);
+            // AGREGAR ESTO:
+            System.out.println("Buscando en folder: " + resource_folder);
+            System.out.println("Archivos encontrados: " + found.size());
+            for (File f : found) {
+                System.out.println("  -> " + f.getAbsolutePath());
+            }
+            allFiles.addAll(found);
         }
         return allFiles;
     }
+
 
     private static final Gson GSON = GsonConfig.INSTANCE;
 
@@ -81,13 +90,13 @@ public class TestBranchingEquivalence {
 
         try {
             // -----------------------------------------------------------------
-            // 1. Leer JSON de configuración
+            // 1. Leer JSON — solo lo que NO depende de IDs de estado
             // -----------------------------------------------------------------
             String baseName = ltsFile.getName().replace(".lts", "");
             File jsonFile = new File(ltsFile.getParentFile(), "configs_" + baseName + ".json");
 
             if (!jsonFile.exists()) {
-                report.append("VEREDICTO: ERROR (No se encontró el JSON de configuración: " + jsonFile.getName() + ")\n");
+                report.append("VEREDICTO: ERROR (No se encontró el JSON: " + jsonFile.getName() + ")\n");
                 return;
             }
 
@@ -109,20 +118,11 @@ public class TestBranchingEquivalence {
                     GSON.toJson(configDataRaw.get("goalFluents")), FLUENT_SET_TYPE);
             Map<String, String> translatorControllable = GSON.fromJson(
                     GSON.toJson(configDataRaw.get("translatorControllable")), MAP_STRING_STRING_TYPE);
-            HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel = GSON.fromJson(
-                    GSON.toJson(configDataRaw.get("sourceWithLabel")), SOURCE_WITH_LABEL_TYPE);
-            BitSet[] existUncontrollableLocalPathMatrix = GSON.fromJson(
-                    GSON.toJson(configDataRaw.get("existUncontrollableLocalPathMatrix")), BITSET_ARRAY_TYPE);
-            Map<Long, Set<Long>> sourcesWithUncontrollablePath = GSON.fromJson(
-                    GSON.toJson(configDataRaw.get("sourcesWithUncontrollablePath")), SOURCES_WITH_UNCONTROLLABLE_PATH_TYPE);
             Vector<HashMap<String, String>> totalTranslator = GSON.fromJson(
                     GSON.toJson(configDataRaw.get("totalTranslator")), TOTAL_TRANSLATOR_TYPE);
-            Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath = null;
-            if (configDataRaw.get("existUncontrollableLocalPath") != null) {
-                existUncontrollableLocalPath = GSON.fromJson(
-                        GSON.toJson(configDataRaw.get("existUncontrollableLocalPath")),
-                        EXIST_UNCONTROLLABLE_LOCAL_PATH_TYPE);
-            }
+            // Esta también es independiente de IDs de estado
+            Set<String> localUncontrollableAndFormulaLabels = GSON.fromJson(
+                    GSON.toJson(configDataRaw.get("localUncontrollableAndFormulaLabels")), SET_STRING_TYPE);
 
             // -----------------------------------------------------------------
             // 2. Cargar modelo LTS
@@ -134,14 +134,24 @@ public class TestBranchingEquivalence {
             CompositeState compositeState = compiled.continueCompilation(FSP_NAME);
             MTS<Long, String> originalMTS = AutomataToMTSConverter.getInstance().convert(compositeState.machines.get(0));
 
-            Set<String> allActions = new HashSet<>(originalMTS.getActions());
+            // -----------------------------------------------------------------
+            // 3. Recomputar estructuras desde el MTS recién cargado
+            //    (los IDs del JSON no sirven, son de otra numeración)
+            // -----------------------------------------------------------------
+            HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel =
+                    TransitiveClosureUtils.getPredecessors(originalMTS);
 
-            for (String action : allActions) {
-                log.info("  -> '" + action + "' [BB_Tau=" + tauLabels.contains(action) + ", SOE_Ctrl=" + controllableActions.contains(action) + "]");
-            }
+            BitSet[] existUncontrollableLocalPathMatrix =
+                    TransitiveClosureUtils.searchPathsWithMatrix(originalMTS, localUncontrollableAndFormulaLabels, output);
+
+            Map<Long, Set<Long>> sourcesWithUncontrollablePath =
+                    buildSourcesWithUncontrollablePath(existUncontrollableLocalPathMatrix);
+
+            // existUncontrollableLocalPath puede ser null, el constructor de SyntEquivalence lo acepta
+            Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath = null;
 
             // -----------------------------------------------------------------
-            // 3. Branching Bisimulation (BB)
+            // 4. Branching Bisimulation (BB)
             // -----------------------------------------------------------------
             report.append("\nEjecutando Branching Equivalence (BB)...\n");
             long startTimeBB = System.nanoTime();
@@ -149,46 +159,68 @@ public class TestBranchingEquivalence {
             Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult
                     = BranchingEquivalence.getPartitions(originalMTS, tauLabels);
             Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition = partitionResult.getFirst();
-
             Pair<MTS<Long, String>, Map<String, Double>> buildResult
                     = BranchingEquivalence.buildMinimisedMTSFromPartition(originalMTS, tauLabels, translatorControllable, branchingPartition);
             MTS<Long, String> minimizedBB = buildResult.getFirst();
 
             long endTimeBB = System.nanoTime();
-            double durationBB_ms = (endTimeBB - startTimeBB) / 1_000_000.0;
-            report.append(String.format("  -> BB minimizado. Estados: %d (%.4f ms)\n", minimizedBB.getStates().size(), durationBB_ms));
+            report.append(String.format("  -> BB minimizado. Estados: %d (%.4f ms)\n",
+                    minimizedBB.getStates().size(), (endTimeBB - startTimeBB) / 1_000_000.0));
 
             // -----------------------------------------------------------------
-            // 4. Synthesis Equivalence (SOE)
+            // 5. Synthesis Equivalence (SOE)
             // -----------------------------------------------------------------
+            // Verificar que las estructuras que estamos pasando corresponden al MTS cargado
+            // Comparar estructura del MTS cargado
+            System.out.println("=== DEBUG MTS ===");
+            System.out.println("Estados: " + originalMTS.getStates().size());
+            System.out.println("Acciones: " + originalMTS.getActions());
+
+            int localCount = 0, contCount = 0, uncCount = 0;
+            for (Long s : originalMTS.getStates()) {
+                for (Pair<String, Long> t : originalMTS.getTransitions(s, MTS.TransitionType.REQUIRED)) {
+                    if (tauLabels.contains(t.getFirst())) localCount++;
+                    if (controllableActions.contains(t.getFirst())) contCount++;
+                    if (localUncontrollableAndFormulaLabels.contains(t.getFirst())) uncCount++;
+                }
+            }
+            System.out.println("Transiciones locales: " + localCount);
+            System.out.println("Transiciones controllables: " + contCount);
+            System.out.println("Transiciones uncontrollables (formula): " + uncCount);
+
+            log.info("MTS states: " + originalMTS.getStates().size());
+            log.info("sourceWithLabel keys: " + sourceWithLabel.size());
+            log.info("matrix length: " + existUncontrollableLocalPathMatrix.length);
+            log.info("sourcesWithUncontrollablePath keys: " + sourcesWithUncontrollablePath.size());
+
+            // Verificar un estado concreto
+            Long estado0 = 0L;
+            log.info("Transiciones desde estado 0 en MTS: " + originalMTS.getTransitions(estado0, MTS.TransitionType.REQUIRED));
+            log.info("sourceWithLabel para estado 0: " + sourceWithLabel.get(estado0));
+
             report.append("\nEjecutando Synthesis Equivalence (SOE)...\n");
-
             long startTimeSOE = System.nanoTime();
 
             SyntEquivalence syntEquivalence = new SyntEquivalence(
                     totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix,
                     sourcesWithUncontrollablePath, existUncontrollableLocalPath, output);
-
             List<Pair<Set<Long>, Set<Long>>> partitionsSOE = syntEquivalence.WSOE(
                     originalMTS, subsysSecond, controllableActions, goalFluents, output);
             MTS<Long, String> minimizedSOE = syntEquivalence.minimiseWithPartition(
                     partitionsSOE, originalMTS, tauLabels, controllableActions, translatorControllable);
 
             long endTimeSOE = System.nanoTime();
-            double durationSOE_ms = (endTimeSOE - startTimeSOE) / 1_000_000.0;
-            report.append(String.format("  -> SOE minimizado. Estados: %d (%.4f ms)\n", minimizedSOE.getStates().size(), durationSOE_ms));
+            report.append(String.format("  -> SOE minimizado. Estados: %d (%.4f ms)\n",
+                    minimizedSOE.getStates().size(), (endTimeSOE - startTimeSOE) / 1_000_000.0));
 
         } catch (AssertionError e) {
             report.append("\nVEREDICTO: FALLÓ (").append(e.getMessage()).append(")\n");
         } catch (Exception e) {
             report.append("\nVEREDICTO: ERROR (").append(e.getMessage()).append(")\n");
         } finally {
-            String originalName = ltsFile.getName().replace(".lts", "");
             String outputPath = "test_results/";
-            File outputDir = new File(outputPath);
-            if (!outputDir.exists()) outputDir.mkdirs();
-
-            String reportPath = outputPath + originalName + "_report.txt";
+            new File(outputPath).mkdirs();
+            String reportPath = outputPath + ltsFile.getName().replace(".lts", "") + "_report.txt";
             try (PrintWriter writer = new PrintWriter(new FileWriter(reportPath))) {
                 writer.print(report.toString());
             } catch (IOException e) {
@@ -196,6 +228,23 @@ public class TestBranchingEquivalence {
             }
             System.out.println(report.toString());
         }
+    }
+
+    // -----------------------------------------------------------------
+// Helper: replica getSourcesWithUncontrollablePath de SyntEquivalence
+// -----------------------------------------------------------------
+    private Map<Long, Set<Long>> buildSourcesWithUncontrollablePath(BitSet[] matrix) {
+        Map<Long, Set<Long>> sources = new HashMap<>();
+        int n = matrix.length;
+        for (long dst = 0; dst < n; dst++) {
+            sources.putIfAbsent(dst, new HashSet<>());
+            for (long src = 0; src < n; src++) {
+                if (matrix[(int) src].get((int) dst)) {
+                    sources.get(dst).add(src);
+                }
+            }
+        }
+        return sources;
     }
 
     // =========================================================================
