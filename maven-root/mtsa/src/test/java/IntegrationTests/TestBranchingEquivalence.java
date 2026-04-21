@@ -284,7 +284,7 @@ public class TestBranchingEquivalence {
 
                         MTS<Long, String> mtsForBB = loadMTS(output);
                         Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult =
-                                BranchingEquivalence.getPartitions(mtsForBB, tauLabelsForBB);
+                                BranchingEquivalence.getPartitions(mtsForBB, tauLabelsForBB, totalTranslator, goalFluents);
                         Pair<MTS<Long, String>, Map<String, Double>> minimizedBB =
                                 BranchingEquivalence.buildMinimisedMTSFromPartition(
                                         mtsForBB, tauLabelsForBB, translatorControllable != null ? new HashMap<>(translatorControllable) : null, partitionResult.getFirst());
@@ -341,7 +341,6 @@ public class TestBranchingEquivalence {
                                 totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix,
                                 sourcesWithUncontrollablePath, existUncontrollableLocalPath, output);
 
-                        // CORREGIDO: goalFluents directo, sin new ArrayList<>()
                         List<Pair<Set<Long>, Set<Long>>> partitionsSOE = syntEquivalence.WSOE(
                                 mtsForWSOE, subsysSecond, translatedControllableLabels, goalFluents, output);
 

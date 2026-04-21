@@ -1,5 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
@@ -7,6 +9,8 @@ import org.jgrapht.alg.util.Triple;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
 
 public class BranchingEquivalence {
 
@@ -44,7 +48,7 @@ public class BranchingEquivalence {
         public boolean contains(T item) { return set.contains(item); }
     }
 
-    public static MTS<Long, String> buildMinimisedMTS(MTS<Long, String> toMinimise, Set<String> tauLabels, Map<String, String> translatorControllable) {
+    public static MTS<Long, String> buildMinimisedMTS(MTS<Long, String> toMinimise, Set<String> tauLabels, Map<String, String> translatorControllable, Vector<HashMap<String, String>> totalTranslator, Set<Fluent> fluents) {
         MTS<Long, String> result = new MTSImpl<>(0L);
         result.removeUnreachableStates();
         result.addActions(toMinimise.getActions());
@@ -54,7 +58,7 @@ public class BranchingEquivalence {
         Map<Long, Long> oldStateToNewStateId = new HashMap<>();
         Map<Set<Long>, Long> blockToNewStateId = new HashMap<>();
 
-        Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult = getPartitions(toMinimise, tauLabels);
+        Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> partitionResult = getPartitions(toMinimise, tauLabels, totalTranslator, fluents);
         Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> partitions = partitionResult.getFirst();
         List<Set<Long>> pi_s = partitions.getFirst();
 
@@ -161,9 +165,20 @@ public class BranchingEquivalence {
         return new Pair<>(result, timingMap);
     }
 
-    public static Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> getPartitions(MTS<Long, String> toMinimise, Set<String> tauLabels){
-        long tTotal = System.nanoTime();
+    public static Pair<Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>>, Map<String, Double>> getPartitions(MTS<Long, String> toMinimise, Set<String> tauLabels, Vector<HashMap<String, String>> totalTranslator, Set<Fluent> fluents){
         Map<String, Double> timingMap = new LinkedHashMap<>();
+
+        HashSet<String> allInitiatingActions = new HashSet<>();
+        for(Fluent fluent : fluents) {
+            for (Symbol initiatingAction : fluent.getInitiatingActions()) {
+                allInitiatingActions.addAll(translateFromOriginal(initiatingAction.toString(), totalTranslator));
+                String stringAction = initiatingAction.toString();
+                allInitiatingActions.add(stringAction);
+            }
+        }
+        tauLabels.removeAll(allInitiatingActions);
+
+        long tTotal = System.nanoTime();
 
         long t0 = System.nanoTime();
         List<Set<Long>> toMinimiseSCC = partitionIntoSCCWithTauLabels(toMinimise, tauLabels);

@@ -441,7 +441,7 @@ public class CompositionalApproach<State, Action> {
 
             long branchingStarted = System.currentTimeMillis();
              Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition
-                    = BranchingEquivalence.getPartitions(localControllerMTS, localAlphabet).getFirst();
+                    = BranchingEquivalence.getPartitions(localControllerMTS, localAlphabet, totalTranslator, goal.getFluents()).getFirst(); // los fluents no estoy segura q sean asi
             // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
             MTS<Long, String> minimizationResult
                     = BranchingEquivalence.buildMinimisedMTSFromPartition(localControllerMTS, localAlphabet, translatorControllable, branchingPartition).getFirst();
