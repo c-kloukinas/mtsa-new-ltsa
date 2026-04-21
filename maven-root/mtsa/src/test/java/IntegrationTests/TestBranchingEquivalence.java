@@ -232,8 +232,6 @@ public class TestBranchingEquivalence {
             }
 
             Set<String> tauLabelsForBB = new HashSet<>(localAlphabet);
-            tauLabelsForBB.addAll(localAlphabet);
-            if (translatedControllableLabels != null) tauLabelsForBB.removeAll(translatedControllableLabels);
 
             System.out.println("=== LABEL SETS DEBUG ===");
             System.out.println("localAlphabet (" + localAlphabet.size() + "): " + localAlphabet);
