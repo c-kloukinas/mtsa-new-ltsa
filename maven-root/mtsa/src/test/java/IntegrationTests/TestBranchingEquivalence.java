@@ -165,10 +165,6 @@ public class TestBranchingEquivalence {
         return Math.sqrt((sumSq - (sum * sum) / n) / 8.5);
     }
 
-    // =========================================================================
-    // TEST – comparación simple sin checks, una sola corrida
-    // =========================================================================
-
     @Test
     public void testCompareAlgorithms_SinChecks() throws Exception {
 
@@ -178,9 +174,6 @@ public class TestBranchingEquivalence {
         report.append("************************************************************\n\n");
 
         try {
-            // -----------------------------------------------------------------
-            // 1. Leer JSON
-            // -----------------------------------------------------------------
             String baseName = ltsFile.getName().replace(".lts", "").replace(".fsp", "");
             File jsonFile = new File(ltsFile.getParentFile(), "configs_" + baseName + ".json");
 
@@ -215,14 +208,10 @@ public class TestBranchingEquivalence {
             Set<String> localUncontrollableAndFormulaLabels = GSON.fromJson(
                     GSON.toJson(configDataRaw.get("localUncontrollableAndFormulaLabels")), SET_STRING_TYPE);
 
-            // Parsear las etiquetas relevantes de la fórmula necesarias para calcular tau
             Set<String> relevantLabelsFromFormula = GSON.fromJson(
                     GSON.toJson(configDataRaw.get("relevantLabelsFromFormula")), SET_STRING_TYPE);
 
-            // -----------------------------------------------------------------
-            // 2. Cargar una instancia del MTS solo para obtener metadata inicial
-            //    (initialStates, tauLabels). Cada run carga su propia instancia.
-            // -----------------------------------------------------------------
+
             LTSOutput output;
             MTS<Long, String> mtsProbe;
 
@@ -237,26 +226,14 @@ public class TestBranchingEquivalence {
             int initialStates = mtsProbe.getStates().size();
             System.out.printf("  -> Initial States: %d%n", initialStates);
 
-            if (initialStates  > 30 || initialStates  <= 10 ) {
+            if (initialStates  < 100 ) {
                 report.append("VEREDICTO: NO SE CORRIO (Cant de estados de mas: ").append(initialStates).append(")\n");
                 return;
             }
 
-            // =================================================================
-            // INICIO DEL BUCLE DE BENCHMARKING AÑADIDO
-            // =================================================================
-
-            // 3. Tau labels para BB = localAlphabet - controllable (- formula, pero no afecta)
-            //    BB con solo taus incontrolables es más fino que WSOE → FinalStatesBB ≥ FinalStatesWSOE
-            //    Esto es lo teóricamente correcto para comparar ambas equivalencias.
             Set<String> tauLabelsForBB = new HashSet<>(localAlphabet);
             tauLabelsForBB.addAll(localAlphabet);
             if (translatedControllableLabels != null) tauLabelsForBB.removeAll(translatedControllableLabels);
-
-            // DEBUG: imprimir todos los conjuntos relevantes para diagnosticar tau
-            Set<String> optionC = new HashSet<>(localAlphabet);
-            if (translatedControllableLabels != null) optionC.removeAll(translatedControllableLabels);
-            if (relevantLabelsFromFormula != null) optionC.removeAll(relevantLabelsFromFormula);
 
             System.out.println("=== LABEL SETS DEBUG ===");
             System.out.println("localAlphabet (" + localAlphabet.size() + "): " + localAlphabet);
@@ -267,7 +244,6 @@ public class TestBranchingEquivalence {
             System.out.println("localUncontrollableAndFormulaLabels (" +
                     (localUncontrollableAndFormulaLabels != null ? localUncontrollableAndFormulaLabels.size() : 0) + "): " + localUncontrollableAndFormulaLabels);
             System.out.println("tauLabelsForBB [opción B: local - formula] (" + tauLabelsForBB.size() + "): " + tauLabelsForBB);
-            System.out.println("optionC [local - controllable - formula] (" + optionC.size() + "): " + optionC);
 
             // Intersecciones útiles
             Set<String> localControllable = new HashSet<>(localAlphabet);
@@ -281,31 +257,25 @@ public class TestBranchingEquivalence {
             // initCounts se mide sobre la instancia probe (no mutada)
             Pair<Integer, Integer> initCounts = countTotalAndTauTransitions(mtsProbe, tauLabelsForBB);
 
-            // Contar transiciones locales totales y controllables locales en el MTS original
             Pair<Integer, Integer> allLocalCounts = countTotalAndTauTransitions(mtsProbe, localAlphabet);
             int allLocalTransitions = allLocalCounts.getSecond(); // transiciones con label en localAlphabet
             Pair<Integer, Integer> ctrlLocalCounts = countTotalAndTauTransitions(mtsProbe, localControllable);
             int ctrlLocalTransitions = ctrlLocalCounts.getSecond(); // transiciones con label controlable local
 
-            // Acumuladores de tiempo y memoria
             double totalTimeBB = 0, totalMemBB = 0;
             double totalTimeWSOE = 0, totalMemWSOE = 0;
 
-            // Acumuladores de timing detallado de BB (partition + build)
             Map<String, Double> totalBBPartTimes = new HashMap<>();
             Map<String, Double> totalBBBuildTimes = new HashMap<>();
 
-// Estructuras resultantes (inicializadas en -1 para detectar fallos)
             int bbStates = -1, bbTotalTrans = -1, bbTauTrans = -1;
             int wsoeStates = -1, wsoeTotalTrans = -1, wsoeTauTrans = -1;
 
-// Flags de éxito
             boolean bbSuccess = true;
             boolean wsoeSuccess = true;
 
             for (int i = 0; i < N_RUNS; i++) {
 
-                // --- EJECUCIÓN BB ---
                 if (bbSuccess) {
                     try {
                         forceGC();
@@ -325,7 +295,6 @@ public class TestBranchingEquivalence {
                         totalTimeBB += (endTimeBB - startTimeBB) / 1_000_000.0;
                         totalMemBB += Math.max(0, (endMemBB - startMemBB) / (1024.0 * 1024.0));
 
-                        // Acumular timing detallado de partición y construcción
                         Map<String, Double> partTimes = partitionResult.getSecond();
                         Map<String, Double> buildTimes = minimizedBB.getSecond();
                         if (partTimes != null) {
@@ -353,14 +322,12 @@ public class TestBranchingEquivalence {
                     }
                 }
 
-                // --- EJECUCIÓN WSOE ---
                 if (wsoeSuccess) {
                     try {
                         forceGC();
                         long startMemSOE = getUsedHeapBytes();
                         long startTimeSOE = System.nanoTime();
 
-                        // Pre-computaciones de WSOE incluidas en el timer (son parte del algoritmo)
                         MTS<Long, String> mtsForWSOE = loadMTS(output);
                         HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel =
                                 TransitiveClosureUtils.getPredecessors(mtsForWSOE);
@@ -407,7 +374,6 @@ public class TestBranchingEquivalence {
             double avgTimeWSOE = wsoeSuccess ? totalTimeWSOE / N_RUNS : -1.0;
             double avgMemWSOE = wsoeSuccess ? totalMemWSOE / N_RUNS : -1.0;
 
-            // Promedios de timing detallado de BB
             Map<String, Double> avgBBPartTimes = new HashMap<>();
             Map<String, Double> avgBBBuildTimes = new HashMap<>();
             if (bbSuccess) {
