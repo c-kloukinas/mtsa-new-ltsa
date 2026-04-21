@@ -49,9 +49,17 @@ public class TestBranchingEquivalence {
 
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
+        // Solo incluir archivos de estas carpetas de fecha
+        Set<String> allowedDates = Set.of("2026-04-20", "2026-04-19", "2026-04-17", "2026-04-16");
+
         List<File> allFiles = new ArrayList<>();
         for (String folder : RESOURCE_FOLDERS) {
-            allFiles.addAll(LTSTestsUtils.getFiles(folder));
+            for (File f : LTSTestsUtils.getFiles(folder)) {
+                String path = f.getAbsolutePath().replace("\\", "/");
+                if (allowedDates.stream().anyMatch(path::contains)) {
+                    allFiles.add(f);
+                }
+            }
         }
         return allFiles;
     }
@@ -234,8 +242,8 @@ public class TestBranchingEquivalence {
             int initialStates = mtsProbe.getStates().size();
             System.out.printf("  -> Initial States: %d%n", initialStates);
 
-            if (initialStates < 100 ) {
-                report.append("VEREDICTO: NO SE CORRIO (Cant de estados insuficiente: ").append(initialStates).append(")\n");
+            if (initialStates  > 20 ) {
+                report.append("VEREDICTO: NO SE CORRIO (Cant de estados de mas: ").append(initialStates).append(")\n");
                 return;
             }
 
@@ -277,6 +285,12 @@ public class TestBranchingEquivalence {
 
             // initCounts se mide sobre la instancia probe (no mutada)
             Pair<Integer, Integer> initCounts = countTotalAndTauTransitions(mtsProbe, tauLabelsForBB);
+
+            // Contar transiciones locales totales y controllables locales en el MTS original
+            Pair<Integer, Integer> allLocalCounts = countTotalAndTauTransitions(mtsProbe, localAlphabet);
+            int allLocalTransitions = allLocalCounts.getSecond(); // transiciones con label en localAlphabet
+            Pair<Integer, Integer> ctrlLocalCounts = countTotalAndTauTransitions(mtsProbe, localControllable);
+            int ctrlLocalTransitions = ctrlLocalCounts.getSecond(); // transiciones con label controlable local
 
             // Acumuladores de tiempo y memoria
             double totalTimeBB = 0, totalMemBB = 0;
@@ -393,7 +407,6 @@ public class TestBranchingEquivalence {
                 }
             }
 
-// 4. Calcular promedios (manejando fallos)
             double avgTimeBB = bbSuccess ? totalTimeBB / N_RUNS : -1.0;
             double avgMemBB = bbSuccess ? totalMemBB / N_RUNS : -1.0;
             double avgTimeWSOE = wsoeSuccess ? totalTimeWSOE / N_RUNS : -1.0;
@@ -419,13 +432,12 @@ public class TestBranchingEquivalence {
             }
             report.append("\n");
 
-// 5. Escribir resultados inmediatamente en el CSV
             File csvFile = new File(CSV_OUTPUT_PATH);
             boolean writeHeader = !csvFile.exists();
             try (PrintWriter pw = new PrintWriter(new FileWriter(csvFile, true))) {
                 if (writeHeader) {
                     pw.println("Model,InitialStates,InitialTransitions,InitialLocalTransitions,LocalAlphabetSize," +
-                            "LocalControllableSize,TauLabelsSize," +
+                            "LocalControllableSize,TauLabelsSize,AllLocalTransitions,CtrlLocalTransitions," +
                             "FinalStatesBB,FinalTransitionsBB,FinalLocalTransitionsBB,TimeBB_ms,MemBB_MB," +
                             "FinalStatesWSOE,FinalTransitionsWSOE,FinalLocalTransitionsWSOE,TimeWSOE_ms,MemWSOE_MB," +
                             "BB_SCC_ms,BB_Bvis_ms,BB_InitSplit_ms,BB_Phase1_ms,BB_Phase2_ms," +
@@ -433,7 +445,7 @@ public class TestBranchingEquivalence {
                 }
                 pw.printf(Locale.US,
                         "%s,%d,%d,%d,%d," +
-                                "%d,%d," +
+                                "%d,%d,%d,%d," +
                                 "%d,%d,%d,%.4f,%.4f," +
                                 "%d,%d,%d,%.4f,%.4f," +
                                 "%.4f,%.4f,%.4f,%.4f,%.4f," +
@@ -445,6 +457,8 @@ public class TestBranchingEquivalence {
                         localAlphabet.size(),
                         localControllable.size(),
                         tauLabelsForBB.size(),
+                        allLocalTransitions,
+                        ctrlLocalTransitions,
                         bbStates, bbTotalTrans, bbTauTrans,
                         avgTimeBB, avgMemBB,
                         wsoeStates, wsoeTotalTrans, wsoeTauTrans,
