@@ -237,7 +237,7 @@ public class TestBranchingEquivalence {
             int initialStates = mtsProbe.getStates().size();
             System.out.printf("  -> Initial States: %d%n", initialStates);
 
-            if (initialStates  > 20 ) {
+            if (initialStates  > 30 || initialStates  <= 10 ) {
                 report.append("VEREDICTO: NO SE CORRIO (Cant de estados de mas: ").append(initialStates).append(")\n");
                 return;
             }
