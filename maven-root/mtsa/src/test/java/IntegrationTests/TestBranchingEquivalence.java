@@ -49,16 +49,11 @@ public class TestBranchingEquivalence {
 
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
-        // Solo incluir archivos de estas carpetas de fecha
-        Set<String> allowedDates = Set.of("2026-04-20", "2026-04-19", "2026-04-17", "2026-04-16");
 
         List<File> allFiles = new ArrayList<>();
         for (String folder : RESOURCE_FOLDERS) {
             for (File f : LTSTestsUtils.getFiles(folder)) {
-                String path = f.getAbsolutePath().replace("\\", "/");
-                if (allowedDates.stream().anyMatch(path::contains)) {
-                    allFiles.add(f);
-                }
+                allFiles.add(f);
             }
         }
         return allFiles;
@@ -255,8 +250,8 @@ public class TestBranchingEquivalence {
             //    BB con solo taus incontrolables es más fino que WSOE → FinalStatesBB ≥ FinalStatesWSOE
             //    Esto es lo teóricamente correcto para comparar ambas equivalencias.
             Set<String> tauLabelsForBB = new HashSet<>(localAlphabet);
+            tauLabelsForBB.addAll(localAlphabet);
             if (translatedControllableLabels != null) tauLabelsForBB.removeAll(translatedControllableLabels);
-            if (relevantLabelsFromFormula != null) tauLabelsForBB.removeAll(relevantLabelsFromFormula);
 
             // DEBUG: imprimir todos los conjuntos relevantes para diagnosticar tau
             Set<String> optionC = new HashSet<>(localAlphabet);
@@ -477,12 +472,6 @@ public class TestBranchingEquivalence {
             } catch (IOException e) {
                 report.append("\nError escribiendo en CSV: ").append(e.getMessage());
             }
-
-
-            // =================================================================
-            // FIN DEL BUCLE DE BENCHMARKING
-            // =================================================================
-
         } catch (AssertionError e) {
             report.append("\nVEREDICTO: FALLÓ (").append(e.getMessage()).append(")\n");
         } catch (Exception e) {
