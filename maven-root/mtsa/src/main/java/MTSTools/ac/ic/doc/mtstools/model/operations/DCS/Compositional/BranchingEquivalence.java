@@ -195,6 +195,12 @@ public class BranchingEquivalence {
         if (!Bvis.isEmpty()) Pi_s.add(Bvis);
         if (!Binvis.isEmpty()) Pi_s.add(Binvis);
 
+        IdentityHashMap<Set<Long>, Integer> blockIdMap = new IdentityHashMap<>();
+        int nextBlockId = 0;
+        for (Set<Long> block : Pi_s) {
+            blockIdMap.put(block, nextBlockId++);
+        }
+
         Map<Long, Set<Long>> stateToBlockMap = new HashMap<>();
         for (Set<Long> block : Pi_s) {
             for (Long state : block) {
@@ -222,7 +228,7 @@ public class BranchingEquivalence {
             }
         }
 
-        List<Set<Triple<Long, String, Long>>> Pi_t = new ArrayList<>();
+        Set<Set<Triple<Long, String, Long>>> Pi_t = Collections.newSetFromMap(new IdentityHashMap<>());
         if (!initialBunch.isEmpty()) {
             Pi_t.add(initialBunch);
         }
@@ -278,6 +284,9 @@ public class BranchingEquivalence {
                 Pi_s.add(R);
                 Pi_s.add(U);
                 updateStateToBlockMap(stateToBlockMap, R, U);
+                blockIdMap.remove(B);
+                blockIdMap.put(R, nextBlockId++);
+                blockIdMap.put(U, nextBlockId++);
 
                 if (currentSplitter.isPrimary) {
                     Iterator<Splitter> it = splitterList.iterator();
@@ -345,6 +354,9 @@ public class BranchingEquivalence {
                             Pi_s.add(N);
                             Pi_s.add(src_prime);
                             updateStateToBlockMap(stateToBlockMap, N, src_prime);
+                            blockIdMap.remove(currentSrc);
+                            blockIdMap.put(N, nextBlockId++);
+                            blockIdMap.put(src_prime, nextBlockId++);
                             refineSplitters(currentSrc, N, src_prime, splitterList, toMinimise, tauLabels, stateToSCCMap);
                             enqueueAffectedBunches(N, targetStateToBunches, Pi_t_cola);
 
@@ -385,21 +397,22 @@ public class BranchingEquivalence {
             long tP2start = System.nanoTime();
             if (!Pi_t_cola.isEmpty()) {
                 Set<Triple<Long,String,Long>> bunch = Pi_t_cola.pop();
-                Map<Pair<String, Set<Long>>, Set<Triple<Long, String, Long>>> slices = new HashMap<>();
+                Map<Pair<String, Integer>, Set<Triple<Long, String, Long>>> slices = new HashMap<>();
 
                 for (Triple<Long, String, Long> t : bunch) {
                     Long targetState = t.getThird();
                     Set<Long> targetBlock = stateToBlockMap.get(targetState);
                     if (targetBlock == null) continue;
 
-                    Pair<String, Set<Long>> key = new Pair<>(t.getSecond(), targetBlock);
+                    Integer targetBlockId = blockIdMap.get(targetBlock);
+                    Pair<String, Integer> key = new Pair<>(t.getSecond(), targetBlockId);
                     slices.computeIfAbsent(key, k -> new HashSet<>()).add(t);
                 }
 
                 if (slices.size() <= 1) continue;
 
                 Set<Triple<Long, String, Long>> chosenTransitions = null;
-                for (Map.Entry<Pair<String, Set<Long>>, Set<Triple<Long, String, Long>>> entry : slices.entrySet()) {
+                for (Map.Entry<Pair<String, Integer>, Set<Triple<Long, String, Long>>> entry : slices.entrySet()) {
                     long count = entry.getValue().size();
                     if (count > 0 && count <= (bunch.size() / 2)) {
                         chosenTransitions = entry.getValue();
@@ -408,7 +421,7 @@ public class BranchingEquivalence {
                 }
 
                 if (chosenTransitions == null) {
-                    for (Map.Entry<Pair<String, Set<Long>>, Set<Triple<Long, String, Long>>> entry : slices.entrySet()) {
+                    for (Map.Entry<Pair<String, Integer>, Set<Triple<Long, String, Long>>> entry : slices.entrySet()) {
                         if (!entry.getValue().isEmpty()) {
                             chosenTransitions = entry.getValue();
                             break;
@@ -480,7 +493,7 @@ public class BranchingEquivalence {
         timingMap.put("[getPartitions] Phase 2 (refine bunches) total", tPhase2 / 1_000_000.0);
         timingMap.put("[getPartitions] total", (System.nanoTime() - tTotal) / 1_000_000.0);
 
-        return new Pair<>(new Pair<>(Pi_s, Pi_t), timingMap);
+        return new Pair<>(new Pair<>(Pi_s, new ArrayList<>(Pi_t)), timingMap);
     }
 
     private static void refineSplitters(
