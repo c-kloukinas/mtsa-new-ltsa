@@ -93,6 +93,7 @@ public class WeakBisimulationCalculator {
     // firstFreeVar guardado para getNextFreeVar()
     private final int firstFreeVar;
     private final int totalStateBits;
+    private final boolean DEBUG = false;
 
     // =========================================================
     //  CONSTRUCTOR
@@ -185,16 +186,19 @@ public class WeakBisimulationCalculator {
         }
         this.formulaVarsCube = fCube;
 
-        System.out.println("[BISIM] currentVars:         " + Arrays.toString(currentVars));
-        System.out.println("[BISIM] nextVars:             " + Arrays.toString(nextVars));
-        System.out.println("[BISIM] mirrorVars:           " + Arrays.toString(mirrorVars));
-        System.out.println("[BISIM] classBits:            " + Arrays.toString(classBits));
-        System.out.println("[BISIM] internalActions  (Υ): " + internalActions);
-        System.out.println("[BISIM] controllableActions:  " + controllableActions);
-        System.out.println("[BISIM] Yu (Υ∩Σu):           " + getYu());
-        System.out.println("[BISIM] Yc (Υ∩Σc):           " + getYc());
-        System.out.println("[BISIM] visibleUnctrl (Ω∩Σu): " + getVisibleUncontrollable());
-        System.out.println("[BISIM] visibleCtrl   (Ω∩Σc): " + getVisibleControllable());
+        if(DEBUG){
+            System.out.println("[BISIM] currentVars:         " + Arrays.toString(currentVars));
+            System.out.println("[BISIM] nextVars:             " + Arrays.toString(nextVars));
+            System.out.println("[BISIM] mirrorVars:           " + Arrays.toString(mirrorVars));
+            System.out.println("[BISIM] classBits:            " + Arrays.toString(classBits));
+            System.out.println("[BISIM] internalActions  (Υ): " + internalActions);
+            System.out.println("[BISIM] controllableActions:  " + controllableActions);
+            System.out.println("[BISIM] Yu (Υ∩Σu):           " + getYu());
+            System.out.println("[BISIM] Yc (Υ∩Σc):           " + getYc());
+            System.out.println("[BISIM] visibleUnctrl (Ω∩Σu): " + getVisibleUncontrollable());
+            System.out.println("[BISIM] visibleCtrl   (Ω∩Σc): " + getVisibleControllable());
+        }
+
     }
 
     // =========================================================
@@ -258,7 +262,6 @@ public class WeakBisimulationCalculator {
         cleanWinning.free();
 
         int numStates = (int) effectiveStates.satCount(buildCube(currentVars));
-        System.out.println("[BISIM] effectiveStates satCount=" + numStates);
 
         BDD effectiveNext = effectiveStates.replace(buildCurrentToNextPairing());
 
@@ -266,10 +269,12 @@ public class WeakBisimulationCalculator {
         BDD T_Yu = buildInternalTransitions(T_win, false);
         BDD T_Yc = buildInternalTransitions(T_win, true);
 
-        System.out.println("[BISIM] T_Yu nodes=" + T_Yu.nodeCount()
-                + " isZero=" + T_Yu.isZero());
-        System.out.println("[BISIM] T_Yc nodes=" + T_Yc.nodeCount()
-                + " isZero=" + T_Yc.isZero());
+        if(DEBUG){
+            System.out.println("[BISIM] T_Yu nodes=" + T_Yu.nodeCount()
+                    + " isZero=" + T_Yu.isZero());
+            System.out.println("[BISIM] T_Yc nodes=" + T_Yc.nodeCount()
+                    + " isZero=" + T_Yc.isZero());
+        }
 
         // Paso 3: tauStar_Yu
         BDD tauStar_Yu = computeTauStar(T_Yu);
@@ -328,9 +333,11 @@ public class WeakBisimulationCalculator {
 
         int numClasses = (int) classMap.satCount(
                 buildCube(concat(currentVars, classBits))) / numStates;
-        System.out.println("[BISIM] Clases de equivalencia: ~" + numClasses);
-        System.out.println("[BISIM] classMap nodes=" + classMap.nodeCount());
 
+        if(DEBUG){
+            System.out.println("[BISIM] Clases de equivalencia: ~" + numClasses);
+            System.out.println("[BISIM] classMap nodes=" + classMap.nodeCount());
+        }
         return new ClassMapInfo(classMap, currentVars.clone(), classBits.clone(),
                 currentVarsCube.id(), classBitsCube.id(), effectiveStatesForExpand);
     }
@@ -506,9 +513,6 @@ public class WeakBisimulationCalculator {
         BDD bisim     = winningStates.and(winMirror);
         winMirror.free();
 
-        System.out.println("[BISIM] Pares iniciales: "
-                + (int) bisim.satCount(buildCube(concat(currentVars, mirrorVars))));
-
         BDD prev = factory.zero();
         int iterations = 0;
 
@@ -519,9 +523,6 @@ public class WeakBisimulationCalculator {
 
             BDD tauStar_Yc = computeRestrictedTauStar(T_Yu, T_Yc, bisim, winningStates);
             tauStar_Yc.orWith(buildIdentity(winningStates));
-
-            System.out.println("[BISIM] iter=" + iterations
-                    + " tauStar_Yc.nodes=" + tauStar_Yc.nodeCount());
 
             for (Map.Entry<String, BDD> e : wpFixed.entrySet()) {
                 bisim = refineWith(bisim, e.getValue(), e.getKey(), iterations);
@@ -539,9 +540,11 @@ public class WeakBisimulationCalculator {
             tauStar_Yc.free();
         }
 
-        System.out.println("[BISIM] Convergió en " + iterations + " iteraciones.");
-        System.out.println("[BISIM] Pares finales: "
-                + (int) bisim.satCount(buildCube(concat(currentVars, mirrorVars))));
+        if(DEBUG){
+            System.out.println("[BISIM] Convergió en " + iterations + " iteraciones.");
+            System.out.println("[BISIM] Pares finales: "
+                    + (int) bisim.satCount(buildCube(concat(currentVars, mirrorVars))));
+        }
 
         prev.free();
         return bisim;

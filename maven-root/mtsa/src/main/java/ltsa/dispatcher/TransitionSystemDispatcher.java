@@ -2907,63 +2907,63 @@ public class TransitionSystemDispatcher {
         System.out.println("======================================");
 
         long memBefore = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-        startTime = System.nanoTime();
-
-        if(!realizable)
-            return;
-
-        try {
-            ControllerBuilder builder = new ControllerBuilder(
-                    sp.getFactory(),
-                    controllableActions,
-                    uncontrollableActions,
-                    sp.getLblVars(),
-                    sp.getStateVars(),
-                    sp.getNextStateVars(),
-                    sp,
-                    initialStates,
-                    checker.getZ()
-            );
-            SymbolicController controller = builder.buildLegalController(
-                    checker.getMem(),
-                    checker.getZ(),
-                    sp.getJi_env(),
-                    sp.getJi_sys()
-            );
-            endTime = System.nanoTime();
-            durationSeconds = (endTime - startTime) / 1e9;
-
-            long memAfter = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-            long memUsed = (memAfter - memBefore) / (1024 * 1024); // MB
-
-            System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
-            System.out.println("METRIC_SYMB_CONTROLLER_MEMORY_MB: " + memUsed);
-
-                        startTime = System.nanoTime();
-            output.out("Building LTS .." + "\n");
-            MTSImpl<Long, String> ltsController = builder.getLTSController();
-
-            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
-            endTime = System.nanoTime();
-            durationSeconds = (endTime - startTime) / 1e9;
-            // Imprimir con un prefijo claro
-            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
-
-        } catch (OutOfMemoryError e) {
-            endTime = System.nanoTime();
-            durationSeconds = (endTime - startTime) / 1e9;
-
-            long memAfter = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-            long memUsed = (memAfter - memBefore) / (1024 * 1024);
-
-            System.out.println("METRIC_SYMB_CONTROLLER_OOM_TIME: " + durationSeconds);
-            System.out.println("METRIC_SYMB_CONTROLLER_OOM_MEMORY_MB: " + memUsed);
-            System.err.println("OutOfMemoryError: " + e.getMessage());
-
-            throw e;
-        }
-        composed.free();
-        sp.getFactory().done();
+//        startTime = System.nanoTime();
+//
+//        if(!realizable)
+//            return;
+//
+//        try {
+//            ControllerBuilder builder = new ControllerBuilder(
+//                    sp.getFactory(),
+//                    controllableActions,
+//                    uncontrollableActions,
+//                    sp.getLblVars(),
+//                    sp.getStateVars(),
+//                    sp.getNextStateVars(),
+//                    sp,
+//                    initialStates,
+//                    checker.getZ()
+//            );
+//            SymbolicController controller = builder.buildLegalController(
+//                    checker.getMem(),
+//                    checker.getZ(),
+//                    sp.getJi_env(),
+//                    sp.getJi_sys()
+//            );
+//            endTime = System.nanoTime();
+//            durationSeconds = (endTime - startTime) / 1e9;
+//
+//            long memAfter = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+//            long memUsed = (memAfter - memBefore) / (1024 * 1024); // MB
+//
+//            System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
+//            System.out.println("METRIC_SYMB_CONTROLLER_MEMORY_MB: " + memUsed);
+//
+//                        startTime = System.nanoTime();
+//            output.out("Building LTS .." + "\n");
+//            MTSImpl<Long, String> ltsController = builder.getLTSController();
+//
+//            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
+//            endTime = System.nanoTime();
+//            durationSeconds = (endTime - startTime) / 1e9;
+//            // Imprimir con un prefijo claro
+//            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
+//
+//        } catch (OutOfMemoryError e) {
+//            endTime = System.nanoTime();
+//            durationSeconds = (endTime - startTime) / 1e9;
+//
+//            long memAfter = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+//            long memUsed = (memAfter - memBefore) / (1024 * 1024);
+//
+//            System.out.println("METRIC_SYMB_CONTROLLER_OOM_TIME: " + durationSeconds);
+//            System.out.println("METRIC_SYMB_CONTROLLER_OOM_MEMORY_MB: " + memUsed);
+//            System.err.println("OutOfMemoryError: " + e.getMessage());
+//
+//            throw e;
+//        }
+//        composed.free();
+//        sp.getFactory().done();
     }
 
 
