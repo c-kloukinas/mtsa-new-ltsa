@@ -12,9 +12,9 @@ public class HeuristicConfig {
 
     private static HeuristicConfig instance = null;
     private HeuristicConfig() {
-//        mode = AbstractionMode.ML_transition;
+        mode = AbstractionMode.ML_transition;
 //        ml_modelPath = "src/main/resources/models/DP_11_03_2026_RF_controller_proj.onnx";
-        mode = AbstractionMode.Ready;
+        ml_modelPath = "src/main/resources/models/TA_08_04_2026_RF.onnx";
     }
 
     public static HeuristicConfig getInstance() {

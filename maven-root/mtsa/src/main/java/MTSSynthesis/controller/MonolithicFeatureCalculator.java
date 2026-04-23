@@ -60,7 +60,7 @@ public class MonolithicFeatureCalculator<S, A> {
         this.plantStateToComponentStates = plant.getStateToComponentStates();
 
         // set up RA
-        setUpRA();
+//        setUpRA();
 
         // queremos armar una tabla
         // | state | action | successor | rank | abstract_state (roles) | abstract_action (no index) | abstract_successor (roles) | feature1 | feature2 | ... | featureN |
@@ -79,8 +79,6 @@ public class MonolithicFeatureCalculator<S, A> {
         stateToRoles = new HashMap<>();
 
         for (S state : plant.getStates()){
-//            if (isDeadlock(state)) rows.add(getDeadlockStateInfo(state));
-
             for (Pair<A, S> transition : plant.getTransitions(state, MTS.TransitionType.REQUIRED)) {
                 A actionName = transition.getFirst();
                 S successor = transition.getSecond();
@@ -180,10 +178,10 @@ public class MonolithicFeatureCalculator<S, A> {
         row.add("\""+Arrays.toString(primitiveStatesTo)+"\""); // successor_comp_states
 
         // Per-component distances to marked states for the source and successor
-        ArrayList<Integer> stateDistances = ra.getMarkedDistances(primitiveStatesFrom);
-        ArrayList<Integer> successorDistances = ra.getMarkedDistances(primitiveStatesTo);
-        row.add("\"" + stateDistances.toString() + "\"");
-        row.add("\"" + successorDistances.toString() + "\"");
+//        ArrayList<Integer> stateDistances = ra.getMarkedDistances(primitiveStatesFrom);
+//        ArrayList<Integer> successorDistances = ra.getMarkedDistances(primitiveStatesTo);
+//        row.add("\"" + stateDistances.toString() + "\"");
+//        row.add("\"" + successorDistances.toString() + "\"");
 
         ArrayList<String> componentNames = getComponentNames();
         row.add("\""+String.join(",", componentNames)+"\""); // component names

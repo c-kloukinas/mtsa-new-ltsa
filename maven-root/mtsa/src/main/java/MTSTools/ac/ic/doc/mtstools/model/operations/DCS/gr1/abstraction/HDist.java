@@ -28,8 +28,8 @@ public class HDist extends OrdPair<Integer, Integer> {
     /**
      * Constructor for the HDist class.
      */
-    public HDist(Integer first, Integer second) {
-        super(first, second == null ? INF : second);
+    public HDist(Integer value, Integer depth) {
+        super(value, depth == null ? INF : depth);
     }
 
     /**

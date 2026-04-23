@@ -11,14 +11,24 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
     private HashMap<String, Integer> transitionsRanking;
     private boolean evaluatingAState = false;
 
+    private final ReadyAbstraction<State, Action> ra;
+    private HashMap<Compostate<State, Action>, HashMap<Action, Integer>> statesToRArecs;
+
     public MLTransition(DirectedControllerSynthesisGR1<State, Action> dcs, String modelPath) {
         super(dcs, modelPath);
         transitionsRanking = new HashMap<>();
+
+        // create another abstraction (RA) to mix both results
+        this.ra = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
+        this.statesToRArecs = new HashMap<>();
     }
 
     @Override
     public void eval(Compostate<State, Action> compostate) {
         if (!compostate.isEvaluated() && !evaluatingAState) {
+            // TEST MIX WITH RA:
+            fillRARecs(compostate);
+
             evaluatingAState = true;
             compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
 
@@ -30,14 +40,30 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
                 Transition<State, Action> transition = new Transition<>(compostate, action, successor);
                 int predicted_rank = this.predictRanking(transition);
 
-                // esto es bastante horrible
-                HEstimate estimate = new HEstimate(1, new HDist(predicted_rank, 1));
+                // TEST MIX WITH RA:
+                // transfor the predicted_rank to 1/0 using a 0.7 threshold for predicted float
+                int in_controller = predicted_rank >= 7000 ? 0 : 1;
+                int ra_rank = statesToRArecs.get(compostate).get(action.getAction()); // tiebreaker
+                HEstimate estimate = new HEstimate(1, new HDist(in_controller, ra_rank));
                 compostate.addRecommendation(new Recommendation<>(action, estimate, successor));
             }
             compostate.rankRecommendations(new DefaultRanker<>());
             compostate.initRecommendations();
             evaluatingAState = false;
         }
+    }
+
+    private void fillRARecs(Compostate<State, Action> compostate) {
+        ra.eval(compostate);
+        HashMap<Action, Integer> raRecs = new HashMap<>();
+        int i = 0;
+        while (compostate.hasValidRecommendation()){
+            Recommendation<State, Action> rec = compostate.nextRecommendation();
+            raRecs.put(rec.getAction().getAction(), i);
+            i++;
+        }
+        statesToRArecs.put(compostate, raRecs);
+        compostate.clearRecommendations();
     }
 
     @Override
