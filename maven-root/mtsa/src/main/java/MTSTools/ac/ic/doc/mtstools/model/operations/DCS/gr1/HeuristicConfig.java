@@ -14,7 +14,6 @@ public class HeuristicConfig {
     private HeuristicConfig() {
 //        mode = AbstractionMode.ML_transition;
 //        ml_modelPath = "src/main/resources/models/DP_11_03_2026_RF_controller_proj.onnx";
-        mode = AbstractionMode.Ready;
     }
 
     public static HeuristicConfig getInstance() {
