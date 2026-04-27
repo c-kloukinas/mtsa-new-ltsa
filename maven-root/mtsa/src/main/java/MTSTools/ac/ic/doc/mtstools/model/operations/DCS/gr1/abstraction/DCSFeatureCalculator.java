@@ -217,7 +217,7 @@ public class DCSFeatureCalculator<State, Action> {
         HashMap<String, Float> roleCountDifference = new HashMap<>();
 
         for (String role : allAbstractRoles) {
-            String featureName = "abstract_successor_local" + role;
+            String featureName = "abstract_successor_local"  + "__" + role;
             Integer parentCount = countsParent.get(role);
             Integer successorCount = countsSuccessor.get(role);
             float difference = successorCount - parentCount; // can be negative, zero or positive
