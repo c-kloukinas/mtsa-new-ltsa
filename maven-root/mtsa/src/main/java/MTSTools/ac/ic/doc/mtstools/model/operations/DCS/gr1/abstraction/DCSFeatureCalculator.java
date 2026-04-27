@@ -13,6 +13,8 @@ import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class DCSFeatureCalculator<State, Action> {
     private final DirectedControllerSynthesisGR1<State, Action> dcs;
@@ -107,7 +109,7 @@ public class DCSFeatureCalculator<State, Action> {
         // for each lts get the submachine (role) for the parent and successor
         ArrayList<String> roles_parent = new ArrayList<>();
         ArrayList<String> roles_successor = new ArrayList<>();
-        ArrayList<String> roles_local = new ArrayList<>(); //only machines that changed roles between parent and successor
+//        ArrayList<String> roles_local = new ArrayList<>(); //only machines that changed roles between parent and successor
 
         for (int i = 0; i < ltsRoles.size(); i++) {
             HashMap<Integer, String> stateToRole = ltsRoles.get(i);
@@ -118,22 +120,35 @@ public class DCSFeatureCalculator<State, Action> {
             String successorRole = stateToRole.get(getIntStateOfSubmachine(successor, i));
             roles_successor.add(successorRole);
 
-            if(!stateRole.equals(successorRole)){
-                roles_local.add(successorRole);
-            }
+            // Old way of calculating abstract_successor_local
+//            if(!stateRole.equals(successorRole)){
+//                roles_local.add(successorRole);
+//            }
         }
 
-        HashMap<String, Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state");
-        HashMap<String, Float> encodedRoles_successor = binarizeAndEncodeRoles(roles_successor, "abstract_successor");
-        HashMap<String, Float> encodedRoles_local = binarizeAndEncodeRoles(roles_local, "abstract_successor_local");
+        HashMap<String, Integer> counts_parent = countRoles(roles_parent);
+        HashMap<String, Float> encodedRoles_parent = binarizeAndEncodeRoles(counts_parent, "abstract_state");
+
+        HashMap<String, Integer> counts_successor = countRoles(roles_successor);
+        HashMap<String, Float> encodedRoles_successor = binarizeAndEncodeRoles(counts_successor, "abstract_successor");
+
+        // Old way of calculating abstract_successor_local
+//        HashMap<String, Integer> counts_local = countRoles(roles_local);
+//        HashMap<String, Float> encodedRoles_local = binarizeAndEncodeRoles(counts_local, "abstract_successor_local");
+        // New way of calculating the local successor, this also shows the roles that had a negative change
+        HashMap<String, Float> encodedRoles_local = extractRoleCountDifference(counts_parent, counts_successor);
 
         HashMap<String, Float> encodedAction = encodeAction(action.getAction());
+
+        // role index change
+        HashMap<String, Float> roleIndexChange = extractRoleIndexChange(roles_parent, roles_successor);
 
         // Merge maps into a sorted map (alphabetical keys). They should not overlap in keys.
         TreeMap<String, Float> sorted = new TreeMap<>();
         sorted.putAll(encodedRoles_parent);
         sorted.putAll(encodedRoles_successor);
         sorted.putAll(encodedRoles_local);
+        sorted.putAll(roleIndexChange);
         sorted.putAll(encodedAction);
         sorted.putAll(basicFeatures);
 
@@ -142,6 +157,80 @@ public class DCSFeatureCalculator<State, Action> {
         featuresMap.putAll(sorted);
 
         return featuresMap;
+    }
+
+    private HashMap<String, Float> extractRoleIndexChange(ArrayList<String> rolesParent, ArrayList<String> rolesSuccessor) {
+        // for each abstract role add a feature "role_index_change_{role}" with
+        // 0 if the role index did not change or does not have, 1/-1 if it changed in a positive/negative value
+        HashMap<String, Float> roleIndexChange = new HashMap<>();
+
+        // for each abstract role add a 0 (default value)
+        for (String role : allAbstractRoles) {
+            roleIndexChange.put("role_index_change__" + role, 0.0f);
+        }
+
+        for (int i = 0; i < rolesParent.size(); i++) {
+            String roleState = rolesParent.get(i);
+            String roleSuccessor = rolesSuccessor.get(i);
+
+            if (!roleState.equals(roleSuccessor)) { // there is some change at this submachine
+                String absRoleState = removeIndexFrom(roleState);
+                String absRoleSuccessor = removeIndexFrom(roleSuccessor);
+
+                if (absRoleState.equals(absRoleSuccessor)) {
+                    Integer indexState = getIndexFrom(roleState);
+                    Integer indexSuccessor = getIndexFrom(roleSuccessor);
+                    if (indexState != null && indexSuccessor != null) {
+                        if (indexState < indexSuccessor) {
+                            roleIndexChange.put("role_index_change__" + absRoleState, 1.0f);
+                        } else if (indexState > indexSuccessor) {
+                            roleIndexChange.put("role_index_change__" + absRoleState, -1.0f);
+                        }
+                    }
+                }
+            }
+        }
+
+        return roleIndexChange;
+    }
+
+    // Extracts the trailing numeric index from a role string like "role.3".
+    // Returns null if there is no numeric suffix, or it cannot be parsed.
+    private Integer getIndexFrom(String role) {
+        if (role == null) return null;
+        // Use regex to find the first occurrence of a dot followed by digits,
+        // matching the Python implementation (re.findall(r"\.(\d+)", raw_str)).
+        Pattern p = Pattern.compile("\\.(\\d+)");
+        Matcher m = p.matcher(role);
+        if (m.find()) {
+            String idx = m.group(1);
+            try {
+                return Integer.valueOf(idx);
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private HashMap<String, Float> extractRoleCountDifference(HashMap<String, Integer> countsParent, HashMap<String, Integer> countsSuccessor) {
+        HashMap<String, Float> roleCountDifference = new HashMap<>();
+
+        for (String role : allAbstractRoles) {
+            String featureName = "abstract_successor_local" + role;
+            Integer parentCount = countsParent.get(role);
+            Integer successorCount = countsSuccessor.get(role);
+            float difference = successorCount - parentCount; // can be negative, zero or positive
+            // encode the difference as -2, -1, 0, 1, 2 where 2 means "2 or more" (equiv for -2)
+            if (difference > 1) {
+                difference = 2.0f;
+            } else if (difference < -1) {
+                difference = -2.0f;
+            }
+            roleCountDifference.put(featureName, difference);
+        }
+
+        return roleCountDifference;
     }
 
 
@@ -157,8 +246,8 @@ public class DCSFeatureCalculator<State, Action> {
             roles_parent.add(stateRole);
         }
 
-        HashMap<String, Float> encodedRoles_parent = binarizeAndEncodeRoles(roles_parent, "abstract_state"
-        );
+        HashMap<String, Integer> counts_parent = countRoles(roles_parent);
+        HashMap<String, Float> encodedRoles_parent = binarizeAndEncodeRoles(counts_parent, "abstract_state");
         // Merge maps into a sorted map (alphabetical keys). They should not overlap in keys.
         TreeMap<String, Float> sorted = new TreeMap<>();
         sorted.putAll(encodedRoles_parent);
@@ -191,7 +280,9 @@ public class DCSFeatureCalculator<State, Action> {
         return stateOfSubmachine.intValue();
     }
 
-    private HashMap<String, Float> binarizeAndEncodeRoles(ArrayList<String> roles, String namePrefix){
+    // Counts the occurrences of abstract roles in the provided list.
+    // Returns a map from abstract role name -> count.
+    private HashMap<String, Integer> countRoles(ArrayList<String> roles) {
         HashMap<String, Integer> roleCounts = new HashMap<>();
         for (String abstractRole : allAbstractRoles) {
             roleCounts.put(abstractRole, 0);
@@ -199,11 +290,16 @@ public class DCSFeatureCalculator<State, Action> {
 
         for (String role : roles) {
             String abstractRole = removeIndexFrom(role);
-            if (roleCounts.containsKey(abstractRole)) {
-                roleCounts.put(abstractRole, roleCounts.get(abstractRole) + 1);
-            }
+            roleCounts.put(abstractRole, roleCounts.get(abstractRole) + 1);
         }
 
+        return roleCounts;
+    }
+
+    // Takes a map of role counts and produces the ternary-binned encoded features
+    // where 0 -> 0.0f, 1 -> 1.0f, >1 -> 2.0f. The returned map keys are
+    // prefixed with the provided namePrefix (e.g. "abstract_state__role").
+    private HashMap<String, Float> binarizeAndEncodeRoles(HashMap<String, Integer> roleCounts, String namePrefix){
         HashMap<String, Float> encodedRoles = new HashMap<>();
 
         for (String role : roleCounts.keySet()) {
