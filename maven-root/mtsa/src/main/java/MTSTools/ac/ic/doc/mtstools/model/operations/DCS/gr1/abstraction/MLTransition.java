@@ -44,25 +44,128 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
     protected float callModel(float[][] features, Transition<State, Action> transition) {
         float predictedValue = 0f;
 
-        try {
-            OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, features);
-            OrtSession.Result result = session.run(Collections.singletonMap("input", inputTensor));
+        try (OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, features);
+             OrtSession.Result result = session.run(Collections.singletonMap("input", inputTensor))) {
 
-            // Predicted label (equivalent to .predict())
-//            OnnxTensor labelTensor = (OnnxTensor) result.get("output_label").get();
-//            long[] predictedLabel = (long[]) labelTensor.getValue();
+            // Try several common output names produced by different export paths
+            Optional<OnnxValue> optVal = result.get("output_probability");
+            if (!optVal.isPresent()) optVal = result.get("output");
+            if (!optVal.isPresent()) optVal = result.get("probabilities");
+            if (!optVal.isPresent()) optVal = result.get("probability");
 
-            // Probabilities (equivalent to .predict_proba())
-            OnnxSequence probSeq = (OnnxSequence) result.get("output_probability").get();
-            OnnxMap probMap = (OnnxMap) probSeq.getValue().get(0);
+            // fallback: try some additional common names
+            if (!optVal.isPresent()) {
+                optVal = result.get("output_0");
+            }
+            if (!optVal.isPresent()) {
+                optVal = result.get("output0");
+            }
+            if (!optVal.isPresent()) {
+                optVal = result.get("prob_out");
+            }
 
-            // Now probMap is essentially Map<Long, Float> (class index → probability)
-            @SuppressWarnings("unchecked")
-            Map<Long, Float> probabilities = (Map<Long, Float>) probMap.getValue();
+            if (!optVal.isPresent()) {
+                System.err.println("Error: no usable output found in ONNX result when predicting for transition '" + transition + "'");
+                return predictedValue;
+            }
 
-            // Since we want to behave like "ranking" (bigger is worse) we return the probability of class 0,
-            // if it's bigger then there's more chance this transition is not part of the controller
-            predictedValue = probabilities.get(0L);
+            OnnxValue value = optVal.get();
+
+            // Handle different output value types
+            if (value instanceof OnnxSequence) {
+                // Previous code path: sequence with a map inside (skl2onnx sometimes returns this shape)
+                OnnxSequence probSeq = (OnnxSequence) value;
+                Object seqVal = probSeq.getValue().get(0);
+                if (seqVal instanceof OnnxMap) {
+                    OnnxMap probMap = (OnnxMap) seqVal;
+                    @SuppressWarnings("unchecked")
+                    Map<Long, Float> probabilities = (Map<Long, Float>) probMap.getValue();
+                    Float p0 = probabilities.get(0L);
+                    if (p0 != null) predictedValue = p0;
+                }
+            } else if (value instanceof OnnxMap) {
+                // map directly
+                OnnxMap probMap = (OnnxMap) value;
+                @SuppressWarnings("unchecked")
+                Map<Long, Float> probabilities = (Map<Long, Float>) probMap.getValue();
+                Float p0 = probabilities.get(0L);
+                if (p0 != null) predictedValue = p0;
+            } else if (value instanceof OnnxTensor) {
+                // Many exporters (PyTorch, sklearn) may produce a tensor. This tensor can be:
+                // - probabilities with shape [batch, classes]
+                // - logits with shape [batch, classes]
+                // - a single probability per example with shape [batch, 1]
+                OnnxTensor tensor = (OnnxTensor) value;
+                Object tensorVal = tensor.getValue();
+
+                if (tensorVal instanceof float[][]) {
+                    float[][] arr = (float[][]) tensorVal;
+                    if (arr.length > 0) {
+                        float[] first = arr[0];
+                        if (first.length == 1) {
+                            // single-probability output (assume it's prob of class 1) -> return prob of class 0
+                            predictedValue = 1f - first[0];
+                        } else {
+                            // multi-class output: check if values already look like probabilities (sum ~= 1)
+                            float sum = 0f;
+                            for (float v : first) sum += v;
+                            if (Math.abs(sum - 1f) < 1e-3f) {
+                                predictedValue = first[0];
+                            } else {
+                                // treat as logits -> apply softmax
+                                double max = Double.NEGATIVE_INFINITY;
+                                for (float v : first) if (v > max) max = v;
+                                double expsum = 0d;
+                                double[] expv = new double[first.length];
+                                for (int i = 0; i < first.length; i++) {
+                                    expv[i] = Math.exp(first[i] - max);
+                                    expsum += expv[i];
+                                }
+                                double p0 = expv[0] / expsum;
+                                predictedValue = (float) p0;
+                            }
+                        }
+                    }
+                } else if (tensorVal instanceof double[][]) {
+                    double[][] arr = (double[][]) tensorVal;
+                    if (arr.length > 0) {
+                        double[] first = arr[0];
+                        if (first.length == 1) {
+                            predictedValue = 1f - (float) first[0];
+                        } else {
+                            double sum = 0d;
+                            for (double v : first) sum += v;
+                            if (Math.abs(sum - 1d) < 1e-6d) {
+                                predictedValue = (float) first[0];
+                            } else {
+                                double max = Double.NEGATIVE_INFINITY;
+                                for (double v : first) if (v > max) max = v;
+                                double expsum = 0d;
+                                double[] expv = new double[first.length];
+                                for (int i = 0; i < first.length; i++) {
+                                    expv[i] = Math.exp(first[i] - max);
+                                    expsum += expv[i];
+                                }
+                                double p0 = expv[0] / expsum;
+                                predictedValue = (float) p0;
+                            }
+                        }
+                    }
+                } else {
+                    // other tensor types (long[], int[], etc.) -> try to extract first element as probability-like
+                    try {
+                        Object single = tensor.getValue();
+                        if (single instanceof long[]) {
+                            long[] a = (long[]) single;
+                            if (a.length > 0) predictedValue = a[0];
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            } else {
+                System.err.println("Warning: unhandled OnnxValue type: " + value.getClass() + " for transition " + transition);
+            }
+
         } catch (OrtException e) {
             System.err.println("Error: " + e.getMessage() + "\npredicting ranking for transition '" + transition + "'");
             e.printStackTrace();
