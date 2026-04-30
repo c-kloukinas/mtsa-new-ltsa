@@ -365,6 +365,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		if(justExperimentationValue==null)
 			justExperimentationValue=false;
 
+		if(monolithicTranslationToRSValue==null)
+			monolithicTranslationToRSValue=false;
+
 		CompositionalApproach.justExperimentation = justExperimentationValue;
 		CompositionalApproach.spectraEngine = spectraEngineValue;
 		CompositionalApproach.strixEngine = strixEngineValue;
