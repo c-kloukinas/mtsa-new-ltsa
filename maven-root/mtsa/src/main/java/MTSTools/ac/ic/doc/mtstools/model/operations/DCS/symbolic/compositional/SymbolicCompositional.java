@@ -58,6 +58,27 @@ public class SymbolicCompositional {
 
     public Pair compositionalSynthesis() {
 
+        // ============================================================
+        //  TIMING ACCUMULATORS
+        // ============================================================
+        long t_formulaTranslation     = 0;
+        long t_managerInit            = 0;
+        long t_clusteringStrategy     = 0;
+        long t_subplantConstruction   = 0;  // sum across batches
+        long t_parallelComposition    = 0;  // sum across batches
+        long t_subproblemSolving      = 0;  // sum across batches
+        long t_classMapComputation    = 0;  // sum across batches
+        long t_knowledgeBookkeeping   = 0;  // sum across batches (history + winningRegion AND)
+        long t_monolithicSolve        = 0;
+        long t_classMapsFreeing       = 0;
+
+        long stepStart;
+        long compositionalStart = System.nanoTime();
+
+        // ============================================================
+        //  1. Translate formulas (assumptions + guarantees) to LTSs
+        // ============================================================
+        stepStart = System.nanoTime();
         FormulaToMarkedLTS translator = new FormulaToMarkedLTS();
 
         List<LTS<Long, String>> allAssumptionLTSs = new ArrayList<>();
@@ -69,19 +90,29 @@ public class SymbolicCompositional {
         for (Formula f : this.goal.getGuarantees()) {
             allGuaranteeLTSs.add(translator.translate(f));
         }
+        t_formulaTranslation = System.nanoTime() - stepStart;
 
+        // ============================================================
+        //  2. Symbolic manager initialization
+        // ============================================================
+        stepStart = System.nanoTime();
         SymbolicManager manager = new SymbolicManager(
                 this.pendingLTSs,
                 allAssumptionLTSs,
                 allGuaranteeLTSs,
                 this.alphabet
         );
+        t_managerInit = System.nanoTime() - stepStart;
 
+        // ============================================================
+        //  3. Clustering strategy
+        // ============================================================
+        stepStart = System.nanoTime();
         CompositionHeuristic heuristic = new CompositionHeuristic();
-        int BATCH_SIZE = 1;
-
+        int BATCH_SIZE = 2;
         List<List<CompactState>> strategy =
                 heuristic.generateClusteringStrategy(compositeState.machines, BATCH_SIZE);
+        t_clusteringStrategy = System.nanoTime() - stepStart;
 
         BDDFactory factory = manager.getFactory();
         BDD winningRegion  = factory.one();
@@ -91,11 +122,14 @@ public class SymbolicCompositional {
 
         IncrementalKnowledgeBase history = new IncrementalKnowledgeBase(manager.getFactory());
 
-        long startTime = System.nanoTime();
-
         int firstFreeVar = manager.getNextFreeVar();
 
+        // ============================================================
+        //  4. Per-batch loop
+        // ============================================================
         for (List<CompactState> batch : strategy) {
+
+            long batchStart = System.nanoTime();
 
             BDD accumulatedKnowledge = history.getConstraintFor(batch);
 
@@ -119,6 +153,8 @@ public class SymbolicCompositional {
             strictlyLocalAlphabet.removeAll(restAlphabet);
 
             try {
+                // ----- 4a. Build subplant -----
+                stepStart = System.nanoTime();
                 ControllerGoal<String> adaptedGoal = GoalAdapter.adaptGoal(
                         toCompose,
                         this.goal,
@@ -140,12 +176,23 @@ public class SymbolicCompositional {
                         adaptedGoal.getAssumptions(),
                         adaptedGoal.getGuarantees()
                 );
+                long t_thisSubplant = System.nanoTime() - stepStart;
+                t_subplantConstruction += t_thisSubplant;
 
+                // ----- 4b. Parallel composition -----
+                stepStart = System.nanoTime();
                 subPlant.composeParallelTransitions();
+                long t_thisCompose = System.nanoTime() - stepStart;
+                t_parallelComposition += t_thisCompose;
 
                 BDD support = subPlant.getComposedTransitions().support();
+
+                // ----- 4c. Solve subproblem -----
+                stepStart = System.nanoTime();
                 BDD winningStates = solver.solveSubproblem(
                         subPlant, adaptedGoal, accumulatedKnowledge);
+                long t_thisSolve = System.nanoTime() - stepStart;
+                t_subproblemSolving += t_thisSolve;
 
                 if (!winningStates.isZero()) {
                     System.out.println("Sub-problema controlable.");
@@ -161,7 +208,8 @@ public class SymbolicCompositional {
                     }
                     BDD cleanWinningStates = winningStates.exist(formulaVarsCube);
 
-                    // Calcular synthesis observational equivalence (~Υ)
+                    // ----- 4d. Compute classMap (bisimulation) -----
+                    stepStart = System.nanoTime();
                     WeakBisimulationCalculator bisimCalc = new WeakBisimulationCalculator(
                             subPlant,
                             firstFreeVar,
@@ -169,21 +217,35 @@ public class SymbolicCompositional {
                             this.controllableActions
                     );
 
-                    // compute() devuelve ClassMapInfo: classMap(s, classBits)
                     WeakBisimulationCalculator.ClassMapInfo classMapInfo =
                             bisimCalc.compute(cleanWinningStates);
+                    long t_thisClassMap = System.nanoTime() - stepStart;
+                    t_classMapComputation += t_thisClassMap;
 
+                    // ----- 4e. Knowledge base bookkeeping -----
+                    stepStart = System.nanoTime();
                     history.storeClassMap(batch, classMapInfo);
-
-                    // Avanzar firstFreeVar para el próximo batch
                     firstFreeVar = bisimCalc.getNextFreeVar();
-
-                    // Guardar región ganadora
                     history.store(batch, cleanWinningStates);
                     winningRegion.andWith(cleanWinningStates.id());
+                    long t_thisBookkeeping = System.nanoTime() - stepStart;
+                    t_knowledgeBookkeeping += t_thisBookkeeping;
 
                     winningStates.free();
                     formulaVarsCube.free();
+
+                    // Per-batch breakdown
+                    long t_thisBatch = System.nanoTime() - batchStart;
+                    System.out.printf(
+                            "  [TIME batch %d] subplant=%.2f ms | compose=%.2f ms | solve=%.2f ms | classMap=%.2f ms | bookkeeping=%.2f ms | total=%.2f ms%n",
+                            iterationCounter,
+                            t_thisSubplant      / 1e6,
+                            t_thisCompose       / 1e6,
+                            t_thisSolve         / 1e6,
+                            t_thisClassMap      / 1e6,
+                            t_thisBookkeeping   / 1e6,
+                            t_thisBatch         / 1e6
+                    );
 
                 } else {
                     throw new RuntimeException(
@@ -196,7 +258,9 @@ public class SymbolicCompositional {
             }
         }
 
-        // Pre-análisis de la región ganadora acumulada
+        // ============================================================
+        //  5. Pre-solve analysis
+        // ============================================================
         if (winningRegion != null) {
             BDD support = winningRegion.support();
             double states = winningRegion.satCount(support);
@@ -208,19 +272,49 @@ public class SymbolicCompositional {
             support.free();
         }
 
-        // Pasar ClassMapInfos al solver monolítico
+        // ============================================================
+        //  6. Monolithic solve
+        // ============================================================
         List<WeakBisimulationCalculator.ClassMapInfo> classMaps =
                 history.getAllClassMaps();
 
+        stepStart = System.nanoTime();
         Pair result = solveWithMonolithic(
                 this.compositeState, winningRegion, factory, classMaps);
+        t_monolithicSolve = System.nanoTime() - stepStart;
 
-        long endTime = System.nanoTime();
-        System.out.println("Compositional total time: "
-                + (endTime - startTime) / 1_000_000.0 + " ms");
-
-        // Liberar ClassMapInfos
+        // ============================================================
+        //  7. Free class maps
+        // ============================================================
+        stepStart = System.nanoTime();
         classMaps.forEach(WeakBisimulationCalculator.ClassMapInfo::free);
+        t_classMapsFreeing = System.nanoTime() - stepStart;
+
+        long t_total = System.nanoTime() - compositionalStart;
+
+        // ============================================================
+        //  FINAL TIMING REPORT
+        // ============================================================
+        System.out.println("\n========== TIMING REPORT (ms) ==========");
+        System.out.printf("Formula translation       : %10.2f%n", t_formulaTranslation   / 1e6);
+        System.out.printf("Manager init              : %10.2f%n", t_managerInit           / 1e6);
+        System.out.printf("Clustering strategy       : %10.2f%n", t_clusteringStrategy    / 1e6);
+        System.out.println("---- Per-batch totals ----");
+        System.out.printf("Subplant construction (Σ) : %10.2f%n", t_subplantConstruction  / 1e6);
+        System.out.printf("Parallel composition  (Σ) : %10.2f%n", t_parallelComposition   / 1e6);
+        System.out.printf("Subproblem solving    (Σ) : %10.2f%n", t_subproblemSolving     / 1e6);
+        System.out.printf("ClassMap computation  (Σ) : %10.2f%n", t_classMapComputation   / 1e6);
+        System.out.printf("Knowledge bookkeeping (Σ) : %10.2f%n", t_knowledgeBookkeeping  / 1e6);
+        System.out.println("--------------------------");
+        System.out.printf("Monolithic solve          : %10.2f%n", t_monolithicSolve       / 1e6);
+        System.out.printf("ClassMaps freeing         : %10.2f%n", t_classMapsFreeing      / 1e6);
+        System.out.println("----------------------------------------");
+        System.out.printf("TOTAL                     : %10.2f%n", t_total                 / 1e6);
+        System.out.println("========================================\n");
+
+        // Mantengo el log original para compatibilidad
+        System.out.println("Compositional total time: " + t_total / 1e6 + " ms");
+
         return result;
     }
 
