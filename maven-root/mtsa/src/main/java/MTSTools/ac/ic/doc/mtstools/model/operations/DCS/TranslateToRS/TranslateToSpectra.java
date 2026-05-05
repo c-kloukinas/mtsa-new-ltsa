@@ -52,7 +52,7 @@ public class TranslateToSpectra<State, Action> {
                           List<Formula> formulasAss, List<Formula> formulasGar) {
         System.out.print("Translating ..");
         String basePath = System.getProperty("mtsa.spectra.input.base.path",
-                Paths.get("SpectraEngineResources", "input").toString());
+                Paths.get("maven-root", "mtsa","SpectraEngineResources", "input").toString());
         File specFile = new File(basePath, "filename.spectra");
 
         // Try-with-resources para manejo automático de streams

@@ -1,15 +1,14 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS;
 
-import ltsa.lts.CompositeState;
-import ltsa.lts.FileInput;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSOutput;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import ltsa.lts.*;
 
 import java.io.*;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Clase de integración para el workflow MTSA → Spectra → Parser.
@@ -21,6 +20,7 @@ import java.util.*;
  */
 public class SpectraBDDParserIntegration {
 
+    private static final String FSP_NAME = "C";
     private final LTSOutput output;
 
     private boolean debugMode = true;
@@ -48,7 +48,7 @@ public class SpectraBDDParserIntegration {
      * @param enableMtsaGuide Si activar MTSA guide
      * @return LTS format Controller
      */
-    public String synthesizeWithFullCLIParams(boolean enableMtsaGuide) throws Exception {
+    public void synthesizeWithFullCLIParams(CompositeState compositeState, List<MTS<Long, String>> ltss, boolean enableMtsaGuide) throws Exception {
 
         long startTime = System.currentTimeMillis();
 
@@ -75,6 +75,8 @@ public class SpectraBDDParserIntegration {
             output.outln(String.join(" \\\n  ", command));
         }
 
+        writeMtsAutomatonFile(inputBasePath, ltss);
+
         StringBuilder parserOutput = new StringBuilder();
         int exitCode = executeParser(command, parserOutput);
         output.outln("=== Step 3/3: Parsing BDD to LTS ===");
@@ -98,31 +100,34 @@ public class SpectraBDDParserIntegration {
             output.outln("File: " + ltsFile.getName());
             output.outln("Size: " + ltsFile.length() + " bytes");
 
-            // TODO: Acá si te dejo el comentario para que en vez de devolver un .lts puedas devolver el archivo lts, pero esto
-            // lo dejaría para después de FACAS cuando hagamos la integración final, porque no afecta mucho a la performance, es más
-            // que nada parsing ..
-//            FileInput lts = new FileInput(ltsFile);
-//            LTSOutput output = new TestLTSOuput();
-//            LTSCompiler compiled = new LTSCompiler(lts, output, ".");
-//            compiled.compile();
-//            CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
+            FileInput lts = new FileInput(ltsFile);
+            LTSOutput output = new LTSOuputImpl();
+            LTSCompiler compiled = new LTSCompiler(lts, output, ".");
+            compiled.compile();
 
-            // FIN TODO
-
-            String controllerContent = readFileContent(ltsFile);
-
-            output.outln("\n=== Controller Preview (first 500 chars) ===");
-            output.outln(controllerContent.substring(0, Math.min(500, controllerContent.length())));
-
+            Vector<CompactState> vector = new Vector<>();
+            CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
+            compositeStateC.compose(output);
+            vector.add(compositeStateC.getComposition());
+            compositeState.setMachines(vector);
+            compositeState.compose(output);
+            readFileContent(ltsFile);
             //removeJitFilesGenerated(inputBasePath);
 
-            return controllerContent;
         } else {
             output.outln("\n=== WARNING: Controller file not found ===");
             output.outln("Expected in: " + outputPath);
             output.outln("\nParser output:\n" + parserOutput);
             throw new Exception("Controller LTS file not generated");
         }
+    }
+
+    private void writeMtsAutomatonFile(String inputBasePath, List<MTS<Long, String>> ltss) throws IOException {
+        File dest = Paths.get(inputBasePath, "mtsa-automaton-trans.txt").toFile();
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(dest))) {
+            writer.write(ltss.toString());
+        }
+        output.outln("Written MTS oracle: " + dest.getAbsolutePath());
     }
 
     private int executeParser(List<String> command, StringBuilder parserOutput) throws IOException, InterruptedException {
@@ -329,4 +334,30 @@ public class SpectraBDDParserIntegration {
     public void setDebugMode(boolean debug) {
         this.debugMode = debug;
     }
+
+    public class LTSOuputImpl implements LTSOutput {
+        private StringBuffer output = new StringBuffer();
+
+        public void clearOutput() {}
+
+        public void out(String str) {
+            output.append(str);
+            System.out.print(str);
+        }
+
+        public void outln(String str) {
+            output.append(str).append("\r");
+            System.out.println(str);
+        }
+
+        @Override
+        public String toString() {
+            return output.toString();
+        }
+
+        public boolean empty() {
+            return (output.length() == 0);
+        }
+    }
+
 }

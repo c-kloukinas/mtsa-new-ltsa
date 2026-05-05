@@ -2979,18 +2979,20 @@ public class TransitionSystemDispatcher {
         try {
             // STEP 1: Generate Spectra file (single translation point)
             output.outln("Generating Spectra specification...");
-            /*TranslateToSpectra<Long, String> translator = new TranslateToSpectra<>();
+            TranslateToSpectra<Long, String> translator = new TranslateToSpectra<>();
             translator.translate(ltss, goal.getControllableActions(),
-                    new ArrayList<>(goal.getAssumptions()), new ArrayList<>(goal.getGuarantees()));*/
+                    new ArrayList<>(goal.getAssumptions()), new ArrayList<>(goal.getGuarantees()));
 
             // STEP 2: Run the parser with the generated file
             output.outln("Starting BDD parser...");
             SpectraBDDParserIntegration integration =
                     new SpectraBDDParserIntegration(output);
 
-            String controllerLTS = integration.synthesizeWithFullCLIParams(
-                    true
+            integration.synthesizeWithFullCLIParams(
+                    compositeState,
+                    ltss, true
             );
+
 
             output.outln("\n=== Synthesis Complete ===");
             output.outln("Controller generated successfully");
