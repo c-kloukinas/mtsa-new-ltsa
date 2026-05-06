@@ -12,16 +12,36 @@ import java.util.stream.Collectors;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
 
+/**
+ * v3-B: la partición de estados Pi_s pasa a ser una RefinablePartition (Jansen
+ * et al. 2019, §5.1 opt #4). Reemplaza el viejo {@code List<Set<Long>> Pi_s}
+ * + {@code Map<Long, Set<Long>> stateToBlockMap} + {@code IdentityHashMap<Set<Long>, Integer> blockIdMap}
+ * por un único array maestro de estados con bloques como slices contiguos.
+ *
+ * <p>Cambios estructurales respecto de v3 (versión "3-A1 y D"):
+ * <ul>
+ *   <li>{@code Splitter.block} ahora es {@link RefinablePartition.Block} (identidad por referencia).</li>
+ *   <li>{@code stateToBlockMap.get(s)} → {@code Pi_s.blockOf(s)}, O(1) por array.</li>
+ *   <li>{@code Pi_s.contains(B)} → {@code B.isAlive()}, O(1) por flag.</li>
+ *   <li>{@code blockIdMap} eliminado: cada Block tiene su id propio.</li>
+ *   <li>{@code findBottomStates} ahora muta la partición: marca los bottoms en el
+ *       prefijo {@code [start..bottomEnd)} del bloque y los callers iteran con
+ *       {@link RefinablePartition#bottoms(RefinablePartition.Block)}.</li>
+ * </ul>
+ *
+ * <p>Las optimizaciones §5.2 #2 (saltar el bunch recién aplicado) y la fase D
+ * (Tarjan iterativo) se mantienen tal cual de v3-A1.
+ */
 public class BranchingEquivalence {
 
     static class Splitter {
-        final Set<Long> block;
+        final RefinablePartition.Block block;
         final Set<Triple<Long, String, Long>> transitions;
         final Set<Triple<Long, String, Long>> marks;
         final boolean isPrimary;
         final long groupId;
 
-        public Splitter(Set<Long> block, Set<Triple<Long, String, Long>> transitions, Set<Triple<Long, String, Long>> marks, boolean isPrimary, long groupId) {
+        public Splitter(RefinablePartition.Block block, Set<Triple<Long, String, Long>> transitions, Set<Triple<Long, String, Long>> marks, boolean isPrimary, long groupId) {
             this.block = block;
             this.transitions = transitions;
             this.marks = marks;
@@ -205,23 +225,15 @@ public class BranchingEquivalence {
             Binvis.remove(-1L);
         }
 
-        List<Set<Long>> Pi_s = new ArrayList<>();
-        if (!errorBlock.isEmpty()) Pi_s.add(errorBlock);
-        if (!Bvis.isEmpty()) Pi_s.add(Bvis);
-        if (!Binvis.isEmpty()) Pi_s.add(Binvis);
-
-        IdentityHashMap<Set<Long>, Integer> blockIdMap = new IdentityHashMap<>();
-        int nextBlockId = 0;
-        for (Set<Long> block : Pi_s) {
-            blockIdMap.put(block, nextBlockId++);
-        }
-
-        Map<Long, Set<Long>> stateToBlockMap = new HashMap<>();
-        for (Set<Long> block : Pi_s) {
-            for (Long state : block) {
-                stateToBlockMap.put(state, block);
-            }
-        }
+        // Pi_s ahora es una RefinablePartition. Cada bloque inicial es un slice
+        // contiguo del array maestro; blockOf(s) es O(1) y elimina la necesidad
+        // de stateToBlockMap y blockIdMap.
+        RefinablePartition Pi_s = new RefinablePartition(toMinimise.getStates());
+        List<Set<Long>> initialBlocks = new ArrayList<>();
+        if (!errorBlock.isEmpty()) initialBlocks.add(errorBlock);
+        if (!Bvis.isEmpty()) initialBlocks.add(Bvis);
+        if (!Binvis.isEmpty()) initialBlocks.add(Binvis);
+        Pi_s.seedFromInitialBlocks(initialBlocks);
 
         t0 = System.nanoTime();
         Set<Triple<Long, String, Long>> initialBunch = new HashSet<>();
@@ -234,9 +246,9 @@ public class BranchingEquivalence {
                 if (!tauLabels.contains(a)) {
                     initialBunch.add(new Triple<>(s, a, sPrime));
                 } else {
-                    Set<Long> sourceBlock = stateToBlockMap.get(s);
-                    Set<Long> targetBlock = stateToBlockMap.get(sPrime);
-                    if (sourceBlock != null && targetBlock != null && !sourceBlock.equals(targetBlock)) {
+                    RefinablePartition.Block sourceBlock = Pi_s.blockOf(s);
+                    RefinablePartition.Block targetBlock = Pi_s.blockOf(sPrime);
+                    if (sourceBlock != null && targetBlock != null && sourceBlock != targetBlock) {
                         initialBunch.add(new Triple<>(s, a, sPrime));
                     }
                 }
@@ -264,12 +276,15 @@ public class BranchingEquivalence {
         }
 
         for (Set<Triple<Long, String, Long>> bunch : Pi_t) {
-            Map<Set<Long>, List<Triple<Long, String, Long>>> bunchBySource = bunch.stream()
-                    .filter(t -> stateToBlockMap.containsKey(t.getFirst()))
-                    .collect(Collectors.groupingBy(t -> stateToBlockMap.get(t.getFirst())));
+            // Agrupar por bloque de origen vía identidad de Block (Block no
+            // overridea hashCode/equals, así que un HashMap<Block, ...> ya usa
+            // identidad por defecto).
+            Map<RefinablePartition.Block, List<Triple<Long, String, Long>>> bunchBySource = bunch.stream()
+                    .filter(t -> Pi_s.blockOf(t.getFirst()) != null)
+                    .collect(Collectors.groupingBy(t -> Pi_s.blockOf(t.getFirst())));
 
-            for (Map.Entry<Set<Long>, List<Triple<Long, String, Long>>> entry : bunchBySource.entrySet()) {
-                Set<Long> block = entry.getKey();
+            for (Map.Entry<RefinablePartition.Block, List<Triple<Long, String, Long>>> entry : bunchBySource.entrySet()) {
+                RefinablePartition.Block block = entry.getKey();
                 Set<Triple<Long, String, Long>> slice = new HashSet<>(entry.getValue());
                 splitterList.addLast(new Splitter(block, slice, slice, true, currentGroupId++));
             }
@@ -285,40 +300,32 @@ public class BranchingEquivalence {
             long tP1start = System.nanoTime();
             while (!splitterList.isEmpty()) {
                 Splitter currentSplitter = splitterList.removeFirst();
-                Set<Long> B = currentSplitter.block;
+                RefinablePartition.Block B = currentSplitter.block;
 
-                if (!Pi_s.contains(B)) continue;
+                if (!B.isAlive()) continue;
 
-                Pair<Set<Long>, Set<Long>> splitResult = split(B, currentSplitter.transitions, currentSplitter.marks, toMinimise, tauLabels, stateToSCCMap);
-                Set<Long> R = splitResult.getFirst();
-                Set<Long> U = splitResult.getSecond();
+                Pair<RefinablePartition.Block, RefinablePartition.Block> splitResult = split(B, Pi_s, currentSplitter.transitions, currentSplitter.marks, toMinimise, tauLabels, stateToSCCMap);
+                RefinablePartition.Block R = splitResult.getFirst();
+                RefinablePartition.Block U = splitResult.getSecond();
 
-                if (R.isEmpty() || U.isEmpty()) continue;
-
-                Pi_s.remove(B);
-                Pi_s.add(R);
-                Pi_s.add(U);
-                updateStateToBlockMap(stateToBlockMap, R, U);
-                blockIdMap.remove(B);
-                blockIdMap.put(R, nextBlockId++);
-                blockIdMap.put(U, nextBlockId++);
+                if (R == null || U == null) continue;
 
                 if (currentSplitter.isPrimary) {
                     Iterator<Splitter> it = splitterList.iterator();
                     while (it.hasNext()) {
                         Splitter sec = it.next();
-                        if (sec.groupId == currentSplitter.groupId && sec.block.equals(B) && !sec.isPrimary) {
+                        if (sec.groupId == currentSplitter.groupId && sec.block == B && !sec.isPrimary) {
                             it.remove();
 
                             Set<Triple<Long, String, Long>> secTransForR = new HashSet<>();
                             for (Triple<Long, String, Long> t : sec.transitions) {
-                                if (R.contains(t.getFirst())) secTransForR.add(t);
+                                if (Pi_s.blockOf(t.getFirst()) == R) secTransForR.add(t);
                             }
 
                             if (!secTransForR.isEmpty()) {
                                 Set<Triple<Long, String, Long>> secMarksForR = new HashSet<>();
                                 for (Triple<Long, String, Long> t : sec.marks) {
-                                    if (R.contains(t.getFirst())) secMarksForR.add(t);
+                                    if (Pi_s.blockOf(t.getFirst()) == R) secMarksForR.add(t);
                                 }
                                 if (secMarksForR.isEmpty()) secMarksForR.addAll(secTransForR);
                                 splitterList.addFirst(new Splitter(R, secTransForR, secMarksForR, false, sec.groupId));
@@ -328,29 +335,29 @@ public class BranchingEquivalence {
                     }
                 }
 
-                refineSplitters(B, R, U, splitterList, toMinimise, tauLabels, stateToSCCMap);
-                enqueueAffectedBunches(R, targetStateToBunches, Pi_t_cola);
+                refineSplitters(B, R, U, splitterList, Pi_s, toMinimise, tauLabels, stateToSCCMap);
+                enqueueAffectedBunches(R, Pi_s, targetStateToBunches, Pi_t_cola);
 
-                Queue<Pair<Set<Long>, Set<Long>>> newFrontiers = new ArrayDeque<>();
+                Queue<Pair<RefinablePartition.Block, RefinablePartition.Block>> newFrontiers = new ArrayDeque<>();
                 newFrontiers.add(new Pair<>(R, U));
                 newFrontiers.add(new Pair<>(U, R));
 
                 while (!newFrontiers.isEmpty()) {
-                    Pair<Set<Long>, Set<Long>> frontier = newFrontiers.poll();
-                    Set<Long> src = frontier.getFirst();
-                    Set<Long> tgt = frontier.getSecond();
+                    Pair<RefinablePartition.Block, RefinablePartition.Block> frontier = newFrontiers.poll();
+                    RefinablePartition.Block src = frontier.getFirst();
+                    RefinablePartition.Block tgt = frontier.getSecond();
 
-                    if (!Pi_s.contains(src) || !Pi_s.contains(tgt)) continue;
+                    if (!src.isAlive() || !tgt.isAlive()) continue;
 
-                    Map<String, Set<Triple<Long, String, Long>>> crossTaus = findNewNonInertTransitions(src, tgt, toMinimise, tauLabels);
-                    Set<Long> currentSrc = src;
+                    Map<String, Set<Triple<Long, String, Long>>> crossTaus = findNewNonInertTransitions(src, tgt, Pi_s, toMinimise, tauLabels);
+                    RefinablePartition.Block currentSrc = src;
 
                     for (Set<Triple<Long, String, Long>> tNew : crossTaus.values()) {
-                        if (!Pi_s.contains(currentSrc)) break;
+                        if (!currentSrc.isAlive()) break;
 
                         Set<Triple<Long, String, Long>> validTNew = new HashSet<>();
                         for (Triple<Long, String, Long> t : tNew) {
-                            if (currentSrc.contains(t.getFirst())) validTNew.add(t);
+                            if (Pi_s.blockOf(t.getFirst()) == currentSrc) validTNew.add(t);
                         }
                         if (validTNew.isEmpty()) continue;
 
@@ -360,20 +367,13 @@ public class BranchingEquivalence {
                             targetStateToBunches.computeIfAbsent(t.getThird(), k -> Collections.newSetFromMap(new IdentityHashMap<>())).add(validTNew);
                         }
 
-                        Pair<Set<Long>, Set<Long>> splitRes = split(currentSrc, validTNew, validTNew, toMinimise, tauLabels, stateToSCCMap);
-                        Set<Long> N = splitRes.getFirst();
-                        Set<Long> src_prime = splitRes.getSecond();
+                        Pair<RefinablePartition.Block, RefinablePartition.Block> splitRes = split(currentSrc, Pi_s, validTNew, validTNew, toMinimise, tauLabels, stateToSCCMap);
+                        RefinablePartition.Block N = splitRes.getFirst();
+                        RefinablePartition.Block src_prime = splitRes.getSecond();
 
-                        if (!N.isEmpty() && !src_prime.isEmpty()) {
-                            Pi_s.remove(currentSrc);
-                            Pi_s.add(N);
-                            Pi_s.add(src_prime);
-                            updateStateToBlockMap(stateToBlockMap, N, src_prime);
-                            blockIdMap.remove(currentSrc);
-                            blockIdMap.put(N, nextBlockId++);
-                            blockIdMap.put(src_prime, nextBlockId++);
-                            refineSplitters(currentSrc, N, src_prime, splitterList, toMinimise, tauLabels, stateToSCCMap);
-                            enqueueAffectedBunches(N, targetStateToBunches, Pi_t_cola);
+                        if (N != null && src_prime != null) {
+                            refineSplitters(currentSrc, N, src_prime, splitterList, Pi_s, toMinimise, tauLabels, stateToSCCMap);
+                            enqueueAffectedBunches(N, Pi_s, targetStateToBunches, Pi_t_cola);
 
                             newFrontiers.add(new Pair<>(N, src_prime));
                             newFrontiers.add(new Pair<>(src_prime, N));
@@ -381,23 +381,25 @@ public class BranchingEquivalence {
                             newFrontiers.add(new Pair<>(src_prime, tgt));
                         }
 
-                        if (!N.isEmpty()) {
-                            Set<Long> bottoms = findBottomStates(N, toMinimise, tauLabels, stateToSCCMap);
+                        if (N != null) {
+                            findBottomStates(N, Pi_s, toMinimise, tauLabels, stateToSCCMap);
                             for (Set<Triple<Long, String, Long>> b : Pi_t) {
-                                // Jansen et al. §5.2 opt 2: N is already stable wrt validTNew (it is
-                                // what split currentSrc into N in the first place). Pi_t is backed by
-                                // an IdentityHashMap, so identity comparison is the correct equality.
+                                // Jansen et al. §5.2 opt 2: N ya es estable wrt validTNew (es lo que
+                                // partió currentSrc en N). Pi_t usa IdentityHashMap, así que la
+                                // comparación correcta es identidad.
                                 if (b == validTNew) continue;
 
                                 Set<Triple<Long, String, Long>> slice = new HashSet<>();
-                                for (Triple<Long, String, Long> t : b) if (N.contains(t.getFirst())) slice.add(t);
+                                for (Triple<Long, String, Long> t : b) {
+                                    if (Pi_s.blockOf(t.getFirst()) == N) slice.add(t);
+                                }
                                 if (slice.isEmpty()) continue;
 
                                 Set<Triple<Long, String, Long>> marks = new HashSet<>();
                                 Map<Long, List<Triple<Long, String, Long>>> bySource = new HashMap<>();
                                 for (Triple<Long, String, Long> t : slice) bySource.computeIfAbsent(t.getFirst(), k -> new ArrayList<>()).add(t);
 
-                                for (Long bottom : bottoms) {
+                                for (Long bottom : Pi_s.bottoms(N)) {
                                     if (bySource.containsKey(bottom)) marks.add(bySource.get(bottom).get(0));
                                 }
                                 if (!marks.isEmpty()) {
@@ -406,6 +408,11 @@ public class BranchingEquivalence {
                             }
                         }
 
+                        // Preservar la semántica de v3: si no hubo partición real (R==B o R==∅),
+                        // cortar el for-loop. En v3 esto sucedía porque `currentSrc = N` apuntaba
+                        // a un HashSet nuevo no presente en Pi_s, y la próxima iter rompía con
+                        // !Pi_s.contains(currentSrc).
+                        if (N == null || src_prime == null) break;
                         currentSrc = N;
                     }
                 }
@@ -421,11 +428,10 @@ public class BranchingEquivalence {
 
                 for (Triple<Long, String, Long> t : bunch) {
                     Long targetState = t.getThird();
-                    Set<Long> targetBlock = stateToBlockMap.get(targetState);
+                    RefinablePartition.Block targetBlock = Pi_s.blockOf(targetState);
                     if (targetBlock == null) continue;
 
-                    Integer targetBlockId = blockIdMap.get(targetBlock);
-                    Pair<String, Integer> key = new Pair<>(t.getSecond(), targetBlockId);
+                    Pair<String, Integer> key = new Pair<>(t.getSecond(), targetBlock.id);
                     slices.computeIfAbsent(key, k -> new HashSet<>()).add(t);
                 }
 
@@ -467,16 +473,16 @@ public class BranchingEquivalence {
                     if (set != null) { set.remove(bunch); set.add(newBunch); }
                 }
 
-                for (Set<Long> block : findSplittableBlocks(chosenTransitions, stateToBlockMap)) {
+                for (RefinablePartition.Block block : findSplittableBlocks(chosenTransitions, Pi_s)) {
 
                     Set<Triple<Long, String, Long>> primaryTrans = new HashSet<>();
                     for (Triple<Long, String, Long> t : chosenTransitions) {
-                        if (block.contains(t.getFirst())) primaryTrans.add(t);
+                        if (Pi_s.blockOf(t.getFirst()) == block) primaryTrans.add(t);
                     }
 
                     Set<Triple<Long, String, Long>> secondaryTrans = new HashSet<>();
                     for (Triple<Long, String, Long> t : newBunch) {
-                        if (block.contains(t.getFirst())) secondaryTrans.add(t);
+                        if (Pi_s.blockOf(t.getFirst()) == block) secondaryTrans.add(t);
                     }
 
                     long groupId = currentGroupId++;
@@ -513,28 +519,30 @@ public class BranchingEquivalence {
         timingMap.put("[getPartitions] Phase 2 (refine bunches) total", tPhase2 / 1_000_000.0);
         timingMap.put("[getPartitions] total", (System.nanoTime() - tTotal) / 1_000_000.0);
 
-        return new Pair<>(new Pair<>(Pi_s, new ArrayList<>(Pi_t)), timingMap);
+        // Devolver vista legacy List<Set<Long>> al consumidor (CompositionalApproach
+        // y buildMinimisedMTS esperan ese tipo).
+        return new Pair<>(new Pair<>(Pi_s.asLegacyView(), new ArrayList<>(Pi_t)), timingMap);
     }
 
     private static void refineSplitters(
-            Set<Long> oldBlock, Set<Long> R, Set<Long> U, Deque<Splitter> splitterList,
-            MTS<Long, String> toMinimise, Set<String> tauLabels, Map<Long, Set<Long>> stateToSCCMap) {
+            RefinablePartition.Block oldBlock, RefinablePartition.Block R, RefinablePartition.Block U, Deque<Splitter> splitterList,
+            RefinablePartition Pi_s, MTS<Long, String> toMinimise, Set<String> tauLabels, Map<Long, Set<Long>> stateToSCCMap) {
 
         List<Splitter> tasksToAdd = new ArrayList<>();
         Iterator<Splitter> iter = splitterList.iterator();
 
-        Set<Long> bottomsR = null;
-        Set<Long> bottomsU = null;
+        boolean bottomsRComputed = false;
+        boolean bottomsUComputed = false;
 
         while (iter.hasNext()) {
             Splitter pending = iter.next();
-            if (pending.block.equals(oldBlock)) {
+            if (pending.block == oldBlock) {
                 iter.remove();
 
                 Set<Triple<Long, String, Long>> transR = new HashSet<>();
                 Set<Triple<Long, String, Long>> transU = new HashSet<>();
                 for (Triple<Long, String, Long> t : pending.transitions) {
-                    if (R.contains(t.getFirst())) transR.add(t);
+                    if (Pi_s.blockOf(t.getFirst()) == R) transR.add(t);
                     else transU.add(t);
                 }
 
@@ -545,14 +553,20 @@ public class BranchingEquivalence {
                     marksR.addAll(transR);
                     marksU.addAll(transU);
                 } else {
-                    if (bottomsR == null) bottomsR = findBottomStates(R, toMinimise, tauLabels, stateToSCCMap);
-                    if (bottomsU == null) bottomsU = findBottomStates(U, toMinimise, tauLabels, stateToSCCMap);
+                    if (!bottomsRComputed) {
+                        findBottomStates(R, Pi_s, toMinimise, tauLabels, stateToSCCMap);
+                        bottomsRComputed = true;
+                    }
+                    if (!bottomsUComputed) {
+                        findBottomStates(U, Pi_s, toMinimise, tauLabels, stateToSCCMap);
+                        bottomsUComputed = true;
+                    }
 
                     Map<Long, List<Triple<Long, String, Long>>> bySourceR = new HashMap<>();
                     for (Triple<Long, String, Long> t : transR) {
                         bySourceR.computeIfAbsent(t.getFirst(), k -> new ArrayList<>()).add(t);
                     }
-                    for (Long b : bottomsR) {
+                    for (Long b : Pi_s.bottoms(R)) {
                         if (bySourceR.containsKey(b)) marksR.add(bySourceR.get(b).get(0));
                     }
                     if (marksR.isEmpty() && !transR.isEmpty()) marksR.addAll(transR);
@@ -561,7 +575,7 @@ public class BranchingEquivalence {
                     for (Triple<Long, String, Long> t : transU) {
                         bySourceU.computeIfAbsent(t.getFirst(), k -> new ArrayList<>()).add(t);
                     }
-                    for (Long b : bottomsU) {
+                    for (Long b : Pi_s.bottoms(U)) {
                         if (bySourceU.containsKey(b)) marksU.add(bySourceU.get(b).get(0));
                     }
                     if (marksU.isEmpty() && !transU.isEmpty()) marksU.addAll(transU);
@@ -576,10 +590,11 @@ public class BranchingEquivalence {
         }
     }
 
-    private static void enqueueAffectedBunches(Set<Long> R,
+    private static void enqueueAffectedBunches(RefinablePartition.Block R,
+                                               RefinablePartition Pi_s,
                                                Map<Long, Set<Set<Triple<Long, String, Long>>>> targetStateToBunches,
                                                IdentityQueue<Set<Triple<Long, String, Long>>> Pi_t_cola) {
-        for (Long stateInR : R) {
+        for (Long stateInR : Pi_s.states(R)) {
             Set<Set<Triple<Long, String, Long>>> affectedBunches = targetStateToBunches.get(stateInR);
             if (affectedBunches != null) {
                 for (Set<Triple<Long, String, Long>> affectedBunch : affectedBunches) {
@@ -589,28 +604,44 @@ public class BranchingEquivalence {
         }
     }
 
-    private static Pair<Set<Long>, Set<Long>> split(
-            Set<Long> B,
+    /**
+     * Parte el bloque B en R (estados que alcanzan via tau* alguna transición
+     * en {@code transitions}) y U = B \ R. La partición se materializa en la
+     * RefinablePartition usando {@code addToR} + {@code splitOffR}.
+     *
+     * <p>Devuelve (rBlock, uBlock); cualquiera puede ser null si esa parte
+     * quedó vacía, indicando que B no se partió.
+     *
+     * <p>{@code currentMarks} actualmente no se usa en el cuerpo (se mantiene
+     * por consistencia con la firma histórica); R se siembra desde
+     * {@code transitions} expandiendo por SCCs τ-conexas.
+     */
+    private static Pair<RefinablePartition.Block, RefinablePartition.Block> split(
+            RefinablePartition.Block B,
+            RefinablePartition Pi_s,
             Set<Triple<Long, String, Long>> transitions,
             Set<Triple<Long, String, Long>> currentMarks,
             MTS<Long, String> toMinimise,
             Set<String> tauLabels,
             Map<Long, Set<Long>> stateToSCCMap) {
 
+        Pi_s.clearR(B);
         Set<Long> R = new HashSet<>();
 
         for (Triple<Long, String, Long> t : transitions) {
-            if (B.contains(t.getFirst())) {
+            if (Pi_s.blockOf(t.getFirst()) == B) {
                 R.addAll(stateToSCCMap.get(t.getFirst()));
             }
         }
 
+        // inertPredecessorsInB[t] = SCCs distintas de t que tienen alguna
+        // transición τ que termina en t y vive enteramente dentro de B.
         Map<Long, Set<Long>> inertPredecessorsInB = new HashMap<>();
-        for (Long s : B) {
+        for (Long s : Pi_s.states(B)) {
             for (Pair<String, Long> trans : toMinimise.getTransitions(s, MTS.TransitionType.REQUIRED)) {
                 String label = trans.getFirst();
                 Long t = trans.getSecond();
-                if (tauLabels.contains(label) && B.contains(t)) {
+                if (tauLabels.contains(label) && Pi_s.blockOf(t) == B) {
                     if (!stateToSCCMap.get(s).equals(stateToSCCMap.get(t))) {
                         inertPredecessorsInB.computeIfAbsent(t, k -> new HashSet<>()).add(s);
                     }
@@ -631,21 +662,31 @@ public class BranchingEquivalence {
             }
         }
 
-        Set<Long> U = new HashSet<>(B);
-        U.removeAll(R);
+        for (Long s : R) {
+            Pi_s.addToR(s);
+        }
 
-        return new Pair<>(R, U);
+        return Pi_s.splitOffR(B);
     }
 
-    private static Set<Long> findBottomStates(
-            Set<Long> N,
+    /**
+     * Marca como "bottom" los estados de {@code N} cuya SCC τ-conexa no tiene
+     * salidas τ a otra SCC dentro de {@code N}. Cambio de semántica respecto
+     * de v3: este método ahora MUTA la partición (mueve los bottoms al prefijo
+     * {@code [start..bottomEnd)} del bloque). El caller los itera con
+     * {@code Pi_s.bottoms(N)}.
+     */
+    private static void findBottomStates(
+            RefinablePartition.Block N,
+            RefinablePartition Pi_s,
             MTS<Long, String> toMinimise,
             Set<String> tauLabels,
             Map<Long, Set<Long>> stateToSCCMap) {
 
-        Set<Long> bottomStates = new HashSet<>();
+        Pi_s.resetBottoms(N);
+
         Set<Set<Long>> uniqueSCCsInN = new HashSet<>();
-        for(Long state : N) {
+        for (Long state : Pi_s.states(N)) {
             uniqueSCCsInN.add(stateToSCCMap.get(state));
         }
 
@@ -655,7 +696,7 @@ public class BranchingEquivalence {
                 for (Pair<String, Long> transition : toMinimise.getTransitions(s, MTS.TransitionType.REQUIRED)) {
                     String label = transition.getFirst();
                     Long destination = transition.getSecond();
-                    if (tauLabels.contains(label) && N.contains(destination)) {
+                    if (tauLabels.contains(label) && Pi_s.blockOf(destination) == N) {
                         if (!stateToSCCMap.get(s).equals(stateToSCCMap.get(destination))) {
                             sccHasOutgoingTauInN = true;
                             break;
@@ -665,24 +706,28 @@ public class BranchingEquivalence {
                 if (sccHasOutgoingTauInN) break;
             }
             if (!sccHasOutgoingTauInN) {
-                bottomStates.addAll(scc);
+                for (Long s : scc) {
+                    if (Pi_s.blockOf(s) == N) {
+                        Pi_s.markAsBottom(s);
+                    }
+                }
             }
         }
-        return bottomStates;
     }
 
     private static Map<String, Set<Triple<Long, String, Long>>> findNewNonInertTransitions(
-            Set<Long> srcBlock,
-            Set<Long> tgtBlock,
+            RefinablePartition.Block srcBlock,
+            RefinablePartition.Block tgtBlock,
+            RefinablePartition Pi_s,
             MTS<Long, String> toMinimise,
             Set<String> tauLabels) {
 
         Map<String, Set<Triple<Long, String, Long>>> result = new HashMap<>();
-        for (Long s : srcBlock) {
+        for (Long s : Pi_s.states(srcBlock)) {
             for (Pair<String, Long> transition : toMinimise.getTransitions(s, MTS.TransitionType.REQUIRED)) {
                 String label = transition.getFirst();
                 Long destination = transition.getSecond();
-                if (tauLabels.contains(label) && tgtBlock.contains(destination)) {
+                if (tauLabels.contains(label) && Pi_s.blockOf(destination) == tgtBlock) {
                     result.computeIfAbsent(label, k -> new HashSet<>()).add(new Triple<>(s, label, destination));
                 }
             }
@@ -690,18 +735,13 @@ public class BranchingEquivalence {
         return result;
     }
 
-    private static void updateStateToBlockMap(Map<Long, Set<Long>> map, Set<Long> newBlock1, Set<Long> newBlock2) {
-        for (Long state : newBlock1) map.put(state, newBlock1);
-        for (Long state : newBlock2) map.put(state, newBlock2);
-    }
-
-    private static Set<Set<Long>> findSplittableBlocks(
+    private static Set<RefinablePartition.Block> findSplittableBlocks(
             Set<Triple<Long, String, Long>> chosenTransitions,
-            Map<Long, Set<Long>> stateToBlockMap) {
+            RefinablePartition Pi_s) {
 
-        Set<Set<Long>> blocksWithPrimaryTransitions = new HashSet<>();
+        Set<RefinablePartition.Block> blocksWithPrimaryTransitions = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Triple<Long, String, Long> transition : chosenTransitions) {
-            Set<Long> sourceBlock = stateToBlockMap.get(transition.getFirst());
+            RefinablePartition.Block sourceBlock = Pi_s.blockOf(transition.getFirst());
             if (sourceBlock != null) {
                 blocksWithPrimaryTransitions.add(sourceBlock);
             }
@@ -820,6 +860,7 @@ public class BranchingEquivalence {
         }
 
         // Iterative Tarjan using an explicit call stack
+        // Each frame: (node, childIteratorIndex, isFirstVisit)
         for (int root = 0; root < n; root++) {
             if (index[root] != -1) continue;
 
