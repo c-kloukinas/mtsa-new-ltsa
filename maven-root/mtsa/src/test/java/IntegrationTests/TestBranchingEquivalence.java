@@ -166,6 +166,175 @@ public class TestBranchingEquivalence {
     }
 
     @Test
+    public void testCompareAlgorithmsBasics_SinChecks() throws Exception {
+
+        StringBuilder report = new StringBuilder();
+        report.append("************************************************************\n");
+        report.append("INICIANDO TEST: ").append(ltsFile.getName()).append("\n");
+        report.append("************************************************************\n\n");
+
+        try {
+            FileInput lts = new FileInput(ltsFile);
+            LTSOutput output = new TestLTSOuput();
+            LTSCompiler compiled = new LTSCompiler(lts, output, ".");
+            compiled.compile();
+            CompositeState compositeState = compiled.continueCompilation(FSP_NAME);
+            MTS<Long, String> originalMTS = AutomataToMTSConverter.getInstance().convert(compositeState.machines.get(0));
+
+            Set<String> allActions = new HashSet<>(originalMTS.getActions());
+            Set<String> tauLabels = new HashSet<>();
+            Set<String> uncontrollableActions = new HashSet<>();
+
+            final String TAU_PREFIX = "tau";
+
+            log.info("Analizando acciones en [" + ltsFile.getName() + "] con la convención de prefijos:");
+
+            for (String action : allActions) {
+                boolean isTau = false, isLocal = false, isControllable = true;
+
+                if (action.startsWith(TAU_PREFIX)) {
+                    isTau = true;
+
+                    tauLabels.add(action);
+
+                } else {
+                    uncontrollableActions.add(action);
+                }
+
+                log.info("  -> '" + action + "' [BB_Tau=" + (isTau || (isLocal && !isControllable)) + ", SOE_Local=" + isLocal + ", SOE_Ctrl=" + isControllable + "]");
+            }
+            Map<String, String> translatorControllable = new HashMap<>();
+
+            report.append("\nEjecutando Branching Equivalence (BB)...\n");
+            long startTimeBB = System.nanoTime();
+            Pair<List<Set<Long>>, List<Set<Triple<Long, String, Long>>>> branchingPartition
+                    = BranchingEquivalence.getPartitions(originalMTS, tauLabels, new Vector<>(), new HashSet<>()).getFirst(); // <-- UPDATED CALL
+            // if minimization has a selfloop change, we have to use the new distinguisher, if null we use localControlerMTS
+            MTS<Long, String> minimizedBB
+                    = BranchingEquivalence.buildMinimisedMTSFromPartition(originalMTS, tauLabels, translatorControllable,  branchingPartition).getFirst();
+
+
+            long endTimeBB = System.nanoTime();
+            double durationBB_ms = (endTimeBB - startTimeBB) / 1_000_000.0;
+            report.append(String.format("  -> BB minimizado. Estados: %d\n", minimizedBB.getStates().size()));
+
+            report.append("\nEjecutando Synthesis Equivalence (SOE)...\n");
+            Set<String> controllableActions = new HashSet<>();
+
+            HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel = buildSourceWithLabel(originalMTS);
+            Map<Long, Set<Long>> sourcesWithUncontrollablePath = buildSourcesWithUncontrollablePath(originalMTS, tauLabels, controllableActions);            long maxStateID = originalMTS.getStates().stream().max(Long::compareTo).orElse(0L);
+            int stateCount = (int) maxStateID + 2;
+            BitSet[] bitSet = new BitSet[stateCount];
+            for(int i=0; i<stateCount; i++) bitSet[i] = new BitSet();
+            SyntEquivalence syntEquivalence = new SyntEquivalence(new Vector<>(), sourceWithLabel, bitSet, sourcesWithUncontrollablePath, null, null);
+            Pair<Set<String>, Set<String>> labelsSOE = Pair.create(allActions, tauLabels);
+            Set<Fluent> fluents = new HashSet<>();
+
+            long startTimeSOE = System.nanoTime();
+            List<Pair<Set<Long>, Set<Long>>> partitionsSOE = syntEquivalence.WSOE(originalMTS, labelsSOE, controllableActions, fluents, output);
+            MTS<Long, String> minimizedSOE = syntEquivalence.minimiseWithPartition(partitionsSOE, originalMTS, tauLabels, controllableActions, translatorControllable);
+            long endTimeSOE = System.nanoTime();
+            double durationSOE_ms = (endTimeSOE - startTimeSOE) / 1_000_000.0;
+            report.append(String.format("  -> SOE minimizado. Estados: %d\n", minimizedSOE.getStates().size()));
+
+
+        } catch (AssertionError e) {
+            report.append("\nVEREDICTO: FALLÓ (").append(e.getMessage()).append(")\n");
+        } catch (Exception e) {
+            report.append("\nVEREDICTO: ERROR (").append(e.getMessage()).append(")\n");
+        } finally {
+            String originalName = ltsFile.getName().replace(".lts", "");
+            String outputPath = "test_results/";
+
+            File outputDir = new File(outputPath);
+            if (!outputDir.exists()) {
+                outputDir.mkdirs();
+            }
+
+            String reportPath = outputPath + originalName + "_report.txt";
+            try (java.io.PrintWriter writer = new java.io.PrintWriter(new java.io.FileWriter(reportPath))) {
+                writer.print(report.toString());
+            } catch (java.io.IOException e) {
+                System.err.println("¡Falló la escritura del reporte! " + e.getMessage());
+                System.out.println(report.toString());
+            }
+
+            System.out.println(report.toString());
+        }
+    }
+
+    /**
+     * Construye el mapa de [Estado -> [Etiqueta -> {Estados origen}]]
+     * necesario para el algoritmo SOE.
+     */
+    private HashMap<Long, HashMap<String, Set<Long>>> buildSourceWithLabel(MTS<Long, String> mts) {
+        HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel = new HashMap<>();
+
+        // Inicializar el mapa para todos los estados
+        for (Long state : mts.getStates()) {
+            sourceWithLabel.put(state, new HashMap<>());
+        }
+
+        // Llenar el mapa iterando sobre todas las transiciones
+        for (Long sourceState : mts.getStates()) {
+            for (Pair<String, Long> transition : mts.getTransitions(sourceState, MTS.TransitionType.REQUIRED)) {
+                String label = transition.getFirst();
+                Long targetState = transition.getSecond();
+
+                sourceWithLabel.get(targetState)
+                        .computeIfAbsent(label, k -> new HashSet<>())
+                        .add(sourceState);
+            }
+        }
+        return sourceWithLabel;
+    }
+
+    /**
+     * Construye el mapa de [Estado -> {Estados que lo alcanzan por un camino de
+     * acciones locales NO controlables (u*)}]
+     * necesario para el algoritmo SOE.
+     */
+    private Map<Long, Set<Long>> buildSourcesWithUncontrollablePath(MTS<Long, String> mts, Set<String> localLabels, Set<String> controllableActions) {
+        Map<Long, Set<Long>> sourcesMap = new HashMap<>();
+        Set<String> uncontrollableLocal = new HashSet<>(localLabels);
+        uncontrollableLocal.removeAll(controllableActions);
+
+        // Mapa de predecesores SÓLO con acciones 'uncontrollableLocal'
+        Map<Long, Set<Long>> predecessors = new HashMap<>();
+        for (Long sourceState : mts.getStates()) {
+            for (Pair<String, Long> transition : mts.getTransitions(sourceState, MTS.TransitionType.REQUIRED)) {
+                if (uncontrollableLocal.contains(transition.getFirst())) {
+                    Long targetState = transition.getSecond();
+                    predecessors.computeIfAbsent(targetState, k -> new HashSet<>()).add(sourceState);
+                }
+            }
+        }
+
+        // Para cada estado, hacer una búsqueda hacia atrás (BFS)
+        for (Long state : mts.getStates()) {
+            Set<Long> reachableSources = new HashSet<>();
+            Queue<Long> queue = new LinkedList<>();
+
+            queue.add(state);
+            reachableSources.add(state);
+
+            while (!queue.isEmpty()) {
+                Long currentState = queue.poll();
+                Set<Long> preds = predecessors.getOrDefault(currentState, Collections.emptySet());
+
+                for (Long pred : preds) {
+                    if (reachableSources.add(pred)) { // Si no lo habíamos visitado
+                        queue.add(pred);
+                    }
+                }
+            }
+            sourcesMap.put(state, reachableSources);
+        }
+        return sourcesMap;
+    }
+
+
+    @Test
     public void testCompareAlgorithms_SinChecks() throws Exception {
 
         StringBuilder report = new StringBuilder();
@@ -226,12 +395,12 @@ public class TestBranchingEquivalence {
             int initialStates = mtsProbe.getStates().size();
             System.out.printf("  -> Initial States: %d%n", initialStates);
 
-            if (initialStates  > 15 || initialStates<= 2 ) {
-                report.append("VEREDICTO: NO SE CORRIO (Cant de estados de mas: ").append(initialStates).append(")\n");
-                return;
-            }
+//            if (initialStates  > 15 || initialStates<= 2 ) {
+//                report.append("VEREDICTO: NO SE CORRIO (Cant de estados de mas: ").append(initialStates).append(")\n");
+//                return;
+//            }
 
-            Set<String> tauLabelsForBB = new HashSet<>(localAlphabet);
+            Set<String> tauLabelsForBB = new HashSet<>(localUncontrollableAndFormulaLabels);
 
             System.out.println("=== LABEL SETS DEBUG ===");
             System.out.println("localAlphabet (" + localAlphabet.size() + "): " + localAlphabet);
