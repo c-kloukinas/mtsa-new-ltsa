@@ -384,6 +384,11 @@ public class BranchingEquivalence {
                         if (!N.isEmpty()) {
                             Set<Long> bottoms = findBottomStates(N, toMinimise, tauLabels, stateToSCCMap);
                             for (Set<Triple<Long, String, Long>> b : Pi_t) {
+                                // Jansen et al. §5.2 opt 2: N is already stable wrt validTNew (it is
+                                // what split currentSrc into N in the first place). Pi_t is backed by
+                                // an IdentityHashMap, so identity comparison is the correct equality.
+                                if (b == validTNew) continue;
+
                                 Set<Triple<Long, String, Long>> slice = new HashSet<>();
                                 for (Triple<Long, String, Long> t : b) if (N.contains(t.getFirst())) slice.add(t);
                                 if (slice.isEmpty()) continue;
@@ -768,103 +773,114 @@ public class BranchingEquivalence {
         return Bvis;
     }
 
+    /**
+     * Iterative Tarjan's algorithm for finding strongly connected components
+     * in the tau-subgraph. Single DFS pass, no reversed graph needed.
+     * Replaces the old Kosaraju-based implementation (two DFS passes + reversed graph).
+     */
     private static List<Set<Long>> partitionIntoSCCWithTauLabels(
             MTS<Long, String> toMinimise,
             Set<String> tauLabels) {
 
         Set<Long> states = toMinimise.getStates();
+        int n = states.size();
 
-        Stack<Long> SCCorder = new Stack<>();
-        Set<Long> visited = new HashSet<>();
-        for (Long current : states) {
-            if (!visited.contains(current)) {
-                forwardDFSWithTauLabels(toMinimise, tauLabels, current, states, visited, SCCorder);
-            }
+        // Map states to dense integer IDs for array-based access
+        Map<Long, Integer> stateToId = new HashMap<>(n * 2);
+        Long[] byId = new Long[n];
+        int idx = 0;
+        for (Long s : states) {
+            stateToId.put(s, idx);
+            byId[idx] = s;
+            idx++;
         }
 
-        Map<Long, Set<Long>> reversedGraph = buildReversedGraph(toMinimise, states, tauLabels);
+        int[] index = new int[n];
+        int[] lowlink = new int[n];
+        boolean[] onStack = new boolean[n];
+        Arrays.fill(index, -1); // -1 means unvisited
 
-        List<Set<Long>> result = new ArrayList<>();
-        visited.clear();
-        while (!SCCorder.isEmpty()) {
-            Long current = SCCorder.pop();
-            if (!visited.contains(current)) {
-                Set<Long> currentSCC = new HashSet<>();
-                backwardsDFSWithTauLabels(reversedGraph, current, states, visited, currentSCC);
-                assert (!currentSCC.isEmpty());
-                result.add(currentSCC);
-            }
-        }
-        return result;
-    }
+        Deque<Integer> tarjanStack = new ArrayDeque<>();
+        List<Set<Long>> sccs = new ArrayList<>();
+        int[] indexCounter = {0}; // mutable counter via array
 
-    private static void forwardDFSWithTauLabels(MTS<Long, String> toMinimise,
-                                                Set<String> tauLabels,
-                                                Long current,
-                                                Set<Long> states,
-                                                Set<Long> visited,
-                                                Stack<Long> SCCorder) {
-        visited.add(current);
-        Stack<Long> stack = new Stack<>();
-        stack.add(current);
-        while (!stack.empty()) {
-            current = stack.peek();
-            boolean hasUnvisitedChild = false;
-            for (Pair<String, Long> child : toMinimise.getTransitions(current, MTS.TransitionType.REQUIRED)) {
-                if (tauLabels.contains(child.getFirst()) && states.contains(child.getSecond())
-                        && !visited.contains(child.getSecond())) {
-                    hasUnvisitedChild = true;
-                    visited.add(child.getSecond());
-                    stack.push(child.getSecond());
-                    break;
-                }
-            }
-            if (!hasUnvisitedChild) {
-                stack.pop();
-                SCCorder.add(current);
-            }
-        }
-    }
-
-    private static void backwardsDFSWithTauLabels(Map<Long, Set<Long>> reversedGraph,
-                                                  Long current,
-                                                  Set<Long> states,
-                                                  Set<Long> visited,
-                                                  Set<Long> currentSCC) {
-        visited.add(current);
-        Stack<Long> stack = new Stack<>();
-        stack.add(current);
-        while (!stack.empty()) {
-            current = stack.peek();
-            boolean hasUnvisitedChild = false;
-            for (Long predecessor : reversedGraph.getOrDefault(current, Set.of())) {
-                if (states.contains(predecessor) && !visited.contains(predecessor)) {
-                    hasUnvisitedChild = true;
-                    visited.add(predecessor);
-                    stack.push(predecessor);
-                    break;
-                }
-            }
-            if (!hasUnvisitedChild) {
-                stack.pop();
-                currentSCC.add(current);
-            }
-        }
-    }
-
-    private static Map<Long, Set<Long>> buildReversedGraph(MTS<Long, String> toMinimise,
-                                                           Set<Long> states,
-                                                           Set<String> tauLabels) {
-        Map<Long, Set<Long>> reversedGraph = new HashMap<>();
-        for (Long state : states) {
-            for (Pair<String, Long> trans : toMinimise.getTransitions(state, MTS.TransitionType.REQUIRED)) {
-                if (tauLabels.contains(trans.getFirst()) && states.contains(trans.getSecond())) {
-                    reversedGraph
-                            .computeIfAbsent(trans.getSecond(), k -> new HashSet<>())
-                            .add(state);
+        // Precompute tau-children for each state (dense int IDs)
+        @SuppressWarnings("unchecked")
+        List<Integer>[] tauChildren = new List[n];
+        for (int i = 0; i < n; i++) {
+            tauChildren[i] = new ArrayList<>();
+            for (Pair<String, Long> t : toMinimise.getTransitions(byId[i], MTS.TransitionType.REQUIRED)) {
+                if (tauLabels.contains(t.getFirst())) {
+                    Integer targetId = stateToId.get(t.getSecond());
+                    if (targetId != null) {
+                        tauChildren[i].add(targetId);
+                    }
                 }
             }
         }
-        return reversedGraph;
+
+        // Iterative Tarjan using an explicit call stack
+        for (int root = 0; root < n; root++) {
+            if (index[root] != -1) continue;
+
+            // Call stack: int[0]=node, int[1]=child iterator position
+            Deque<int[]> callStack = new ArrayDeque<>();
+
+            // Push initial frame
+            index[root] = indexCounter[0];
+            lowlink[root] = indexCounter[0];
+            indexCounter[0]++;
+            tarjanStack.push(root);
+            onStack[root] = true;
+            callStack.push(new int[]{root, 0});
+
+            while (!callStack.isEmpty()) {
+                int[] frame = callStack.peek();
+                int v = frame[0];
+                List<Integer> children = tauChildren[v];
+
+                if (frame[1] < children.size()) {
+                    int w = children.get(frame[1]);
+                    frame[1]++; // advance iterator
+
+                    if (index[w] == -1) {
+                        // Recurse: push new frame
+                        index[w] = indexCounter[0];
+                        lowlink[w] = indexCounter[0];
+                        indexCounter[0]++;
+                        tarjanStack.push(w);
+                        onStack[w] = true;
+                        callStack.push(new int[]{w, 0});
+                    } else if (onStack[w]) {
+                        if (index[w] < lowlink[v]) {
+                            lowlink[v] = index[w];
+                        }
+                    }
+                } else {
+                    // Post-visit: all children processed
+                    callStack.pop();
+
+                    if (lowlink[v] == index[v]) {
+                        // v is root of an SCC
+                        Set<Long> scc = new HashSet<>();
+                        int w;
+                        do {
+                            w = tarjanStack.pop();
+                            onStack[w] = false;
+                            scc.add(byId[w]);
+                        } while (w != v);
+                        sccs.add(scc);
+                    }
+
+                    if (!callStack.isEmpty()) {
+                        int parent = callStack.peek()[0];
+                        if (lowlink[v] < lowlink[parent]) {
+                            lowlink[parent] = lowlink[v];
+                        }
+                    }
+                }
+            }
+        }
+        return sccs;
     }
 }
