@@ -6,10 +6,8 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.*;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.RealizabilityChecker;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional.utils.CompositionHeuristic;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional.utils.*;
 import MTSSynthesis.controller.model.ControllerGoal;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional.utils.GoalAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional.utils.WeakBisimulationCalculator;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
@@ -78,7 +76,7 @@ public class SymbolicCompositional {
         );
 
         CompositionHeuristic heuristic = new CompositionHeuristic();
-        int BATCH_SIZE = 1;
+        int BATCH_SIZE = 2;
 
         List<List<CompactState>> strategy =
                 heuristic.generateClusteringStrategy(compositeState.machines, BATCH_SIZE);
@@ -162,21 +160,25 @@ public class SymbolicCompositional {
                     BDD cleanWinningStates = winningStates.exist(formulaVarsCube);
 
                     // Calcular synthesis observational equivalence (~Υ)
-                    WeakBisimulationCalculator bisimCalc = new WeakBisimulationCalculator(
-                            subPlant,
+                    WeakBisimulationCalculator bisimCalc = new WeakBisimulationCalculator();
+
+                    WeakBisimulationCalculator.PartitionResult partition = bisimCalc.compute(
+                            currentLTSs,
+                            subplantAlphabet,
+                            null,                               // null = todos los winningStates
+                            strictlyLocalAlphabet,              // Υ
+                            this.controllableActions);          // Σc
+
+                    ClassMapBuilder.BuildOutput built = ClassMapBuilder.build(
+                            manager.getFactory(),
                             firstFreeVar,
-                            strictlyLocalAlphabet,
-                            this.controllableActions
-                    );
+                            currentLTSs,
+                            manager.getStateVarsMap(),
+                            buildNextVarsMap(manager),          // helper: para cada LTS, los nextVars
+                            partition);
 
-                    // compute() devuelve ClassMapInfo: classMap(s, classBits)
-                    WeakBisimulationCalculator.ClassMapInfo classMapInfo =
-                            bisimCalc.compute(cleanWinningStates);
-
-                    history.storeClassMap(batch, classMapInfo);
-
-                    // Avanzar firstFreeVar para el próximo batch
-                    firstFreeVar = bisimCalc.getNextFreeVar();
+                    history.storeClassMap(batch, built.info);
+                    firstFreeVar = built.nextFreeVar;
 
                     // Guardar región ganadora
                     history.store(batch, cleanWinningStates);
@@ -209,7 +211,7 @@ public class SymbolicCompositional {
         }
 
         // Pasar ClassMapInfos al solver monolítico
-        List<WeakBisimulationCalculator.ClassMapInfo> classMaps =
+        List<ClassMapInfo> classMaps =
                 history.getAllClassMaps();
 
         Pair result = solveWithMonolithic(
@@ -219,8 +221,17 @@ public class SymbolicCompositional {
         System.out.println("Compositional total time: "
                 + (endTime - startTime) / 1_000_000.0 + " ms");
 
-        // Liberar ClassMapInfos
-        classMaps.forEach(WeakBisimulationCalculator.ClassMapInfo::free);
+        return result;
+    }
+
+    private Map<LTS<Long, String>, int[]> buildNextVarsMap(SymbolicManager manager) {
+        Map<LTS<Long, String>, int[]> result = new IdentityHashMap<>();
+        for (Map.Entry<LTS<Long, String>, int[]> e : manager.getStateVarsMap().entrySet()) {
+            int[] cur = e.getValue();
+            int[] nxt = new int[cur.length];
+            for (int i = 0; i < cur.length; i++) nxt[i] = cur[i] + 1;
+            result.put(e.getKey(), nxt);
+        }
         return result;
     }
 
@@ -228,7 +239,7 @@ public class SymbolicCompositional {
             CompositeState compositeState,
             BDD winningRegion,
             BDDFactory factory,
-            List<WeakBisimulationCalculator.ClassMapInfo> classMaps) {
+            List<ClassMapInfo> classMaps) {
 
         ControllerGoal<String> goal = compositeState.goal;
 
@@ -337,8 +348,8 @@ class IncrementalKnowledgeBase {
     private final Map<CompactStateGroup, BDD> cache = new HashMap<>();
     private final BDDFactory factory;
 
-    private final List<WeakBisimulationCalculator.ClassMapInfo> classMaps
-            = new ArrayList<>();
+    private final List<ClassMapInfo> classMaps
+            = new ArrayList<ClassMapInfo>();
 
     public IncrementalKnowledgeBase(BDDFactory factory) {
         this.factory = factory;
@@ -364,11 +375,11 @@ class IncrementalKnowledgeBase {
     // --- ClassMap ---
 
     public void storeClassMap(List<CompactState> batch,
-                              WeakBisimulationCalculator.ClassMapInfo info) {
+                              ClassMapInfo info) {
         classMaps.add(info);
     }
 
-    public List<WeakBisimulationCalculator.ClassMapInfo> getAllClassMaps() {
+    public List<ClassMapInfo> getAllClassMaps() {
         return Collections.unmodifiableList(classMaps);
     }
 }

@@ -11,16 +11,16 @@ import java.util.stream.Collectors;
 
 public class CustomSymbolicPlant implements SymbolicPlant {
 
-    private final List<SymbolicComponent> components;
-    private final BDDFactory factory;
-    private final Map<String, Integer> labelEncoding;
-    private final Map<Integer, String> intToLabel = new HashMap<>();
-    private final BDD initial;
+    private List<SymbolicComponent> components;
+    private BDDFactory factory;
+    private  Map<String, Integer> labelEncoding;
+    private  Map<Integer, String> intToLabel = new HashMap<>();
+    private  BDD initial;
     private int nextFreeBit;
-    private final ArrayList<SymbolicComponent> formulaComponents;
-    private final ArrayList<SymbolicComponent> plantComponents;
+    private  ArrayList<SymbolicComponent> formulaComponents;
+    private  ArrayList<SymbolicComponent> plantComponents;
     private BDD composedTransitions;
-    private final BDD lblVarsBDD;
+    private  BDD lblVarsBDD;
 
     private final List<BDD> Ji_sys = new ArrayList<>();
     private final List<BDD> nextJi_sys = new ArrayList<>();
@@ -131,8 +131,9 @@ public class CustomSymbolicPlant implements SymbolicPlant {
         for (int v : labelVars) {
             lblVarsBDD.andWith(factory.ithVar(v));
         }
-
-
+    }
+    protected CustomSymbolicPlant() {
+        // intentionally empty — for test subclasses that override all getters
     }
 
     public List<SymbolicComponent> getFormulaComponents() {

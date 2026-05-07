@@ -3106,130 +3106,129 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static void symbolicDCSSynthesis(CompositeState compositeState, LTSOutput output, Statistics[] stats) {
-        ControllerGoal<String> goal = compositeState.goal;
-
-        if(!goal.getFaults().isEmpty()){
-            output.outln("Failure tag is not supported for symbolic synthesis analysis.");
-            return;
-        }
-
-        if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
-            output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
-            return;
-        }
-        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
-            output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
-            return;
-        }
-
-        // ltss
-        List<LTS<Long, String>> ltss = new ArrayList<>();
-        List<LTS<Long, String>> ltssAssumptions = new ArrayList<>();
-        List<LTS<Long, String>> ltssGuarantees = new ArrayList<>();
-        Set<String> actions = new HashSet<>();
-        for (CompactState automata : compositeState.getMachines()) {
-            LTS<Long, String> lts = new LTSAdapter<>(
-                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
-            actions.addAll(lts.getActions());
-            ltss.add(lts);
-        }
-
-        // goal (marked or blocking)
-        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
-
-        Set<LTS<Long,String>> guarantees =
-                Collections.newSetFromMap(new IdentityHashMap<>());
-
-        Set<LTS<Long,String>> assumptions =
-                Collections.newSetFromMap(new IdentityHashMap<>());
-
-        if (!goal.getGuarantees().isEmpty()) { // GR(1)
-            for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
-                Formula a = goal.getAssumptions().get(ai);
-                LTS<Long,String> formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
-                ltss.add(formulaLTS);
-                assumptions.add(formulaLTS);
-            }
-            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
-                Formula g = goal.getGuarantees().get(gi);
-                LTS<Long,String> formulaLTS = ftm.translate(g);
-                ltss.add(formulaLTS);
-                guarantees.add(formulaLTS);
-            }
-        }
-
-        // initial states
-        List<Long> initialStatesOfLTSs = new ArrayList<>();
-        for(LTS<Long, String> automata : ltss) {
-            initialStatesOfLTSs.add(automata.getInitialState());
-        }
-
-        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss, assumptions, guarantees);
-        Set<String> alphabet = spi.getAllActions();
-        Set<String> controllableActions = new HashSet<>(alphabet);
-        Set<String> uncontrollableActions = new HashSet<>(alphabet);
-        uncontrollableActions.removeAll(compositeState.goal.getControllableActions());
-        controllableActions.retainAll(compositeState.goal.getControllableActions());
-
-        int[] nexti = spi.getNextStateVars();
-        boolean reali = false;
-        List<BDD> sys = spi.getJi_sys();    // list of BDDs
-        List<BDD> env = spi.getJi_env();
-        RealizabilityChecker checker = new RealizabilityChecker(
-                spi.getFactory(),
-                controllableActions,
-                nexti,
-                sys,
-                env,
-                spi
-        );
-        while (!reali && !spi.isFullyExpanded()) {
-            spi.expand();
-            checker = new RealizabilityChecker(
-                    spi.getFactory(),
-                    controllableActions,
-                    nexti,
-                    sys,
-                    env,
-                    spi
-            );
-            reali = checker.checkRealizability(spi.initialState());
-        }
-        if (reali) {
-            long startTime = System.nanoTime();
-            BDD initialStates = spi.encodeInitialState(initialStatesOfLTSs);
-            ControllerBuilder builder = new ControllerBuilder(
-                    spi.getFactory(),
-                    controllableActions,
-                    uncontrollableActions,
-                    spi.getLblVars(),
-                    spi.getStateVars(),
-                    spi.getNextStateVars(),
-                    spi,
-                    initialStates,
-                    checker.getZ()
-            );
-            SymbolicController controller = builder.buildLegalController(checker.getMem(), checker.getZ(), spi.getJi_env(), spi.getJi_sys());
-            long endTime = System.nanoTime();
-            double durationSeconds = (endTime - startTime) / 1e9;
-            // Imprimir con un prefijo claro
-            System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
-
-
-            startTime = System.nanoTime();
-            output.out("Building LTS .." + "\n");
-            MTSImpl<Long, String> ltsController = builder.getLTSController();
-
-            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
-            endTime = System.nanoTime();
-            durationSeconds = (endTime - startTime) / 1e9;
-            // Imprimir con un prefijo claro
-            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
-
-        }
-        spi.getFactory().done();
-    }
+//    public static void symbolicDCSSynthesis(CompositeState compositeState, LTSOutput output, Statistics[] stats) {
+//        ControllerGoal<String> goal = compositeState.goal;
+//
+//        if(!goal.getFaults().isEmpty()){
+//            output.outln("Failure tag is not supported for symbolic synthesis analysis.");
+//            return;
+//        }
+//
+//        if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
+//            output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
+//            return;
+//        }
+//        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+//            output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
+//            return;
+//        }
+//
+//        // ltss
+//        List<LTS<Long, String>> ltss = new ArrayList<>();
+//        List<LTS<Long, String>> ltssAssumptions = new ArrayList<>();
+//        List<LTS<Long, String>> ltssGuarantees = new ArrayList<>();
+//        Set<String> actions = new HashSet<>();
+//        for (CompactState automata : compositeState.getMachines()) {
+//            LTS<Long, String> lts = new LTSAdapter<>(
+//                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+//            actions.addAll(lts.getActions());
+//            ltss.add(lts);
+//        }
+//
+//        // goal (marked or blocking)
+//        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+//
+//        Set<LTS<Long,String>> guarantees =
+//                Collections.newSetFromMap(new IdentityHashMap<>());
+//
+//        Set<LTS<Long,String>> assumptions =
+//                Collections.newSetFromMap(new IdentityHashMap<>());
+//
+//        if (!goal.getGuarantees().isEmpty()) { // GR(1)
+//            for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
+//                Formula a = goal.getAssumptions().get(ai);
+//                LTS<Long,String> formulaLTS = ftm.translate(a); //states that negate an assumption are winning states
+//                ltss.add(formulaLTS);
+//                assumptions.add(formulaLTS);
+//            }
+//            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
+//                Formula g = goal.getGuarantees().get(gi);
+//                LTS<Long,String> formulaLTS = ftm.translate(g);
+//                ltss.add(formulaLTS);
+//                guarantees.add(formulaLTS);
+//            }
+//        }
+//
+//        // initial states
+//        List<Long> initialStatesOfLTSs = new ArrayList<>();
+//        for(LTS<Long, String> automata : ltss) {
+//            initialStatesOfLTSs.add(automata.getInitialState());
+//        }
+//
+//        SymbolicPlantIterative spi = new SymbolicPlantIterative(ltss, assumptions, guarantees);
+//        Set<String> alphabet = spi.getAllActions();
+//        Set<String> controllableActions = new HashSet<>(alphabet);
+//        Set<String> uncontrollableActions = new HashSet<>(alphabet);
+//        uncontrollableActions.removeAll(compositeState.goal.getControllableActions());
+//        controllableActions.retainAll(compositeState.goal.getControllableActions());
+//
+//        int[] nexti = spi.getNextStateVars();
+//        boolean reali = false;
+//        List<BDD> sys = spi.getJi_sys();    // list of BDDs
+//        List<BDD> env = spi.getJi_env();
+////        RealizabilityChecker checker = new RealizabilityChecker(
+////                spi.getFactory(),
+////                controllableActions,
+////                nexti,
+////                sys,
+////                env,
+////                spi
+////        while (!reali && !spi.isFullyExpanded()) {
+////            spi.expand();
+////            checker = new RealizabilityChecker(
+////                    spi.getFactory(),
+////                    controllableActions,
+////                    nexti,
+////                    sys,
+////                    env,
+////                    spi,
+////                    winningRegion, classMaps);
+////            reali = checker.checkRealizability(spi.initialState());
+////        }
+//        if (reali) {
+//            long startTime = System.nanoTime();
+//            BDD initialStates = spi.encodeInitialState(initialStatesOfLTSs);
+//            ControllerBuilder builder = new ControllerBuilder(
+//                    spi.getFactory(),
+//                    controllableActions,
+//                    uncontrollableActions,
+//                    spi.getLblVars(),
+//                    spi.getStateVars(),
+//                    spi.getNextStateVars(),
+//                    spi,
+//                    initialStates,
+//                    checker.getZ()
+//            );
+//            SymbolicController controller = builder.buildLegalController(checker.getMem(), checker.getZ(), spi.getJi_env(), spi.getJi_sys());
+//            long endTime = System.nanoTime();
+//            double durationSeconds = (endTime - startTime) / 1e9;
+//            // Imprimir con un prefijo claro
+//            System.out.println("METRIC_SYMB_CONTROLLER_TIME: " + durationSeconds);
+//
+//
+//            startTime = System.nanoTime();
+//            output.out("Building LTS .." + "\n");
+//            MTSImpl<Long, String> ltsController = builder.getLTSController();
+//
+//            compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(ltsController, "Controller"));
+//            endTime = System.nanoTime();
+//            durationSeconds = (endTime - startTime) / 1e9;
+//            // Imprimir con un prefijo claro
+//            System.out.println("METRIC_LTS_CONTROLLER_TIME: " + durationSeconds);
+//
+//        }
+//        spi.getFactory().done();
+//    }
 
     /**
      * @param compositeState

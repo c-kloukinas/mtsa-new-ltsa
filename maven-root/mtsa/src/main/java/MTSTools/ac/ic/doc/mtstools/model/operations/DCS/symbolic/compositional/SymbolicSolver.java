@@ -44,6 +44,9 @@ public class SymbolicSolver {
      */
     public BDD solveSubproblem(CustomSymbolicPlant subPlant, ControllerGoal<String> adaptedGoal, BDD winningRegion) {
 
+        if(winningRegion == null) {
+            winningRegion = factory.one();
+        }
         // 1. Configurar el RealizabilityChecker con los datos de la subPlanta
         RealizabilityChecker checker = new RealizabilityChecker(
                 factory,

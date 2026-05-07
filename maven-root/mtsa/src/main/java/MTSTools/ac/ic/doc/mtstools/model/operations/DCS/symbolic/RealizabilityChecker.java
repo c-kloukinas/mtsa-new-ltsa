@@ -3,6 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic;
 import MTSTools.ac.ic.doc.mtstools.model.CustomSymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlant;
 import MTSTools.ac.ic.doc.mtstools.model.SymbolicPlantMonolithic;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional.utils.ClassMapInfo;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.symbolic.compositional.utils.WeakBisimulationCalculator;
 import net.sf.javabdd.*;
 import java.util.*;
@@ -29,23 +30,23 @@ public class RealizabilityChecker {
     // =========================================================
     private static final boolean USE_BISIM = true;
 
-    private final BDDFactory factory;
-    private final Set<String> controllableActions;
-    private final Set<String> uncontrollableActions;
-    private final int[] nextVarSet;
-    private final List<BDD> Ji_sys;
-    private final List<BDD> Ji_env;
-    private final GR1Memory mem;
-    private final SymbolicPlant plant;
-    private final BDD uncontLabels;
-    private final BDD contLabels;
-    private final BDD allLabels;
+    private  BDDFactory factory;
+    private  Set<String> controllableActions;
+    private Set<String> uncontrollableActions;
+    private  int[] nextVarSet;
+    private  List<BDD> Ji_sys;
+    private  List<BDD> Ji_env;
+    private  GR1Memory mem;
+    private  SymbolicPlant plant;
+    private  BDD uncontLabels;
+    private  BDD contLabels;
+    private  BDD allLabels;
     private BDD winningRegion;
     private BDD winningStates;
     private BDD currentOptimizedTrans;
 
-    private final List<WeakBisimulationCalculator.ClassMapInfo> classMaps;
-    private List<WeakBisimulationCalculator.ClassMapInfo> classMapsMutable = null;
+    private List<ClassMapInfo> classMaps = new ArrayList<>();
+    private List<ClassMapInfo> classMapsMutable = null;
 
     // =========================================================
     //  MÉTRICAS
@@ -58,6 +59,22 @@ public class RealizabilityChecker {
     private int  totalYIterations    = 0;
     private int  totalXIterations    = 0;
 
+    // Timing buckets (nanoseconds)
+    private long expandYTimeNs    = 0;
+    private long coxTimeNs        = 0;
+    private long fixpointOtherNs  = 0;   // todo lo demás dentro de checkRealizability
+
+    // BDD size tracking — el "tamaño" de Y antes y después de expandir
+    private long sumYNodesBeforeExpand = 0;
+    private long sumYNodesAfterExpand  = 0;
+    private long maxYNodesAfterExpand  = 0;
+    private long expandCalls           = 0;
+
+    // Costo por iteración: tamaño de Y al INICIO de cada cox call
+    private long sumYNodesAtCoxEntry  = 0;
+    private long maxYNodesAtCoxEntry  = 0;
+
+
     // =========================================================
     //  CONSTRUCTORES
     // =========================================================
@@ -68,7 +85,11 @@ public class RealizabilityChecker {
                                 int[] nextVarSet,
                                 List<BDD> Ji_sys,
                                 List<BDD> Ji_env,
-                                SymbolicPlant plant) {
+                                SymbolicPlant plant,
+                                BDD winningRegion) {
+        if(winningRegion == null){
+            winningRegion = factory.one();
+        }
         this.factory             = factory;
         this.controllableActions = new HashSet<>(controllableActions);
         this.nextVarSet          = nextVarSet;
@@ -95,47 +116,18 @@ public class RealizabilityChecker {
                 uncontLabels.orWith(plant.getLabelEncoding(label));
         }
         allLabels     = uncontLabels.or(contLabels);
-        winningRegion = factory.one();
+        this.winningRegion = winningRegion;
     }
 
-    /** Constructor con winningRegion (SymbolicPlantMonolithic). */
     public RealizabilityChecker(BDDFactory factory,
                                 Set<String> controllableActions,
-                                int[] nextVars,
-                                List<BDD> jiSys,
-                                List<BDD> jiEnv,
-                                SymbolicPlantMonolithic sp,
-                                BDD winningRegion) {
-        this(factory, controllableActions, nextVars, jiSys, jiEnv, sp);
-        this.winningRegion = winningRegion != null ? winningRegion.id() : factory.one();
-    }
-
-    /** Constructor con winningRegion (CustomSymbolicPlant). */
-    public RealizabilityChecker(BDDFactory factory,
-                                Set<String> controllableActions,
-                                int[] nextStateVars,
-                                List<BDD> jiSys,
-                                List<BDD> jiEnv,
-                                CustomSymbolicPlant subPlant,
-                                BDD winningRegion) {
-        this(factory, controllableActions, nextStateVars, jiSys, jiEnv, subPlant);
-        this.winningRegion = winningRegion != null ? winningRegion.id() : factory.one();
-    }
-
-    /** Constructor principal — con lista de ClassMapInfo. */
-    public RealizabilityChecker(BDDFactory factory,
-                                Set<String> controllableActions,
-                                int[] nextVars,
-                                List<BDD> jiSys,
-                                List<BDD> jiEnv,
-                                SymbolicPlantMonolithic sp,
-                                BDD winningRegion,
-                                List<WeakBisimulationCalculator.ClassMapInfo> classMaps) {
+                                int[] nextVars, List<BDD> jiSys, List<BDD> jiEnv, SymbolicPlantMonolithic sp, BDD winningRegion, List<ClassMapInfo> classMaps) {
         this(factory, controllableActions, nextVars, jiSys, jiEnv, sp, winningRegion);
-        this.classMapsMutable = classMaps != null ? new ArrayList<>(classMaps) : null;
+        this.classMaps = classMaps;
     }
 
-    private List<WeakBisimulationCalculator.ClassMapInfo> getEffectiveClassMaps() {
+
+    private List<ClassMapInfo> getEffectiveClassMaps() {
         return classMapsMutable != null ? classMapsMutable : classMaps;
     }
 
@@ -156,9 +148,13 @@ public class RealizabilityChecker {
      * las otras subplantas fijo via el AND acumulativo.
      */
     private BDD expandY(BDD Y) {
+        if (!hasBisim()) return Y.id();
+        long t0 = System.nanoTime();
+        long nodesBefore = Y.nodeCount();
+
         BDD Y_expanded = Y.id();
 
-        for (WeakBisimulationCalculator.ClassMapInfo cm : getEffectiveClassMaps()) {
+        for (ClassMapInfo cm : getEffectiveClassMaps()) {
             BDD newStates;
 
             int[] cmProfile = cm.classMap.varProfile();
@@ -199,6 +195,13 @@ public class RealizabilityChecker {
             Y_expanded = newY;
         }
 
+        long nodesAfter = Y_expanded.nodeCount();
+        expandCalls++;
+        sumYNodesBeforeExpand += nodesBefore;
+        sumYNodesAfterExpand  += nodesAfter;
+        if (nodesAfter > maxYNodesAfterExpand) maxYNodesAfterExpand = nodesAfter;
+
+        expandYTimeNs += System.nanoTime() - t0;
         return Y_expanded;
     }
 
@@ -207,11 +210,21 @@ public class RealizabilityChecker {
     // =========================================================
 
     public BDD cox(BDD X) {
+        long t0 = System.nanoTime();
+        long xNodes = X.nodeCount();
+
         totalCoxCalls++;
-        return limitedCox(X, this.winningRegion);
+        sumYNodesAtCoxEntry += xNodes;
+        if (xNodes > maxYNodesAtCoxEntry) maxYNodesAtCoxEntry = xNodes;
+
+        BDD result = limitedCox(X, this.winningRegion);
+
+        coxTimeNs += System.nanoTime() - t0;
+        return result;
     }
 
     public BDD limitedCox(BDD X, BDD limitSources) {
+
         BDD Xnext = plant.sourceToTarget(X);
 
         BDD constrainedTrans  = this.currentOptimizedTrans.constrain(limitSources);
@@ -259,6 +272,10 @@ public class RealizabilityChecker {
         BDD originalTrans   = plant.getComposedTransitions();
         BDD simplifiedTrans = originalTrans.constrain(this.winningRegion);
         this.currentOptimizedTrans = simplifiedTrans;
+        System.out.println("[DIAG] currentOptimizedTrans nodes: " + currentOptimizedTrans.nodeCount());
+        System.out.println("[DIAG] winningRegion nodes:         " + winningRegion.nodeCount());
+        System.out.println("[DIAG] originalTrans nodes:         " + originalTrans.nodeCount());
+        System.out.println("[DIAG] factory.varNum():            " + factory.varNum());
 
         List<BDD> notJiEnv = new ArrayList<>(m);
         for (BDD ji : Ji_env) notJiEnv.add(ji.not());
@@ -420,6 +437,37 @@ public class RealizabilityChecker {
         System.out.println("Peak Nodes:             " + maxPeakNodes);
         System.out.println("Nodos procesados:       " + totalNodesProcessed);
         System.out.println("==============================\n");
+
+
+        long total = expandYTimeNs + coxTimeNs + fixpointOtherNs;
+        System.out.println("\n===== TIMING BREAKDOWN =====");
+        System.out.printf("Total tracked:        %.2f s%n", total / 1e9);
+        System.out.printf("  expandY:            %.2f s  (%.1f%%)%n",
+                expandYTimeNs / 1e9, 100.0 * expandYTimeNs / total);
+        System.out.printf("  cox:                %.2f s  (%.1f%%)%n",
+                coxTimeNs / 1e9, 100.0 * coxTimeNs / total);
+        System.out.printf("  otros:              %.2f s  (%.1f%%)%n",
+                fixpointOtherNs / 1e9, 100.0 * fixpointOtherNs / total);
+
+        if (expandCalls > 0) {
+            System.out.println("\n----- EXPANDY -----");
+            System.out.printf("Llamadas:             %d%n", expandCalls);
+            System.out.printf("Tiempo promedio:      %.2f ms%n", expandYTimeNs / 1e6 / expandCalls);
+            System.out.printf("Nodos Y antes (avg):  %d%n", sumYNodesBeforeExpand / expandCalls);
+            System.out.printf("Nodos Y después (avg):%d%n", sumYNodesAfterExpand / expandCalls);
+            System.out.printf("Inflación promedio:   %.2fx%n",
+                    (double) sumYNodesAfterExpand / Math.max(sumYNodesBeforeExpand, 1));
+            System.out.printf("Nodos Y después (max):%d%n", maxYNodesAfterExpand);
+        }
+
+        if (totalCoxCalls > 0) {
+            System.out.println("\n----- COX -----");
+            System.out.printf("Llamadas:             %d%n", totalCoxCalls);
+            System.out.printf("Tiempo promedio:      %.2f ms%n", coxTimeNs / 1e6 / totalCoxCalls);
+            System.out.printf("Nodos X entrada (avg):%d%n", sumYNodesAtCoxEntry / totalCoxCalls);
+            System.out.printf("Nodos X entrada (max):%d%n", maxYNodesAtCoxEntry);
+        }
+        System.out.println("============================\n");
     }
 
     public BDD getZ()         { return winningStates; }

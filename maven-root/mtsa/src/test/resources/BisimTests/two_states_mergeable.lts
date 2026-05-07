@@ -1,0 +1,6 @@
+G = (start -> S0 | start -> S1),
+S0 = (a -> S2),
+S1 = (a -> S2),
+S2 = STOP.
+
+||C = (G).
