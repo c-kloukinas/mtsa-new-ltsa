@@ -40,7 +40,8 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
         return modelFeatureNames;
     }
 
-    protected float callModel(float[][] features, Transition<State, Action> transition) {
+    // inController: if true, return probability of class 1 (in-controller), otherwise class 0
+    protected float callModel(float[][] features, Transition<State, Action> transition, boolean inController) {
         OnnxTensor inputTensor = null;
         OnnxTensor tRes = null;
         OrtSession.Result result = null;
@@ -77,6 +78,13 @@ public abstract class ML_Abstraction<State, Action> implements OneCompostateAbst
             e.printStackTrace();
         }
 
+        // the default extraction above returns the first scalar which historically represented
+        // the probability of class 0. If the caller requests the probability of class 1,
+        // return the complement (1 - p0). This keeps backward compatibility with existing
+        // callers that expect the previous behavior.
+        if (inController) {
+            return 1f - predictedValue;
+        }
         return predictedValue;
     }
 

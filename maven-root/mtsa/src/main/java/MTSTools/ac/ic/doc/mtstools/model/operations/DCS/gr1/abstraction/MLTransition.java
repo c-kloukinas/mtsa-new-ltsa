@@ -41,7 +41,7 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
     }
 
     @Override
-    protected float callModel(float[][] features, Transition<State, Action> transition) {
+    protected float callModel(float[][] features, Transition<State, Action> transition, boolean inController) {
         float predictedValue = 0f;
 
         try (OnnxTensor inputTensor = OnnxTensor.createTensor(this.ortEnv, features);
@@ -171,6 +171,8 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
             e.printStackTrace();
         }
 
+        // if caller requested probability of class 1 (inController), return complement
+        if (inController) return 1f - predictedValue;
         return predictedValue;
     }
 
@@ -186,8 +188,8 @@ public class MLTransition<State, Action> extends ML_Abstraction<State, Action> {
         LinkedHashMap<String, Float> featuresMap = featureCalculator.extractTransitionFeatures(transition);
         float[][] features = getFeatureVector(featuresMap);
 
-        // call the model
-        float predictedValue = callModel(features, transition);
+        // call the model (default: return probability of class 0 to keep previous semantics)
+        float predictedValue = callModel(features, transition, false);
         // TODO check this, it's mostly because HDist uses integers
         // convert from a float between 0 and 1 to an int between 0 and 10000
         int predictedRanking = (int) (predictedValue * 10000);

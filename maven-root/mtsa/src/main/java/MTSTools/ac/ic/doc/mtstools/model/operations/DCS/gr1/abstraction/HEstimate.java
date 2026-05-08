@@ -48,6 +48,7 @@ public class HEstimate implements Comparable<HEstimate>, Cloneable {
      */
     @Override
     public int compareTo(HEstimate o) {
+        //
         int result = 0;
         for (int i = 0; result == 0 && i < values.size(); ++i)
             result = get(i).compareTo(o.get(i));

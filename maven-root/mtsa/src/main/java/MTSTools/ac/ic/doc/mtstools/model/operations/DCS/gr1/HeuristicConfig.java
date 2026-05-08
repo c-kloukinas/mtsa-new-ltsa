@@ -12,7 +12,7 @@ public class HeuristicConfig {
 
     private static HeuristicConfig instance = null;
     private HeuristicConfig() {
-        mode = AbstractionMode.ML_transition;
+        mode = AbstractionMode.ML_RA;
         ml_modelPath = "src/main/resources/models/DP_monitored_27_04_2026_RF.onnx";
     }
 
@@ -29,6 +29,7 @@ public class HeuristicConfig {
             case ML_compostateConcrete:
             case ML_compostateFeatures:
             case ML_transition:
+            case ML_RA:
                 heuristic = new TransitionsExplorationHeuristic<>(dcs, ml_modelPath, mode);
                 break;
             case ML_transitionsComparison:

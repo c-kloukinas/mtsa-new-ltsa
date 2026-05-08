@@ -74,6 +74,10 @@ public class TransitionsExplorationHeuristic<State, Action> implements Explorati
                 abstraction = new MLTransition<>(dcs, mlModelPath);
                 System.err.println("Using MLTransition with model: " + mlModelPath);
                 break;
+            case ML_RA:
+                abstraction = new ML_RA(dcs, mlModelPath);
+                System.err.println("Using ML_RA with model: " + mlModelPath);
+                break;
             default:
                 throw new IllegalArgumentException("Invalid abstraction mode for ML model: " + mode);
         }
@@ -153,8 +157,13 @@ public class TransitionsExplorationHeuristic<State, Action> implements Explorati
     }
 
     public void notifyStateIsNone(Compostate<State, Action> state) {
-        if(!fullyExplored(state))
+        if(!state.isEvaluated()){
+            abstraction.eval(state);
+        }
+
+        if(!fullyExplored(state)){
             open(state);
+        }
     }
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {

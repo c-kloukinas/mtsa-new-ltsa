@@ -7,6 +7,7 @@ public enum AbstractionMode {
     Monotonic, Ready, Debugging, Random,
     ML_compostateConcrete, ML_compostateFeatures,
     ML_transition, ML_transitionsComparison,
+    ML_RA,
     Two_ML_models;
 
     /**

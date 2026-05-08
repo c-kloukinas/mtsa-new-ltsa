@@ -132,7 +132,7 @@ public class ReadyAbstraction<State, Action> implements OneCompostateAbstraction
         computeReachableStates();
         computeMarkedReachableStates();
         computeReachableActions();
-        System.out.println("");
+        System.out.println("RA initialized with " + vertices.size() + " vertices and " + edges.size() + " edges.");
     }
 
 
