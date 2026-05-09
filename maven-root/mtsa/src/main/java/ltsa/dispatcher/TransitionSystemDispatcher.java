@@ -46,6 +46,7 @@ import ltsa.control.util.ControlConstants;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.*;
 import ltsa.lts.Minimiser;
+import ltsa.lts.ltl.AssertDefinition;
 import ltsa.lts.distribution.DistributionDefinition;
 import ltsa.lts.distribution.DistributionTransformationException;
 import ltsa.lts.util.MTSUtils;
@@ -2977,25 +2978,27 @@ public class TransitionSystemDispatcher {
         }
 
         try {
-            // STEP 1: Generate Spectra file (single translation point)
-            output.outln("Generating Spectra specification...");
+            output.outln("\n=== Spectra-BDD-Parser Synthesis ===");
+
+            // STEP 1: Translate MTSA environment to Spectra
+            long translationStart = System.currentTimeMillis();
+            output.outln("[Step 1/3] Translating MTSA -> Spectra...");
             TranslateToSpectra<Long, String> translator = new TranslateToSpectra<>();
             translator.translate(ltss, goal.getControllableActions(),
                     new ArrayList<>(goal.getAssumptions()), new ArrayList<>(goal.getGuarantees()));
+            output.outln("[Step 1/3] Translation: " + (System.currentTimeMillis() - translationStart) + " ms");
 
-            // STEP 2: Run the parser with the generated file
-            output.outln("Starting BDD parser...");
-            SpectraBDDParserIntegration integration =
-                    new SpectraBDDParserIntegration(output);
-
-            integration.synthesizeWithFullCLIParams(
-                    compositeState,
-                    ltss, true
-            );
-
+            // STEP 2+3: BDD parser (internally creates LTSCompiler which resets
+            // AssertDefinition's static definitions — save and restore around the call).
+            Object savedAssertState = AssertDefinition.saveState();
+            SpectraBDDParserIntegration integration = new SpectraBDDParserIntegration(output);
+            try {
+                integration.synthesizeWithFullCLIParams(compositeState, ltss, true);
+            } finally {
+                AssertDefinition.restoreState(savedAssertState);
+            }
 
             output.outln("\n=== Synthesis Complete ===");
-            output.outln("Controller generated successfully");
 
         } catch (Exception e) {
             output.outln("\n=== ERROR: Synthesis Failed ===");

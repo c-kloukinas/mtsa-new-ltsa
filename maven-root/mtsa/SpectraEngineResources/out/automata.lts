@@ -1,5 +1,0 @@
-S0 = (phil0sitdown -> S1 | phil1sitdown -> S1),
-S1 = (phil0rightget -> S1 | phil1sitdown -> S2),
-S2 = (phil0rightget -> S2 | phil1rightget -> S3),
-S3 = (phil0rightget -> S3 | phil1leftget -> S4),
-S4 = (phil1eat -> S4) + {phil1arise, phil0eat, phil0arise, phil0rightput, phil1rightput, phil1leftput, phil0leftput, phil0leftget}.
