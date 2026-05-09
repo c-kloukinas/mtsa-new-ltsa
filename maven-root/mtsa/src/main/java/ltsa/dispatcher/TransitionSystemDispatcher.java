@@ -1,5 +1,4 @@
 package ltsa.dispatcher;
-
 import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
@@ -26,6 +25,7 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.TranslateToRS.SpectraBDDParserIntegration;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.DirectedControllerSynthesisGR1;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.gr1.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionalApproach;
@@ -46,6 +46,7 @@ import ltsa.control.util.ControlConstants;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.*;
 import ltsa.lts.Minimiser;
+import ltsa.lts.ltl.AssertDefinition;
 import ltsa.lts.distribution.DistributionDefinition;
 import ltsa.lts.distribution.DistributionTransformationException;
 import ltsa.lts.util.MTSUtils;
@@ -363,7 +364,7 @@ public class TransitionSystemDispatcher {
             mdpComposeAbstraction(compositeState, ltsOutput);
         } else if (compositeState.makeEnactment) {
             mdpComposeEnactment(compositeState, compositeState.enactmentControlled, ltsOutput);
-        } else if (!compositeState.isHeuristic && !compositeState.isCompositional && !compositeState.isPartialOrderReduction) {
+        } else if (!compositeState.isHeuristic && !compositeState.isSpectraController && !compositeState.isCompositional && !compositeState.isPartialOrderReduction) {
             compositeState.compose(ltsOutput);
         }
     }
@@ -2848,11 +2849,9 @@ public class TransitionSystemDispatcher {
 
         // ltss
         List<MTS<Long, String>> ltss = new ArrayList<>();
-        Set<String> actions = new HashSet<>();
         for (CompactState automata : compositeState.getMachines()) {
             MTS<Long, String> lts =
                     AutomataToMTSConverter.getInstance().convert(automata);
-            actions.addAll(lts.getActions());
             ltss.add(lts);
         }
 
@@ -2948,4 +2947,65 @@ public class TransitionSystemDispatcher {
 
         }
     }
+
+    /**
+     * Síntesis usando Spectra engine con spectra-bdd-parser.
+     * @param compositeState Estado compuesto con modelos y goal
+     * @param output Output para reportar progreso
+     */
+    public static void synthesiseWithSpectraEngine(CompositeState compositeState,
+                                                   final LTSOutput output) {
+
+        ControllerGoal<String> goal = compositeState.goal;
+
+        if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
+            output.outln("Marking or liveness requirements (exactly one of them) are required.");
+            return;
+        }
+
+        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+            output.outln("Multiple assumptions not supported with marking goals.");
+            return;
+        }
+
+        output.outln("\n=== Spectra-BDD-Parser Synthesis ===");
+
+        // Convert models
+        List<MTS<Long, String>> ltss = new ArrayList<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            MTS<Long, String> lts = AutomataToMTSConverter.getInstance().convert(automata);
+            ltss.add(lts);
+        }
+
+        try {
+            output.outln("\n=== Spectra-BDD-Parser Synthesis ===");
+
+            // STEP 1: Translate MTSA environment to Spectra
+            long translationStart = System.currentTimeMillis();
+            output.outln("[Step 1/3] Translating MTSA -> Spectra...");
+            TranslateToSpectra<Long, String> translator = new TranslateToSpectra<>();
+            translator.translate(ltss, goal.getControllableActions(),
+                    new ArrayList<>(goal.getAssumptions()), new ArrayList<>(goal.getGuarantees()));
+            output.outln("[Step 1/3] Translation: " + (System.currentTimeMillis() - translationStart) + " ms");
+
+            // STEP 2+3: BDD parser (internally creates LTSCompiler which resets
+            // AssertDefinition's static definitions — save and restore around the call).
+            Object savedAssertState = AssertDefinition.saveState();
+            SpectraBDDParserIntegration integration = new SpectraBDDParserIntegration(output);
+            try {
+                integration.synthesizeWithFullCLIParams(compositeState, ltss, true);
+            } finally {
+                AssertDefinition.restoreState(savedAssertState);
+            }
+
+            output.outln("\n=== Synthesis Complete ===");
+
+        } catch (Exception e) {
+            output.outln("\n=== ERROR: Synthesis Failed ===");
+            output.outln("Error: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
 }
+

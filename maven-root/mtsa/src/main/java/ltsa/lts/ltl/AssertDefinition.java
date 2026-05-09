@@ -76,7 +76,19 @@ public class AssertDefinition {
     	  definitions = null;
 		  constraints = null;
     }
-    
+
+    public static Object saveState() {
+        return new Object[]{ definitions, constraints, PredicateDefinition.saveState() };
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void restoreState(Object saved) {
+        Object[] arr = (Object[]) saved;
+        definitions = (Hashtable<String, AssertDefinition>) arr[0];
+        constraints = (Hashtable<String, AssertDefinition>) arr[1];
+        PredicateDefinition.restoreState(arr[2]);
+    }
+
     public static String[] names() {
 		if (definitions==null) return null;
 //		int n = definitions.size();

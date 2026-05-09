@@ -61,7 +61,16 @@ public class PredicateDefinition {
     public static void init(){
     	  definitions = null;
     }
-	
+
+    public static Object saveState() {
+        return definitions;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void restoreState(Object saved) {
+        definitions = (Hashtable) saved;
+    }
+
 	public static void compileAll()  {
 		if (definitions == null) return;
 		List v = new ArrayList();

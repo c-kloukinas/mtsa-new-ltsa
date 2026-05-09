@@ -514,6 +514,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.RTC_CONTROLLER
                         || current.kind == Symbol.RTC_ANALYSIS_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
+                        || current.kind == Symbol.SPECTRA_CONTROLLER
                         || current.kind == Symbol.COMPOSITIONAL
                         || current.kind == Symbol.MONOLITHIC_DIRECTOR
                         || current.kind == Symbol.PARTIAL_ORDER_REDUCTION
@@ -545,6 +546,7 @@ public class LTSCompiler {
                     boolean isCompositional = false;
                     boolean isMonolithicDirector = false;
                     boolean isPartialOrderReduction = false;
+                    boolean isSpectraController = false;
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
 
@@ -624,6 +626,10 @@ public class LTSCompiler {
     					isHeuristic = true;
     					next_symbol();
     				}
+                    if (current.kind == Symbol.SPECTRA_CONTROLLER) {
+                        isSpectraController = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.COMPOSITIONAL) {
                         isCompositional = true;
                         next_symbol();
@@ -710,6 +716,7 @@ public class LTSCompiler {
                         c.isCompositional = isCompositional;
                         c.isMonolithicDirector = isMonolithicDirector;
                         c.isPartialOrderReduction = isPartialOrderReduction;
+                        c.isSpectraController = isSpectraController;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
 
